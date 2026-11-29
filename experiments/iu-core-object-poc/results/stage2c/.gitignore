@@ -1,0 +1,4 @@
+# These logs are part of the retained endurance evidence.
+!client-gc.log
+!service-gc.log
+!postgresql.log

@@ -1,0 +1,3 @@
+HEAD 5e5fe636bc5fce4ebeb39edc4c2878d1e3c011b2
+Index digest 25333ced4c95d7a166bd666ffac0743cbd943691
+Tracked working tree and index match the originating checkout.

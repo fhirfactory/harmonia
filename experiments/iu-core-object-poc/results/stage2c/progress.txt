@@ -1,0 +1,72 @@
+Case 1 DIRECT WHOLE XML: 100 workers, warm-up 8s, measurement 60s
+Case 1 WARMUP: 1594 caller operations
+Case 1 MEASURE: 11962 caller operations
+Case 1 verification: 100 of 100 workers completed with their exact expected state
+Case 2 DIRECT WHOLE BINARY: 100 workers, warm-up 8s, measurement 60s
+Case 2 WARMUP: 1598 caller operations
+Case 2 MEASURE: 11974 caller operations
+Case 2 verification: 100 of 100 workers completed with their exact expected state
+Case 3 IN_PROCESS WHOLE BINARY: 100 workers, warm-up 8s, measurement 60s
+Case 3 WARMUP: 1597 caller operations
+Case 3 MEASURE: 11975 caller operations
+Case 3 verification: 100 of 100 workers completed with their exact expected state
+Case 4 IN_PROCESS WHOLE XML: 100 workers, warm-up 8s, measurement 60s
+Case 4 WARMUP: 1597 caller operations
+Case 4 MEASURE: 11969 caller operations
+Case 4 verification: 100 of 100 workers completed with their exact expected state
+Case 5 TCP WHOLE XML: 100 workers, warm-up 8s, measurement 60s
+Case 5 WARMUP: 1597 caller operations
+Case 5 MEASURE: 11962 caller operations
+Case 5 verification: 100 of 100 workers completed with their exact expected state
+Case 6 TCP WHOLE BINARY: 100 workers, warm-up 8s, measurement 60s
+Case 6 WARMUP: 1597 caller operations
+Case 6 MEASURE: 11961 caller operations
+Case 6 verification: 100 of 100 workers completed with their exact expected state
+Case 7 DIRECT SPLIT BINARY: 100 workers, warm-up 8s, measurement 60s
+Case 7 WARMUP: 1597 caller operations
+Case 7 MEASURE: 11970 caller operations
+Case 7 verification: 100 of 100 workers completed with their exact expected state
+Case 8 DIRECT SPLIT XML: 100 workers, warm-up 8s, measurement 60s
+Case 8 WARMUP: 1597 caller operations
+Case 8 MEASURE: 11970 caller operations
+Case 8 verification: 100 of 100 workers completed with their exact expected state
+Case 9 IN_PROCESS SPLIT XML: 100 workers, warm-up 8s, measurement 60s
+Case 9 WARMUP: 1597 caller operations
+Case 9 MEASURE: 11972 caller operations
+Case 9 verification: 100 of 100 workers completed with their exact expected state
+Case 10 IN_PROCESS SPLIT BINARY: 100 workers, warm-up 8s, measurement 60s
+Case 10 WARMUP: 1598 caller operations
+Case 10 MEASURE: 11973 caller operations
+Case 10 verification: 100 of 100 workers completed with their exact expected state
+Case 11 TCP SPLIT BINARY: 100 workers, warm-up 8s, measurement 60s
+Case 11 WARMUP: 1598 caller operations
+Case 11 MEASURE: 11978 caller operations
+Case 11 verification: 100 of 100 workers completed with their exact expected state
+Case 12 TCP SPLIT XML: 100 workers, warm-up 8s, measurement 60s
+Case 12 WARMUP: 1597 caller operations
+Case 12 MEASURE: 11968 caller operations
+Case 12 verification: 100 of 100 workers completed with their exact expected state
+Case 13 DIRECT FACTS XML: 100 workers, warm-up 8s, measurement 60s
+Case 13 WARMUP: 1597 caller operations
+Case 13 MEASURE: 11959 caller operations
+Case 13 verification: 100 of 100 workers completed with their exact expected state
+Case 14 DIRECT FACTS BINARY: 100 workers, warm-up 8s, measurement 60s
+Case 14 WARMUP: 1598 caller operations
+Case 14 MEASURE: 11968 caller operations
+Case 14 verification: 100 of 100 workers completed with their exact expected state
+Case 15 IN_PROCESS FACTS BINARY: 100 workers, warm-up 8s, measurement 60s
+Case 15 WARMUP: 1598 caller operations
+Case 15 MEASURE: 11965 caller operations
+Case 15 verification: 100 of 100 workers completed with their exact expected state
+Case 16 IN_PROCESS FACTS XML: 100 workers, warm-up 8s, measurement 60s
+Case 16 WARMUP: 1597 caller operations
+Case 16 MEASURE: 11959 caller operations
+Case 16 verification: 100 of 100 workers completed with their exact expected state
+Case 17 TCP FACTS XML: 100 workers, warm-up 8s, measurement 60s
+Case 17 WARMUP: 1597 caller operations
+Case 17 MEASURE: 11952 caller operations
+Case 17 verification: 100 of 100 workers completed with their exact expected state
+Case 18 TCP FACTS BINARY: 100 workers, warm-up 8s, measurement 60s
+Case 18 WARMUP: 1598 caller operations
+Case 18 MEASURE: 11964 caller operations
+Case 18 verification: 100 of 100 workers completed with their exact expected state

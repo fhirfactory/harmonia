@@ -1,0 +1,85 @@
+Run start UTC 2026-11-28T09:08:34Z
+Git checkout 5e5fe636bc5fce4ebeb39edc4c2878d1e3c011b2
+Calliope source commit 5e5fe636bc5fce4ebeb39edc4c2878d1e3c011b2
+Calliope artifact net.fhirfactory.harmonia:calliope:0.1.0-SNAPSHOT
+8d45f6a78b983e550dae1e0c19962a1f74292290d1b9be91c22397a121102470  /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/.stage1-build/maven-repository/net/fhirfactory/harmonia/calliope/0.1.0-SNAPSHOT/calliope-0.1.0-SNAPSHOT.jar
+085ce55d6dad78d0012d5db39b28d4822a02e6a1a2e5cccc33af99c4c4b6ea83  /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/target/iu-core-object-poc-1.0-SNAPSHOT-benchmarks.jar
+Fixture seed 20261128, 32 attributes, 4 external input references
+Dependencies Calliope 0.1.0-SNAPSHOT, JMH 1.37, jopt-simple 5.0.4, commons-math3 3.6.1, test JUnit 5.10.2
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-24.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)
+[1mApache Maven 3.8.7[m
+Maven home: /usr/share/maven
+Java version: 21.0.13.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-21-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.0.0-44-generic", arch: "amd64", family: "unix"
+Linux 7.0.0-44-generic x86_64
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  16
+On-line CPU(s) list:                     0-15
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD Ryzen 7 260 w/ Radeon 780M Graphics
+CPU family:                              25
+Model:                                   117
+Thread(s) per core:                      2
+Core(s) per socket:                      8
+Socket(s):                               1
+Stepping:                                2
+Frequency boost:                         enabled
+CPU(s) scaling MHz:                      50%
+CPU max MHz:                             5102.7129
+CPU min MHz:                             416.5480
+BogoMIPS:                                7586.46
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl xtopology nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpuid_fault cpb cat_l3 cdp_l3 hw_pstate ssbd mba perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local user_shstk avx512_bf16 clzero irperf xsaveerptr rdpru wbnoinvd cppc arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold vgif x2avic v_spec_ctrl vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid overflow_recov succor smca fsrm flush_l1d amd_lbr_pmc_freeze
+Virtualization:                          AMD-V
+L1d cache:                               256 KiB (8 instances)
+L1i cache:                               256 KiB (8 instances)
+L2 cache:                                8 MiB (8 instances)
+L3 cache:                                16 MiB (1 instance)
+NUMA node(s):                            2
+NUMA node0 CPU(s):                       0-15
+NUMA node1 CPU(s):                       
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Mitigation; Safe RET
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; STIBP always-on; PBRSB-eIBRS Not affected; BHI Not affected
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Mitigation; Clear CPU buffers
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Mitigation; IBPB before exit to userspace
+               total        used        free      shared  buff/cache   available
+Mem:           47509       12930       17168         216       18133       34579
+Swap:          49999           0       49999
+pid 599407's current affinity list: 4,5
+
+Experiment source digests
+dc8a80aad7eef3a13f121ff5bbcfe7ae266ab5600a1f526131c51b05890e8107  lab/build-stage1.sh
+4064285434d572a7a156b5749740ef26749fb2026394de4f4d74ee705d8fad28  lab/run-stage1.sh
+6bffbdcd96d2e930ff4c49ac65e67be0c98d80f9a8d1ccba005522aaf442dc61  src/jmh/java/net/fhirfactory/harmonia/experiment/iu/ProcessCpuProfiler.java
+52e533b7bd9e4321d6e9b4c827b7eeeac54bbe0fb633841833fa4070deeb8536  src/jmh/java/net/fhirfactory/harmonia/experiment/iu/Stage1Benchmarks.java
+c0f38dccd896e116e17b9fc6e90159870f11bac6d3c174bd82c12cd1e454fe33  src/main/java/net/fhirfactory/harmonia/experiment/iu/CoreObjects.java
+3e20ba861a7bb914649bfb7e187671e52cd0fdb98c6bd367e38a75ebdffedc3d  src/main/java/net/fhirfactory/harmonia/experiment/iu/Fixtures.java
+577ceaf560a44718bb7e910035b8dec725942413be5a27556daabd494879d492  src/main/java/net/fhirfactory/harmonia/experiment/iu/IuCodec.java
+504ad5557ef62b3dbb69632c0dc25aab3b701e3d71a1a138d4595ecf83e16abb  src/main/java/net/fhirfactory/harmonia/experiment/iu/IuRepresentations.java
+6e4e8fd8a352abcdb0b27c6eaafefcf8c4e9db872365675e60738a2e970df78c  src/main/java/net/fhirfactory/harmonia/experiment/iu/Measurements.java
+8a3b9dc5ea360d088a7439ee74eead6979e67911b3f32f18cf04af2605966115  src/main/java/net/fhirfactory/harmonia/experiment/iu/ObjectCodec.java
+72212eeed9a8c5f2a668364cb8e27d199e302570f959e6bc7af549e7a111cfdf  src/main/java/net/fhirfactory/harmonia/experiment/iu/Wire.java
+b8eca297060ff58ccb7c24319252fe1b129b6a17ac28c28625ea8e1a3215de82  src/test/java/net/fhirfactory/harmonia/experiment/iu/RepresentationTest.java
+954eeb3e12844585049f618767d69a9a70e28f854432e7ce3effe30461e50b3f  pom.xml
+
+Run end UTC 2026-11-28T09:16:03Z
