@@ -1,0 +1,87 @@
+/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+package net.fhirfactory.harmonia.model.core.operational;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
+import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
+import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
+import net.fhirfactory.harmonia.model.core.naming.Topic;
+
+/**
+ * Immutable representation of a logically mutable operational CoreObject.
+ * A role-specific assembly path validates role data separately. An authorised
+ * successor is a complete new representation under the same UUID. This model
+ * validates structure and preservation rules for detached values.
+ */
+public final class Deltion {
+    private final UUID id;
+    private final Topic role;
+    private final DeltionMetadata metadata;
+    private final Map<String, String> roleAttributeData;
+
+    private Deltion(UUID id, Topic role, DeltionMetadata metadata, Map<String, String> roleAttributeData) {
+        this.id = ModelChecks.required(id, "id");
+        this.role = ModelChecks.required(role, "role");
+        this.metadata = ModelChecks.required(metadata, "metadata");
+        this.roleAttributeData = copyAttributes(roleAttributeData);
+    }
+
+    /** Builds a complete common representation for validation by its role assembler. */
+    static Deltion of(UUID id, Topic role, DeltionMetadata metadata, Map<String, String> roleAttributeData) {
+        return new Deltion(id, role, metadata, roleAttributeData);
+    }
+
+    /** {@return the stable occurrence UUID.} */
+    public UUID id() {
+        return id;
+    }
+
+    /** {@return the complete operational classification Topic.} */
+    public Topic role() {
+        return role;
+    }
+
+    /** {@return immutable metadata for this representation.} */
+    public DeltionMetadata metadata() {
+        return metadata;
+    }
+
+    /** {@return the read-only attribute snapshot for adapter-controlled interchange.} */
+    public Map<String, String> roleAttributeData() {
+        return roleAttributeData;
+    }
+
+    /**
+     * Checks the common lifetime rules before the role checks its own data.
+     * The predecessor remains valid even when the successor is rejected.
+     */
+    void requireSuccessor(Deltion proposed) {
+        ModelChecks.required(proposed, "proposed");
+        ModelChecks.unchanged(id, proposed.id, "id");
+        if (!ModelChecks.sameVersionedTopic(role, proposed.role)) {
+            throw InformationModelException.of(InformationFailureCategory.IMMUTABILITY_VIOLATION, "role");
+        }
+        metadata.origin().requirePreservedBy(proposed.metadata.origin());
+        metadata.persistenceLifecycle().requireNoRegressionBy(proposed.metadata.persistenceLifecycle());
+    }
+
+    /** Copies the entries while checking that even unchecked adapter inputs carry strings. */
+    private static Map<String, String> copyAttributes(Map<String, String> attributes) {
+        ModelChecks.required(attributes, "roleAttributeData");
+        Map<String, String> snapshot = new HashMap<>();
+        for (Map.Entry<?, ?> entry : attributes.entrySet()) {
+            Object key = ModelChecks.required(entry.getKey(), "roleAttributeData.key");
+            if (!(key instanceof String name) || name.isBlank()) {
+                throw OperationalCanonical.invalid("roleAttributeData.key");
+            }
+            Object value = ModelChecks.required(entry.getValue(), "roleAttributeData.value");
+            if (!(value instanceof String text)) {
+                throw OperationalCanonical.invalid("roleAttributeData.value");
+            }
+            snapshot.put(name, text);
+        }
+        return Map.copyOf(snapshot);
+    }
+}
