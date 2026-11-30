@@ -26,9 +26,13 @@ consumers, tests and model documentation.
 
 ### High-Level Synopsis of Outcome
 
-Calliope groups models by domain and responsibility. Workflow entities use
-`net.fhirfactory.harmonia.model.core.workflow.entity`. Owned metadata and
-representations remain dependent values. Domain models retain their accepted
+Calliope groups models by domain and responsibility. 
+
+Workflow entities use `net.fhirfactory.harmonia.model.core.workflow.entity`. 
+
+Operational entities use `net.fhirfactory.harmonia.model.core.operations.entity` —  including Deltion.
+
+Owned metadata and  representations remain dependent values. Domain models retain their accepted
 identity, behaviour and lifecycle semantics and remain format-neutral.
 
 ### High-Level Synopsis of Acceptance Criteria
@@ -60,14 +64,7 @@ the refactoring. Implementation details belong to the later assignment.
 
 ### Design correspondence
 
-- **Workflow entity package.** This assignment specifies
-  `net.fhirfactory.harmonia.model.core.workflow.entity` for the workflow
-  entity model, including the Pragma facade. The initial hierarchy lists
-  Pragma under `workflow.tasks` as an initial allocation. Use the assignment's
-  package for workflow entities and determine where role-neutral Deltion and
-  reusable reference types belong from their own responsibilities and consumers.
-  The initial allocations of other workflow types supply no scope to
-  implement or move types outside this item. [Initial workflow allocation][workflow-initial]
+- **Operational and workflow entity packages.** The agreed package allocations are:  `net.fhirfactory.harmonia.model.core.operations.entity` — generic operational entities, including Deltion; and `net.fhirfactory.harmonia.model.core.workflow.entity` — workflow entities, including Pragma.  Deltion is a role-neutral operational entity. Pragma is a workflow entity that composes a Deltion. The dependency is from the workflow model to the operational model; the operational model must not depend on workflow-specific classes or semantics.  The Initial Model Architecture provides the broader function- and domain-oriented hierarchy. These explicit allocations govern the refactoring where they differ from its initial illustrative placements. Owned metadata and representation structures remain dependent values, allocated according to their responsibilities and ownership. Reusable reference types and supporting classes should be placed according to their semantics and consumers, without introducing unnecessary abstractions or package fragmentation.
 - **Classification and identity.** The ConceptFDN/InstanceFDN draft supplies
   guidance on distinguishing classification, containment and instance
   identity. Its illustrative Topic subclasses and IU and Pragma mappings
@@ -140,7 +137,7 @@ serialization facilities and new runtime dependencies are outside this item.
 
 ## Expected Outcomes
 
-- A coherent Calliope package hierarchy with workflow entities under the agreed
+- A coherent Calliope package hierarchy with operational and workflow entities under the agreed
   package and dependent values organised by ownership and responsibility.
 - Preserved model and interchange behaviour, updated consumer references, and
   documentation that explains construction, invariants, allowed transitions
@@ -153,7 +150,7 @@ serialization facilities and new runtime dependencies are outside this item.
 
 | Criterion | Observable result | Verification / expected evidence |
 | --- | --- | --- |
-| AC-1 — Package hierarchy and cohesion | Workflow entities, including Pragma, use `net.fhirfactory.harmonia.model.core.workflow.entity`. Naming and InformationUnit follow their applicable hierarchy and accepted package contracts. Dependent values remain cohesive with their model and ownership. | Review the before/after package and dependency map. Explain significant moves and deliberate placements, affected consumer references, and any exceptions or unresolved allocations. |
+| AC-1 — Package hierarchy and cohesion | Deltion resides in net.fhirfactory.harmonia.model.core.operations.entity and Pragma resides in net.fhirfactory.harmonia.model.core.workflow.entity. The operational model remains independent of workflow-specific classes. Naming and InformationUnit follow their applicable hierarchy and accepted package contracts. Dependent values remain cohesive with their owning models.| Review the before/after package and dependency map. Verify the permitted dependency direction, explain significant moves and deliberate placements, and identify affected consumer references and any unresolved allocations.|
 | AC-2 — Accepted model behaviour | Deltion/Pragma retains UUIDs, distinct role and concept, complete versioned reference values, immutable properties and governed transition limits. InformationUnit retains its identity, representation, revision and successor behaviour. Naming retains its API, equality, matching and validation semantics. | Run the existing Calliope regression tests and relevant consumer tests. Use targeted fixtures where the refactoring affects identity, boundaries, transition rejection or canonical fidelity and existing tests lack coverage. |
 | AC-3 — Format and dependency boundaries | Canonical classes have no new format, mapper, storage, transport or runtime coupling. Existing Naming interchange and validating serialization behaviour, and Deltion's canonical attribute and reference encodings, retain their supported semantics. | Inspect package imports and the Maven dependency delta, and use `jdeps` or equivalent compiled dependency evidence. Exercise affected canonical and round-trip fixtures and strict rejection cases. Account for any package-sensitive serialized or consumer contract. |
 | AC-4 — Invariants and educational documentation | Classes and significant methods explain ownership, permitted changes, validation and failure behaviour. Mutable inputs and exposed values respect the existing ownership contracts. Rejected input and invalid transitions preserve valid state and diagnostics omit sensitive values. | Review affected documentation against the Implementation Guide. Verify aliasing, immutability, invalid construction or reconstitution and safe diagnostic cases relevant to the changed code. |
