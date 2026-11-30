@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
-package net.fhirfactory.harmonia.model.core.operational;
+package net.fhirfactory.harmonia.model.core.operations.entity.datatypes;
 
 import java.time.Instant;
 import java.util.Objects;

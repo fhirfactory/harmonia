@@ -1,18 +1,18 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
-package net.fhirfactory.harmonia.model.core.operational;
+package net.fhirfactory.harmonia.model.core.operations.entity.datatypes;
 
 import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.INVALID_INPUT;
 import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.MISSING_INPUT;
-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.COMPONENT;
-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.COMPONENT_ID;
-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.COMPONENT_TEXT;
-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.IU;
-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.IU_ID;
-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.IU_TEXT;
-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.UNDERTAKING;
-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.componentReference;
-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.iuReference;
-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.rejection;
+import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.COMPONENT;
+import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.COMPONENT_ID;
+import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.COMPONENT_TEXT;
+import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.IU;
+import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.IU_ID;
+import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.IU_TEXT;
+import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.UNDERTAKING;
+import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.componentReference;
+import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.iuReference;
+import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.rejection;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 

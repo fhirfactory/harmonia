@@ -1,9 +1,14 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
-package net.fhirfactory.harmonia.model.core.operational;
+package net.fhirfactory.harmonia.model.core.workflow.entity;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import net.fhirfactory.harmonia.model.core.operations.entity.Deltion;
+import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.DeltionMetadata;
+import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
+import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.OperationalCanonical;
+import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
 import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
@@ -146,7 +151,7 @@ public final class PragmaAssembly {
     /** Rejects extra keys without examining or disclosing their names. */
     private static void requireAttributeBound(Map<String, String> attributes) {
         if (attributes.size() > ATTRIBUTE_COUNT) {
-            throw OperationalCanonical.invalid(ATTRIBUTES);
+            throw invalid(ATTRIBUTES);
         }
     }
 
@@ -165,6 +170,10 @@ public final class PragmaAssembly {
 
     private static InformationModelException inconsistent(String field) {
         return InformationModelException.of(InformationFailureCategory.INCONSISTENT_INPUT, field);
+    }
+
+    private static InformationModelException invalid(String field) {
+        return InformationModelException.of(InformationFailureCategory.INVALID_INPUT, field);
     }
 
     private record Attributes(Topic concept, SoftwareComponentInstanceReference whereFrom,

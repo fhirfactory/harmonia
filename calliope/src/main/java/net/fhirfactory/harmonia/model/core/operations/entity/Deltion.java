@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
-package net.fhirfactory.harmonia.model.core.operational;
+package net.fhirfactory.harmonia.model.core.operations.entity;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -8,6 +8,7 @@ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Informat
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
 import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
+import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.DeltionMetadata;
 
 /**
  * Immutable representation of a logically mutable operational CoreObject.
@@ -28,8 +29,18 @@ public final class Deltion {
         this.roleAttributeData = copyAttributes(roleAttributeData);
     }
 
-    /** Builds a complete common representation for validation by its role assembler. */
-    static Deltion of(UUID id, Topic role, DeltionMetadata metadata, Map<String, String> roleAttributeData) {
+    /**
+     * Builds a complete detached operational representation after common structural validation.
+     * The caller must pass the value through its role-specific validating assembly path before use.
+     *
+     * @param id stable operational occurrence UUID
+     * @param role complete operational classification Topic
+     * @param metadata immutable common metadata
+     * @param roleAttributeData role-owned canonical attributes, copied on input
+     * @return an immutable common representation
+     * @throws InformationModelException when a required value or attribute is invalid
+     */
+    public static Deltion of(UUID id, Topic role, DeltionMetadata metadata, Map<String, String> roleAttributeData) {
         return new Deltion(id, role, metadata, roleAttributeData);
     }
 
@@ -56,8 +67,12 @@ public final class Deltion {
     /**
      * Checks the common lifetime rules before the role checks its own data.
      * The predecessor remains valid even when the successor is rejected.
+     * Role-specific rules must still be applied by the validating role assembler.
+     *
+     * @param proposed complete candidate representation
+     * @throws InformationModelException when the common identity or lifecycle rules reject the candidate
      */
-    void requireSuccessor(Deltion proposed) {
+    public void requireSuccessor(Deltion proposed) {
         ModelChecks.required(proposed, "proposed");
         ModelChecks.unchanged(id, proposed.id, "id");
         if (!ModelChecks.sameVersionedTopic(role, proposed.role)) {
@@ -74,14 +89,18 @@ public final class Deltion {
         for (Map.Entry<?, ?> entry : attributes.entrySet()) {
             Object key = ModelChecks.required(entry.getKey(), "roleAttributeData.key");
             if (!(key instanceof String name) || name.isBlank()) {
-                throw OperationalCanonical.invalid("roleAttributeData.key");
+                throw invalid("roleAttributeData.key");
             }
             Object value = ModelChecks.required(entry.getValue(), "roleAttributeData.value");
             if (!(value instanceof String text)) {
-                throw OperationalCanonical.invalid("roleAttributeData.value");
+                throw invalid("roleAttributeData.value");
             }
             snapshot.put(name, text);
         }
         return Map.copyOf(snapshot);
+    }
+
+    private static InformationModelException invalid(String field) {
+        return InformationModelException.of(InformationFailureCategory.INVALID_INPUT, field);
     }
 }

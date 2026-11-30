@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
-package net.fhirfactory.harmonia.model.core.operational;
+package net.fhirfactory.harmonia.model.core.operations.entity.datatypes;
 
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -11,8 +11,12 @@ import net.fhirfactory.harmonia.model.core.naming.NamingValidationException;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.naming.validation.NamingLimits;
 
-/** Lexical checks shared by the operational reference and role codecs. */
-final class OperationalCanonical {
+/**
+ * Canonical lexical checks shared by operational references and role assembly.
+ * Only the version-preserving Topic helpers are public for workflow validation;
+ * reference grammar helpers remain package-scoped to this datatype package.
+ */
+public final class OperationalCanonical {
     private static final int UUID_LENGTH = 36;
     private static final int SOLUTION_LENGTH = 64;
     private static final int REVISION_LENGTH = 19;
@@ -29,7 +33,15 @@ final class OperationalCanonical {
     private OperationalCanonical() {
     }
 
-    static String topicText(Topic topic, String field) {
+    /**
+     * Returns the complete versioned Topic spelling within the canonical UTF-8 byte limit.
+     *
+     * @param topic Topic to encode
+     * @param field diagnostic field name, not a value from the Topic
+     * @return canonical Topic text
+     * @throws InformationModelException when the Topic is absent or exceeds the supported bound
+     */
+    public static String topicText(Topic topic, String field) {
         String text = ModelChecks.required(topic, field).getCanonicalNameWithVersion();
         if (text.getBytes(StandardCharsets.UTF_8).length > NamingLimits.MAX_TOPIC_CANONICAL_UTF8_BYTES) {
             throw invalid(field);
@@ -37,7 +49,15 @@ final class OperationalCanonical {
         return text;
     }
 
-    static Topic parseTopic(String text, String field) {
+    /**
+     * Parses a bounded versioned Topic and rejects text that does not re-encode identically.
+     *
+     * @param text canonical Topic text
+     * @param field diagnostic field name, not the supplied text
+     * @return validated Topic preserving its complete entries and versions
+     * @throws InformationModelException when text is absent, invalid or noncanonical
+     */
+    public static Topic parseTopic(String text, String field) {
         requireBounded(text, NamingLimits.MAX_TOPIC_CANONICAL_UTF8_BYTES, field);
         try {
             Topic topic = Topic.fromCanonicalNameWithVersion(text);

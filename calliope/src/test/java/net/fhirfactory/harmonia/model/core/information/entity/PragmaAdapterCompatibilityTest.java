@@ -17,12 +17,12 @@ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Persiste
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.SecurityMetadata;
 import net.fhirfactory.harmonia.model.core.naming.NamingXmlCodec;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
-import net.fhirfactory.harmonia.model.core.operational.ActivityMetadata;
-import net.fhirfactory.harmonia.model.core.operational.DeltionMetadata;
-import net.fhirfactory.harmonia.model.core.operational.InformationUnitReference;
-import net.fhirfactory.harmonia.model.core.operational.Pragma;
-import net.fhirfactory.harmonia.model.core.operational.PragmaAssembly;
-import net.fhirfactory.harmonia.model.core.operational.SoftwareComponentInstanceReference;
+import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.ActivityMetadata;
+import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.DeltionMetadata;
+import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
+import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
+import net.fhirfactory.harmonia.model.core.workflow.entity.Pragma;
+import net.fhirfactory.harmonia.model.core.workflow.entity.PragmaAssembly;
 import org.junit.jupiter.api.Test;
 
 /** Uses the public operational API from a separate package against an existing IU fixture. */
