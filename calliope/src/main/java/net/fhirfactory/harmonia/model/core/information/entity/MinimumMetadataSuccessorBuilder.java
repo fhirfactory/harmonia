@@ -7,6 +7,7 @@ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Informat
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationQuality;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationRepresentation;
+import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitDigest;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitRelationship;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
@@ -20,7 +21,8 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
  * initialised afresh, and other relationships are not inherited. The caller
  * must explicitly provide the successor's concept, description, quality,
  * authority and representation. Coordinates default to unplaced and may be
- * supplied when the successor has known logical coordinates.</p>
+ * supplied when the successor has known logical coordinates. The caller can
+ * also supply a Digest for the new IU, which defaults to empty.</p>
  *
  * <p>{@link #build()} validates the complete set and does not consume or alter
  * the builder. When a required input is missing, callers can supply it and
@@ -36,6 +38,7 @@ public final class MinimumMetadataSuccessorBuilder {
     private Topic informationAuthority;
     private InformationCoordinates coordinates = InformationCoordinates.unplaced();
     private InformationRepresentation representation;
+    private InformationUnitDigest digest = InformationUnitDigest.empty();
 
     /** Creates the controlled builder with inherited facts fixed by its source. */
     MinimumMetadataSuccessorBuilder(UUID successorId, InformationMetadata sourceMetadata,
@@ -112,11 +115,21 @@ public final class MinimumMetadataSuccessorBuilder {
     }
 
     /**
+     * Supplies the new IU's optional immutable Digest. Omission retains an empty Digest.
+     *
+     * @param digest immutable Digest value
+     * @return this builder
+     */
+    public MinimumMetadataSuccessorBuilder digest(InformationUnitDigest digest) {
+        this.digest = digest;
+        return this;
+    }
+
+    /**
      * Creates a complete immutable successor snapshot after validating all caller inputs.
      *
      * @return a valid new IU with inherited origin, security and source provenance
-     * @throws InformationModelException {@code MISSING_INPUT} naming the first missing required field;
-     *         this builder remains available for correction and retry
+     * @throws InformationModelException with {@code MISSING_INPUT} for a null required input or Digest
      */
     public InformationUnit build() {
         Topic concept = ModelChecks.required(informationConcept, "informationConcept");
@@ -128,6 +141,6 @@ public final class MinimumMetadataSuccessorBuilder {
         InformationMetadata successorMetadata = sourceMetadata.forMinimumMetadataSuccessor(
                 provenance, authority, validatedCoordinates);
         return new InformationUnit(successorId, concept, validatedDescription, validatedQuality,
-                successorMetadata, validatedRepresentation);
+                successorMetadata, validatedRepresentation, ModelChecks.required(digest, "digest"));
     }
 }

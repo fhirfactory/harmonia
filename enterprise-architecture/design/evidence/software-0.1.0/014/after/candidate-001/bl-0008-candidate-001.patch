@@ -1,0 +1,711 @@
+diff --git a/calliope/README.md b/calliope/README.md
+index bc724e5e18a2e1340327317a7b8a2dd91ff12d7f..916c272abd830802af3cd00ec7ff13720b1b0318 100644
+--- a/calliope/README.md
++++ b/calliope/README.md
+@@ -194,7 +194,7 @@ Those sources are authoritative; this README is implementation documentation.
+ | --- | --- | --- |
+ | `information.entity` | The IU and its builders | `InformationUnit`, `InformationUnitBuilder`, `MinimumMetadataSuccessorBuilder` |
+ | `information.entity.datatypes` | Immutable constituents | `InformationQuality`; `InformationMetadata` with `PersistenceLifecycleMetadata`, `CacheLifecycleMetadata`, `OriginMetadata`, `InformationCoordinates`, `SecurityMetadata`, `Relationships`, `InformationUnitRelationship`; `InformationRepresentation` with `ContainerMetadata`, `ContentMetadata`, `ContentDetail`(`Builder`) and `Content`; `InformationModelException`; helper `ModelChecks` |
+-| `information.entity.valuesets` | Closed value sets | `RelationshipType`, `RelationshipRole`, `QualityGrade`, `InformationFailureCategory`, `FhirR4ResourceType`, `MediaTopLevelType` |
++| `information.entity.valuesets` | Closed value sets and standard Digest entry names | `RelationshipType`, `RelationshipRole`, `QualityGrade`, `InformationFailureCategory`, `FhirR4ResourceType`, `MediaTopLevelType`, `InformationUnitDigestEntryNames` |
+ | `information.entity.factory` | Governed vocabulary builders | `InformationVocabulary` |
+ 
+ Dependencies point one way (`valuesets` <- `datatypes` <- `factory` <- root)
+@@ -237,7 +237,7 @@ Every change returns a new snapshot; the original is untouched.
+   implement the Krites service.
+ - `withRelationships` and `withDescription` replace caller-supplied values.
+ - `deriveSuccessorAsClone(newId, role)` creates a complete new IU with a
+-  different UUID. It copies concept, description, quality, representation,
++  different UUID. It copies concept, description, quality, representation, Digest,
+   authority, coordinates, origin, security and existing relationships, then
+   appends an `INTERNAL_IU` provenance link to the source. Persistence and cache
+   lifecycle facts are reinitialised for the new IU; all earlier snapshots stay
+@@ -252,6 +252,37 @@ Every change returns a new snapshot; the original is untouched.
+ 
+ No operation replaces an IU's UUID, concept, quality or representation.
+ 
++## Digest
++
++`InformationUnit.getDigest()` returns a top-level immutable `Map<Topic, Topic>`
++of caller-supplied characteristics. Callers holding a snapshot can read those
++characteristics directly. In the BL-0008 candidate, standard entry names are listed
++in `InformationUnitDigestEntryNames`, and callers can also use their own qualified
++Topics as keys. [BL-0008](../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md)
++
++The ingress-interface key projects to `Harmonia.Ingress.Interface` through
++`Topic.getName()`. Supply the adapter's own `Topic` as the value, preserving its
++qualifiers and versions. The value's `getName()` returns the adapter designation.
++
++```java
++Topic key = Topic.fromCanonicalName(InformationUnitDigestEntryNames.INGRESS_INTERFACE.getCanonicalName());
++InformationUnit unit = builder.digest(Map.of(key, ingressAdapterTopic)).build();
++String ingressInterface = unit.getDigest().get(key).getName();
++```
++
++Both builders default to an empty Digest. During `build()`, they validate and
++copy the supplied map. Null maps, keys or values cause `MISSING_INPUT`, and an
++input map with multiple keys equal under `Topic.equals` causes `INCONSISTENT_INPUT`.
++Keep the input map stable during `build()`. A caller can correct the input and
++retry, and later map edits leave previously built snapshots intact.
++
++Lookups use the qualified Topic identity. Snapshot equality and hashing account
++for the complete stored key and value Topic entries, including versions.
++Same-identity operations carry the Digest forward and clone derivation copies it.
++The minimum-metadata successor builder accepts a caller-supplied Digest for the
++new UUID and otherwise builds an empty one. The pending BL-0008 review records
++the questions of future Digest modification and inheritance policy.
++
+ ## Metadata, authority and quality
+ 
+ `InformationMetadata.initial(authority)` initialises every container.
+@@ -316,4 +347,4 @@ value. Each rejection happens before any state changes, and a failed
+ classification/schema Topics, enum values, counts or presence flags.
+ Payloads, locators, relationship targets, descriptions, owners, certifiers
+ and security labels never appear. The model does no logging, persistence,
+-caching, authorisation, reference resolution or serialisation.
+\ No newline at end of file
++caching, authorisation, reference resolution or serialisation.
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnit.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnit.java
+index 4f3ebbade49d7f4c2251c36262461ed08d8657e7..8f650e6f70cb146d45bf25255e2bf03bb2c915f5 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnit.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnit.java
+@@ -1,8 +1,11 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+ package net.fhirfactory.harmonia.model.core.information.entity;
+ 
++import java.util.List;
++import java.util.Map;
+ import java.util.Objects;
+ import java.util.UUID;
++import java.util.stream.Collectors;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.CacheLifecycleMetadata;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationCoordinates;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationMetadata;
+@@ -18,20 +21,22 @@ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Security
+ import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
+ import net.fhirfactory.harmonia.model.core.information.entity.valuesets.RelationshipRole;
+ import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.naming.TopicEntry;
+ 
+ /**
+  * Harmonia's atomic, individually governed unit of information (IU).
+  *
+  * <h2>What an instance is</h2>
+  * <p>An {@code InformationUnit} object is an immutable <em>snapshot</em> of
+- * one IU at one governed revision. It is composed as agreed in Draft 002.007
+- * §1:</p>
++ * one IU at one governed revision. The Digest extends the IU composition
++ * described in Draft 002.007 §1:</p>
+  * <pre>
+  * InformationUnit
+  * ├── id : UUID                    sole instance identifier, immutable
+  * ├── informationConcept : Topic   classification, immutable (replaces ConceptFDN)
+  * ├── description : String
+  * ├── InformationQuality           lifetime-immutable
++ * ├── digest : Map&lt;Topic, Topic&gt;     selected information characteristics
+  * ├── InformationMetadata          lifecycle, origin, coordinates, security,
+  * │                                relationships, informationAuthority
+  * └── InformationRepresentation    exactly one per IU, preserved by revisions
+@@ -57,7 +62,7 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
+  *       description updates; Themis-Krites adjudicates security changes outside
+  *       Calliope;</li>
+  *   <li>{@link #deriveSuccessorAsClone(UUID, RelationshipRole)} copies the
+- *       complete IU data and non-lifecycle metadata while adding provenance;</li>
++ *       complete IU data, including the Digest, and non-lifecycle metadata while adding provenance;</li>
+  *   <li>{@link #deriveSuccessorWithMinimumMetadata(UUID, RelationshipRole)} starts
+  *       a caller-built IU that inherits only origin and security besides provenance.</li>
+  * </ul>
+@@ -75,16 +80,18 @@ public final class InformationUnit {
+     private final Topic informationConcept;
+     private final String description;
+     private final InformationQuality quality;
++    private final Map<Topic, Topic> digest;
+     private final InformationMetadata metadata;
+     private final InformationRepresentation representation;
+ 
+-    /** Captures values already validated by {@link InformationUnitBuilder#build()}. */
++    /** Captures validated values, including a Digest already copied into an immutable map. */
+     InformationUnit(UUID id, Topic informationConcept, String description, InformationQuality quality,
+-                    InformationMetadata metadata, InformationRepresentation representation) {
++                    InformationMetadata metadata, InformationRepresentation representation, Map<Topic, Topic> digest) {
+         this.id = id;
+         this.informationConcept = informationConcept;
+         this.description = description;
+         this.quality = quality;
++        this.digest = digest;
+         this.metadata = metadata;
+         this.representation = representation;
+     }
+@@ -147,6 +154,18 @@ public final class InformationUnit {
+         return quality;
+     }
+ 
++    /**
++     * Returns the selected information characteristics supplied for this snapshot.
++     *
++     * <p>Look up entries by qualified Topic identity. Each stored Topic retains its entry
++     * versions. Access reads the supplied Digest directly without traversing Content or provenance.</p>
++     *
++     * @return an immutable map, possibly empty
++     */
++    public Map<Topic, Topic> getDigest() {
++        return digest;
++    }
++
+     /**
+      * Returns the governed metadata of this revision.
+      *
+@@ -268,14 +287,14 @@ public final class InformationUnit {
+      */
+     public InformationUnit withDescription(String description) {
+         ModelChecks.required(description, "description");
+-        return new InformationUnit(id, informationConcept, description, quality, metadata, representation);
++        return new InformationUnit(id, informationConcept, description, quality, metadata, representation, digest);
+     }
+ 
+     /**
+      * Creates a new IU by copying this complete snapshot and adding provenance.
+      *
+      * <p>The new identity receives this IU's concept, description, quality,
+-     * representation, authority, coordinates, origin, security and all
++     * representation, Digest, authority, coordinates, origin, security and all
+      * existing relationships. One {@code INTERNAL_IU} provenance relationship
+      * to this source is appended. Persistence and cache lifecycle metadata are
+      * reinitialised because they describe the source manifestation rather than
+@@ -299,7 +318,7 @@ public final class InformationUnit {
+         InformationUnitRelationship provenance = InformationUnitRelationship.toInformationUnit(role, id);
+         InformationMetadata clonedMetadata = metadata.forClonedSuccessor(provenance);
+         return builder().id(successorId).informationConcept(informationConcept).description(description)
+-                .quality(quality).metadata(clonedMetadata).representation(representation).build();
++                .quality(quality).metadata(clonedMetadata).representation(representation).digest(digest).build();
+     }
+ 
+     /**
+@@ -311,7 +330,8 @@ public final class InformationUnit {
+      * deliberately not inherited; the builder installs only the provenance
+      * link to this source. Persistence and cache lifecycle metadata start in
+      * their unestablished states, while the established origin and security
+-     * requirements are carried forward unchanged.</p>
++     * requirements are carried forward unchanged. The successor's Digest comes
++     * from its builder and defaults to empty.</p>
+      *
+      * <p>Use this operation when a transformed or validated IU is not a clone
+      * and the caller must explicitly establish its remaining semantic data.
+@@ -331,7 +351,7 @@ public final class InformationUnit {
+         return new MinimumMetadataSuccessorBuilder(successorId, metadata, provenance);
+     }
+ 
+-    /** Compares complete snapshots, including Topic entry versions of the concept. */
++    /** Compares complete snapshots, including Topic entry versions in the concept and Digest. */
+     @Override
+     public boolean equals(Object other) {
+         if (this == other) {
+@@ -342,22 +362,32 @@ public final class InformationUnit {
+         }
+         return id.equals(that.id) && ModelChecks.sameVersionedTopic(informationConcept, that.informationConcept)
+                 && description.equals(that.description) && quality.equals(that.quality)
+-                && metadata.equals(that.metadata) && representation.equals(that.representation);
++                && metadata.equals(that.metadata) && representation.equals(that.representation)
++                && (digest == that.digest || digestEntryData().equals(that.digestEntryData()));
+     }
+ 
+     @Override
+     public int hashCode() {
+-        return Objects.hash(id, informationConcept, description, quality, metadata, representation);
++        return Objects.hash(id, informationConcept, description, quality, metadata, representation, digestEntryData());
+     }
+ 
+-    /** Reveals only the UUID; descriptions, Content and metadata values can be sensitive. */
++    /** Reveals only the UUID because other snapshot data can be sensitive. */
+     @Override
+     public String toString() {
+         return "InformationUnit{id=" + id + "}";
+     }
+ 
+     private InformationUnit withMetadata(InformationMetadata updated) {
+-        return new InformationUnit(id, informationConcept, description, quality, updated, representation);
++        return new InformationUnit(id, informationConcept, description, quality, updated, representation, digest);
++    }
++
++    /** Compares the complete Topic entry data while leaving Digest lookup based on Topic identity. */
++    private Map<List<TopicEntry>, List<TopicEntry>> digestEntryData() {
++        if (digest.isEmpty()) {
++            return Map.of();
++        }
++        return digest.entrySet().stream().collect(Collectors.toMap(
++                entry -> entry.getKey().getEntries(), entry -> entry.getValue().getEntries()));
+     }
+ 
+     /** Checks inputs common to the two new-identity derivation operations. */
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitBuilder.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitBuilder.java
+index 55272f9dc82dba910ae206b20861cda0b7d7f163..67a998c5d82b579d5c9ddaea54d7a163e981d8f7 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitBuilder.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitBuilder.java
+@@ -1,12 +1,15 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+ package net.fhirfactory.harmonia.model.core.information.entity;
+ 
++import java.util.HashMap;
++import java.util.Map;
+ import java.util.UUID;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationMetadata;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationQuality;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationRepresentation;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
+ import net.fhirfactory.harmonia.model.core.naming.Topic;
+ 
+ /**
+@@ -20,8 +23,9 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
+  *
+  * <p>Required: {@code id}, {@code informationConcept}, {@code description}
+  * (may be empty), {@code quality}, {@code metadata} and
+- * {@code representation}. Use {@link InformationMetadata#initial(Topic)} to
+- * obtain metadata with every container initialised.</p>
++ * {@code representation}. The optional Digest defaults to empty. Use
++ * {@link InformationMetadata#initial(Topic)} to obtain metadata with every
++ * container initialised.</p>
+  *
+  * <p>Not thread-safe; confine each builder to one thread.</p>
+  */
+@@ -32,6 +36,7 @@ public final class InformationUnitBuilder {
+     private InformationQuality quality;
+     private InformationMetadata metadata;
+     private InformationRepresentation representation;
++    private Map<Topic, Topic> digest = Map.of();
+ 
+     /** Creates an empty builder; obtain one through {@link InformationUnit#builder()}. */
+     InformationUnitBuilder() {
+@@ -103,12 +108,26 @@ public final class InformationUnitBuilder {
+         return this;
+     }
+ 
++    /**
++     * Supplies the optional Digest. The caller may supply an empty map or omit this call.
++     *
++     * <p>{@link #build()} validates and copies the input. Keep the supplied map stable
++     * during the build. Later edits to that map affect only subsequent builds.</p>
++     *
++     * @param digest map containing one non-null Topic value per non-null Topic key
++     * @return this builder
++     */
++    public InformationUnitBuilder digest(Map<Topic, Topic> digest) {
++        this.digest = digest;
++        return this;
++    }
++
+     /**
+      * Validates all inputs and creates an immutable IU snapshot.
+      *
+      * @return a new InformationUnit
+-     * @throws InformationModelException {@code MISSING_INPUT} naming the first absent field;
+-     *         the builder is left unchanged
++     * @throws InformationModelException {@code MISSING_INPUT} for a null required input or Digest input;
++     *         {@code INCONSISTENT_INPUT} for duplicate Digest key identities
+      */
+     public InformationUnit build() {
+         return new InformationUnit(ModelChecks.required(id, "id"),
+@@ -116,6 +135,25 @@ public final class InformationUnitBuilder {
+                 ModelChecks.required(description, "description"),
+                 ModelChecks.required(quality, "quality"),
+                 ModelChecks.required(metadata, "metadata"),
+-                ModelChecks.required(representation, "representation"));
++                ModelChecks.required(representation, "representation"),
++                copyDigest(digest));
++    }
++
++    /** Validates Digest entries by Topic identity and takes an immutable copy for publication. */
++    static Map<Topic, Topic> copyDigest(Map<Topic, Topic> input) {
++        ModelChecks.required(input, "digest");
++        if (input.isEmpty()) {
++            return Map.of();
++        }
++        Map<Topic, Topic> copy = new HashMap<>();
++        for (Map.Entry<Topic, Topic> entry : input.entrySet()) {
++            Topic key = ModelChecks.required(entry.getKey(), "digest.key");
++            Topic value = ModelChecks.required(entry.getValue(), "digest.value");
++            // A caller's map can use identity or a comparator that distinguishes equal Topics.
++            if (copy.putIfAbsent(key, value) != null) {
++                throw InformationModelException.of(InformationFailureCategory.INCONSISTENT_INPUT, "digest.key");
++            }
++        }
++        return Map.copyOf(copy);
+     }
+ }
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/MinimumMetadataSuccessorBuilder.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/MinimumMetadataSuccessorBuilder.java
+index 54cae6678d63265be41eddf56434c3dde3a2fb09..1e893e6a57fce1f0c7460d56a22c53bf5615695f 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/MinimumMetadataSuccessorBuilder.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/MinimumMetadataSuccessorBuilder.java
+@@ -1,6 +1,7 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+ package net.fhirfactory.harmonia.model.core.information.entity;
+ 
++import java.util.Map;
+ import java.util.UUID;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationCoordinates;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationMetadata;
+@@ -20,7 +21,8 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
+  * initialised afresh, and other relationships are not inherited. The caller
+  * must explicitly provide the successor's concept, description, quality,
+  * authority and representation. Coordinates default to unplaced and may be
+- * supplied when the successor has known logical coordinates.</p>
++ * supplied when the successor has known logical coordinates. The caller can
++ * also supply a Digest for the new IU, which defaults to empty.</p>
+  *
+  * <p>{@link #build()} validates the complete set and does not consume or alter
+  * the builder. When a required input is missing, callers can supply it and
+@@ -36,6 +38,7 @@ public final class MinimumMetadataSuccessorBuilder {
+     private Topic informationAuthority;
+     private InformationCoordinates coordinates = InformationCoordinates.unplaced();
+     private InformationRepresentation representation;
++    private Map<Topic, Topic> digest = Map.of();
+ 
+     /** Creates the controlled builder with inherited facts fixed by its source. */
+     MinimumMetadataSuccessorBuilder(UUID successorId, InformationMetadata sourceMetadata,
+@@ -111,12 +114,26 @@ public final class MinimumMetadataSuccessorBuilder {
+         return this;
+     }
+ 
++    /**
++     * Supplies the new IU's optional Digest. The caller may supply an empty map or omit this call.
++     *
++     * <p>{@link #build()} validates and copies the input. Keep the supplied map stable
++     * during the build. Later edits to that map affect only subsequent builds.</p>
++     *
++     * @param digest map containing one non-null Topic value per non-null Topic key
++     * @return this builder
++     */
++    public MinimumMetadataSuccessorBuilder digest(Map<Topic, Topic> digest) {
++        this.digest = digest;
++        return this;
++    }
++
+     /**
+      * Creates a complete immutable successor snapshot after validating all caller inputs.
+      *
+      * @return a valid new IU with inherited origin, security and source provenance
+-     * @throws InformationModelException {@code MISSING_INPUT} naming the first missing required field;
+-     *         this builder remains available for correction and retry
++     * @throws InformationModelException {@code MISSING_INPUT} for a null required input or Digest input;
++     *         {@code INCONSISTENT_INPUT} for duplicate Digest key identities
+      */
+     public InformationUnit build() {
+         Topic concept = ModelChecks.required(informationConcept, "informationConcept");
+@@ -128,6 +145,6 @@ public final class MinimumMetadataSuccessorBuilder {
+         InformationMetadata successorMetadata = sourceMetadata.forMinimumMetadataSuccessor(
+                 provenance, authority, validatedCoordinates);
+         return new InformationUnit(successorId, concept, validatedDescription, validatedQuality,
+-                successorMetadata, validatedRepresentation);
++                successorMetadata, validatedRepresentation, InformationUnitBuilder.copyDigest(digest));
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/package-info.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/package-info.java
+index 597fe9e14ee29905a5e06f56e132d55aec96e23b..3edd315d0941e939788c1d7b61d25eff5b3e8764 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/package-info.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/package-info.java
+@@ -5,7 +5,8 @@
+  * <p>This package is the bottom layer of the InformationUnit packages and
+  * depends only on the JDK. It holds the adjudicated relationship types and
+  * roles (Draft 002.005 §1.4), the quality grades (§1.5), the safe failure
+- * categories, FHIR R4 resource types used to build schema Topics, and IANA
+- * top-level media type tokens used only for media-type validation.</p>
++ * categories, FHIR R4 resource types used to build schema Topics, IANA
++ * top-level media type tokens used for media-type validation, and standard
++ * entry names for the extensible Digest.</p>
+  */
+ package net.fhirfactory.harmonia.model.core.information.entity.valuesets;
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/InformationUnitDigestEntryNames.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/InformationUnitDigestEntryNames.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..450abcd8d43832895b7954d5b3419db06b6fa97b
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/InformationUnitDigestEntryNames.java
+@@ -0,0 +1,32 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity.valuesets;
++
++/**
++ * Defines standard keys for the Calliope InformationUnit Digest.
++ *
++ * <p>Each constant supplies the canonical name of a qualified Topic. Use
++ * {@code Topic.fromCanonicalName(entryName.getCanonicalName())} to construct
++ * the key. Callers can also supply their own qualified Topic keys.</p>
++ */
++public enum InformationUnitDigestEntryNames {
++    /**
++     * Designation {@code Harmonia.Ingress.Interface}. The value is the ingress adapter's
++     * Topic, whose {@code Topic.getName()} yields the interface designation.
++     */
++    INGRESS_INTERFACE("System=Harmonia.Scope=Ingress.Entity=Interface");
++
++    private final String canonicalName;
++
++    InformationUnitDigestEntryNames(String canonicalName) {
++        this.canonicalName = canonicalName;
++    }
++
++    /**
++     * Provides a key in the standard Topic canonical syntax.
++     *
++     * @return the complete version-independent canonical Topic name of the Digest key
++     */
++    public String getCanonicalName() {
++        return canonicalName;
++    }
++}
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..397d16f879baa8a2e6817b75f53ead2ad0d594e3
+--- /dev/null
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestTest.java
+@@ -0,0 +1,179 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity;
++
++import static net.fhirfactory.harmonia.model.core.information.entity.InformationMetadataTest.expectFailure;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertNotEquals;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.util.HashMap;
++import java.util.IdentityHashMap;
++import java.util.LinkedHashMap;
++import java.util.Map;
++import java.util.OptionalLong;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationCoordinates;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.PersistenceLifecycleMetadata;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationUnitDigestEntryNames;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.RelationshipRole;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import org.junit.jupiter.api.Test;
++
++/** Verifies Digest construction and its integration with immutable IU snapshots. */
++class InformationUnitDigestTest {
++    private static final Topic INGRESS_KEY = Topic.fromCanonicalName(
++            InformationUnitDigestEntryNames.INGRESS_INTERFACE.getCanonicalName());
++    private static final Topic ADAPTER = Topic.builder().addEntry("System", "Harmonia")
++            .addEntry("Component", "MLLP.Receiver", "2.4").build();
++    private static final Topic EXTENSION_KEY = InformationFixtures.topic("Characteristic", "Feed");
++    private static final Topic EXTENSION_VALUE = InformationFixtures.topic("Feed", "Laboratory");
++
++    @Test
++    void omittedAndExplicitlyEmptyDigestsProduceEqualSnapshots() {
++        InformationUnit omitted = InformationFixtures.unit();
++        InformationUnit explicit = InformationFixtures.builder().digest(Map.of()).build();
++
++        assertTrue(omitted.getDigest().isEmpty());
++        assertEquals(omitted, explicit);
++        assertEquals(omitted.hashCode(), explicit.hashCode());
++    }
++
++    @Test
++    void ingressEntryPreservesTheAdapterTopicAndUsesItsExistingDesignation() {
++        InformationUnit unit = InformationFixtures.builder().digest(Map.of(INGRESS_KEY, ADAPTER)).build();
++        Topic value = unit.getDigest().get(INGRESS_KEY);
++
++        assertEquals(1, InformationUnitDigestEntryNames.values().length);
++        assertEquals("Harmonia.Ingress.Interface", INGRESS_KEY.getName());
++        assertEquals("Harmonia.MLLP.Receiver", value.getName());
++        assertEquals(ADAPTER.getCanonicalNameWithVersion(), value.getCanonicalNameWithVersion());
++        assertEquals(ADAPTER, unit.getDigest().get(Topic.fromCanonicalNameWithVersion(
++                "System=Harmonia.Scope=Ingress.Entity:2=Interface")));
++        assertEquals("InformationUnit{id=" + unit.getId() + "}", unit.toString());
++    }
++
++    @Test
++    void buildersDetachFromInputAndSnapshotMapAndEntryAreImmutable() {
++        Map<Topic, Topic> input = new HashMap<>(Map.of(INGRESS_KEY, ADAPTER));
++        InformationUnitBuilder builder = InformationFixtures.builder().digest(input);
++        InformationUnit original = builder.build();
++        input.put(EXTENSION_KEY, EXTENSION_VALUE);
++        InformationUnit rebuilt = builder.build();
++        input.clear();
++
++        assertEquals(Map.of(INGRESS_KEY, ADAPTER), original.getDigest());
++        assertEquals(Map.of(INGRESS_KEY, ADAPTER, EXTENSION_KEY, EXTENSION_VALUE), rebuilt.getDigest());
++        assertThrows(UnsupportedOperationException.class, () -> original.getDigest().put(EXTENSION_KEY, ADAPTER));
++        assertThrows(UnsupportedOperationException.class,
++                () -> original.getDigest().entrySet().iterator().next().setValue(EXTENSION_VALUE));
++    }
++
++    @Test
++    void invalidEntriesAreRejectedWithStructuralFieldsAndTheBuilderCanBeRetried() {
++        InformationUnitBuilder builder = InformationFixtures.builder();
++        Map<Topic, Topic> invalid = new HashMap<>();
++        invalid.put(null, ADAPTER);
++        expectFailure(InformationFailureCategory.MISSING_INPUT, "digest", () -> builder.digest(null).build());
++        expectFailure(InformationFailureCategory.MISSING_INPUT, "digest.key", () -> builder.digest(invalid).build());
++        invalid.clear();
++        invalid.put(EXTENSION_KEY, null);
++        expectFailure(InformationFailureCategory.MISSING_INPUT, "digest.value", builder::build);
++
++        invalid.put(EXTENSION_KEY, EXTENSION_VALUE);
++        assertEquals(Map.of(EXTENSION_KEY, EXTENSION_VALUE), builder.build().getDigest());
++    }
++
++    @Test
++    void rejectsInputMapsThatContainMultipleVersionsOfOneKeyIdentity() {
++        Topic keyVersionTwo = InformationFixtures.topic("Characteristic", "Feed", "2");
++        Map<Topic, Topic> input = new IdentityHashMap<>();
++        input.put(EXTENSION_KEY, EXTENSION_VALUE);
++        input.put(keyVersionTwo, ADAPTER);
++
++        expectFailure(InformationFailureCategory.INCONSISTENT_INPUT, "digest.key",
++                () -> InformationFixtures.builder().digest(input).build());
++    }
++
++    @Test
++    void snapshotEqualityIncludesCompleteTopicsAndIsIndependentOfEntryOrder() {
++        Map<Topic, Topic> ingressFirst = new LinkedHashMap<>();
++        ingressFirst.put(INGRESS_KEY, ADAPTER);
++        ingressFirst.put(EXTENSION_KEY, EXTENSION_VALUE);
++        Map<Topic, Topic> extensionFirst = new LinkedHashMap<>();
++        extensionFirst.put(InformationFixtures.topic("Characteristic", "Feed"), EXTENSION_VALUE);
++        extensionFirst.put(INGRESS_KEY, ADAPTER);
++        InformationUnit left = InformationFixtures.builder().digest(ingressFirst).build();
++        InformationUnit right = InformationFixtures.builder().digest(extensionFirst).build();
++
++        assertEquals(left, right);
++        assertEquals(left.hashCode(), right.hashCode());
++        assertNotEquals(left, InformationFixtures.unit());
++        assertNotEquals(left, InformationFixtures.builder().digest(
++                Map.of(INGRESS_KEY, EXTENSION_VALUE, EXTENSION_KEY, ADAPTER)).build());
++
++        Topic reversionedKey = InformationFixtures.topic("Characteristic", "Feed", "2");
++        Topic reversionedValue = InformationFixtures.topic("Feed", "Laboratory", "2");
++        assertEquals(EXTENSION_KEY, reversionedKey);
++        assertEquals(EXTENSION_VALUE, reversionedValue);
++        assertNotEquals(left, InformationFixtures.builder().digest(
++                Map.of(INGRESS_KEY, ADAPTER, reversionedKey, EXTENSION_VALUE)).build());
++        assertNotEquals(left, InformationFixtures.builder().digest(
++                Map.of(INGRESS_KEY, ADAPTER, EXTENSION_KEY, reversionedValue)).build());
++    }
++
++    @Test
++    void sameIdentityUpdatesCarryTheDigestAndPreserveTheExpectedManagedRevision() {
++        Map<Topic, Topic> digest = Map.of(INGRESS_KEY, ADAPTER);
++        InformationUnit source = InformationFixtures.builder().digest(digest).build();
++        InformationUnit managed = source.withPersistenceLifecycle(
++                PersistenceLifecycleMetadata.notEstablished().withManagedRevision(7));
++        InformationUnit coordinates = managed.reviseCoordinates(InformationCoordinates.of(
++                null, null, InformationFixtures.topic("Location", "SiteB"), null));
++        InformationUnit authority = coordinates.reviseInformationAuthority(
++                InformationFixtures.topic("Authority", "RegionalRecords"));
++        InformationUnit described = authority.withDescription("Updated description");
++
++        assertEquals(source.getId(), described.getId());
++        assertEquals(digest, managed.getDigest());
++        assertEquals(digest, coordinates.getDigest());
++        assertEquals(digest, authority.getDigest());
++        assertEquals(digest, described.getDigest());
++        assertEquals(OptionalLong.of(7), described.getMetadata().getPersistenceLifecycle().getManagedRevision());
++        assertEquals(OptionalLong.empty(), source.getMetadata().getPersistenceLifecycle().getManagedRevision());
++    }
++
++    @Test
++    void cloneCarriesTheCompleteDigestToTheNewIdentityAndAddsProvenance() {
++        InformationUnit source = InformationFixtures.builder().digest(Map.of(INGRESS_KEY, ADAPTER)).build();
++        InformationUnit clone = source.deriveSuccessorAsClone(InformationFixtures.OTHER_ID,
++                RelationshipRole.DERIVED_FROM);
++
++        assertEquals(InformationFixtures.OTHER_ID, clone.getId());
++        assertEquals(source.getDigest(), clone.getDigest());
++        assertSame(ADAPTER, clone.getDigest().get(INGRESS_KEY));
++        assertEquals(source.getId(), clone.getMetadata().getRelationships().getRelationships().getFirst()
++                .getTargetInformationUnitId().orElseThrow());
++    }
++
++    @Test
++    void minimumMetadataSuccessorDefaultsToEmptyAndCanTakeAnExplicitDigest() {
++        InformationUnit source = InformationFixtures.builder().digest(Map.of(INGRESS_KEY, ADAPTER)).build();
++        MinimumMetadataSuccessorBuilder builder = source.deriveSuccessorWithMinimumMetadata(
++                        InformationFixtures.OTHER_ID, RelationshipRole.DERIVED_FROM)
++                .informationConcept(InformationFixtures.concept()).description("Successor")
++                .quality(InformationFixtures.quality()).informationAuthority(InformationFixtures.authority())
++                .representation(InformationFixtures.representation());
++
++        assertTrue(builder.build().getDigest().isEmpty());
++        expectFailure(InformationFailureCategory.MISSING_INPUT, "digest", () -> builder.digest(null).build());
++        Map<Topic, Topic> supplied = new HashMap<>(Map.of(EXTENSION_KEY, EXTENSION_VALUE));
++        InformationUnit successor = builder.digest(supplied).build();
++        supplied.clear();
++
++        assertEquals(InformationFixtures.OTHER_ID, successor.getId());
++        assertEquals(Map.of(EXTENSION_KEY, EXTENSION_VALUE), successor.getDigest());
++        assertEquals(Map.of(INGRESS_KEY, ADAPTER), source.getDigest());
++    }
++}
+diff --git a/docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md b/docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..13060b3061dc5553ff2d3f4cf8d532e47b674471
+--- /dev/null
++++ b/docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md
+@@ -0,0 +1,63 @@
++<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
++
++# Backlog Item: BL-0008 — Calliope InformationUnit Digest
++
++**Backlog Item ID** · BL-0008
++
++**Backlog Item Revision** · 000.001
++
++## Overview
++
++### High-Level Synopsis of Effort
++
++Expose selected information characteristics directly on a Calliope InformationUnit (IU).
++
++### High-Level Synopsis of Activities
++
++Add immutable Digest construction, snapshot integration and an initial ingress-interface vocabulary entry. Verify and document the model for review.
++
++### High-Level Synopsis of Outcome
++
++Calliope consumers can read an IU's supplied characteristics without reading its Content or following provenance links.
++
++### High-Level Synopsis of Acceptance Criteria
++
++Tests establish safe construction and access, Topic fidelity, snapshot equality, and compatibility with accepted IU revision and derivation contracts.
++
++## Context
++
++This revision records the work specification in the [issued BL-0008 assignment][task]. The accepted [Pragma/Deltion increment][pragma] and [Calliope refactor][refactor] must be checked into the development baseline before implementation. The target is the `0.1.0-SNAPSHOT` development line under Architecture `1.1.26`.
++
++Subscription matching, Praxis forwarding, TopicMask semantics, ingress-adapter population and unrelated model refactoring are outside this increment. Later rules for Digest modification and minimum-metadata inheritance remain architectural review matters.
++
++## Associated Requirements
++
++- The [accepted IU implementation decisions][iu] govern identity, immutable snapshots, revision and successor derivation. The [Continuum IU Class][iu-class] retains the governed information boundary and direct access to selected characteristics via stable Feature-owned interfaces.
++- The [accepted Topic design][topic] distinguishes qualified identity and version data from the raw `getName()` designation.
++- The [Pragma publication/subscription proposal][subscription] and [Undertaking and Execution Framework proposal][framework] give downstream context for R1/R2 selection. Their unadjudicated proposals retain their pending standing.
++
++## Expected / Associated Activity
++
++Implement a top-level `Map<Topic, Topic>` in Calliope, add `InformationUnitDigestEntryNames`, integrate construction and existing snapshot operations, and document the chosen representation and failure behavior. Exercise focused and integrated verification and prepare a pending software HCRL with exact candidate evidence and open decisions.
++
++## Expected Outcomes
++
++Callers can supply or omit a Digest, read it as an immutable map, and include the standard `Harmonia.Ingress.Interface` entry using the existing Topic designation. The snapshot retains its UUID and governed lifecycle semantics. The review documents the behavior exercised by the candidate and the policy questions still requiring adjudication.
++
++## Acceptance Criteria
++
++| Criterion | Observable result | Verification / expected evidence |
++| --- | --- | --- |
++| AC-1 — Construction and access | Digest is top-level, optional, extensible and immutable. Each qualified key maps to one non-null Topic. | Test the default and explicit empty cases, extension keys, detached input, immutable access and rejected null inputs. |
++| AC-2 — Standard vocabulary | `Harmonia.Ingress.Interface` is the sole standard entry. The ingress adapter supplies the Topic whose `getName()` yields the designation. | Test the standard key, versioned adapter Topic and designation projection. |
++| AC-3 — Snapshot and lifecycle | Digest affects snapshot equality and hashing. Same-identity operations preserve it. Both successor operations have documented Digest behavior alongside existing lifecycle, authority, security and provenance rules. | Test equality and hash consistency, Topic fidelity, existing revision operations and both derivation paths. Record open modification and inheritance policy in HCRL. |
++| AC-4 — Conformance and evidence | API documentation explains construction, failure handling and scope. The exact candidate and actual Maven verification are available for review. | Implementation Guide assessment, focused tests, reactor and architecture verification outcomes, and pending HCRL. |
++
++[task]: ../../enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T030846Z-bl-0008-information-unit-digest-task.md
++[pragma]: ../../enterprise-architecture/design/register/software-0.1.0/hcrl-software-0.1.0-012.complete.md
++[refactor]: ../../enterprise-architecture/design/register/software-0.1.0/hcrl-software-0.1.0-013.complete.md
++[iu]: ../../enterprise-architecture/design/register/software-0.1.0/hcrl-software-0.1.0-011.complete.md#design-decisions
++[iu-class]: ../../enterprise-architecture/continuum/application/data-object/class/74ec609de1ae498fbf9d13e4ef8c6cbe.md#architectural-content
++[topic]: ../../enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.003.md#3-topic-names-and-strict-canonical-parsing
++[subscription]: ../../enterprise-architecture/design/offline-design/DRP-Pragma-Publication-and-Subscription.draft.000.003.md
++[framework]: ../../enterprise-architecture/design/offline-design/DRP-Harmonia-Undertaking-and-Execution-Framework.Draft.000.009.md

@@ -277,7 +277,8 @@ class InformationUnitRevisionTest {
         List<String> offenders = Arrays.stream(InformationUnit.class.getDeclaredMethods())
                 .filter(method -> Modifier.isPublic(method.getModifiers()))
                 .filter(method -> method.getReturnType() == InformationUnit.class)
-                .filter(method -> !Set.of("reviseInformationAuthority", "deriveSuccessorAsClone")
+                .filter(method -> !Set.of("reviseInformationAuthority", "reviseDigestWithoutEntry",
+                        "deriveSuccessorAsClone")
                         .contains(method.getName()))
                 .filter(method -> Arrays.stream(method.getParameterTypes()).anyMatch(protectedTypes::contains))
                 .map(Method::getName)
@@ -288,7 +289,8 @@ class InformationUnitRevisionTest {
                 .filter(method -> Modifier.isPublic(method.getModifiers()))
                 .filter(method -> method.getReturnType() == InformationUnit.class)
                 .map(Method::getName).collect(Collectors.toSet());
-        assertEquals(Set.of("reviseCoordinates", "reviseInformationAuthority", "deriveSuccessorAsClone",
+        assertEquals(Set.of("reviseCoordinates", "reviseInformationAuthority", "reviseDigestWithEntry",
+                "reviseDigestWithoutEntry", "reviseDigestEntries", "deriveSuccessorAsClone",
                 "withPersistenceLifecycle", "withCacheLifecycle", "withOrigin", "withSecurity",
                 "withRelationships", "withDescription"),
                 snapshotOperations);

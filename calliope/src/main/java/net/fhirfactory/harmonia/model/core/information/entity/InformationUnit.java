@@ -1,14 +1,17 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.model.core.information.entity;
 
+import java.util.Collection;
 import java.util.Objects;
 import java.util.UUID;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.CacheLifecycleMetadata;
+import net.fhirfactory.harmonia.model.core.information.entity.datatypes.DigestEntry;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationCoordinates;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationMetadata;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationQuality;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationRepresentation;
+import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitDigest;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitRelationship;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.OriginMetadata;
@@ -24,14 +27,15 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
  *
  * <h2>What an instance is</h2>
  * <p>An {@code InformationUnit} object is an immutable <em>snapshot</em> of
- * one IU at one governed revision. It is composed as agreed in Draft 002.007
- * §1:</p>
+ * one IU at one governed revision. The Digest extends the IU composition
+ * described in Draft 002.007 §1:</p>
  * <pre>
  * InformationUnit
  * ├── id : UUID                    sole instance identifier, immutable
  * ├── informationConcept : Topic   classification, immutable (replaces ConceptFDN)
  * ├── description : String
  * ├── InformationQuality           lifetime-immutable
+ * ├── digest : InformationUnitDigest   selected information characteristics
  * ├── InformationMetadata          lifecycle, origin, coordinates, security,
  * │                                relationships, informationAuthority
  * └── InformationRepresentation    exactly one per IU, preserved by revisions
@@ -57,7 +61,7 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
  *       description updates; Themis-Krites adjudicates security changes outside
  *       Calliope;</li>
  *   <li>{@link #deriveSuccessorAsClone(UUID, RelationshipRole)} copies the
- *       complete IU data and non-lifecycle metadata while adding provenance;</li>
+ *       complete IU data, including the Digest, and non-lifecycle metadata while adding provenance;</li>
  *   <li>{@link #deriveSuccessorWithMinimumMetadata(UUID, RelationshipRole)} starts
  *       a caller-built IU that inherits only origin and security besides provenance.</li>
  * </ul>
@@ -75,16 +79,19 @@ public final class InformationUnit {
     private final Topic informationConcept;
     private final String description;
     private final InformationQuality quality;
+    private final InformationUnitDigest digest;
     private final InformationMetadata metadata;
     private final InformationRepresentation representation;
 
-    /** Captures values already validated by {@link InformationUnitBuilder#build()}. */
+    /** Captures validated values, including a validated immutable Digest. */
     InformationUnit(UUID id, Topic informationConcept, String description, InformationQuality quality,
-                    InformationMetadata metadata, InformationRepresentation representation) {
+                    InformationMetadata metadata, InformationRepresentation representation,
+                    InformationUnitDigest digest) {
         this.id = id;
         this.informationConcept = informationConcept;
         this.description = description;
         this.quality = quality;
+        this.digest = digest;
         this.metadata = metadata;
         this.representation = representation;
     }
@@ -148,6 +155,19 @@ public final class InformationUnit {
     }
 
     /**
+     * Returns the selected information characteristics supplied for this snapshot.
+     *
+     * <p>Entries are keyed by the complete version-qualified canonical name of
+     * their qualifier. Access reads this immutable Digest directly without
+     * traversing Content or provenance; it does not grant authorization.</p>
+     *
+     * @return the immutable Digest, possibly empty
+     */
+    public InformationUnitDigest getDigest() {
+        return digest;
+    }
+
+    /**
      * Returns the governed metadata of this revision.
      *
      * @return the governed metadata of this revision
@@ -198,6 +218,53 @@ public final class InformationUnit {
     public InformationUnit reviseInformationAuthority(Topic informationAuthority) {
         InformationMetadata revisedMetadata = metadata.forAuthorityRevision(informationAuthority);
         return revisedMetadata == metadata ? this : withMetadata(revisedMetadata);
+    }
+
+    /**
+     * Returns a same-identity revision candidate with one Digest entry added or replaced.
+     *
+     * <p>The existing snapshot is unchanged. An identical entry is a no-op
+     * and returns this snapshot; an effective change preserves the source
+     * Managed Revision as the expected revision for a later governed write.
+     * This method does not authorize or persist the change.</p>
+     *
+     * @param entry complete entry to add or replace at its exact versioned qualifier
+     * @return this for an identical entry, otherwise the new immutable revision candidate
+     * @throws InformationModelException with {@code MISSING_INPUT} when entry is null
+     */
+    public InformationUnit reviseDigestWithEntry(DigestEntry entry) {
+        return withDigest(digest.add(entry));
+    }
+
+    /**
+     * Returns a same-identity revision candidate without one exact versioned Digest entry.
+     *
+     * <p>The existing snapshot is unchanged. An absent qualifier is a no-op
+     * and returns this snapshot; an effective change retains the source
+     * Managed Revision as the expected revision for a later governed write.</p>
+     *
+     * @param qualifier exact version-qualified key to remove
+     * @return this when the key is absent, otherwise the new immutable revision candidate
+     * @throws InformationModelException with {@code MISSING_INPUT} when qualifier is null
+     */
+    public InformationUnit reviseDigestWithoutEntry(Topic qualifier) {
+        return withDigest(digest.remove(qualifier));
+    }
+
+    /**
+     * Applies additions/replacements and removals as one same-identity Digest revision candidate.
+     *
+     * <p>The entire batch is validated before a candidate is exposed. Duplicate
+     * exact-key targets and invalid input reject the operation without changing
+     * this IU; an empty or all-no-op batch returns this snapshot.</p>
+     *
+     * @param additions entries to add or replace
+     * @param removals exact version-qualified qualifiers to remove
+     * @return this for a no-op, otherwise one immutable revision candidate
+     * @throws InformationModelException for null collections/elements or duplicate targets
+     */
+    public InformationUnit reviseDigestEntries(Collection<DigestEntry> additions, Collection<Topic> removals) {
+        return withDigest(digest.edit(additions, removals));
     }
 
     /**
@@ -268,14 +335,14 @@ public final class InformationUnit {
      */
     public InformationUnit withDescription(String description) {
         ModelChecks.required(description, "description");
-        return new InformationUnit(id, informationConcept, description, quality, metadata, representation);
+        return new InformationUnit(id, informationConcept, description, quality, metadata, representation, digest);
     }
 
     /**
      * Creates a new IU by copying this complete snapshot and adding provenance.
      *
      * <p>The new identity receives this IU's concept, description, quality,
-     * representation, authority, coordinates, origin, security and all
+     * representation, Digest, authority, coordinates, origin, security and all
      * existing relationships. One {@code INTERNAL_IU} provenance relationship
      * to this source is appended. Persistence and cache lifecycle metadata are
      * reinitialised because they describe the source manifestation rather than
@@ -299,7 +366,7 @@ public final class InformationUnit {
         InformationUnitRelationship provenance = InformationUnitRelationship.toInformationUnit(role, id);
         InformationMetadata clonedMetadata = metadata.forClonedSuccessor(provenance);
         return builder().id(successorId).informationConcept(informationConcept).description(description)
-                .quality(quality).metadata(clonedMetadata).representation(representation).build();
+                .quality(quality).metadata(clonedMetadata).representation(representation).digest(digest).build();
     }
 
     /**
@@ -311,7 +378,8 @@ public final class InformationUnit {
      * deliberately not inherited; the builder installs only the provenance
      * link to this source. Persistence and cache lifecycle metadata start in
      * their unestablished states, while the established origin and security
-     * requirements are carried forward unchanged.</p>
+     * requirements are carried forward unchanged. The successor's Digest comes
+     * from its builder and defaults to empty.</p>
      *
      * <p>Use this operation when a transformed or validated IU is not a clone
      * and the caller must explicitly establish its remaining semantic data.
@@ -331,7 +399,7 @@ public final class InformationUnit {
         return new MinimumMetadataSuccessorBuilder(successorId, metadata, provenance);
     }
 
-    /** Compares complete snapshots, including Topic entry versions of the concept. */
+    /** Compares complete snapshots, including Topic entry versions in the concept and Digest. */
     @Override
     public boolean equals(Object other) {
         if (this == other) {
@@ -342,22 +410,29 @@ public final class InformationUnit {
         }
         return id.equals(that.id) && ModelChecks.sameVersionedTopic(informationConcept, that.informationConcept)
                 && description.equals(that.description) && quality.equals(that.quality)
-                && metadata.equals(that.metadata) && representation.equals(that.representation);
+                && metadata.equals(that.metadata) && representation.equals(that.representation)
+                && digest.equals(that.digest);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, informationConcept, description, quality, metadata, representation);
+        return Objects.hash(id, informationConcept, description, quality, metadata, representation, digest);
     }
 
-    /** Reveals only the UUID; descriptions, Content and metadata values can be sensitive. */
+    /** Reveals only the UUID because other snapshot data can be sensitive. */
     @Override
     public String toString() {
         return "InformationUnit{id=" + id + "}";
     }
 
     private InformationUnit withMetadata(InformationMetadata updated) {
-        return new InformationUnit(id, informationConcept, description, quality, updated, representation);
+        return new InformationUnit(id, informationConcept, description, quality, updated, representation, digest);
+    }
+
+    /** Creates one immutable same-identity snapshot only for an effective Digest change. */
+    private InformationUnit withDigest(InformationUnitDigest updated) {
+        return updated == digest ? this : new InformationUnit(
+                id, informationConcept, description, quality, metadata, representation, updated);
     }
 
     /** Checks inputs common to the two new-identity derivation operations. */

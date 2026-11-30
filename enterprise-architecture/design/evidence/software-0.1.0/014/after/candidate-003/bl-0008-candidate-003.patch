@@ -1,0 +1,2014 @@
+diff --git a/calliope/README.md b/calliope/README.md
+index bc724e5e..2e80f84f 100644
+--- a/calliope/README.md
++++ b/calliope/README.md
+@@ -194,7 +194,7 @@ Those sources are authoritative; this README is implementation documentation.
+ | --- | --- | --- |
+ | `information.entity` | The IU and its builders | `InformationUnit`, `InformationUnitBuilder`, `MinimumMetadataSuccessorBuilder` |
+ | `information.entity.datatypes` | Immutable constituents | `InformationQuality`; `InformationMetadata` with `PersistenceLifecycleMetadata`, `CacheLifecycleMetadata`, `OriginMetadata`, `InformationCoordinates`, `SecurityMetadata`, `Relationships`, `InformationUnitRelationship`; `InformationRepresentation` with `ContainerMetadata`, `ContentMetadata`, `ContentDetail`(`Builder`) and `Content`; `InformationModelException`; helper `ModelChecks` |
+-| `information.entity.valuesets` | Closed value sets | `RelationshipType`, `RelationshipRole`, `QualityGrade`, `InformationFailureCategory`, `FhirR4ResourceType`, `MediaTopLevelType` |
++| `information.entity.valuesets` | Closed value sets and standard Digest entry names | `RelationshipType`, `RelationshipRole`, `QualityGrade`, `InformationFailureCategory`, `FhirR4ResourceType`, `MediaTopLevelType`, `InformationUnitDigestEntryNames` |
+ | `information.entity.factory` | Governed vocabulary builders | `InformationVocabulary` |
+ 
+ Dependencies point one way (`valuesets` <- `datatypes` <- `factory` <- root)
+@@ -237,7 +237,7 @@ Every change returns a new snapshot; the original is untouched.
+   implement the Krites service.
+ - `withRelationships` and `withDescription` replace caller-supplied values.
+ - `deriveSuccessorAsClone(newId, role)` creates a complete new IU with a
+-  different UUID. It copies concept, description, quality, representation,
++  different UUID. It copies concept, description, quality, representation, Digest,
+   authority, coordinates, origin, security and existing relationships, then
+   appends an `INTERNAL_IU` provenance link to the source. Persistence and cache
+   lifecycle facts are reinitialised for the new IU; all earlier snapshots stay
+@@ -252,6 +252,73 @@ Every change returns a new snapshot; the original is untouched.
+ 
+ No operation replaces an IU's UUID, concept, quality or representation.
+ 
++## Digest
++
++`InformationUnit.getDigest()` returns an immutable `InformationUnitDigest` of
++selected characteristics. `DigestEntry` retains the complete qualifier and
++value Topics. Digest keys are each qualifier's `getCanonicalNameWithVersion()`;
++this allows two versions of the same version-independent Topic identity to
++coexist and makes lookup exact. Collection construction rejects duplicate exact
++keys before collapsing them. The digest is extensible: the standard vocabulary
++is not an allow-list. The accepted functional contract is
++[BL-0008 revision 000.004](../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md).
++
++The initial standard designation is `Harmonia.Ingress.Interface`, bound to
++`System=Harmonia.Scope=Ingress.DigestEntry:1=Interface`. The binding is stable
++for this software development line and includes a version on the `DigestEntry`
++path element. The resolved key's `getName()` is the developer-facing
++designation. The associated value is the ingress adapter's complete Topic;
++its qualifiers and versions remain available, and its `getName()` is a display
++projection rather than a unique identifier.
++
++```java
++Topic key = DigestEntry.standardQualifier(InformationUnitDigestEntryNames.INGRESS_INTERFACE);
++InformationUnitDigest digest = InformationUnitDigest.of(List.of(DigestEntry.of(key, ingressAdapterTopic)));
++InformationUnit unit = builder.digest(digest).build();
++Topic ingressInterface = unit.getDigest()
++        .getValue(InformationUnitDigestEntryNames.INGRESS_INTERFACE).orElseThrow();
++```
++
++`InformationUnitBuilder` and `MinimumMetadataSuccessorBuilder` default to an
++empty Digest and reject an explicitly null Digest at `build()`. Digest
++construction defensively copies its entry collection; entries and Topics are
++immutable. Null construction inputs cause `MISSING_INPUT`, and duplicate exact
++qualifiers cause `INCONSISTENT_INPUT`.
++
++`getValue` and `getEntry` accept either a Topic qualifier or the standard enum;
++both use the exact version-qualified key. An absent key, including a different
++qualifier version, returns `Optional.empty()`. `getEntriesByMask` selects
++qualifiers and `getEntriesByValueMask` selects values using existing
++`TopicMask` Boolean matching. `getEntries()` and `toReadableMap()` are immutable
++projections. Readable projections intentionally expose potentially sensitive
++values and remain subject to the consumer's access and disclosure controls;
++the Digest's diagnostic `toString()` does not expose them.
++
++`DigestMaskCriterion` ANDs a qualifier mask and value mask against the same
++entry. `InformationUnitDigestMask` ORs its named criteria; `matches()` stops at
++the first match, while `filter()` collects the full union without duplicates.
++An empty mask matches nothing, and a universal criterion still matches no
++entries in an empty Digest. The reciprocal whole-mask operations
++`digest.filter(mask)` and `mask.filter(digest)` provide the same data-selection
++contract. The separate `mask.filter(digest, qualifierMask, valueMask)` overload
++uses only the supplied pair and ignores the receiver's stored criteria. These
++selectors do not perform Themis authorization, Petasos
++subscription matching or Praxis forwarding decisions. The mask's readable
++projection distinguishes qualifier and value roles, represents universal
++masks explicitly, and includes canonical expression and containment details
++for ordinary masks; its diagnostic `toString()` is redacted.
++
++Digest `add`, `remove` and `edit` return detached immutable values. Batch
++operations validate every exact key before producing a result, reject
++duplicate targets, and return the original Digest for an empty or all-no-op
++update. IU methods `reviseDigestWithEntry`, `reviseDigestWithoutEntry` and
++`reviseDigestEntries` apply only effective changes as one same-UUID revision
++candidate, retaining the source Managed Revision as the expected revision for
++a later governed write. A no-op returns the source IU. Clone derivation carries
++the complete Digest to the new identity; minimum-metadata derivation starts
++empty for caller population. Neither operation changes authoritative persistence,
++provenance, lifecycle, security or authorization responsibilities.
++
+ ## Metadata, authority and quality
+ 
+ `InformationMetadata.initial(authority)` initialises every container.
+@@ -316,4 +383,4 @@ value. Each rejection happens before any state changes, and a failed
+ classification/schema Topics, enum values, counts or presence flags.
+ Payloads, locators, relationship targets, descriptions, owners, certifiers
+ and security labels never appear. The model does no logging, persistence,
+-caching, authorisation, reference resolution or serialisation.
+\ No newline at end of file
++caching, authorisation, reference resolution or serialisation.
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnit.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnit.java
+index 4f3ebbad..cbf9993d 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnit.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnit.java
+@@ -1,14 +1,17 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+ package net.fhirfactory.harmonia.model.core.information.entity;
+ 
++import java.util.Collection;
+ import java.util.Objects;
+ import java.util.UUID;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.CacheLifecycleMetadata;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.DigestEntry;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationCoordinates;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationMetadata;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationQuality;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationRepresentation;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitDigest;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitRelationship;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.OriginMetadata;
+@@ -24,14 +27,15 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
+  *
+  * <h2>What an instance is</h2>
+  * <p>An {@code InformationUnit} object is an immutable <em>snapshot</em> of
+- * one IU at one governed revision. It is composed as agreed in Draft 002.007
+- * §1:</p>
++ * one IU at one governed revision. The Digest extends the IU composition
++ * described in Draft 002.007 §1:</p>
+  * <pre>
+  * InformationUnit
+  * ├── id : UUID                    sole instance identifier, immutable
+  * ├── informationConcept : Topic   classification, immutable (replaces ConceptFDN)
+  * ├── description : String
+  * ├── InformationQuality           lifetime-immutable
++ * ├── digest : InformationUnitDigest   selected information characteristics
+  * ├── InformationMetadata          lifecycle, origin, coordinates, security,
+  * │                                relationships, informationAuthority
+  * └── InformationRepresentation    exactly one per IU, preserved by revisions
+@@ -57,7 +61,7 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
+  *       description updates; Themis-Krites adjudicates security changes outside
+  *       Calliope;</li>
+  *   <li>{@link #deriveSuccessorAsClone(UUID, RelationshipRole)} copies the
+- *       complete IU data and non-lifecycle metadata while adding provenance;</li>
++ *       complete IU data, including the Digest, and non-lifecycle metadata while adding provenance;</li>
+  *   <li>{@link #deriveSuccessorWithMinimumMetadata(UUID, RelationshipRole)} starts
+  *       a caller-built IU that inherits only origin and security besides provenance.</li>
+  * </ul>
+@@ -75,16 +79,19 @@ public final class InformationUnit {
+     private final Topic informationConcept;
+     private final String description;
+     private final InformationQuality quality;
++    private final InformationUnitDigest digest;
+     private final InformationMetadata metadata;
+     private final InformationRepresentation representation;
+ 
+-    /** Captures values already validated by {@link InformationUnitBuilder#build()}. */
++    /** Captures validated values, including a validated immutable Digest. */
+     InformationUnit(UUID id, Topic informationConcept, String description, InformationQuality quality,
+-                    InformationMetadata metadata, InformationRepresentation representation) {
++                    InformationMetadata metadata, InformationRepresentation representation,
++                    InformationUnitDigest digest) {
+         this.id = id;
+         this.informationConcept = informationConcept;
+         this.description = description;
+         this.quality = quality;
++        this.digest = digest;
+         this.metadata = metadata;
+         this.representation = representation;
+     }
+@@ -147,6 +154,19 @@ public final class InformationUnit {
+         return quality;
+     }
+ 
++    /**
++     * Returns the selected information characteristics supplied for this snapshot.
++     *
++     * <p>Entries are keyed by the complete version-qualified canonical name of
++     * their qualifier. Access reads this immutable Digest directly without
++     * traversing Content or provenance; it does not grant authorization.</p>
++     *
++     * @return the immutable Digest, possibly empty
++     */
++    public InformationUnitDigest getDigest() {
++        return digest;
++    }
++
+     /**
+      * Returns the governed metadata of this revision.
+      *
+@@ -200,6 +220,53 @@ public final class InformationUnit {
+         return revisedMetadata == metadata ? this : withMetadata(revisedMetadata);
+     }
+ 
++    /**
++     * Returns a same-identity revision candidate with one Digest entry added or replaced.
++     *
++     * <p>The existing snapshot is unchanged. An identical entry is a no-op
++     * and returns this snapshot; an effective change preserves the source
++     * Managed Revision as the expected revision for a later governed write.
++     * This method does not authorize or persist the change.</p>
++     *
++     * @param entry complete entry to add or replace at its exact versioned qualifier
++     * @return this for an identical entry, otherwise the new immutable revision candidate
++     * @throws InformationModelException with {@code MISSING_INPUT} when entry is null
++     */
++    public InformationUnit reviseDigestWithEntry(DigestEntry entry) {
++        return withDigest(digest.add(entry));
++    }
++
++    /**
++     * Returns a same-identity revision candidate without one exact versioned Digest entry.
++     *
++     * <p>The existing snapshot is unchanged. An absent qualifier is a no-op
++     * and returns this snapshot; an effective change retains the source
++     * Managed Revision as the expected revision for a later governed write.</p>
++     *
++     * @param qualifier exact version-qualified key to remove
++     * @return this when the key is absent, otherwise the new immutable revision candidate
++     * @throws InformationModelException with {@code MISSING_INPUT} when qualifier is null
++     */
++    public InformationUnit reviseDigestWithoutEntry(Topic qualifier) {
++        return withDigest(digest.remove(qualifier));
++    }
++
++    /**
++     * Applies additions/replacements and removals as one same-identity Digest revision candidate.
++     *
++     * <p>The entire batch is validated before a candidate is exposed. Duplicate
++     * exact-key targets and invalid input reject the operation without changing
++     * this IU; an empty or all-no-op batch returns this snapshot.</p>
++     *
++     * @param additions entries to add or replace
++     * @param removals exact version-qualified qualifiers to remove
++     * @return this for a no-op, otherwise one immutable revision candidate
++     * @throws InformationModelException for null collections/elements or duplicate targets
++     */
++    public InformationUnit reviseDigestEntries(Collection<DigestEntry> additions, Collection<Topic> removals) {
++        return withDigest(digest.edit(additions, removals));
++    }
++
+     /**
+      * Records Mnemosyne-established persistence lifecycle facts.
+      *
+@@ -268,14 +335,14 @@ public final class InformationUnit {
+      */
+     public InformationUnit withDescription(String description) {
+         ModelChecks.required(description, "description");
+-        return new InformationUnit(id, informationConcept, description, quality, metadata, representation);
++        return new InformationUnit(id, informationConcept, description, quality, metadata, representation, digest);
+     }
+ 
+     /**
+      * Creates a new IU by copying this complete snapshot and adding provenance.
+      *
+      * <p>The new identity receives this IU's concept, description, quality,
+-     * representation, authority, coordinates, origin, security and all
++     * representation, Digest, authority, coordinates, origin, security and all
+      * existing relationships. One {@code INTERNAL_IU} provenance relationship
+      * to this source is appended. Persistence and cache lifecycle metadata are
+      * reinitialised because they describe the source manifestation rather than
+@@ -299,7 +366,7 @@ public final class InformationUnit {
+         InformationUnitRelationship provenance = InformationUnitRelationship.toInformationUnit(role, id);
+         InformationMetadata clonedMetadata = metadata.forClonedSuccessor(provenance);
+         return builder().id(successorId).informationConcept(informationConcept).description(description)
+-                .quality(quality).metadata(clonedMetadata).representation(representation).build();
++                .quality(quality).metadata(clonedMetadata).representation(representation).digest(digest).build();
+     }
+ 
+     /**
+@@ -311,7 +378,8 @@ public final class InformationUnit {
+      * deliberately not inherited; the builder installs only the provenance
+      * link to this source. Persistence and cache lifecycle metadata start in
+      * their unestablished states, while the established origin and security
+-     * requirements are carried forward unchanged.</p>
++     * requirements are carried forward unchanged. The successor's Digest comes
++     * from its builder and defaults to empty.</p>
+      *
+      * <p>Use this operation when a transformed or validated IU is not a clone
+      * and the caller must explicitly establish its remaining semantic data.
+@@ -331,7 +399,7 @@ public final class InformationUnit {
+         return new MinimumMetadataSuccessorBuilder(successorId, metadata, provenance);
+     }
+ 
+-    /** Compares complete snapshots, including Topic entry versions of the concept. */
++    /** Compares complete snapshots, including Topic entry versions in the concept and Digest. */
+     @Override
+     public boolean equals(Object other) {
+         if (this == other) {
+@@ -342,22 +410,29 @@ public final class InformationUnit {
+         }
+         return id.equals(that.id) && ModelChecks.sameVersionedTopic(informationConcept, that.informationConcept)
+                 && description.equals(that.description) && quality.equals(that.quality)
+-                && metadata.equals(that.metadata) && representation.equals(that.representation);
++                && metadata.equals(that.metadata) && representation.equals(that.representation)
++                && digest.equals(that.digest);
+     }
+ 
+     @Override
+     public int hashCode() {
+-        return Objects.hash(id, informationConcept, description, quality, metadata, representation);
++        return Objects.hash(id, informationConcept, description, quality, metadata, representation, digest);
+     }
+ 
+-    /** Reveals only the UUID; descriptions, Content and metadata values can be sensitive. */
++    /** Reveals only the UUID because other snapshot data can be sensitive. */
+     @Override
+     public String toString() {
+         return "InformationUnit{id=" + id + "}";
+     }
+ 
+     private InformationUnit withMetadata(InformationMetadata updated) {
+-        return new InformationUnit(id, informationConcept, description, quality, updated, representation);
++        return new InformationUnit(id, informationConcept, description, quality, updated, representation, digest);
++    }
++
++    /** Creates one immutable same-identity snapshot only for an effective Digest change. */
++    private InformationUnit withDigest(InformationUnitDigest updated) {
++        return updated == digest ? this : new InformationUnit(
++                id, informationConcept, description, quality, metadata, representation, updated);
+     }
+ 
+     /** Checks inputs common to the two new-identity derivation operations. */
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitBuilder.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitBuilder.java
+index 55272f9d..edf54da5 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitBuilder.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitBuilder.java
+@@ -6,6 +6,7 @@ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Informat
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationQuality;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationRepresentation;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitDigest;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
+ import net.fhirfactory.harmonia.model.core.naming.Topic;
+ 
+@@ -20,8 +21,9 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
+  *
+  * <p>Required: {@code id}, {@code informationConcept}, {@code description}
+  * (may be empty), {@code quality}, {@code metadata} and
+- * {@code representation}. Use {@link InformationMetadata#initial(Topic)} to
+- * obtain metadata with every container initialised.</p>
++ * {@code representation}. The optional Digest defaults to empty. Use
++ * {@link InformationMetadata#initial(Topic)} to obtain metadata with every
++ * container initialised.</p>
+  *
+  * <p>Not thread-safe; confine each builder to one thread.</p>
+  */
+@@ -32,6 +34,7 @@ public final class InformationUnitBuilder {
+     private InformationQuality quality;
+     private InformationMetadata metadata;
+     private InformationRepresentation representation;
++    private InformationUnitDigest digest = InformationUnitDigest.empty();
+ 
+     /** Creates an empty builder; obtain one through {@link InformationUnit#builder()}. */
+     InformationUnitBuilder() {
+@@ -103,12 +106,22 @@ public final class InformationUnitBuilder {
+         return this;
+     }
+ 
++    /**
++     * Supplies the optional immutable Digest; omitting this call uses an empty Digest.
++     *
++     * @param digest immutable Digest value
++     * @return this builder
++     */
++    public InformationUnitBuilder digest(InformationUnitDigest digest) {
++        this.digest = digest;
++        return this;
++    }
++
+     /**
+      * Validates all inputs and creates an immutable IU snapshot.
+      *
+      * @return a new InformationUnit
+-     * @throws InformationModelException {@code MISSING_INPUT} naming the first absent field;
+-     *         the builder is left unchanged
++     * @throws InformationModelException with {@code MISSING_INPUT} for a null required input or Digest
+      */
+     public InformationUnit build() {
+         return new InformationUnit(ModelChecks.required(id, "id"),
+@@ -116,6 +129,7 @@ public final class InformationUnitBuilder {
+                 ModelChecks.required(description, "description"),
+                 ModelChecks.required(quality, "quality"),
+                 ModelChecks.required(metadata, "metadata"),
+-                ModelChecks.required(representation, "representation"));
++                ModelChecks.required(representation, "representation"),
++                ModelChecks.required(digest, "digest"));
+     }
+ }
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/MinimumMetadataSuccessorBuilder.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/MinimumMetadataSuccessorBuilder.java
+index 54cae667..c94217c0 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/MinimumMetadataSuccessorBuilder.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/MinimumMetadataSuccessorBuilder.java
+@@ -7,6 +7,7 @@ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Informat
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationQuality;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationRepresentation;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitDigest;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitRelationship;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
+ import net.fhirfactory.harmonia.model.core.naming.Topic;
+@@ -20,7 +21,8 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
+  * initialised afresh, and other relationships are not inherited. The caller
+  * must explicitly provide the successor's concept, description, quality,
+  * authority and representation. Coordinates default to unplaced and may be
+- * supplied when the successor has known logical coordinates.</p>
++ * supplied when the successor has known logical coordinates. The caller can
++ * also supply a Digest for the new IU, which defaults to empty.</p>
+  *
+  * <p>{@link #build()} validates the complete set and does not consume or alter
+  * the builder. When a required input is missing, callers can supply it and
+@@ -36,6 +38,7 @@ public final class MinimumMetadataSuccessorBuilder {
+     private Topic informationAuthority;
+     private InformationCoordinates coordinates = InformationCoordinates.unplaced();
+     private InformationRepresentation representation;
++    private InformationUnitDigest digest = InformationUnitDigest.empty();
+ 
+     /** Creates the controlled builder with inherited facts fixed by its source. */
+     MinimumMetadataSuccessorBuilder(UUID successorId, InformationMetadata sourceMetadata,
+@@ -111,12 +114,22 @@ public final class MinimumMetadataSuccessorBuilder {
+         return this;
+     }
+ 
++    /**
++     * Supplies the new IU's optional immutable Digest. Omission retains an empty Digest.
++     *
++     * @param digest immutable Digest value
++     * @return this builder
++     */
++    public MinimumMetadataSuccessorBuilder digest(InformationUnitDigest digest) {
++        this.digest = digest;
++        return this;
++    }
++
+     /**
+      * Creates a complete immutable successor snapshot after validating all caller inputs.
+      *
+      * @return a valid new IU with inherited origin, security and source provenance
+-     * @throws InformationModelException {@code MISSING_INPUT} naming the first missing required field;
+-     *         this builder remains available for correction and retry
++     * @throws InformationModelException with {@code MISSING_INPUT} for a null required input or Digest
+      */
+     public InformationUnit build() {
+         Topic concept = ModelChecks.required(informationConcept, "informationConcept");
+@@ -128,6 +141,6 @@ public final class MinimumMetadataSuccessorBuilder {
+         InformationMetadata successorMetadata = sourceMetadata.forMinimumMetadataSuccessor(
+                 provenance, authority, validatedCoordinates);
+         return new InformationUnit(successorId, concept, validatedDescription, validatedQuality,
+-                successorMetadata, validatedRepresentation);
++                successorMetadata, validatedRepresentation, ModelChecks.required(digest, "digest"));
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/DigestEntry.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/DigestEntry.java
+new file mode 100644
+index 00000000..7f8a0d2a
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/DigestEntry.java
+@@ -0,0 +1,107 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity.datatypes;
++
++import java.util.Collections;
++import java.util.EnumMap;
++import java.util.Map;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationUnitDigestEntryNames;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++
++/**
++ * One immutable, qualified characteristic in an {@link InformationUnitDigest}.
++ *
++ * <p>The qualifier identifies the characteristic and the value supplies its
++ * complete Topic representation. Topic identity does not include versions,
++ * so this value compares both Topics using their version-qualified canonical
++ * forms. Its diagnostic rendering deliberately omits both potentially
++ * sensitive Topics.</p>
++ */
++public final class DigestEntry {
++    private static final Map<InformationUnitDigestEntryNames, Topic> STANDARD_QUALIFIERS =
++            standardQualifiers();
++
++    private final Topic qualifier;
++    private final Topic value;
++
++    private DigestEntry(Topic qualifier, Topic value) {
++        this.qualifier = qualifier;
++        this.value = value;
++    }
++
++    /**
++     * Creates an immutable entry from complete non-null Topics.
++     *
++     * @param qualifier exact version-qualified characteristic key
++     * @param value exact version-qualified characteristic value
++     * @return the new entry
++     * @throws InformationModelException with {@code MISSING_INPUT} when either Topic is null
++     */
++    public static DigestEntry of(Topic qualifier, Topic value) {
++        return new DigestEntry(ModelChecks.required(qualifier, "digest.qualifier"),
++                ModelChecks.required(value, "digest.value"));
++    }
++
++    /**
++     * Resolves a release-defined name to its deterministic, versioned Topic.
++     *
++     * @param name standard vocabulary constant
++     * @return the immutable standard qualifier Topic
++     * @throws InformationModelException with {@code MISSING_INPUT} when name is null
++     */
++    public static Topic standardQualifier(InformationUnitDigestEntryNames name) {
++        return STANDARD_QUALIFIERS.get(ModelChecks.required(name, "digest.standardName"));
++    }
++
++    /**
++     * Returns the complete versioned qualifier Topic without normalizing its entry versions.
++     *
++     * @return the complete qualifier Topic
++     */
++    public Topic qualifier() {
++        return qualifier;
++    }
++
++    /**
++     * Returns the complete versioned value Topic without normalizing its entry versions.
++     *
++     * @return the complete value Topic
++     */
++    public Topic value() {
++        return value;
++    }
++
++    /** Compares both Topics with their entry versions included. */
++    @Override
++    public boolean equals(Object other) {
++        if (this == other) {
++            return true;
++        }
++        if (!(other instanceof DigestEntry entry)) {
++            return false;
++        }
++        return qualifier.getCanonicalNameWithVersion().equals(entry.qualifier.getCanonicalNameWithVersion())
++                && value.getCanonicalNameWithVersion().equals(entry.value.getCanonicalNameWithVersion());
++    }
++
++    /** Hashes the same version-qualified Topic data used by {@link #equals(Object)}. */
++    @Override
++    public int hashCode() {
++        return 31 * qualifier.getCanonicalNameWithVersion().hashCode()
++                + value.getCanonicalNameWithVersion().hashCode();
++    }
++
++    /** Returns a safe diagnostic that does not reveal either Topic. */
++    @Override
++    public String toString() {
++        return "DigestEntry[redacted]";
++    }
++
++    private static Map<InformationUnitDigestEntryNames, Topic> standardQualifiers() {
++        EnumMap<InformationUnitDigestEntryNames, Topic> qualifiers =
++                new EnumMap<>(InformationUnitDigestEntryNames.class);
++        for (InformationUnitDigestEntryNames name : InformationUnitDigestEntryNames.values()) {
++            qualifiers.put(name, Topic.fromCanonicalNameWithVersion(name.getCanonicalNameWithVersion()));
++        }
++        return Collections.unmodifiableMap(qualifiers);
++    }
++}
+\ No newline at end of file
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/DigestMaskCriterion.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/DigestMaskCriterion.java
+new file mode 100644
+index 00000000..bf462b99
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/DigestMaskCriterion.java
+@@ -0,0 +1,84 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity.datatypes;
++
++import java.util.Objects;
++import net.fhirfactory.harmonia.model.core.naming.TopicMask;
++
++/**
++ * One immutable paired selector for a Digest qualifier and its value.
++ *
++ * <p>Both masks are tested against the same {@link DigestEntry}; the value
++ * mask is evaluated only after the qualifier mask matches. A positive match
++ * is information selection only and does not grant access or authority.</p>
++ */
++public final class DigestMaskCriterion {
++    private final TopicMask qualifierMask;
++    private final TopicMask valueMask;
++
++    private DigestMaskCriterion(TopicMask qualifierMask, TopicMask valueMask) {
++        this.qualifierMask = qualifierMask;
++        this.valueMask = valueMask;
++    }
++
++    /**
++     * Creates a paired criterion from two non-null TopicMasks.
++     *
++     * @param qualifierMask mask applied to the entry qualifier
++     * @param valueMask mask applied to the value on that same entry
++     * @return the immutable criterion
++     * @throws InformationModelException with {@code MISSING_INPUT} when either mask is null
++     */
++    public static DigestMaskCriterion of(TopicMask qualifierMask, TopicMask valueMask) {
++        return new DigestMaskCriterion(ModelChecks.required(qualifierMask, "digestMask.qualifierMask"),
++                ModelChecks.required(valueMask, "digestMask.valueMask"));
++    }
++
++    /**
++     * Returns the selector evaluated against each entry qualifier.
++     *
++     * @return the qualifier-side selector
++     */
++    public TopicMask qualifierMask() {
++        return qualifierMask;
++    }
++
++    /**
++     * Returns the selector evaluated against the value on that same entry.
++     *
++     * @return the value-side selector
++     */
++    public TopicMask valueMask() {
++        return valueMask;
++    }
++
++    /**
++     * Tests both masks against the same entry, short-circuiting on qualifier failure.
++     *
++     * @param entry complete Digest entry
++     * @return true only when both masks match the corresponding Topic
++     * @throws InformationModelException with {@code MISSING_INPUT} when entry is null
++     */
++    public boolean matches(DigestEntry entry) {
++        DigestEntry checked = ModelChecks.required(entry, "digestMask.entry");
++        return qualifierMask.matches(checked.qualifier()) && valueMask.matches(checked.value());
++    }
++
++    /** Equality is based on the paired masks, independent of any criterion name. */
++    @Override
++    public boolean equals(Object other) {
++        return this == other || other instanceof DigestMaskCriterion criterion
++                && qualifierMask.equals(criterion.qualifierMask) && valueMask.equals(criterion.valueMask);
++    }
++
++    /** Hashes the same paired masks used by {@link #equals(Object)}. */
++    @Override
++    public int hashCode() {
++        return Objects.hash(qualifierMask, valueMask);
++    }
++
++    /** Returns a safe diagnostic without mask expressions. */
++    @Override
++    public String toString() {
++        return "DigestMaskCriterion[redacted]";
++    }
++}
+\ No newline at end of file
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationUnitDigest.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationUnitDigest.java
+new file mode 100644
+index 00000000..a7724a32
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationUnitDigest.java
+@@ -0,0 +1,286 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity.datatypes;
++
++import java.util.ArrayList;
++import java.util.Collection;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.Map;
++import java.util.Optional;
++import java.util.Set;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationUnitDigestEntryNames;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.naming.TopicMask;
++
++/**
++ * An immutable snapshot of selected, version-qualified InformationUnit characteristics.
++ *
++ * <p>Each map key is the qualifier's complete canonical Topic including its
++ * entry versions. This allows different versions of the same Topic identity
++ * to coexist without changing {@link Topic#equals(Object)}. Digest selection
++ * is a neutral data operation: it does not authorise access, publication or
++ * forwarding. The explicit readable projection contains potentially sensitive
++ * values and must only be given to an appropriately authorised consumer.</p>
++ */
++public final class InformationUnitDigest {
++    private final Map<String, DigestEntry> entries;
++
++    private InformationUnitDigest(Map<String, DigestEntry> entries) {
++        this.entries = Map.copyOf(entries);
++    }
++
++    /**
++     * Creates a valid Digest with no entries.
++     *
++     * @return a new empty Digest value
++     */
++    public static InformationUnitDigest empty() {
++        return new InformationUnitDigest(Map.of());
++    }
++
++    /**
++     * Creates a Digest from entries, rejecting repeated exact versioned qualifiers.
++     *
++     * @param entries caller-owned collection of complete entries
++     * @return a defensive immutable snapshot
++     * @throws InformationModelException for null input/elements or duplicate exact qualifiers
++     */
++    public static InformationUnitDigest of(Collection<DigestEntry> entries) {
++        ModelChecks.required(entries, "digest.entries");
++        Map<String, DigestEntry> copied = new HashMap<>();
++        for (DigestEntry entry : entries) {
++            DigestEntry checked = ModelChecks.required(entry, "digest.entry");
++            String key = checked.qualifier().getCanonicalNameWithVersion();
++            if (copied.containsKey(key)) {
++                throw InformationModelException.of(InformationFailureCategory.INCONSISTENT_INPUT,
++                        "digest.qualifier");
++            }
++            copied.put(key, checked);
++        }
++        return new InformationUnitDigest(copied);
++    }
++
++    /**
++     * Reports whether this Digest contains no entries.
++     *
++     * @return true when the Digest contains no entries
++     */
++    public boolean isEmpty() {
++        return entries.isEmpty();
++    }
++
++    /**
++     * Returns the immutable map of version-qualified qualifier keys to full entries.
++     *
++     * @return an immutable typed view, possibly empty
++     */
++    public Map<String, DigestEntry> getEntries() {
++        return entries;
++    }
++
++    /**
++     * Returns an explicit readable projection of version-qualified qualifiers and values.
++     *
++     * <p>Unlike {@link #toString()}, this projection intentionally exposes the
++     * Digest data. Callers remain responsible for access and disclosure policy.</p>
++     *
++     * @return immutable map from complete qualifier canonical names to complete value canonical names
++     */
++    public Map<String, String> toReadableMap() {
++        Map<String, String> readable = new HashMap<>();
++        entries.forEach((key, entry) -> readable.put(key, entry.value().getCanonicalNameWithVersion()));
++        return Map.copyOf(readable);
++    }
++
++    /**
++     * Looks up the value by the exact version-qualified qualifier.
++     *
++     * @param qualifier complete key Topic
++     * @return the original complete value Topic, or empty when absent
++     * @throws InformationModelException with {@code MISSING_INPUT} when qualifier is null
++     */
++    public Optional<Topic> getValue(Topic qualifier) {
++        return getEntry(qualifier).map(DigestEntry::value);
++    }
++
++    /**
++     * Looks up the value by an exact release-defined qualifier.
++     *
++     * @param name standard vocabulary constant
++     * @return the original complete value Topic, or empty when absent
++     * @throws InformationModelException with {@code MISSING_INPUT} when name is null
++     */
++    public Optional<Topic> getValue(InformationUnitDigestEntryNames name) {
++        return getValue(DigestEntry.standardQualifier(name));
++    }
++
++    /**
++     * Looks up the full entry by the exact version-qualified qualifier.
++     *
++     * @param qualifier complete key Topic
++     * @return the original entry, or empty when absent
++     * @throws InformationModelException with {@code MISSING_INPUT} when qualifier is null
++     */
++    public Optional<DigestEntry> getEntry(Topic qualifier) {
++        Topic checked = ModelChecks.required(qualifier, "digest.qualifier");
++        return Optional.ofNullable(entries.get(checked.getCanonicalNameWithVersion()));
++    }
++
++    /**
++     * Looks up the full entry by an exact release-defined qualifier.
++     *
++     * @param name standard vocabulary constant
++     * @return the original entry, or empty when absent
++     * @throws InformationModelException with {@code MISSING_INPUT} when name is null
++     */
++    public Optional<DigestEntry> getEntry(InformationUnitDigestEntryNames name) {
++        return getEntry(DigestEntry.standardQualifier(name));
++    }
++
++    /**
++     * Returns every entry whose qualifier matches the supplied TopicMask.
++     *
++     * @param qualifierMask neutral qualifier selector
++     * @return immutable map retaining the original version-qualified keys and entries
++     * @throws InformationModelException with {@code MISSING_INPUT} when qualifierMask is null
++     */
++    public Map<String, DigestEntry> getEntriesByMask(TopicMask qualifierMask) {
++        TopicMask checked = ModelChecks.required(qualifierMask, "digest.qualifierMask");
++        Map<String, DigestEntry> selected = new HashMap<>();
++        entries.forEach((key, entry) -> {
++            if (checked.matches(entry.qualifier())) {
++                selected.put(key, entry);
++            }
++        });
++        return Map.copyOf(selected);
++    }
++
++    /**
++     * Returns every entry whose value matches the supplied TopicMask.
++     *
++     * @param valueMask neutral value selector
++     * @return immutable map retaining the original version-qualified keys and entries
++     * @throws InformationModelException with {@code MISSING_INPUT} when valueMask is null
++     */
++    public Map<String, DigestEntry> getEntriesByValueMask(TopicMask valueMask) {
++        TopicMask checked = ModelChecks.required(valueMask, "digest.valueMask");
++        Map<String, DigestEntry> selected = new HashMap<>();
++        entries.forEach((key, entry) -> {
++            if (checked.matches(entry.value())) {
++                selected.put(key, entry);
++            }
++        });
++        return Map.copyOf(selected);
++    }
++
++    /**
++     * Returns the immutable union selected by the supplied named criteria.
++     *
++     * @param mask neutral named criteria; no match is a valid empty Digest
++     * @return a new Digest containing matching original entries
++     * @throws InformationModelException with {@code MISSING_INPUT} when mask is null
++     */
++    public InformationUnitDigest filter(InformationUnitDigestMask mask) {
++        return ModelChecks.required(mask, "digest.mask").filter(this);
++    }
++
++    /**
++     * Adds or replaces the entry at its exact version-qualified key.
++     *
++     * @param entry complete replacement or new entry
++     * @return this Digest for an identical existing entry, otherwise a new snapshot
++     * @throws InformationModelException with {@code MISSING_INPUT} when entry is null
++     */
++    public InformationUnitDigest add(DigestEntry entry) {
++        DigestEntry checked = ModelChecks.required(entry, "digest.entry");
++        String key = checked.qualifier().getCanonicalNameWithVersion();
++        if (checked.equals(entries.get(key))) {
++            return this;
++        }
++        Map<String, DigestEntry> updated = new HashMap<>(entries);
++        updated.put(key, checked);
++        return new InformationUnitDigest(updated);
++    }
++
++    /**
++     * Removes the exact version-qualified qualifier.
++     *
++     * @param qualifier complete key Topic
++     * @return this Digest when the key is absent, otherwise a new snapshot
++     * @throws InformationModelException with {@code MISSING_INPUT} when qualifier is null
++     */
++    public InformationUnitDigest remove(Topic qualifier) {
++        Topic checked = ModelChecks.required(qualifier, "digest.qualifier");
++        String key = checked.getCanonicalNameWithVersion();
++        if (!entries.containsKey(key)) {
++            return this;
++        }
++        Map<String, DigestEntry> updated = new HashMap<>(entries);
++        updated.remove(key);
++        return new InformationUnitDigest(updated);
++    }
++
++    /**
++     * Applies additions/replacements and removals as one validated immutable update.
++     *
++     * <p>Every exact qualifier may be targeted once across both collections.
++     * An addition replaces an existing value at that key. All input is checked
++     * before a result is created, so invalid batches expose no partial Digest.</p>
++     *
++     * @param additions entries to add or replace
++     * @param removals exact qualifier Topics to remove
++     * @return this Digest for an empty or all-no-op update, otherwise a new snapshot
++     * @throws InformationModelException for null collections/elements or duplicate targets
++     */
++    public InformationUnitDigest edit(Collection<DigestEntry> additions, Collection<Topic> removals) {
++        ModelChecks.required(additions, "digest.additions");
++        ModelChecks.required(removals, "digest.removals");
++        Set<String> targets = new HashSet<>();
++        Collection<DigestEntry> checkedAdditions = new ArrayList<>(additions.size());
++        Collection<String> checkedRemovals = new ArrayList<>(removals.size());
++        for (DigestEntry entry : additions) {
++            DigestEntry checked = ModelChecks.required(entry, "digest.entry");
++            String key = checked.qualifier().getCanonicalNameWithVersion();
++            requireUniqueTarget(targets, key);
++            checkedAdditions.add(checked);
++        }
++        for (Topic qualifier : removals) {
++            Topic checked = ModelChecks.required(qualifier, "digest.qualifier");
++            String key = checked.getCanonicalNameWithVersion();
++            requireUniqueTarget(targets, key);
++            checkedRemovals.add(key);
++        }
++
++        Map<String, DigestEntry> updated = new HashMap<>(entries);
++        checkedRemovals.forEach(updated::remove);
++        for (DigestEntry entry : checkedAdditions) {
++            updated.put(entry.qualifier().getCanonicalNameWithVersion(), entry);
++        }
++        return updated.equals(entries) ? this : new InformationUnitDigest(updated);
++    }
++
++    /** Compares version-qualified entry mappings without depending on insertion order. */
++    @Override
++    public boolean equals(Object other) {
++        return this == other || other instanceof InformationUnitDigest digest && entries.equals(digest.entries);
++    }
++
++    /** Hashes the same version-qualified mapping used by {@link #equals(Object)}. */
++    @Override
++    public int hashCode() {
++        return entries.hashCode();
++    }
++
++    /** Returns a safe diagnostic without qualifiers or values. */
++    @Override
++    public String toString() {
++        return "InformationUnitDigest[redacted]";
++    }
++
++    private static void requireUniqueTarget(Set<String> targets, String key) {
++        if (!targets.add(key)) {
++            throw InformationModelException.of(InformationFailureCategory.INCONSISTENT_INPUT, "digest.target");
++        }
++    }
++}
+\ No newline at end of file
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationUnitDigestMask.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationUnitDigestMask.java
+new file mode 100644
+index 00000000..5b3b52c1
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationUnitDigestMask.java
+@@ -0,0 +1,362 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity.datatypes;
++
++import java.util.ArrayList;
++import java.util.Collection;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.Map;
++import java.util.Optional;
++import java.util.Set;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
++import net.fhirfactory.harmonia.model.core.naming.TopicMask;
++
++/**
++ * An immutable named union of paired Digest qualifier/value selectors.
++ *
++ * <p>Criteria are ORed with each other, while each criterion requires both
++ * masks to match one and the same Digest entry. This value performs neutral
++ * Boolean selection only; it does not authorise disclosure, publication,
++ * subscription or forwarding. Its {@code toString()} is redacted. The
++ * explicit readable projection may contain sensitive mask expressions.</p>
++ */
++public final class InformationUnitDigestMask {
++    private final Map<String, DigestMaskCriterion> criteria;
++
++    private InformationUnitDigestMask(Map<String, DigestMaskCriterion> criteria) {
++        this.criteria = Map.copyOf(criteria);
++    }
++
++    /**
++     * Creates a valid mask with no criteria, which therefore matches nothing.
++     *
++     * @return a new empty mask
++     */
++    public static InformationUnitDigestMask empty() {
++        return new InformationUnitDigestMask(Map.of());
++    }
++
++    /**
++     * Creates a defensive named-criteria snapshot from a map, rejecting duplicate textual names
++     * when the map implementation exposes them as distinct keys.
++     *
++     * @param criteria caller-owned map of names to paired criteria
++     * @return an immutable mask
++     * @throws InformationModelException for null/blank names, null criteria or duplicate textual names
++     */
++    public static InformationUnitDigestMask of(Map<String, DigestMaskCriterion> criteria) {
++        ModelChecks.required(criteria, "digestMask.criteria");
++        Map<String, DigestMaskCriterion> copy = new HashMap<>();
++        criteria.forEach((name, criterion) -> copyUnique(copy, name, criterion));
++        return new InformationUnitDigestMask(copy);
++    }
++
++    /**
++     * Creates a defensive named-criteria snapshot and rejects duplicate names before map collapse.
++     *
++     * @param criteria caller-owned collection of name/criterion pairs
++     * @return an immutable mask
++     * @throws InformationModelException for null elements, invalid names, null criteria or duplicates
++     */
++    public static InformationUnitDigestMask of(Collection<Map.Entry<String, DigestMaskCriterion>> criteria) {
++        ModelChecks.required(criteria, "digestMask.criteria");
++        Map<String, DigestMaskCriterion> copy = new HashMap<>();
++        for (Map.Entry<String, DigestMaskCriterion> entry : criteria) {
++            Map.Entry<String, DigestMaskCriterion> checked = ModelChecks.required(entry, "digestMask.entry");
++            String name = validateName(checked.getKey());
++            DigestMaskCriterion criterion = ModelChecks.required(checked.getValue(), "digestMask.criterion");
++            if (copy.containsKey(name)) {
++                throw InformationModelException.of(InformationFailureCategory.INCONSISTENT_INPUT,
++                        "digestMask.name");
++            }
++            copy.put(name, criterion);
++        }
++        return new InformationUnitDigestMask(copy);
++    }
++
++    /**
++     * Reports whether the mask contains no criteria.
++     *
++     * @return true when the mask contains no criteria
++     */
++    public boolean isEmpty() {
++        return criteria.isEmpty();
++    }
++
++    /**
++     * Returns the immutable name-to-criterion mapping.
++     *
++     * @return immutable named criteria
++     */
++    public Map<String, DigestMaskCriterion> getCriteria() {
++        return criteria;
++    }
++
++    /**
++     * Returns one named criterion.
++     *
++     * @param maskCriterionName non-null, non-blank criterion name
++     * @return the criterion or empty when the valid name is absent
++     * @throws InformationModelException for a null or blank name
++     */
++    public Optional<DigestMaskCriterion> getCriterion(String maskCriterionName) {
++        return Optional.ofNullable(criteria.get(validateName(maskCriterionName)));
++    }
++
++    /**
++     * Returns an explicit role-preserving readable projection of the criteria.
++     *
++     * <p>Each inner map has {@code qualifier} and {@code value} roles. A
++     * universal mask is represented by {@code universal}; an ordinary mask
++     * uses {@code expression=&lt;canonical expression&gt;;includeContainedElements=&lt;boolean&gt;}.
++     * Expressions may be sensitive, so this projection is not diagnostic output.</p>
++     *
++     * @return immutable name-to-role-to-description maps
++     */
++    public Map<String, Map<String, String>> toReadableMap() {
++        Map<String, Map<String, String>> readable = new HashMap<>();
++        criteria.forEach((name, criterion) -> readable.put(name, Map.of(
++                "qualifier", describe(criterion.qualifierMask()),
++                "value", describe(criterion.valueMask()))));
++        return Map.copyOf(readable);
++    }
++
++    /**
++     * Returns whether any entry in the Digest matches any named criterion.
++     *
++     * @param digest Digest to inspect
++     * @return true on the first paired criterion match; false for empty input or mask
++     * @throws InformationModelException with {@code MISSING_INPUT} when digest is null
++     */
++    public boolean matches(InformationUnitDigest digest) {
++        InformationUnitDigest checked = ModelChecks.required(digest, "digestMask.digest");
++        for (DigestEntry entry : checked.getEntries().values()) {
++            for (DigestMaskCriterion criterion : criteria.values()) {
++                if (criterion.matches(entry)) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    /**
++     * Returns a new Digest containing the complete union selected by this mask.
++     *
++     * @param digest Digest to inspect
++     * @return new independent immutable Digest, possibly empty
++     * @throws InformationModelException with {@code MISSING_INPUT} when digest is null
++     */
++    public InformationUnitDigest filter(InformationUnitDigest digest) {
++        InformationUnitDigest checked = ModelChecks.required(digest, "digestMask.digest");
++        Collection<DigestEntry> selected = new ArrayList<>();
++        for (DigestEntry entry : checked.getEntries().values()) {
++            for (DigestMaskCriterion criterion : criteria.values()) {
++                if (criterion.matches(entry)) {
++                    selected.add(entry);
++                    break;
++                }
++            }
++        }
++        return InformationUnitDigest.of(selected);
++    }
++
++    /**
++     * Selects entries using only the supplied pair, independent of this mask's stored criteria.
++     *
++     * @param digest Digest to inspect
++     * @param qualifierMask qualifier-side selector
++     * @param valueMask value-side selector
++     * @return new independent immutable Digest, possibly empty
++     * @throws InformationModelException with {@code MISSING_INPUT} when any argument is null
++     */
++    public InformationUnitDigest filter(InformationUnitDigest digest, TopicMask qualifierMask,
++                                        TopicMask valueMask) {
++        InformationUnitDigest checkedDigest = ModelChecks.required(digest, "digestMask.digest");
++        DigestMaskCriterion criterion = DigestMaskCriterion.of(qualifierMask, valueMask);
++        Collection<DigestEntry> selected = new ArrayList<>();
++        for (DigestEntry entry : checkedDigest.getEntries().values()) {
++            if (criterion.matches(entry)) {
++                selected.add(entry);
++            }
++        }
++        return InformationUnitDigest.of(selected);
++    }
++
++    /**
++     * Adds or replaces a name using the default upsert behavior.
++     *
++     * @param maskCriterionName non-blank name to add or replace
++     * @param criterion non-null paired criterion
++     * @return this for an identical existing mapping, otherwise a new mask
++     */
++    public InformationUnitDigestMask add(String maskCriterionName, DigestMaskCriterion criterion) {
++        return add(maskCriterionName, criterion, true);
++    }
++
++    /**
++     * Adds/upserts a criterion, optionally rejecting an existing name.
++     *
++     * @param maskCriterionName valid non-blank name
++     * @param criterion non-null criterion
++     * @param overwrite false rejects any existing name, including an identical criterion
++     * @return this for a valid no-op, otherwise a new immutable mask
++     * @throws InformationModelException for invalid arguments or an existing name when overwrite is false
++     */
++    public InformationUnitDigestMask add(String maskCriterionName, DigestMaskCriterion criterion,
++                                         boolean overwrite) {
++        String name = validateName(maskCriterionName);
++        DigestMaskCriterion checked = ModelChecks.required(criterion, "digestMask.criterion");
++        if (!overwrite && criteria.containsKey(name)) {
++            throw InformationModelException.of(InformationFailureCategory.INCONSISTENT_INPUT,
++                    "digestMask.name");
++        }
++        return upsert(name, checked);
++    }
++
++    /**
++     * Replaces or inserts a name using the default upsert behavior.
++     *
++     * @param maskCriterionName non-blank name to replace or insert
++     * @param criterion non-null paired criterion
++     * @return this for an identical existing mapping, otherwise a new mask
++     */
++    public InformationUnitDigestMask replace(String maskCriterionName, DigestMaskCriterion criterion) {
++        return replace(maskCriterionName, criterion, false);
++    }
++
++    /**
++     * Replaces/upserts a criterion, optionally requiring that its name exists.
++     *
++     * @param maskCriterionName valid non-blank name
++     * @param criterion non-null criterion
++     * @param mustExist true rejects an absent name
++     * @return this for a valid no-op, otherwise a new immutable mask
++     * @throws InformationModelException for invalid arguments or an absent name when mustExist is true
++     */
++    public InformationUnitDigestMask replace(String maskCriterionName, DigestMaskCriterion criterion,
++                                             boolean mustExist) {
++        String name = validateName(maskCriterionName);
++        DigestMaskCriterion checked = ModelChecks.required(criterion, "digestMask.criterion");
++        if (mustExist && !criteria.containsKey(name)) {
++            throw InformationModelException.of(InformationFailureCategory.INCONSISTENT_INPUT,
++                    "digestMask.name");
++        }
++        return upsert(name, checked);
++    }
++
++    /**
++     * Removes a criterion; removing a valid absent name is a no-op.
++     *
++     * @param maskCriterionName non-blank name to remove
++     * @return this when the name is absent, otherwise a new mask
++     * @throws InformationModelException for a null or blank name
++     */
++    public InformationUnitDigestMask remove(String maskCriterionName) {
++        String name = validateName(maskCriterionName);
++        if (!criteria.containsKey(name)) {
++            return this;
++        }
++        Map<String, DigestMaskCriterion> updated = new HashMap<>(criteria);
++        updated.remove(name);
++        return new InformationUnitDigestMask(updated);
++    }
++
++    /**
++     * Atomically upserts all entries in the supplied map.
++     *
++     * @param additions non-null map of names to criteria
++     * @return this for an empty or all-no-op batch, otherwise a new mask
++     * @throws InformationModelException for invalid names, null criteria or duplicate textual names
++     */
++    public InformationUnitDigestMask add(Map<String, DigestMaskCriterion> additions) {
++        return upsertAll(additions);
++    }
++
++    /**
++     * Atomically upserts all entries in the supplied map.
++     *
++     * @param replacements non-null map of names to criteria
++     * @return this for an empty or all-no-op batch, otherwise a new mask
++     * @throws InformationModelException for invalid names, null criteria or duplicate textual names
++     */
++    public InformationUnitDigestMask replace(Map<String, DigestMaskCriterion> replacements) {
++        return upsertAll(replacements);
++    }
++
++    /**
++     * Atomically removes the supplied names; valid absent names are no-ops.
++     *
++     * @param maskCriterionNames non-null set of valid names
++     * @return this for an empty or all-absent update, otherwise a new immutable mask
++     * @throws InformationModelException for null or blank names
++     */
++    public InformationUnitDigestMask remove(Set<String> maskCriterionNames) {
++        ModelChecks.required(maskCriterionNames, "digestMask.names");
++        Set<String> names = new HashSet<>();
++        for (String name : maskCriterionNames) {
++            names.add(validateName(name));
++        }
++        Map<String, DigestMaskCriterion> updated = new HashMap<>(criteria);
++        names.forEach(updated::remove);
++        return updated.equals(criteria) ? this : new InformationUnitDigestMask(updated);
++    }
++
++    /** Equality reflects the complete name-to-criterion mapping, not insertion order. */
++    @Override
++    public boolean equals(Object other) {
++        return this == other || other instanceof InformationUnitDigestMask mask && criteria.equals(mask.criteria);
++    }
++
++    /** Hashes the same mapping used by {@link #equals(Object)}. */
++    @Override
++    public int hashCode() {
++        return criteria.hashCode();
++    }
++
++    /** Returns a safe diagnostic without names or mask expressions. */
++    @Override
++    public String toString() {
++        return "InformationUnitDigestMask[redacted]";
++    }
++
++    private InformationUnitDigestMask upsertAll(Map<String, DigestMaskCriterion> additions) {
++        ModelChecks.required(additions, "digestMask.criteria");
++        Map<String, DigestMaskCriterion> checked = new HashMap<>();
++        additions.forEach((name, criterion) -> copyUnique(checked, name, criterion));
++        Map<String, DigestMaskCriterion> updated = new HashMap<>(criteria);
++        updated.putAll(checked);
++        return updated.equals(criteria) ? this : new InformationUnitDigestMask(updated);
++    }
++
++    private InformationUnitDigestMask upsert(String name, DigestMaskCriterion criterion) {
++        if (criterion.equals(criteria.get(name))) {
++            return this;
++        }
++        Map<String, DigestMaskCriterion> updated = new HashMap<>(criteria);
++        updated.put(name, criterion);
++        return new InformationUnitDigestMask(updated);
++    }
++
++    private static void copyUnique(Map<String, DigestMaskCriterion> destination, String name,
++                                   DigestMaskCriterion criterion) {
++        String checkedName = validateName(name);
++        DigestMaskCriterion checkedCriterion = ModelChecks.required(criterion, "digestMask.criterion");
++        if (destination.putIfAbsent(checkedName, checkedCriterion) != null) {
++            throw InformationModelException.of(InformationFailureCategory.INCONSISTENT_INPUT,
++                    "digestMask.name");
++        }
++    }
++
++    private static String validateName(String name) {
++        return ModelChecks.requiredText(name, "digestMask.name");
++    }
++
++    private static String describe(TopicMask mask) {
++        if (mask.isUniversal()) {
++            return "universal";
++        }
++        return "expression=" + mask.getCanonicalExpression() + ";includeContainedElements="
++                + mask.isIncludeContainedElements();
++    }
++}
+\ No newline at end of file
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/InformationUnitDigestEntryNames.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/InformationUnitDigestEntryNames.java
+new file mode 100644
+index 00000000..8d6aff29
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/InformationUnitDigestEntryNames.java
+@@ -0,0 +1,44 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity.valuesets;
++
++/**
++ * Defines standard keys for the Calliope InformationUnit Digest.
++ *
++ * <p>Each constant supplies its deterministic version-qualified Topic binding
++ * as JDK-only text. Callers can also supply their own qualified Topic keys;
++ * this vocabulary is not an allow-list.</p>
++ */
++public enum InformationUnitDigestEntryNames {
++    /**
++     * Designation {@code Harmonia.Ingress.Interface}. The value is the ingress adapter's
++     * Topic, whose {@code Topic.getName()} yields the interface designation.
++     */
++    INGRESS_INTERFACE("Harmonia.Ingress.Interface",
++            "System=Harmonia.Scope=Ingress.DigestEntry:1=Interface");
++
++    private final String name;
++    private final String canonicalName;
++
++    InformationUnitDigestEntryNames(String name, String canonicalName) {
++        this.name = name;
++        this.canonicalName = canonicalName;
++    }
++
++    /**
++     * Provides the developer-facing designation for this standard key.
++     *
++     * @return the standard designation, such as {@code Harmonia.Ingress.Interface}
++     */
++    public String getName() {
++        return name;
++    }
++
++    /**
++     * Provides the exact, fully qualified Topic binding including its version.
++     *
++     * @return the canonical Topic path with entry versions
++     */
++    public String getCanonicalNameWithVersion() {
++        return canonicalName;
++    }
++}
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/package-info.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/package-info.java
+index 597fe9e1..3edd315d 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/package-info.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/valuesets/package-info.java
+@@ -5,7 +5,8 @@
+  * <p>This package is the bottom layer of the InformationUnit packages and
+  * depends only on the JDK. It holds the adjudicated relationship types and
+  * roles (Draft 002.005 §1.4), the quality grades (§1.5), the safe failure
+- * categories, FHIR R4 resource types used to build schema Topics, and IANA
+- * top-level media type tokens used only for media-type validation.</p>
++ * categories, FHIR R4 resource types used to build schema Topics, IANA
++ * top-level media type tokens used for media-type validation, and standard
++ * entry names for the extensible Digest.</p>
+  */
+ package net.fhirfactory.harmonia.model.core.information.entity.valuesets;
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestMaskTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestMaskTest.java
+new file mode 100644
+index 00000000..1f3544ea
+--- /dev/null
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestMaskTest.java
+@@ -0,0 +1,252 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNotEquals;
++import static org.junit.jupiter.api.Assertions.assertNotSame;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.IdentityHashMap;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.DigestEntry;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.DigestMaskCriterion;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitDigest;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitDigestMask;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.naming.TopicMask;
++import org.junit.jupiter.api.Test;
++
++/** Verifies paired named-mask construction, union selection and immutable updates. */
++class InformationUnitDigestMaskTest {
++    private static final Topic LAB_QUALIFIER = Topic.fromCanonicalName("Kind=Laboratory");
++    private static final Topic LAB_QUALIFIER_V2 = Topic.fromCanonicalNameWithVersion("Kind:2=Laboratory");
++    private static final Topic IMAGE_QUALIFIER = Topic.fromCanonicalName("Kind=Imaging");
++    private static final Topic POSITIVE_VALUE = Topic.fromCanonicalName("Finding=Positive");
++    private static final Topic NEGATIVE_VALUE = Topic.fromCanonicalName("Finding=Negative");
++    private static final DigestEntry LAB_POSITIVE = DigestEntry.of(LAB_QUALIFIER, POSITIVE_VALUE);
++    private static final DigestEntry LAB_NEGATIVE = DigestEntry.of(LAB_QUALIFIER_V2, NEGATIVE_VALUE);
++    private static final DigestEntry IMAGE_POSITIVE = DigestEntry.of(IMAGE_QUALIFIER, POSITIVE_VALUE);
++
++    @Test
++    void criteriaRequireBothMasksToMatchOneAndTheSameEntry() {
++        DigestMaskCriterion paired = criterion("Kind=Laboratory", "Finding=Positive");
++        InformationUnitDigest splitMatches = InformationUnitDigest.of(List.of(LAB_POSITIVE,
++                DigestEntry.of(IMAGE_QUALIFIER, NEGATIVE_VALUE)));
++
++        assertTrue(paired.matches(LAB_POSITIVE));
++        assertFalse(paired.matches(LAB_NEGATIVE));
++        assertFalse(paired.matches(IMAGE_POSITIVE));
++        DigestMaskCriterion crossEntryOnly = criterion("Kind=Laboratory", "Finding=Negative");
++        InformationUnitDigestMask crossEntryMask = InformationUnitDigestMask.of(
++                Map.of("crossEntry", crossEntryOnly));
++        assertFalse(crossEntryMask.matches(splitMatches));
++        assertTrue(crossEntryMask.filter(splitMatches).isEmpty());
++        assertThrows(InformationModelException.class, () -> paired.matches(null));
++        assertThrows(InformationModelException.class, () -> DigestMaskCriterion.of(null, TopicMask.all()));
++        assertThrows(InformationModelException.class, () -> DigestMaskCriterion.of(TopicMask.all(), null));
++        assertEquals(paired, criterion("Kind=Laboratory", "Finding=Positive"));
++        assertEquals(paired.hashCode(), criterion("Kind=Laboratory", "Finding=Positive").hashCode());
++        assertTrue(paired.toString().contains("redacted"));
++    }
++
++    @Test
++    void namedConstructionIsDefensiveAndCollectionConstructionRejectsDuplicateNames() {
++        DigestMaskCriterion positive = criterion("Kind=Laboratory", "Finding=Positive");
++        DigestMaskCriterion negative = criterion("Kind=Laboratory", "Finding=Negative");
++        Map<String, DigestMaskCriterion> supplied = new HashMap<>();
++        supplied.put("positive", positive);
++        supplied.put("negative", negative);
++        InformationUnitDigestMask mask = InformationUnitDigestMask.of(supplied);
++        supplied.clear();
++
++        assertEquals(2, mask.getCriteria().size());
++        assertEquals(positive, mask.getCriterion("positive").orElseThrow());
++        assertTrue(mask.getCriterion("absent").isEmpty());
++        assertThrows(UnsupportedOperationException.class, () -> mask.getCriteria().clear());
++        assertThrows(InformationModelException.class, () -> InformationUnitDigestMask.of((Map<String,
++                DigestMaskCriterion>) null));
++        assertThrows(InformationModelException.class, () -> mask.getCriterion(null));
++        assertThrows(InformationModelException.class, () -> mask.getCriterion("  "));
++
++        InformationModelException duplicate = assertThrows(InformationModelException.class,
++                () -> InformationUnitDigestMask.of(List.of(Map.entry("same", positive),
++                        Map.entry("same", negative))));
++        assertEquals("digestMask.name", duplicate.getField());
++        Map<String, DigestMaskCriterion> invalid = new HashMap<>();
++        invalid.put("valid", positive);
++        invalid.put("", negative);
++        assertThrows(InformationModelException.class, () -> InformationUnitDigestMask.of(invalid));
++
++        Map<String, DigestMaskCriterion> referenceKeys = new IdentityHashMap<>();
++        referenceKeys.put(new String("same"), positive);
++        referenceKeys.put(new String("same"), negative);
++        assertEquals(2, referenceKeys.size());
++        InformationModelException referenceKeyFailure = assertThrows(InformationModelException.class,
++                () -> InformationUnitDigestMask.of(referenceKeys));
++        assertEquals("digestMask.name", referenceKeyFailure.getField());
++        invalid.clear();
++        invalid.put("null", null);
++        assertThrows(InformationModelException.class, () -> InformationUnitDigestMask.of(invalid));
++    }
++
++    @Test
++    void namedCriteriaAreOredAndFilteringReturnsIndependentUnionResults() {
++        InformationUnitDigest digest = InformationUnitDigest.of(List.of(LAB_POSITIVE, LAB_NEGATIVE, IMAGE_POSITIVE));
++        DigestMaskCriterion positives = criterion("*", "Finding=Positive");
++        DigestMaskCriterion laboratory = criterion("Kind=Laboratory", "*");
++        InformationUnitDigestMask mask = InformationUnitDigestMask.empty()
++                .add("positive", positives).add("laboratory", laboratory);
++        InformationUnitDigest selected = mask.filter(digest);
++
++        assertTrue(mask.matches(digest));
++        assertEquals(3, selected.getEntries().size());
++        assertEquals(digest, selected);
++        assertNotSame(digest, selected);
++        assertEquals(mask, InformationUnitDigestMask.of(Map.of(
++                "laboratory", laboratory, "positive", positives)));
++        assertEquals(selected, digest.filter(mask));
++        assertTrue(InformationUnitDigestMask.empty().isEmpty());
++        assertFalse(InformationUnitDigestMask.empty().matches(digest));
++        assertTrue(InformationUnitDigestMask.empty().filter(digest).isEmpty());
++
++        InformationUnitDigest noMatch = InformationUnitDigest.of(List.of(IMAGE_POSITIVE));
++        InformationUnitDigestMask noMatchMask = InformationUnitDigestMask.of(
++                Map.of("negative", criterion("Kind=Laboratory", "Finding=Negative")));
++        InformationUnitDigest emptyResult = noMatchMask.filter(noMatch);
++        assertFalse(noMatchMask.matches(noMatch));
++        assertTrue(emptyResult.isEmpty());
++        assertNotSame(noMatch, emptyResult);
++        assertEquals(noMatchMask.matches(noMatch), !noMatchMask.filter(noMatch).isEmpty());
++        assertEquals(mask.matches(digest), !mask.filter(digest).isEmpty());
++        assertThrows(InformationModelException.class, () -> mask.matches(null));
++        assertThrows(InformationModelException.class, () -> mask.filter(null));
++    }
++
++    @Test
++    void universalAndExplicitPairSelectionPreserveRolesAndIgnoreReceiverCriteria() {
++        InformationUnitDigest digest = InformationUnitDigest.of(List.of(LAB_POSITIVE, IMAGE_POSITIVE));
++        DigestMaskCriterion universal = DigestMaskCriterion.of(TopicMask.all(), TopicMask.all());
++        InformationUnitDigestMask all = InformationUnitDigestMask.of(Map.of("all", universal));
++        InformationUnitDigest allSelected = all.filter(digest);
++        InformationUnitDigest emptyDigest = InformationUnitDigest.empty();
++        InformationUnitDigest emptySelected = all.filter(emptyDigest);
++        InformationUnitDigestMask opposingReceiver = InformationUnitDigestMask.of(Map.of("opposing",
++                criterion("Kind=Imaging", "Finding=Negative")));
++        InformationUnitDigest explicitPair = opposingReceiver.filter(
++                digest, exact("Kind=Laboratory"), TopicMask.all());
++        Map<String, Map<String, String>> readable = InformationUnitDigestMask.of(Map.of("readable",
++                DigestMaskCriterion.of(TopicMask.all(), TopicMask.fromCanonicalExpression("Finding=*", true))))
++                .toReadableMap();
++
++        assertTrue(all.matches(digest));
++        assertEquals(digest, allSelected);
++        assertNotSame(digest, allSelected);
++        assertFalse(all.matches(InformationUnitDigest.empty()));
++        assertTrue(emptySelected.isEmpty());
++        assertNotSame(emptyDigest, emptySelected);
++        InformationUnitDigest qualifierUniversal = InformationUnitDigestMask.of(Map.of("qualifierUniversal",
++                DigestMaskCriterion.of(TopicMask.all(), exact("Finding=Positive")))).filter(digest);
++        InformationUnitDigest valueUniversal = InformationUnitDigestMask.of(Map.of("valueUniversal",
++                DigestMaskCriterion.of(exact("Kind=Laboratory"), TopicMask.all()))).filter(digest);
++        assertEquals(2, qualifierUniversal.getEntries().size());
++        assertEquals(1, valueUniversal.getEntries().size());
++        assertEquals(LAB_POSITIVE, valueUniversal.getEntry(LAB_QUALIFIER).orElseThrow());
++        assertEquals(1, explicitPair.getEntries().size());
++        assertEquals(LAB_POSITIVE, explicitPair.getEntry(LAB_QUALIFIER).orElseThrow());
++        assertTrue(opposingReceiver.filter(digest).isEmpty());
++        assertEquals("universal", readable.get("readable").get("qualifier"));
++        assertTrue(readable.get("readable").get("value").contains("includeContainedElements=true"));
++        assertThrows(UnsupportedOperationException.class, () -> readable.clear());
++        assertThrows(UnsupportedOperationException.class, () -> readable.get("readable").clear());
++        assertTrue(all.toString().contains("redacted"));
++        assertThrows(InformationModelException.class, () -> all.filter(digest, null, TopicMask.all()));
++
++        TopicMask contained = TopicMask.fromCanonicalExpression("Finding=*", true);
++        TopicMask notContained = TopicMask.fromCanonicalExpression("Finding=*", false);
++        InformationUnitDigestMask containmentModes = InformationUnitDigestMask.of(Map.of(
++                "contained", DigestMaskCriterion.of(TopicMask.all(), contained),
++                "exact", DigestMaskCriterion.of(TopicMask.all(), notContained),
++                "versioned", DigestMaskCriterion.of(exact("Kind:2=Laboratory"), TopicMask.all())));
++        Map<String, Map<String, String>> containmentReadable = containmentModes.toReadableMap();
++        assertNotEquals(contained, notContained);
++        assertTrue(containmentReadable.get("contained").get("value").contains("includeContainedElements=true"));
++        assertTrue(containmentReadable.get("exact").get("value").contains("includeContainedElements=false"));
++        assertTrue(containmentReadable.get("versioned").get("qualifier").contains("Kind:2=Laboratory"));
++        assertFalse(containmentModes.toString().contains("versioned"));
++        assertFalse(containmentModes.toString().contains("Kind:2=Laboratory"));
++    }
++
++    @Test
++    void updatesUseUpsertDefaultsStrictPreconditionsAndAtomicBatches() {
++        DigestMaskCriterion positive = criterion("Kind=Laboratory", "Finding=Positive");
++        DigestMaskCriterion negative = criterion("Kind=Laboratory", "Finding=Negative");
++        InformationUnitDigestMask empty = InformationUnitDigestMask.empty();
++        InformationUnitDigestMask first = empty.add("lab", positive);
++
++        assertSame(empty, empty.add(Map.of()));
++        assertSame(first, first.add("lab", positive));
++        assertSame(first, first.replace("lab", positive));
++        assertSame(first, first.remove("missing"));
++        assertSame(first, first.remove(Set.of()));
++        assertThrows(InformationModelException.class, () -> first.add("lab", positive, false));
++        assertThrows(InformationModelException.class, () -> empty.replace("lab", positive, true));
++        assertEquals(negative, first.add("lab", negative).getCriterion("lab").orElseThrow());
++        assertEquals(negative, first.replace("lab", negative, true).getCriterion("lab").orElseThrow());
++        assertTrue(first.remove("lab").isEmpty());
++        assertTrue(empty.replace("inserted", positive).getCriterion("inserted").isPresent());
++        assertTrue(empty.add("one", positive).replace("one", negative).remove("one").isEmpty());
++
++        Map<String, DigestMaskCriterion> invalidAfterValid = new LinkedHashMap<>();
++        invalidAfterValid.put("another", negative);
++        invalidAfterValid.put(" ", positive);
++        assertThrows(InformationModelException.class, () -> first.add(invalidAfterValid));
++        assertEquals(Map.of("lab", positive), first.getCriteria());
++        Map<String, DigestMaskCriterion> referenceKeys = new IdentityHashMap<>();
++        referenceKeys.put(new String("same"), positive);
++        referenceKeys.put(new String("same"), negative);
++        assertThrows(InformationModelException.class, () -> first.add(referenceKeys));
++        assertThrows(InformationModelException.class, () -> first.replace(referenceKeys));
++        assertEquals(Map.of("lab", positive), first.getCriteria());
++        assertThrows(InformationModelException.class, () -> first.replace((Map<String,
++                DigestMaskCriterion>) null));
++        assertThrows(InformationModelException.class, () -> first.remove(Set.of("lab", "")));
++        assertEquals(Map.of("lab", positive), first.getCriteria());
++        assertNotSame(first, first.add(Map.of("lab", negative, "other", positive)));
++        assertEquals(2, first.replace(Map.of("another", negative)).getCriteria().size());
++    }
++
++    @Test
++    void collectionConstructionAllowsDifferentNamesToShareOneCriterion() {
++        DigestMaskCriterion criterion = criterion("Kind=Laboratory", "Finding=Positive");
++        List<Map.Entry<String, DigestMaskCriterion>> entries = new ArrayList<>(List.of(
++                Map.entry("first", criterion), Map.entry("second", criterion)));
++        InformationUnitDigestMask mask = InformationUnitDigestMask.of(entries);
++        entries.clear();
++
++        assertEquals(2, mask.getCriteria().size());
++        assertEquals(criterion, mask.getCriterion("first").orElseThrow());
++        assertEquals(criterion, mask.getCriterion("second").orElseThrow());
++        assertEquals(mask.toReadableMap().get("first"), mask.toReadableMap().get("second"));
++        assertThrows(UnsupportedOperationException.class, () -> mask.toReadableMap().clear());
++        assertEquals(mask.hashCode(), InformationUnitDigestMask.of(Map.of(
++                "second", criterion, "first", criterion)).hashCode());
++    }
++
++    private static DigestMaskCriterion criterion(String qualifierExpression, String valueExpression) {
++        return DigestMaskCriterion.of(exact(qualifierExpression), exact(valueExpression));
++    }
++
++    private static TopicMask exact(String expression) {
++        return expression.equals("*") ? TopicMask.fromCanonicalExpression("*=*", false)
++                : TopicMask.fromCanonicalExpression(expression, false);
++    }
++}
+\ No newline at end of file
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestRevisionTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestRevisionTest.java
+new file mode 100644
+index 00000000..5c2b6f94
+--- /dev/null
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestRevisionTest.java
+@@ -0,0 +1,145 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertNotEquals;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.util.List;
++import java.util.OptionalLong;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.DigestEntry;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationCoordinates;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitDigest;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.PersistenceLifecycleMetadata;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.RelationshipRole;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import org.junit.jupiter.api.Test;
++
++/** Verifies Digest construction, same-UUID candidate revisions and successor inheritance. */
++class InformationUnitDigestRevisionTest {
++    private static final Topic QUALIFIER = Topic.fromCanonicalName("Characteristic=Feed");
++    private static final Topic QUALIFIER_V2 = Topic.fromCanonicalNameWithVersion("Characteristic:2=Feed");
++    private static final Topic VALUE = Topic.fromCanonicalName("Feed=Laboratory");
++    private static final Topic REPLACEMENT = Topic.fromCanonicalName("Feed=Imaging");
++    private static final DigestEntry ENTRY = DigestEntry.of(QUALIFIER, VALUE);
++    private static final DigestEntry REPLACEMENT_ENTRY = DigestEntry.of(QUALIFIER, REPLACEMENT);
++
++    @Test
++    void buildersDefaultToAnEmptyDigestAndRejectNullDigestInputs() {
++        InformationUnit omitted = InformationFixtures.unit();
++        assertTrue(omitted.getDigest().isEmpty());
++        assertEquals(omitted, InformationFixtures.builder().digest(InformationUnitDigest.empty()).build());
++        assertThrows(InformationModelException.class,
++                () -> InformationFixtures.builder().digest(null).build());
++
++        InformationUnit source = InformationFixtures.builder()
++                .digest(InformationUnitDigest.of(List.of(ENTRY))).build();
++        MinimumMetadataSuccessorBuilder successor = minimumMetadataSuccessor(source);
++        assertTrue(successor.build().getDigest().isEmpty());
++        assertThrows(InformationModelException.class, () -> successor.digest(null).build());
++    }
++
++    @Test
++    void effectiveDigestRevisionsKeepIdentityAndManagedRevisionWhileNoOpsReturnSource() {
++        InformationUnitDigest initial = InformationUnitDigest.of(List.of(ENTRY));
++        InformationUnit source = InformationFixtures.builder().digest(initial).build()
++                .withPersistenceLifecycle(PersistenceLifecycleMetadata.notEstablished().withManagedRevision(7));
++        InformationUnit replaced = source.reviseDigestWithEntry(REPLACEMENT_ENTRY);
++        InformationUnit removed = replaced.reviseDigestWithoutEntry(QUALIFIER);
++
++        assertEquals(source.getId(), replaced.getId());
++        assertEquals(OptionalLong.of(7), replaced.getMetadata().getPersistenceLifecycle().getManagedRevision());
++        assertEquals(OptionalLong.of(7), removed.getMetadata().getPersistenceLifecycle().getManagedRevision());
++        assertEquals(VALUE, source.getDigest().getValue(QUALIFIER).orElseThrow());
++        assertEquals(REPLACEMENT, replaced.getDigest().getValue(QUALIFIER).orElseThrow());
++        assertTrue(removed.getDigest().isEmpty());
++        assertSame(source, source.reviseDigestWithEntry(ENTRY));
++        assertSame(source, source.reviseDigestWithoutEntry(QUALIFIER_V2));
++        assertSame(source, source.reviseDigestEntries(List.of(ENTRY), List.of()));
++        assertNotEquals(source, replaced);
++        assertEquals(OptionalLong.empty(), InformationFixtures.builder().build().getMetadata()
++                .getPersistenceLifecycle().getManagedRevision());
++    }
++
++    @Test
++    void batchRevisionIsAtomicAndEffectiveBatchProducesOnlyOneCandidate() {
++        InformationUnit source = InformationFixtures.builder()
++                .digest(InformationUnitDigest.of(List.of(ENTRY))).build()
++                .withPersistenceLifecycle(PersistenceLifecycleMetadata.notEstablished().withManagedRevision(7));
++        DigestEntry second = DigestEntry.of(QUALIFIER_V2, REPLACEMENT);
++        InformationUnit batch = source.reviseDigestEntries(List.of(second), List.of(QUALIFIER));
++
++        assertEquals(source.getId(), batch.getId());
++        assertEquals(1, batch.getDigest().getEntries().size());
++        assertEquals(OptionalLong.of(7), batch.getMetadata().getPersistenceLifecycle().getManagedRevision());
++        assertEquals(second, batch.getDigest().getEntry(QUALIFIER_V2).orElseThrow());
++        assertSame(source, source.reviseDigestEntries(List.of(), List.of()));
++        assertThrows(InformationModelException.class,
++                () -> source.reviseDigestEntries(List.of(second), List.of(QUALIFIER_V2)));
++        assertThrows(InformationModelException.class,
++                () -> source.reviseDigestEntries(List.of(second,
++                        DigestEntry.of(QUALIFIER_V2, VALUE)), List.of()));
++        assertEquals(2, source.reviseDigestEntries(List.of(second), List.of()).getDigest().getEntries().size());
++        assertEquals(1, source.getDigest().getEntries().size());
++        assertEquals(ENTRY, source.getDigest().getEntry(QUALIFIER).orElseThrow());
++
++        Topic valueVersionTwo = Topic.fromCanonicalNameWithVersion("Feed:2=Laboratory");
++        InformationUnit withTwoEntries = source.reviseDigestWithEntry(second);
++        InformationUnit versionOnlyReplacement = withTwoEntries.reviseDigestEntries(
++                List.of(DigestEntry.of(QUALIFIER, valueVersionTwo)), List.of(QUALIFIER_V2));
++        assertEquals(valueVersionTwo.getCanonicalNameWithVersion(), versionOnlyReplacement.getDigest()
++                .getValue(QUALIFIER).orElseThrow().getCanonicalNameWithVersion());
++        assertEquals(OptionalLong.of(7), versionOnlyReplacement.getMetadata().getPersistenceLifecycle()
++                .getManagedRevision());
++        assertEquals(VALUE, withTwoEntries.getDigest().getValue(QUALIFIER).orElseThrow());
++    }
++
++    @Test
++    void otherSameIdentityRevisionsPreserveDigestAndCloneInheritsIt() {
++        InformationUnit source = InformationFixtures.builder()
++                .digest(InformationUnitDigest.of(List.of(ENTRY))).build();
++        InformationUnit described = source.withDescription("Updated");
++        InformationUnit located = described.reviseCoordinates(InformationCoordinates.of(
++                null, null, InformationFixtures.topic("Location", "SiteB"), null));
++        InformationUnit clone = located.deriveSuccessorAsClone(InformationFixtures.OTHER_ID,
++                RelationshipRole.DERIVED_FROM);
++
++        assertEquals(source.getDigest(), described.getDigest());
++        assertEquals(source.getDigest(), located.getDigest());
++        assertEquals(source.getId(), located.getId());
++        assertEquals(InformationFixtures.OTHER_ID, clone.getId());
++        assertSame(source.getDigest(), clone.getDigest());
++        assertEquals(source.getId(), clone.getMetadata().getRelationships().getRelationships().getFirst()
++                .getTargetInformationUnitId().orElseThrow());
++        assertNotEquals(source, clone);
++        InformationUnit cloneRevision = clone.reviseDigestWithEntry(REPLACEMENT_ENTRY);
++        assertEquals(REPLACEMENT, cloneRevision.getDigest().getValue(QUALIFIER).orElseThrow());
++        assertEquals(VALUE, source.getDigest().getValue(QUALIFIER).orElseThrow());
++    }
++
++    @Test
++    void minimumMetadataSuccessorStartsEmptyAndCanReceiveItsOwnImmutableDigest() {
++        InformationUnitDigest digest = InformationUnitDigest.of(List.of(ENTRY));
++        InformationUnit source = InformationFixtures.builder().digest(digest).build();
++        MinimumMetadataSuccessorBuilder builder = minimumMetadataSuccessor(source);
++        InformationUnit empty = builder.build();
++        InformationUnit successor = builder.digest(digest).build();
++
++        assertTrue(empty.getDigest().isEmpty());
++        assertEquals(InformationFixtures.OTHER_ID, successor.getId());
++        assertEquals(digest, successor.getDigest());
++        assertSame(digest, successor.getDigest());
++        assertEquals(ENTRY, source.getDigest().getEntry(QUALIFIER).orElseThrow());
++    }
++
++    private static MinimumMetadataSuccessorBuilder minimumMetadataSuccessor(InformationUnit source) {
++        return source.deriveSuccessorWithMinimumMetadata(InformationFixtures.OTHER_ID,
++                        RelationshipRole.DERIVED_FROM)
++                .informationConcept(InformationFixtures.concept()).description("Successor")
++                .quality(InformationFixtures.quality()).informationAuthority(InformationFixtures.authority())
++                .representation(InformationFixtures.representation());
++    }
++}
+\ No newline at end of file
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestTest.java
+new file mode 100644
+index 00000000..bedc79ec
+--- /dev/null
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitDigestTest.java
+@@ -0,0 +1,183 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertNotEquals;
++import static org.junit.jupiter.api.Assertions.assertNotSame;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.DigestEntry;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitDigest;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationUnitDigestEntryNames;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.naming.TopicMask;
++import org.junit.jupiter.api.Test;
++
++/** Verifies immutable version-qualified Digest entries, construction, lookup, selection and updates. */
++class InformationUnitDigestTest {
++    private static final Topic INGRESS_KEY = Topic.fromCanonicalNameWithVersion(
++            "System=Harmonia.Scope=Ingress.DigestEntry:1=Interface");
++    private static final Topic INGRESS_KEY_V2 = Topic.fromCanonicalNameWithVersion(
++            "System=Harmonia.Scope=Ingress.DigestEntry:2=Interface");
++    private static final Topic ADAPTER = Topic.fromCanonicalNameWithVersion(
++            "System=Harmonia.Component:3=MLLPReceiver");
++    private static final Topic ADAPTER_V2 = Topic.fromCanonicalNameWithVersion(
++            "System=Harmonia.Component:4=MLLPReceiver");
++    private static final Topic OTHER_QUALIFIER = Topic.fromCanonicalName("System=Harmonia.Scope=Other");
++    private static final Topic OTHER_VALUE = Topic.fromCanonicalName("System=Harmonia.Component=Other");
++
++    @Test
++    void constructionIsDefensiveAndRetainsMultipleQualifierVersions() {
++        List<DigestEntry> supplied = new ArrayList<>(List.of(
++                DigestEntry.of(INGRESS_KEY, ADAPTER), DigestEntry.of(INGRESS_KEY_V2, ADAPTER_V2)));
++        InformationUnitDigest digest = InformationUnitDigest.of(supplied);
++        supplied.clear();
++
++        assertEquals(2, digest.getEntries().size());
++        assertEquals(ADAPTER, digest.getValue(INGRESS_KEY).orElseThrow());
++        assertEquals(ADAPTER_V2, digest.getValue(INGRESS_KEY_V2).orElseThrow());
++        assertEquals(ADAPTER_V2.getCanonicalNameWithVersion(), digest.getValue(INGRESS_KEY_V2).orElseThrow()
++                .getCanonicalNameWithVersion());
++        assertEquals(INGRESS_KEY.getCanonicalNameWithVersion(), digest.getEntries().get(
++                INGRESS_KEY.getCanonicalNameWithVersion()).qualifier().getCanonicalNameWithVersion());
++        assertThrows(UnsupportedOperationException.class, () -> digest.getEntries().clear());
++        assertThrows(UnsupportedOperationException.class, () -> digest.toReadableMap().clear());
++    }
++
++    @Test
++    void duplicateExactQualifiersAndNullConstructionInputsAreRejected() {
++        DigestEntry first = DigestEntry.of(INGRESS_KEY, ADAPTER);
++        DigestEntry duplicate = DigestEntry.of(INGRESS_KEY, ADAPTER_V2);
++        InformationModelException duplicateFailure = assertThrows(InformationModelException.class,
++                () -> InformationUnitDigest.of(List.of(first, duplicate)));
++
++        assertEquals(InformationFailureCategory.INCONSISTENT_INPUT, duplicateFailure.getCategory());
++        assertThrows(InformationModelException.class, () -> InformationUnitDigest.of(null));
++        List<DigestEntry> invalid = new ArrayList<>();
++        invalid.add(first);
++        invalid.add(null);
++        assertThrows(InformationModelException.class, () -> InformationUnitDigest.of(invalid));
++        assertThrows(InformationModelException.class, () -> DigestEntry.of(null, ADAPTER));
++        assertThrows(InformationModelException.class, () -> DigestEntry.of(INGRESS_KEY, null));
++    }
++
++    @Test
++    void entryAndDigestEqualityIncludeVersionsButIgnoreEntryOrder() {
++        DigestEntry entry = DigestEntry.of(INGRESS_KEY, ADAPTER);
++        assertEquals(entry, DigestEntry.of(INGRESS_KEY, ADAPTER));
++        assertEquals(entry.hashCode(), DigestEntry.of(INGRESS_KEY, ADAPTER).hashCode());
++        assertNotEquals(entry, DigestEntry.of(INGRESS_KEY_V2, ADAPTER));
++        assertNotEquals(entry, DigestEntry.of(INGRESS_KEY, ADAPTER_V2));
++
++        InformationUnitDigest left = InformationUnitDigest.of(List.of(entry,
++                DigestEntry.of(OTHER_QUALIFIER, OTHER_VALUE)));
++        InformationUnitDigest right = InformationUnitDigest.of(List.of(
++                DigestEntry.of(OTHER_QUALIFIER, OTHER_VALUE), entry));
++        assertEquals(left, right);
++        assertEquals(left.hashCode(), right.hashCode());
++        assertNotEquals(left, InformationUnitDigest.of(List.of(
++                DigestEntry.of(INGRESS_KEY_V2, ADAPTER), DigestEntry.of(OTHER_QUALIFIER, OTHER_VALUE))));
++    }
++
++    @Test
++    void standardBindingAndLookupsAreExactAndVersionSensitive() {
++        Topic bound = DigestEntry.standardQualifier(InformationUnitDigestEntryNames.INGRESS_INTERFACE);
++        DigestEntry entry = DigestEntry.of(INGRESS_KEY, ADAPTER);
++        InformationUnitDigest digest = InformationUnitDigest.of(List.of(entry));
++
++        assertEquals("Harmonia.Ingress.Interface",
++                InformationUnitDigestEntryNames.INGRESS_INTERFACE.getName());
++        assertEquals("System=Harmonia.Scope=Ingress.DigestEntry:1=Interface",
++                InformationUnitDigestEntryNames.INGRESS_INTERFACE.getCanonicalNameWithVersion());
++        assertEquals("Harmonia.Ingress.Interface", bound.getName());
++        assertEquals(INGRESS_KEY.getCanonicalNameWithVersion(), bound.getCanonicalNameWithVersion());
++        assertEquals(entry, digest.getEntry(InformationUnitDigestEntryNames.INGRESS_INTERFACE).orElseThrow());
++        assertEquals(ADAPTER, digest.getValue(InformationUnitDigestEntryNames.INGRESS_INTERFACE).orElseThrow());
++        assertEquals(ADAPTER.getCanonicalNameWithVersion(),
++                digest.getValue(InformationUnitDigestEntryNames.INGRESS_INTERFACE).orElseThrow()
++                        .getCanonicalNameWithVersion());
++        assertTrue(digest.getEntry(INGRESS_KEY_V2).isEmpty());
++        InformationUnitDigest versionTwoOnly = InformationUnitDigest.of(
++                List.of(DigestEntry.of(INGRESS_KEY_V2, ADAPTER)));
++        assertTrue(versionTwoOnly.getEntry(InformationUnitDigestEntryNames.INGRESS_INTERFACE).isEmpty());
++        assertTrue(versionTwoOnly.getValue(InformationUnitDigestEntryNames.INGRESS_INTERFACE).isEmpty());
++        assertTrue(digest.getValue(OTHER_QUALIFIER).isEmpty());
++        assertTrue(InformationUnitDigest.empty().getEntry(INGRESS_KEY).isEmpty());
++        assertThrows(InformationModelException.class, () -> digest.getEntry((Topic) null));
++        assertThrows(InformationModelException.class,
++                () -> digest.getValue((InformationUnitDigestEntryNames) null));
++        assertThrows(InformationModelException.class, () -> DigestEntry.standardQualifier(null));
++    }
++
++    @Test
++    void topicMasksFilterQualifierAndValueWithoutLosingVersions() {
++        DigestEntry ingress = DigestEntry.of(INGRESS_KEY, ADAPTER);
++        DigestEntry other = DigestEntry.of(OTHER_QUALIFIER, OTHER_VALUE);
++        InformationUnitDigest digest = InformationUnitDigest.of(List.of(ingress, other));
++        TopicMask ingressMask = TopicMask.fromCanonicalExpression(
++                "System=Harmonia.Scope=Ingress.DigestEntry:1=Interface", false);
++        TopicMask adapterMask = TopicMask.fromCanonicalExpression("System=Harmonia.Component:3=MLLPReceiver", false);
++
++        assertEquals(Map.of(INGRESS_KEY.getCanonicalNameWithVersion(), ingress),
++                digest.getEntriesByMask(ingressMask));
++        assertEquals(Map.of(INGRESS_KEY.getCanonicalNameWithVersion(), ingress),
++                digest.getEntriesByValueMask(adapterMask));
++        assertTrue(digest.getEntriesByMask(TopicMask.fromCanonicalExpression("Role=Missing", false)).isEmpty());
++        assertThrows(UnsupportedOperationException.class, () -> digest.getEntriesByMask(ingressMask).clear());
++        assertThrows(UnsupportedOperationException.class, () -> digest.getEntriesByValueMask(adapterMask).clear());
++        assertThrows(InformationModelException.class, () -> digest.getEntriesByMask(null));
++        assertThrows(InformationModelException.class, () -> digest.getEntriesByValueMask(null));
++    }
++
++    @Test
++    void addRemoveAndBatchEditsAreAtomicAndPreserveNoOpIdentity() {
++        DigestEntry original = DigestEntry.of(INGRESS_KEY, ADAPTER);
++        DigestEntry replacement = DigestEntry.of(INGRESS_KEY, ADAPTER_V2);
++        InformationUnitDigest digest = InformationUnitDigest.of(List.of(original));
++        InformationUnitDigest updated = digest.add(replacement);
++
++        assertNotSame(digest, updated);
++        assertSame(digest, digest.add(original));
++        assertSame(digest, digest.remove(INGRESS_KEY_V2));
++        assertEquals(ADAPTER, digest.getValue(INGRESS_KEY).orElseThrow());
++        assertEquals(ADAPTER_V2, updated.getValue(INGRESS_KEY).orElseThrow());
++        assertEquals(ADAPTER_V2.getCanonicalNameWithVersion(), updated.getValue(INGRESS_KEY).orElseThrow()
++                .getCanonicalNameWithVersion());
++        assertEquals(2, digest.add(DigestEntry.of(INGRESS_KEY_V2, ADAPTER_V2)).getEntries().size());
++        assertTrue(updated.remove(INGRESS_KEY).isEmpty());
++
++        List<DigestEntry> duplicateTargets = new ArrayList<>(List.of(replacement));
++        duplicateTargets.add(original);
++        assertThrows(InformationModelException.class, () -> digest.edit(duplicateTargets, List.of()));
++        assertThrows(InformationModelException.class, () -> digest.edit(List.of(replacement), List.of(INGRESS_KEY)));
++        List<DigestEntry> invalidAfterValid = new ArrayList<>();
++        invalidAfterValid.add(DigestEntry.of(OTHER_QUALIFIER, OTHER_VALUE));
++        invalidAfterValid.add(null);
++        assertThrows(InformationModelException.class, () -> digest.edit(invalidAfterValid, List.of()));
++        assertSame(digest, digest.edit(List.of(), List.of()));
++        assertSame(digest, digest.edit(List.of(original), List.of()));
++        assertThrows(InformationModelException.class, () -> digest.edit(null, List.of()));
++        assertThrows(InformationModelException.class, () -> digest.remove(null));
++    }
++
++    @Test
++    void readableValuesAreExplicitWhileDiagnosticsRemainRedacted() {
++        Topic sensitiveValue = Topic.fromCanonicalName("Patient=PrivatePatientName");
++        DigestEntry entry = DigestEntry.of(INGRESS_KEY, sensitiveValue);
++        InformationUnitDigest digest = InformationUnitDigest.of(List.of(entry));
++
++        assertEquals(sensitiveValue.getCanonicalNameWithVersion(),
++                digest.toReadableMap().get(INGRESS_KEY.getCanonicalNameWithVersion()));
++        assertTrue(entry.toString().contains("redacted"));
++        assertTrue(digest.toString().contains("redacted"));
++        assertTrue(!entry.toString().contains("PrivatePatientName"));
++        assertTrue(!digest.toString().contains("PrivatePatientName"));
++    }
++}
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitRevisionTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitRevisionTest.java
+index c748d0c6..b5167c52 100644
+--- a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitRevisionTest.java
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitRevisionTest.java
+@@ -277,7 +277,8 @@ class InformationUnitRevisionTest {
+         List<String> offenders = Arrays.stream(InformationUnit.class.getDeclaredMethods())
+                 .filter(method -> Modifier.isPublic(method.getModifiers()))
+                 .filter(method -> method.getReturnType() == InformationUnit.class)
+-                .filter(method -> !Set.of("reviseInformationAuthority", "deriveSuccessorAsClone")
++                .filter(method -> !Set.of("reviseInformationAuthority", "reviseDigestWithoutEntry",
++                        "deriveSuccessorAsClone")
+                         .contains(method.getName()))
+                 .filter(method -> Arrays.stream(method.getParameterTypes()).anyMatch(protectedTypes::contains))
+                 .map(Method::getName)
+@@ -288,7 +289,8 @@ class InformationUnitRevisionTest {
+                 .filter(method -> Modifier.isPublic(method.getModifiers()))
+                 .filter(method -> method.getReturnType() == InformationUnit.class)
+                 .map(Method::getName).collect(Collectors.toSet());
+-        assertEquals(Set.of("reviseCoordinates", "reviseInformationAuthority", "deriveSuccessorAsClone",
++        assertEquals(Set.of("reviseCoordinates", "reviseInformationAuthority", "reviseDigestWithEntry",
++                "reviseDigestWithoutEntry", "reviseDigestEntries", "deriveSuccessorAsClone",
+                 "withPersistenceLifecycle", "withCacheLifecycle", "withOrigin", "withSecurity",
+                 "withRelationships", "withDescription"),
+                 snapshotOperations);

@@ -6,6 +6,7 @@ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Informat
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationQuality;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationRepresentation;
+import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationUnitDigest;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 
@@ -20,8 +21,9 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
  *
  * <p>Required: {@code id}, {@code informationConcept}, {@code description}
  * (may be empty), {@code quality}, {@code metadata} and
- * {@code representation}. Use {@link InformationMetadata#initial(Topic)} to
- * obtain metadata with every container initialised.</p>
+ * {@code representation}. The optional Digest defaults to empty. Use
+ * {@link InformationMetadata#initial(Topic)} to obtain metadata with every
+ * container initialised.</p>
  *
  * <p>Not thread-safe; confine each builder to one thread.</p>
  */
@@ -32,6 +34,7 @@ public final class InformationUnitBuilder {
     private InformationQuality quality;
     private InformationMetadata metadata;
     private InformationRepresentation representation;
+    private InformationUnitDigest digest = InformationUnitDigest.empty();
 
     /** Creates an empty builder; obtain one through {@link InformationUnit#builder()}. */
     InformationUnitBuilder() {
@@ -104,11 +107,21 @@ public final class InformationUnitBuilder {
     }
 
     /**
+     * Supplies the optional immutable Digest; omitting this call uses an empty Digest.
+     *
+     * @param digest immutable Digest value
+     * @return this builder
+     */
+    public InformationUnitBuilder digest(InformationUnitDigest digest) {
+        this.digest = digest;
+        return this;
+    }
+
+    /**
      * Validates all inputs and creates an immutable IU snapshot.
      *
      * @return a new InformationUnit
-     * @throws InformationModelException {@code MISSING_INPUT} naming the first absent field;
-     *         the builder is left unchanged
+     * @throws InformationModelException with {@code MISSING_INPUT} for a null required input or Digest
      */
     public InformationUnit build() {
         return new InformationUnit(ModelChecks.required(id, "id"),
@@ -116,6 +129,7 @@ public final class InformationUnitBuilder {
                 ModelChecks.required(description, "description"),
                 ModelChecks.required(quality, "quality"),
                 ModelChecks.required(metadata, "metadata"),
-                ModelChecks.required(representation, "representation"));
+                ModelChecks.required(representation, "representation"),
+                ModelChecks.required(digest, "digest"));
     }
 }
