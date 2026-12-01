@@ -1,8 +1,27 @@
 # Harmonia Convergence and Runtime Integration Plan
 
-**Status:** Active\
-**Purpose:** Master implementation plan\
+**Status:** Retained convergence and runtime-integration plan\
+**Purpose:** Preserve convergence sequencing, steps and evidence for applicable assignments\
 **Target location:** `harmonia/docs/implementation/`
+
+## Current R0.5.0 delivery baseline
+
+The [Harmonia Software Delivery Roadmap](harmonia-software-delivery-roadmap.md)
+governs prospective delivery order, integration milestones and the
+`Harmonia-Software-R0.5.0` target. Use it to plan and review bounded
+assignments. The current Architecture baseline is
+[1.1.26](../../architecture-release.json). The software increment labels and
+the integrated alpha target have separate meanings from that baseline and
+from Maven build versions.
+
+The Foundation and Current Position sections below record the planning
+position of the earlier programme. Their step order, next-step statements,
+and first-release assumptions describe that programme at the time recorded.
+Reuse applicable convergence steps and evidence when the authorised
+assignment calls for them, subject to current architectural authority.
+The completed `software-0.1.0` development records retain their accepted
+scope and qualifications. The next R0.5.0 activity is Solution Architect
+review of [BL-0010 revision 000.001](../backlog/BacklogItem-0010-Harmonia-Logging-Initial-Implementation.v000.001.md).
 
 ------------------------------------------------------------------------
 
