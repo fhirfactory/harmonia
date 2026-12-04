@@ -1,0 +1,152 @@
+{
+  "status": "COMPLETE — exact accepted result verified and registered",
+  "hcrl": "1.1.27/002",
+  "registeredRecord": "enterprise-architecture/design/register/1.1.27/hcrl-1.1.27-002.complete.md",
+  "registeredRecordSha256": "d46093cc130bdb0835b87963a6f41f8f3aec5413a21ebb50687d54fcb3d5ca7c",
+  "confirmation": {
+    "path": "enterprise-architecture/design/evidence/1.1.27/002/before/final-closure/solution-architect-confirmation.md",
+    "sha256": "e657561e551558251a2feeec5d95873476f61a9458a6dc8a6ef42ffee0af8ce2"
+  },
+  "pendingReview": {
+    "path": "enterprise-architecture/design/review/1.1.27/hcrl-1.1.27-002.pending.md",
+    "sha256": "1d0b9635f500bc24ec42d0b90ca4f9639e3ebe9c14997060775886fa5911eaaa",
+    "status": "Preserved pre-registration decision history"
+  },
+  "release": {
+    "version": "1.1.27",
+    "previous_version": "1.1.26"
+  },
+  "stage2ValidationSha256": "dab77ad9a14da655570877a49436edd7f0a6299f8f2aa83911ece48a24b8bb27",
+  "dispositions": {
+    "1": "ACCEPTED",
+    "2": "ACCEPTED WITH QUALIFICATIONS",
+    "3": "ACCEPTED WITH QUALIFICATIONS"
+  },
+  "validation": {
+    "stage2ExactState": "PASS",
+    "releaseIntegrity": "PASS",
+    "canonical": {
+      "status": "PASS",
+      "elements": 6563,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6563,
+      "representationIdentities": 6563,
+      "provenanceCoverage": 6563,
+      "sourceBindings": 8459,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+    },
+    "exchange": {
+      "status": "PASS",
+      "elements": 6563,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6563,
+      "representationIdentities": 6563,
+      "provenanceCoverage": 6563,
+      "sourceBindings": 8459,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+      "archiCatalogue": {
+        "elementEntries": 6563,
+        "nativeTypeDirectories": 28,
+        "relationshipEntries": 9427,
+        "sourceDirectories": 2518
+      },
+      "containment": "PASS",
+      "informationNaming": {
+        "information_elements": 101,
+        "native_types": {
+          "DataObject": 88,
+          "BusinessObject": 13
+        },
+        "classifications": {
+          "Topic": 70,
+          "BusinessObject": 13,
+          "UNRESOLVED": 17,
+          "Class": 1
+        },
+        "fully_derived": 84,
+        "unresolved": 17,
+        "contextual": 60,
+        "preserved_identity": 101,
+        "absent_identity": 0,
+        "canonical_ids_allocated": 0,
+        "metadata_changes": {}
+      },
+      "offlineXsd": "PASS",
+      "exchangeReferences": "PASS",
+      "outputSha256": "325e693d8c9a68d1272af5f4c422675f1ab0b4e0e3476c8608e5986bb7754729",
+      "publicationAllocatedIdentities": 0,
+      "actualArchiTransport": "NOT_PERFORMED"
+    },
+    "navigationManifest": {
+      "status": "PASS",
+      "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+      "check": true,
+      "sha256": "cc75bef8eb0ac84412415e490a913df177ecc00fc990a378dd98e7529018de9d"
+    },
+    "links": {
+      "status": "PASS",
+      "renderedLocalLinksChecked": 3047,
+      "promotedAuthorityLinks": 5,
+      "historicalProvenanceLinks": 354,
+      "repositoryInstructionSourceCitations": 2,
+      "missingTargetFiles": [],
+      "unresolvedAnchors": [],
+      "limit": "Current EA local targets/anchors only. Historical source/evidence and repository-instruction citations remain locators and are not prerequisites; external network targets and code examples are not dereferenced."
+    },
+    "layout": {
+      "status": "UNRESOLVED",
+      "errors": 0,
+      "historicalTaskRecordsWithUnavailableIssuance": [
+        "enterprise-architecture/design/evidence/1.1.27/002/before/ai-agent-tasks/unresolved-apply-approved-stage-1.md",
+        "enterprise-architecture/design/evidence/1.1.27/002/before/ai-agent-tasks/unresolved-apply-approved-stage-2-release-increment.md",
+        "enterprise-architecture/design/evidence/1.1.27/002/before/ai-agent-tasks/unresolved-architecture-predecessor-reconciliation.md",
+        "enterprise-architecture/design/evidence/1.1.27/002/before/ai-agent-tasks/unresolved-archunit-retirement-amendment.md",
+        "enterprise-architecture/design/evidence/1.1.27/002/before/ai-agent-tasks/unresolved-record-approved-dispositions-and-prepare-incorporation.md"
+      ],
+      "treatment": "Preserved by the Solution Architect's closure instruction",
+      "evidenceCheckExitCode": 2
+    },
+    "archUnit": {
+      "status": "UNRESOLVED",
+      "testsExecuted": 0,
+      "scope": "Retained qualified observation on identical delivery HEAD before the approved docs and locators amendment.",
+      "detail": "Suite sources absent. No new test or transport result claimed."
+    },
+    "frozenPublications": {
+      "status": "PASS",
+      "matchingFiles": 19,
+      "hashSource": "enterprise-architecture/design/evidence/1.1.27/002/after/stage-2/validation-results.json"
+    }
+  },
+  "changedFileInventory": {
+    "acceptedSourceAndReleaseFilesModifiedSinceHead": {
+      "AGENTS.md": "1dac702fa5445c0c6bd3f56baeba7ebb3bf36ed3f9f60dbd553d70517362ffcb",
+      "README.md": "a918434ac1e12414bad405794771d054666cbf93817c6c526a80b8dea89dd3e0",
+      "docs/getting-started/build.md": "c421c84cbd83b1b27355fa756ad93e614e2d6b1f616be6eed5cc6313f3171808",
+      "docs/operations/verification-runbook.md": "3b9c8c5f8ab74603db028c55ff3fe2838fde45d031ccea45df9694465d3683e4",
+      "enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md": "2f06b9e9e2f05b191974c3482c98e7878ce1a8e977724109c1862c6b61fa9607",
+      "enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md": "045e22fadfb223c409a1de2d3b5d80e52934cdacf68951968ae899b99e4338ae",
+      "enterprise-architecture/governance/README.md": "45f8d6635460e742f51712a45668cf1ba41b6cffb980e6f18db551c42291a996",
+      "architecture-release.json": "43727fd0f627c9f8021d80705cd547d3b38b294723c95515f657877374a89f8f"
+    },
+    "closureFilesAdded": [
+      "enterprise-architecture/design/evidence/1.1.27/002/before/final-closure/solution-architect-confirmation.md",
+      "enterprise-architecture/design/register/1.1.27/hcrl-1.1.27-002.complete.md",
+      "enterprise-architecture/design/evidence/1.1.27/002/after/final-closure/closure-receipt.json"
+    ],
+    "pendingReview": "Preserved byte for byte",
+    "preExistingWorkspaceFilesPreserved": 99
+  },
+  "git": {
+    "head": "32e4acc318a7fbe8bbc2da4ea1389e7eeec450df",
+    "index": "Unchanged",
+    "incorporation": "Unstaged",
+    "commitPushMergeAuthority": "Separate authorisation required"
+  }
+}

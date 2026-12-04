@@ -1,0 +1,268 @@
+{
+  "standing": "Prepared review candidate, pending and unallocated",
+  "reviewIteration": "1.1.29/001",
+  "predecessor": {
+    "currentAcceptedRelease": "1.1.26",
+    "currentAcceptedContinuumOrigin": "dc30cfbc",
+    "verifiedOriginTree": "787ca1cc5c7fb5658ccebdf7c17335a5b41b74d9",
+    "1.1.27/002": "Pending review of the exploratory ArchUnit requirement retirement; no accepted transition established",
+    "1.1.28/001": "Accepted DR-8–DR-10 design/incorporation scope with qualifications; closure and the actual 1.1.27 predecessor remain pending",
+    "infrastructureTransition": "Conditionally 1.1.28 to 1.1.29 under the recorded order, one patch increment when separately authorised",
+    "acceptedImmediatePredecessorForIncorporation": "UNRESOLVED",
+    "liveBranchCanonical": {
+      "status": "FAIL",
+      "git": "32e4acc318a7fbe8bbc2da4ea1389e7eeec450df",
+      "reason": "FAIL: Missing retained evidence: enterprise-architecture/design/evidence/1.1.25/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.001.000.md",
+      "treatment": "The accepted dc30cfbc tree supplies the candidate origin. The exact DR-5 locator correction remains governed by its owning transition."
+    }
+  },
+  "candidate": {
+    "status": "PASS",
+    "acceptedOriginCommit": "dc30cfbc",
+    "acceptedContinuumTree": "787ca1cc5c7fb5658ccebdf7c17335a5b41b74d9",
+    "candidatePatchSha256": "a2ec706f6f10383a648366ef7ac516a18165522f0235be6047dca5480870aaec",
+    "candidateExchangeSha256": "114a80c37f13db9168b7a345ad6960d579ec8129ee25feaa039da3de67254edd",
+    "cumulativeChangedElements": 28,
+    "changedSincePassportCandidate": [
+      "enterprise-architecture/continuum/motivation/constraint/80629d4c229e4b7095d011bf77d704aa.md"
+    ],
+    "componentsAddedOrRemoved": 0,
+    "viewCount": 1304,
+    "supersessionWrappersPreservingOriginBytes": 18,
+    "unchangedExchangeSectionsComparedToPassportCandidate": [
+      "documentation",
+      "name",
+      "organizations",
+      "properties",
+      "propertyDefinitions",
+      "relationships",
+      "views"
+    ],
+    "acceptedSourceSha256": {
+      "DRP-Authentication-Authorisation-Framework.Draft.000.010.md": "4fb0b9f38d7aae69ea3eb02fc29da9faaa4623f404967700f3291bea70c8f204",
+      "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md": "5810f784ab7fcd8fc2ab6f0bd006cac3e3d9759008f5cce2a77fbd8be3680f5f",
+      "DRP-Kybernetes-Reference-Architecture.Draft.000.007.md": "bdf9f6ca6c7a5938d6ec33e01134b578c8c5bc1b3b992343a060d64c1f4b06da",
+      "DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md": "345a210bcb65dc1ae06c40b2dc09bdfc40b694eef781df1406d48603b6474fee",
+      "DRP-Harmonia-Logging-Architecture.Draft.000.005.md": "54983d264ef48b67a3ed57ba2a16f1cd901a27c3f601b0b13ac2b56bb9a2f50c"
+    },
+    "checkedContracts": [
+      "Themis Role, bootstrap and Passport",
+      "New Passport authority",
+      "Independent foundational persistence",
+      "Kybernetes halt and recovery",
+      "Kleio mandatory capture and journal",
+      "Logging and historical evidence",
+      "Petasos audit-staging retirement"
+    ],
+    "predecessorPatchOverlap": {
+      "enterprise-architecture/design/evidence/1.1.27/002/after/proposed-archunit-retirement.patch": [],
+      "enterprise-architecture/design/evidence/1.1.28/001/after/01-retained-topic-input-locator.patch": [],
+      "enterprise-architecture/design/evidence/1.1.28/001/after/final-003-incorporation.proposed.patch": [],
+      "enterprise-architecture/design/evidence/1.1.28/001/after/software-development-praxis-pre-1-0-0.proposed.patch": []
+    },
+    "predecessorPatchDigests": {
+      "enterprise-architecture/design/evidence/1.1.27/002/after/proposed-archunit-retirement.patch": "0688f79f99750bef2c8afcec6c8d9cab91052e201f290152ecf43b03ece14254",
+      "enterprise-architecture/design/evidence/1.1.28/001/after/01-retained-topic-input-locator.patch": "f29779bd8b8b0000442d5413293b157c84de4446239b5031980364f534a49418",
+      "enterprise-architecture/design/evidence/1.1.28/001/after/final-003-incorporation.proposed.patch": "e92f13ff2a2945350f376a5854e9b225534ebe40b78e3ce21ccbd6d186034cc7",
+      "enterprise-architecture/design/evidence/1.1.28/001/after/software-development-praxis-pre-1-0-0.proposed.patch": "7909b8d2c294b1d8e50b82f31a67682d651cb3ccff373077228b3d7bf4b203ca"
+    },
+    "predecessorOverlapLimit": "Static declared file-scope comparison. The future accepted tree, regenerated manifest, semantics and release correspondence require revalidation."
+  },
+  "canonical": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8459,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+  },
+  "manifest": {
+    "status": "PASS",
+    "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+    "check": true,
+    "sha256": "67c1b582cedc7c7a935f16f5b96048c18db32203d6dfe9c3d3e2f9685e8b29cc"
+  },
+  "exchange": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8459,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+    "archiCatalogue": {
+      "elementEntries": 6563,
+      "nativeTypeDirectories": 28,
+      "relationshipEntries": 9427,
+      "sourceDirectories": 2518
+    },
+    "containment": "PASS",
+    "informationNaming": {
+      "information_elements": 101,
+      "native_types": {
+        "DataObject": 88,
+        "BusinessObject": 13
+      },
+      "classifications": {
+        "Topic": 70,
+        "BusinessObject": 13,
+        "UNRESOLVED": 17,
+        "Class": 1
+      },
+      "fully_derived": 84,
+      "unresolved": 17,
+      "contextual": 60,
+      "preserved_identity": 101,
+      "absent_identity": 0,
+      "canonical_ids_allocated": 0,
+      "metadata_changes": {}
+    },
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "outputSha256": "114a80c37f13db9168b7a345ad6960d579ec8129ee25feaa039da3de67254edd",
+    "publicationAllocatedIdentities": 0,
+    "actualArchiTransport": "See independent transport results"
+  },
+  "localLinks": {
+    "status": "PASS",
+    "renderedLocalLinksChecked": 3446,
+    "promotedAuthorityLinks": 0,
+    "historicalProvenanceLinks": 0,
+    "repositoryInstructionSourceCitations": 0,
+    "missingTargetFiles": [],
+    "unresolvedAnchors": [],
+    "limit": "Current EA local targets/anchors only. Historical source/evidence and repository-instruction citations remain locators and are not prerequisites; external network targets and code examples are not dereferenced."
+  },
+  "reader": {
+    "status": "PASS",
+    "artifacts": 5,
+    "check": true
+  },
+  "navigationReaderSmoke": {
+    "status": "PASS",
+    "elements": 6563,
+    "checks": [
+      "initial population",
+      "identity search",
+      "selection",
+      "Feature filter",
+      "combined currentness filter"
+    ],
+    "limits": "DOM-contract smoke test; no pixel/visual browser claim"
+  },
+  "narrative": {
+    "status": "PASS",
+    "artifacts": 12,
+    "check": true
+  },
+  "archiTransport": {
+    "version": "Archi 5.10.0.202608252016",
+    "initialAttempt": {
+      "status": "FAIL",
+      "scope": "Preceding Passport lifecycle candidate, sandboxed display",
+      "exitCode": 13,
+      "reason": "SWT gtk_init_check failed before import"
+    },
+    "finalCandidateActualImportNativeSaveAndNoEditExport": {
+      "status": "PASS",
+      "exitCode": 0,
+      "environment": "Temporary Archi profile, configuration and workspace with local X11 access",
+      "executionLog": "archi-transport/execution.log",
+      "inputExchangeSha256": "114a80c37f13db9168b7a345ad6960d579ec8129ee25feaa039da3de67254edd",
+      "returnedExchangeSha256": "90ebb41a2ad3334910bd3730910a5d8d2fee78d77bc90c63a1d79d020ead7f45",
+      "returnedExchange": "archi-transport/returned-model.xml.gz"
+    },
+    "strictVerification": {
+      "status": "FAIL",
+      "exitCode": 1,
+      "reason": "Relationship/View transport drift",
+      "classification": "Actual no-edit import/export completed; strict transport fidelity requires disposition"
+    },
+    "rawComparison": {
+      "status": "DIFFERENCES",
+      "report": "archi-transport/raw-comparison.json.gz",
+      "classifications": {
+        "SEMANTICALLY EQUIVALENT NORMALISATION": 4693,
+        "PRESENTATION-PRESERVING TRANSFORMATION": 0,
+        "INFORMATION LOSS": 18552,
+        "SEMANTIC DIFFERENCE": 112129,
+        "UNEXPLAINED DIFFERENCE": 16481
+      },
+      "inputIssues": {
+        "published": [],
+        "incoming": []
+      },
+      "records": {
+        "elements": {
+          "before": 6563,
+          "after": 6563,
+          "retained_ids": 6563,
+          "missing_ids": 0,
+          "additional_ids": 0,
+          "changed_records": 6563
+        },
+        "relationships": {
+          "before": 9427,
+          "after": 9427,
+          "retained_ids": 9427,
+          "missing_ids": 0,
+          "additional_ids": 0,
+          "changed_records": 6507
+        },
+        "presentation": {
+          "before": 1304,
+          "after": 1304,
+          "retained_ids": 1304,
+          "missing_ids": 0,
+          "additional_ids": 0,
+          "changed_records": 15
+        }
+      }
+    },
+    "workbenchReview": {
+      "status": "Completed difference review, no application authority",
+      "elementChanges": 0,
+      "relationshipChanges": 6507,
+      "viewChanges": 15,
+      "canonicalSourcesChanged": 0
+    },
+    "visualInspection": "OUTSTANDING — Solution Architect"
+  },
+  "focusedTooling": {
+    "status": "PASS",
+    "tests": 27,
+    "scope": "Evidence and release tests on the final review candidate"
+  },
+  "broaderTooling": {
+    "status": "TIMEOUT",
+    "scope": "Isolated preceding Passport lifecycle candidate",
+    "command": "timeout --signal=TERM --kill-after=5s 420s python3 -B -m unittest discover -s <isolated-tooling>/tests -v",
+    "elapsedLimitSeconds": 420,
+    "exitCode": 124,
+    "completedPassingTests": 46,
+    "lastCompletedTest": "test_projection_and_publication_are_deterministic_and_allocate_nothing (test_continuum.ContinuumTests.test_projection_and_publication_are_deterministic_and_allocate_nothing) ... ok",
+    "lastStartedTest": "test_published_projection_matches_source_and_checks_fail_without_writes (test_continuum.ContinuumTests.test_published_projection_matches_source_and_checks_fail_without_writes) ... ",
+    "termination": "Timeout sent TERM at the run bound",
+    "followUp": "Diagnose the projection/publication check separately before repeating broad discovery"
+  },
+  "archUnit": {
+    "status": "UNRESOLVED",
+    "testsExecuted": 0,
+    "exitCode": 0,
+    "command": "timeout --signal=TERM --kill-after=5s 120s mvn -B -o test -pl paradeigma/paradeigma-test -am '-Dtest=*ArchitectureTest' -Dsurefire.failIfNoSpecifiedTests=false",
+    "reason": "No test sources and zero tests; the pending 1.1.27/002 change supplies no test retirement authority"
+  },
+  "taskIssuance": {
+    "status": "UNRESOLVED",
+    "treatment": "Preserve original event and filename uncertainty in DR-8 for explicit Solution Architect treatment"
+  }
+}

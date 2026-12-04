@@ -1,0 +1,164 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 7523f87f..5b7803b1 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -655,7 +655,6 @@ architecture is derived.
+     3.  No production class may include simulation flags
+         (e.g. `paradeigmaMode`, `simulationMode`, `syntheticRequest`,
+         `isParadeigmaGenerated`).
+-    4.  Verified continuously by `ParadeigmaIsolationArchitectureTest`.
+ 
+ ### Invariant 2: Petasos API Abstraction & Encapsulation
+ 
+@@ -668,7 +667,6 @@ architecture is derived.
+     2.  Message payloads in Petasos are treated as opaque binary/text
+         streams (`byte[]` / `String`). Petasos never parses HL7 or FHIR
+         business content.
+-    3.  Verified continuously by `PetasosApiIsolationArchitectureTest`.
+ 
+ ### Invariant 3: Iris Presentation Decoupling
+ 
+@@ -684,8 +682,6 @@ architecture is derived.
+         state machines, or referential integrity rules.
+     3.  Server-side Provider Registry governance is owned exclusively by
+         `mnemosyne-clinical`, `energeia-erga`, and `themis-core`.
+-    4.  Verified continuously by `IrisDecouplingArchitectureTest` and
+-        `ProviderRegistryArchitectureTest`.
+ 
+ ### Invariant 4: Ingress Dual-Write Safety (REC-001)
+ 
+@@ -798,30 +794,14 @@ architecture is derived.
+ 
+ ------------------------------------------------------------------------
+ 
+-## 4. Automated Architecture Test Suite
+-
+-All agents making modifications to the Harmonia repository must verify
+-changes against the ArchUnit architecture suite located in
+-`paradeigma/paradeigma-test/src/test/java/net/fhirfactory/harmonia/paradeigma/test/arch/`:
+-
+--   `ParadeigmaIsolationArchitectureTest`: Asserts zero production
+-    dependencies, imports, or simulation flags for Paradeigma across all
+-    modules (including `agora`).
+--   `AgoraIsolationArchitectureTest`: Asserts Ponos decoupling, Matrix
+-    DTO encapsulation, and Paradeigma isolation for Agora.
+--   `PetasosApiIsolationArchitectureTest`: Asserts zero JMS or ActiveMQ
+-    Artemis API leakage into `petasos-api`.
+--   `IrisDecouplingArchitectureTest`: Asserts zero direct JPA,
+-    Hibernate, or PostgreSQL database dependencies in Iris.
+--   `ProviderRegistryArchitectureTest`: Asserts `iris-administration`
+-    separation from server-side Provider Registry governance.
+--   `PackageLayeringArchitectureTest`: Asserts strict unidirectional
+-    dependency layering across all subproject packages.
+--   `SecurityEnforcementArchitectureTest`: Asserts Themis policy
+-    contracts and security context structures.
+--   `PylaiPublicationBoundaryArchitectureTest`: Asserts Pylai external
+-    publication encapsulation, non-destructive projection, and AX-13
+-    egress publication boundary rules.
++## 4. Architecture Verification
++
++Apply the [Architecture Review Praxis](enterprise-architecture/governance/architecture-review-praxis.md)
++and the applicable [Software Development Praxis](enterprise-architecture/governance/software-development-praxis.md).
++Use verification appropriate to the change and its governing contracts. Record
++missing required verification for Solution Architect disposition. Establish new
++structural tests through authorised backlog items.
++
+ -   Architecture and integration tests SHOULD enforce Mneme/Mnemosyne
+     separation and the Pylai external-publication boundary as concrete
+     testable consequences of AX-05 and AX-13. New test classes should be
+@@ -832,12 +812,6 @@ changes against the ArchUnit architecture suite located in
+ 
+ ## 5. Execution & Build Commands
+ 
+--   **Run Architecture Tests**:
+-
+-    ``` bash
+-    mvn test -pl paradeigma/paradeigma-test -am -Dtest="*ArchitectureTest" -Dsurefire.failIfNoSpecifiedTests=false
+-    ```
+-
+ -   **Run Agora Subsystem Tests**:
+ 
+     ``` bash
+diff --git a/README.md b/README.md
+index 62c7e6d8..87cd589a 100644
+--- a/README.md
++++ b/README.md
+@@ -263,6 +263,10 @@ mvn clean package -DskipTests
+ ```
+ 
+ ### Architecture Tests
++
++> Historical verification for the exploratory implementation at
++> `718fc278be5b89b6138d4341feddefce1269eaa6`. The foundation's current
++> verification is governed by the Architecture Review Praxis.
+ Verify that all architectural boundaries and module invariants are strictly maintained:
+ 
+ ```bash
+diff --git a/docs/getting-started/build.md b/docs/getting-started/build.md
+index 1551c0af..6d7743a6 100644
+--- a/docs/getting-started/build.md
++++ b/docs/getting-started/build.md
+@@ -105,6 +105,10 @@ You can compile specific subprojects and automatically resolve required upstream
+ 
+ ## 4. Architecture Verification Tests `[IMPLEMENTED]`
+ 
++> Historical verification for the exploratory implementation at
++> `718fc278be5b89b6138d4341feddefce1269eaa6`. The foundation's current
++> verification is governed by the Architecture Review Praxis.
++
+ Harmonia uses ArchUnit to enforce architectural invariants across all modules at compile time.
+ 
+ To run the full architecture validation suite:
+diff --git a/docs/operations/verification-runbook.md b/docs/operations/verification-runbook.md
+index 4d3a3063..e220393d 100644
+--- a/docs/operations/verification-runbook.md
++++ b/docs/operations/verification-runbook.md
+@@ -6,6 +6,10 @@ This runbook provides executable, end-to-end verification commands to validate p
+ 
+ ## 1. Automated Architecture Guardrail Verification
+ 
++> Historical verification for the exploratory implementation at
++> `718fc278be5b89b6138d4341feddefce1269eaa6`. The foundation's current
++> verification is governed by the Architecture Review Praxis.
++
+ Execute the ArchUnit and static architectural enforcement rules:
+ 
+ ```bash
+diff --git a/enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md b/enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md
+index c87b571b..8dfe627e 100644
+--- a/enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md
++++ b/enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md
+@@ -37,7 +37,7 @@
+       "source": "enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.001.000.md",
+       "selector": "§§1–2,4–6 — immutable Topic model; explicit sequencing and distinct name roles",
+       "role": "Solution Architect-approved conceptual input; bounded ADD authorised by operative Task; actual incorporated result awaiting review",
+-      "retainedAt": "enterprise-architecture/design/evidence/1.1.25/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.001.000.md",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.25/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.001.md",
+       "sha256": "1690ca87200db65d2254acfb5af68b7b960fb044934682b6ed89eb77ce9c5e40",
+       "authority": "enterprise-architecture/design/evidence/1.1.25/001/before/ai-agent-tasks/unresolved-information-unit-final002-reconciliation.md"
+     }
+diff --git a/enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md b/enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md
+index e907a138..b5cbd55e 100644
+--- a/enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md
++++ b/enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md
+@@ -37,7 +37,7 @@
+       "source": "enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.001.000.md",
+       "selector": "§§3–6 — immutable selector identity; name/canonical basis; Exact/Inclusive and neutral composition",
+       "role": "Solution Architect-approved conceptual input; bounded ADD authorised by operative Task; actual incorporated result awaiting review",
+-      "retainedAt": "enterprise-architecture/design/evidence/1.1.25/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.001.000.md",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.25/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.001.md",
+       "sha256": "1690ca87200db65d2254acfb5af68b7b960fb044934682b6ed89eb77ce9c5e40",
+       "authority": "enterprise-architecture/design/evidence/1.1.25/001/before/ai-agent-tasks/unresolved-information-unit-final002-reconciliation.md"
+     }
+diff --git a/enterprise-architecture/governance/README.md b/enterprise-architecture/governance/README.md
+index 3af76bf4..f9637651 100644
+--- a/enterprise-architecture/governance/README.md
++++ b/enterprise-architecture/governance/README.md
+@@ -83,7 +83,6 @@ or architectural acceptance. Run the complete relevant suites from the repositor
+ ```bash
+ make -C enterprise-architecture/tooling all
+ make -C enterprise-architecture/tooling verify-independent
+-timeout --signal=TERM --kill-after=5s 240s mvn test -pl paradeigma/paradeigma-test -am '-Dtest=*ArchitectureTest' -Dsurefire.failIfNoSpecifiedTests=false
+ ```
+ 
+ Governance machinery, rules and context belong here. They do not acquire

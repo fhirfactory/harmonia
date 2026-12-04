@@ -360,12 +360,44 @@ tests, structural-conformance and actual transport checks. Present the
 complete resulting change for human review and confirmation.
 [Review Praxis][review-praxis]
 
-| Outstanding gate | Owning review and treatment |
+| Gate at the earlier review | Owning review and treatment |
 | --- | --- |
 | Architecture 1.1.27 and DR-5 | 1.1.27/002 must establish its exact scope, verification and closure, including the DR-5 dependency. 1.1.28 application awaits an accepted predecessor. |
 | Named ArchUnit source suite | The suite is absent and the earlier invocation ran zero tests. 1.1.27/002 owns the proposed retirement. Verify the accepted gate treatment and applicable conformance checks in 1.1.28 before closure. |
 | Actual Archi transport and complete-result review | Import/export has not been performed. The 1.1.28 release review must establish the applicable transport and structural gates and obtain their evidence where required. The Solution Architect must confirm the exact incorporated result. |
 | Four historical Task issuance times and prefixes | Keep the times unresolved. DR-7's qualification applies to its original reconciliation Task only. Retain the other three unresolved times for explicit treatment in this HCRL before closure. |
+
+**Current predecessor reconciliation and proposed closure.** Preserve the
+accepted dispositions in DR-1 through DR-9 and the qualified order in DR-10.
+Apply the two-path DR-5 locator repair once in 1.1.27 as proposed in its own
+DR-2. Replay for 1.1.28 used the isolated 1.1.27 result and applied the exact
+DR-8 replacement ADD, followed by the exact DR-9 Praxis amendment, with zero
+patch deviations. The generated Exchange matches the SHA-256 of the previously
+reviewed candidate. Canonical, navigation, source, Exchange, reader and narrative
+checks passed. Formal incorporation still requires the actual accepted 1.1.27
+source and verification against it. [1.1.27 review][archunit] · [Reconciliation evidence][reconcile-checks]
+· [Reconciliation Report][reconcile-report]
+
+Actual Archi 5.10 import, native save and no-edit export passed for the exact
+isolated Exchange. Strict transport remains **FAIL** on relationship and View
+drift. Reusing the accepted 1.1.25 per-record correspondence procedure, all
+1,304 returned View records and 9,425 returned relationship records match the
+retained return. The only new relationship record differences are the two
+approved association labels and descriptions, both preserved through export.
+Propose candidate-specific qualified treatment of the inherited strict failure
+and record Solution Architect inspection separately. The return remains
+verification evidence. [Accepted reference treatment][transport-reference]
+· [1.1.28 raw and paired comparison evidence][reconcile-checks]
+
+Determine applicable ArchUnit gate treatment from 1.1.27's actual disposition.
+Confirm or explicitly qualify the three remaining historical Task issuance
+events and the current reconciliation event in the DR-7 Minutiae group. DR-7's
+existing qualification continues to cover its original Task.
+
+On acceptance of the exact incorporated 1.1.28 result, it becomes the required
+predecessor for the separate infrastructure transition under HCRL 1.1.29/001.
+The 1.1.29 candidate requires its own replay and review against that accepted
+tree. [Reconciliation Task][reconcile-task] · [Infrastructure review][infrastructure]
 
 **Software follow-on** · Revise [Backlog Item 0003][backlog-0003] separately
 against Final.003, including affected dependency refactoring and conformance
@@ -418,3 +450,8 @@ verified architecture. [Independent software review][independent-010]
 [backlog-0003]: ../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md
 [software-010]: ../software-0.1.0/hcrl-software-0.1.0-010.pending.md
 [independent-010]: ../../evidence/software-0.1.0/010/after/ai-agent-reports/20261124T091229Z-naming-0003-independent-review.md
+[reconcile-task]: ../../evidence/1.1.28/001/before/ai-agent-tasks/unresolved-architecture-predecessor-reconciliation.md
+[reconcile-checks]: ../../evidence/1.1.28/001/after/predecessor-reconciliation/validation-results.json
+[reconcile-report]: ../../evidence/1.1.28/001/after/ai-agent-reports/20261203T234430Z-architecture-predecessor-reconciliation.md
+[infrastructure]: ../1.1.29/hcrl-1.1.29-001.pending.md
+[transport-reference]: ../../register/1.1.25/hcrl-1.1.25-001.complete.md#dr-5

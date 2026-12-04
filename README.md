@@ -263,6 +263,10 @@ mvn clean package -DskipTests
 ```
 
 ### Architecture Tests
+
+> Historical verification for the exploratory implementation at
+> `718fc278be5b89b6138d4341feddefce1269eaa6`. The foundation's current
+> verification is governed by the Architecture Review Praxis.
 Verify that all architectural boundaries and module invariants are strictly maintained:
 
 ```bash
