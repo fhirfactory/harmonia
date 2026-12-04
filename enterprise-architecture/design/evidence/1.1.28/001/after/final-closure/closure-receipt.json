@@ -1,0 +1,55 @@
+{
+  "status": "COMPLETE — exact accepted Stage 2 result verified and registered",
+  "hcrl": "1.1.28/001",
+  "registeredRecord": "enterprise-architecture/design/register/1.1.28/hcrl-1.1.28-001.complete.md",
+  "registeredRecordSha256": "a48b46e446437a12fc7ee308bc8dce1cda35e3ee78fddf19e6500af445a16fe0",
+  "confirmation": {
+    "path": "enterprise-architecture/design/evidence/1.1.28/001/before/final-closure/solution-architect-confirmation.md",
+    "sha256": "420873003cd720e8afa3b0c2033fd7b1b3a35510501145580d8a5715f0484bdf",
+    "instructionReceivedAt": "2026-12-04T03:14:06.948Z"
+  },
+  "pendingReview": {
+    "path": "enterprise-architecture/design/review/1.1.28/hcrl-1.1.28-001.pending.md",
+    "sha256": "a0aac4f446ae8286ee1905ddf36f1b4282567ad58957e60b11f22a6b05ba2f64",
+    "status": "Preserved byte for byte as pre-registration review history"
+  },
+  "release": {
+    "version": "1.1.28",
+    "previous_version": "1.1.27"
+  },
+  "stage2ValidationSha256": "ea050463e29e8d6e958c4f75ee37339589664867f6eddc402a917f83279de784",
+  "publicationInventorySha256": "7cc91d9f02b878559d184f9f4b413577a87750839e9dee2faa8cf4f66f70d06f",
+  "dispositions": {
+    "DR-1": "ACCEPTED",
+    "DR-2": "ACCEPTED",
+    "DR-3": "ACCEPTED",
+    "DR-4": "ACCEPTED WITH QUALIFICATION",
+    "DR-5": "ACCEPTED",
+    "DR-6": "ACCEPTED WITH QUALIFICATION",
+    "DR-7": "ACCEPTED WITH QUALIFICATION",
+    "DR-8": "ACCEPTED",
+    "DR-9": "ACCEPTED",
+    "DR-10": "ACCEPTED WITH QUALIFICATION"
+  },
+  "validation": {
+    "status": "PASS",
+    "path": "enterprise-architecture/design/evidence/1.1.28/001/after/final-closure/validation-results.json",
+    "sha256": "8e5d5e149234cd11d0f37f790f28d5a01526214dd52c08951813580eabe7c819",
+    "publicationsVerified": 19,
+    "frozenPublicationsVerified": 19,
+    "sourcePostimagesVerified": 8
+  },
+  "changedFileInventory": {
+    "path": "enterprise-architecture/design/evidence/1.1.28/001/after/final-closure/changed-file-inventory.json",
+    "sha256": "c8ae53c11c2bbe170dd9188fab4b83aa31ad53aa2299b962e4ac31029e03a8e5",
+    "closureAddedFiles": 5,
+    "totalWorkingTreePaths": 62
+  },
+  "git": {
+    "head": "b9f93574f73d0758f56917a648de3e8c0c51ad0e",
+    "tree": "cfb628721fb91d9bf338241e9c114c0d83a37291",
+    "index": "Unchanged",
+    "stage2EntriesPreserved": 57,
+    "commitPushMergeAuthority": "Separate explicit authorisation required"
+  }
+}

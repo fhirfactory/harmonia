@@ -8,17 +8,20 @@
 | [DR-4](#dr-4) | IU and Store adapter correspondence and retained qualifications | ACCEPTED WITH QUALIFICATION | Accept the bounded correspondence. Defer IU qualifier vocabulary, specialised mappings and downstream integration to their respective backlog items. |
 | [DR-5](#dr-5) | Retained Topic/TopicMask input locator | ACCEPTED | Authorise the exact two-path correction and record it in the Architecture transition that incorporates it. |
 | [DR-6](#dr-6) | Architecture transition and standalone Naming prerequisites | ACCEPTED WITH QUALIFICATION | Accept the reconciliation as supporting work for Software 0.1.0. Standalone Naming may start before the Architecture releases when the recorded conditions are met. |
-| [DR-7](#dr-7) | Bounded Minutiae | ACCEPTED WITH QUALIFICATION | `Minutiae-Accepted: Yes`. Preserve the unresolved original Task issuance timestamp and filename prefix. |
-| [DR-8](#dr-8) | Final.003 replacement ADD and retirement of superseded text | ACCEPTED | Accept the exact seven-element ADD, two association descriptions and eight scoped retirements. Final.003 governs where earlier implementation implications conflict. |
+| [DR-7](#dr-7) | Bounded Minutiae | ACCEPTED WITH QUALIFICATION | `Minutiae-Accepted: Yes`. Preserve the original Task records and retain recovered events as supplementary evidence. |
+| [DR-8](#dr-8) | Final.003 replacement ADD and retirement of superseded text | ACCEPTED | Accept the seven-element ADD, two association descriptions and eight scoped retirements. Approve the exact retained-source correction for the seven new locators. Final.003 governs where earlier implementation implications conflict. |
 | [DR-9](#dr-9) | Pre-1.0.0 Software Development Praxis amendment | ACCEPTED | Incorporate the exact amendment under its own decision in the same Architecture 1.1.28 change set as DR-8. |
-| [DR-10](#dr-10) | Final.003 transition sequence and verification | ACCEPTED WITH QUALIFICATION | Sequence 1.1.26 → 1.1.27 → 1.1.28. Apply DR-5 once at the first required gate. Application and closure depend on the actual accepted predecessor and release verification. |
+| [DR-10](#dr-10) | Final.003 transition sequence and verification | ACCEPTED WITH QUALIFICATION | Sequence 1.1.26 → 1.1.27 → 1.1.28. DR-5 was applied in 1.1.27. Stage 1 accepted with qualifications. Stage 2 allocation and publication verified. Closure approval remains pending. |
 
 # HCRL 1.1.28 / 001 — Topic and TopicMask Continuum reconciliation
 
 **Status** · DR-8 and DR-9 accepted. DR-10 accepted with qualification.
-Final.003 incorporation and Architecture 1.1.28 closure remain pending the
-accepted 1.1.27 predecessor and applicable release verification.
-Architecture 1.1.26 remains the current incorporated release.
+The [Stage 2 instruction][stage-2-task] accepts Stage 1 with its recorded
+qualifications. The [root release authority][stage-2-release] records 1.1.28
+with [committed Architecture 1.1.27][committed-predecessor] as its predecessor.
+The Stage 2 publications are generated and verified in the working tree.
+HCRL 1.1.28/001 awaits Solution Architect closure approval.
+[Stage 2 verification][stage-2-validation] · [Publication inventory][stage-2-publications]
 
 **Disposition correspondence** · The [Solution Architect’s supplied dispositions][dispositions]
 govern DR-1–DR-5 and DR-7. The [revised instruction][dr6-task] governs DR-6.
@@ -27,6 +30,10 @@ The [disposition completion report][disposition-report] verifies the recorded re
 The [incorporation preparation Task][final-003-task] records approval of the
 direction and pre-1.0.0 principle. The [operative Solution Architect
 dispositions][final-003-dispositions] govern DR-8–DR-10.
+The [retained-source instruction][retained-source-task] records the subsequent
+disposition on DR-8 and DR-10 and the supplementary provenance treatment.
+The [Stage 2 instruction][stage-2-task] records acceptance of the exact Stage 1
+result with its qualifications and authorises Stage 2 allocation and publication.
 
 **Origin** · Accepted Architecture 1.1.26, Git `f1d3c4a896731e05c40b1f21e4bf1b96bdcf3adb`,
 tree `1846199b36bbfb07c87746c1367c059698b7120d`, branch
@@ -34,10 +41,10 @@ tree `1846199b36bbfb07c87746c1367c059698b7120d`, branch
 `0.1.0-SNAPSHOT`. The [foundation reset][reset] superseded exploratory software
 candidates and preserved the qualified accepted design.
 
-**Proposed target** · 1.1.28, conditional on [1.1.27/002][archunit] closing first
-as a separate Architecture transition. DR-6 sets the conditions under which
-standalone Naming can begin ahead of those releases. The current accepted
-Architecture release remains 1.1.26.
+**Proposed target** · 1.1.28. At originating review, the accepted release was
+1.1.26 and the target depended on separate closure of [1.1.27/002][archunit].
+DR-6 records the conditions under which standalone Naming could begin ahead of
+those releases.
 
 **Original review basis · DR-1–DR-7** · The [issued Task][task], qualified accepted
 [Final.001.001][design], [Software HCRL 004 DR-10][design-acceptance],
@@ -229,6 +236,11 @@ Minutiae-Accepted: Yes
 Comment: The available Task, Report and verification provenance is accepted for this bounded reconciliation. The original Task issuance timestamp and filename prefix remain unresolved. Do not invent or reconstruct historical timestamps or identifiers.
 ```
 
+**Supplementary provenance.** The Solution Architect directs retention of the
+five recovered historical Task issuance events as supplementary evidence. The
+original Task contents, filenames and review-time qualifications are preserved.
+[Recovered events][historical-task-supplement] · [Operative instruction][retained-source-task]
+
 <a id="dr-8"></a>
 ## DR-8 — Final.003 replacement ADD and retirement of superseded text
 
@@ -267,7 +279,7 @@ capability obligations retain their own authority.
 ADD][final-003-add], SHA-256
 `e92f13ff2a2945350f376a5854e9b225534ebe40b78e3ce21ccbd6d186034cc7`,
 and its eight scoped retirements. The governing design source is
-[Final.003][final-003], SHA-256
+[the reviewed Final.003][retained-final-003], SHA-256
 `3902908dbffec9b35c15f3d31bf05b9b3a3e885dabecc71780c51fe4d9886043`.
 Final.003 supersedes conflicting implementation implications of DR-1–DR-4,
 including RE2/J requirements and runtime Topic UUID assumptions. The original
@@ -275,10 +287,26 @@ dispositions remain as decision history. Preserve the established identities,
 directions, endpoints, interfaces, dependencies, navigation, Views and
 independently governed responsibilities. [Operative disposition][final-003-dispositions]
 
-**Application and verification** · The exact isolated replay reproduced the
-reviewed ADD and passed canonical and Exchange checks. Live application is
-pending the accepted 1.1.27 predecessor. The actual incorporated result requires
-the DR-10 release checks and confirmation. [Replay evidence][final-003-disposition-report]
+**Solution Architect source-integrity disposition · ACCEPTED.** Retain the
+reviewed Final.003 bytes from Git `46a08484e5c824b870fecda59b943ba37a241e2b`
+at the [accepted-input location][retained-final-003]. The retained copy matches
+DR-8's SHA-256 `3902908dbffec9b35c15f3d31bf05b9b3a3e885dabecc71780c51fe4d9886043`.
+The [locator correction][retained-source-patch] adjusts exactly the seven new
+`retainedAt` references in the DR-8 candidate. It preserves the `source`
+locators, selectors, digest, authority and other reviewed content. The existing
+[Final.003 document][final-003], including the separately accepted Software
+HCRL 010 addendum, retains its exact bytes. The source-integrity correction is
+prepared in evidence for later incorporation. [Operative instruction][retained-source-task]
+· [Correction verification][retained-source-validation]
+
+**Application and verification** · The isolated replay reproduced the reviewed
+ADD and passed canonical and Exchange checks. Stage 1 applied the exact
+reviewed amendment with the seven approved `retainedAt` substitutions. All
+seven resulting Continuum files match the corrected candidate hashes. The two
+association name and description edits and eight scoped retirements match the
+reviewed patch. The retained Final.003 bytes and the live Final.003 document
+with its Software HCRL 010 addendum both match their entry digests.
+[Stage 1 source diff][stage-1-diff] · [Stage 1 verification][stage-1-validation]
 
 <a id="dr-9"></a>
 ## DR-9 — Pre-1.0.0 Software Development Praxis amendment
@@ -296,8 +324,9 @@ requires scoped dependency analysis and verification in the Backlog Item under
 §3, and records conformance and actual results with the existing Implementation
 Report and software HCRL under §6. This is a normative governance amendment to
 the current [Software Development Praxis][software-praxis]. The exact patch
-applied unchanged in the isolated candidate. The live Praxis retains its present
-authority and bytes. [Replay evidence][final-003-disposition-report]
+applied unchanged in the isolated candidate. Stage 1 applied that exact patch
+to the working tree. The Praxis file matches the reviewed postimage.
+[Replay evidence][final-003-disposition-report] · [Stage 1 verification][stage-1-validation]
 
 **Solution Architect disposition · ACCEPTED.** Incorporate the exact [Praxis
 amendment][coherence-praxis], SHA-256
@@ -411,6 +440,99 @@ next standalone assignment requires an accepted backlog revision and the
 other four DR-6 conditions. Dependent acceptance requires incorporated and
 verified architecture. [Independent software review][independent-010]
 
+### Reconstruction against committed 1.1.27
+
+The registered 1.1.27/002 result at `b9f93574f73d0758f56917a648de3e8c0c51ad0e`
+matches the closure receipt. DR-5 is present in that commit as the two exact
+locator changes. The isolated replay applied DR-8 followed by DR-9 with zero
+patch deviations and preserved all 6,563 element identities, 9,427 relationship
+identities, 1,304 authored Views and canonical navigation. The only Exchange
+byte difference from the previously reviewed candidate is its model-level
+release property. [Registered predecessor][committed-predecessor]
+· [Reconstruction Report][committed-report] · [Reconstruction checks][committed-validation]
+
+The [reconstruction][committed-preparation] identified the digest difference
+caused by the separately accepted Software HCRL 010 addendum. The isolated
+replay used the original pinned bytes. The Solution Architect approved
+retaining those bytes and correcting the seven candidate references as recorded
+in DR-8. Preparation and preimage checks passed.
+[Operative instruction][retained-source-task] · [Correction report][retained-source-report]
+· [Correction verification][retained-source-validation]
+
+**Solution Architect disposition on verification · ACCEPTED WITH QUALIFICATION.**
+
+- Fresh Archi import, native save and no-edit export passed. Strict transport
+  remains **FAIL**. The differences are previously characterised, with zero
+  previously uncharacterised differences in the established paired comparison.
+- Fifty-two focused tooling tests passed. The broader tooling suite result
+  remains **TIMEOUT**. The inherited historical-identity diagnostic test
+  remains **FAIL**, with the same result on the accepted 1.1.27 predecessor.
+- ArchUnit retirement and the historical zero-test qualification remain
+  governed by [1.1.27/002][committed-predecessor].
+- The five original Task issuance events are retained as
+  [supplementary provenance][historical-task-supplement], with the original
+  Task records and prior qualifications preserved under DR-7.
+
+These are the accepted qualifications of the existing results. The
+Solution Architect's inspection and confirmation remain pending.
+[Operative instruction][retained-source-task]
+· [Reconstruction checks][committed-validation]
+
+### Stage 1 application and verification
+
+The [Solution Architect's Stage 1 instruction][stage-1-task] authorised the
+exact DR-8 and DR-9 working-tree changes. The committed 1.1.27 closure and its
+freshly regenerated predecessor Exchange and Manifest matched the registered
+receipt. DR-5 was already incorporated in 1.1.27 and required no further
+application. The seven Continuum files and Software Development Praxis match
+their approved postimage hashes. [Exact working-tree source diff][stage-1-diff]
+
+Canonical, offline Exchange schema and references, deterministic projection,
+navigation, local links, Manifest, reader, browser DOM and narrative checks
+passed. The live projection preserves all 6,563 element identities, 9,427
+relationship identities and endpoints and 1,304 authored Views. It is
+byte-identical to the previously reviewed Exchange and carries its accepted
+Archi evidence and strict transport **FAIL** qualification. The accepted tooling
+and provenance qualifications above retain their recorded scope. Review documents
+differ from the earlier candidate only in the seven locators and related hashes.
+[Stage 1 Report][stage-1-report] · [Stage 1 verification][stage-1-validation]
+· [Review documents][stage-1-documents]
+
+Release integrity passed at Stage 1 with Architecture release authority 1.1.27
+and all 19 frozen publication files preserved. The source changes were left
+unstaged at `b9f93574`, and the Stage 1 result was presented for review.
+
+### Stage 2 allocation and publication verification
+
+**Solution Architect disposition.** The [Stage 2 instruction][stage-2-task]
+accepts Stage 1 with its recorded qualifications and authorises one patch
+increment and generation at the three governed 1.1.28 destinations. The eight
+Stage 1 postimages and exact diff were verified before and after Stage 2. The
+registered 1.1.27/002 closure matches its receipt and the committed predecessor.
+
+The authorised `bump --expect 1.1.27` command ran once. Root release metadata
+records `version: 1.1.28` and `previous_version: 1.1.27`. The regenerated
+[root Manifest][stage-2-manifest], [ArchiMate Exchange][stage-2-exchange],
+[Continuum reader and catalogue][stage-2-reader] and [narrative RAD][stage-2-rad]
+match fresh generation. The [publication inventory][stage-2-publications]
+records 19 files at the authorised destinations. The two published Exchange
+copies match byte-for-byte. Relative to Stage 1, only the model-level release
+value changes in Exchange, and only the release heading changes in the root
+Manifest. The same 6,563 element identities, 9,427 relationships and endpoints,
+and 1,304 authored Views are preserved. Canonical validation, source bindings,
+Exchange schema and references, navigation, browser DOM, links, and narrative
+source correspondence passed. [Validation details][stage-2-validation]
+
+All 19 frozen 1.1.25 publications and both Final.003 sources retain their
+entry bytes. The previously characterised strict Archi **FAIL**, broader
+tooling **TIMEOUT**, inherited identity diagnostic **FAIL**, historical ArchUnit
+zero-test outcome and [Task timestamp supplement][historical-task-supplement]
+carry their accepted qualifications. The published Exchange differs from the
+earlier Archi transport input only by the model-level release value. HEAD and
+the index retain their entry state. Solution Architect inspection and closure
+approval of the exact result remain pending. [Stage 2 Report][stage-2-report]
+· [Changed-file inventory][stage-2-files]
+
 [task]: ../../evidence/1.1.28/001/before/ai-agent-tasks/unresolved-topic-topicmask-continuum-reconciliation.md
 [dispositions]: ../../evidence/1.1.28/001/before/ai-agent-tasks/unresolved-complete-disposition-record.md
 [disposition-report]: ../../evidence/1.1.28/001/after/ai-agent-reports/20261124T062555Z-complete-disposition-record.md
@@ -455,3 +577,28 @@ verified architecture. [Independent software review][independent-010]
 [reconcile-report]: ../../evidence/1.1.28/001/after/ai-agent-reports/20261203T234430Z-architecture-predecessor-reconciliation.md
 [infrastructure]: ../1.1.29/hcrl-1.1.29-001.pending.md
 [transport-reference]: ../../register/1.1.25/hcrl-1.1.25-001.complete.md#dr-5
+[committed-predecessor]: ../../register/1.1.27/hcrl-1.1.27-002.complete.md
+[committed-preparation]: ../../evidence/1.1.28/001/after/committed-predecessor-reconstruction/proposed-incorporation.md
+[committed-validation]: ../../evidence/1.1.28/001/after/committed-predecessor-reconstruction/validation-results.json
+[committed-report]: ../../evidence/1.1.28/001/after/ai-agent-reports/20261204T003505Z-reconstruct-from-committed-1-1-27.md
+[retained-source-task]: ../../evidence/1.1.28/001/before/ai-agent-tasks/20261204T005222Z-record-final-003-source-integrity-disposition.md
+[retained-final-003]: ../../evidence/1.1.28/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.003.md
+[retained-source-patch]: ../../evidence/1.1.28/001/after/retained-source-disposition/dr8-retained-source-locator.patch
+[retained-source-validation]: ../../evidence/1.1.28/001/after/retained-source-disposition/validation-results.json
+[historical-task-supplement]: ../../evidence/1.1.28/001/after/retained-source-disposition/historical-task-timestamps.md
+[retained-source-report]: ../../evidence/1.1.28/001/after/ai-agent-reports/20261204T005533Z-record-final-003-source-integrity-disposition.md
+[stage-1-task]: ../../evidence/1.1.28/001/before/ai-agent-tasks/20261204T020010Z-apply-and-verify-stage-1.md
+[stage-1-diff]: ../../evidence/1.1.28/001/after/stage-1/working-tree-source.diff
+[stage-1-validation]: ../../evidence/1.1.28/001/after/stage-1/validation-results.json
+[stage-1-documents]: ../../evidence/1.1.28/001/after/stage-1/review-documents.tar.gz
+[stage-1-report]: ../../evidence/1.1.28/001/after/ai-agent-reports/20261204T020547Z-apply-and-verify-stage-1.md
+[stage-2-task]: ../../evidence/1.1.28/001/before/ai-agent-tasks/20261204T020834Z-allocate-and-verify-stage-2.md
+[stage-2-release]: ../../../../architecture-release.json
+[stage-2-manifest]: ../../../continuum/MANIFEST.md
+[stage-2-exchange]: ../../archimate/published/1.1.28/Harmonia-Architecture.xml
+[stage-2-reader]: ../../../documentation/continuum-manifest/published/1.1.28/README.md
+[stage-2-rad]: ../../../documentation/continuum-rad/published/1.1.28/README.md
+[stage-2-validation]: ../../evidence/1.1.28/001/after/stage-2/validation-results.json
+[stage-2-publications]: ../../evidence/1.1.28/001/after/stage-2/publication-inventory.json
+[stage-2-files]: ../../evidence/1.1.28/001/after/stage-2/changed-file-inventory.json
+[stage-2-report]: ../../evidence/1.1.28/001/after/ai-agent-reports/20261204T021500Z-allocate-and-verify-stage-2.md

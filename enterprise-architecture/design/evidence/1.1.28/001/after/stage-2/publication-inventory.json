@@ -1,0 +1,95 @@
+{
+  "release": {
+    "version": "1.1.28",
+    "previous_version": "1.1.27"
+  },
+  "rootContinuumManifest": {
+    "path": "enterprise-architecture/continuum/MANIFEST.md",
+    "bytes": 6056450,
+    "sha256": "58d90a89c00d127418cfeeb4c452318f268913efe37b0f8d2824e7895dae94a1"
+  },
+  "destinations": {
+    "enterprise-architecture/design/archimate/published/1.1.28": {
+      "Harmonia-Architecture.xml": {
+        "bytes": 48721549,
+        "sha256": "7d01ba533513d5816f5ff6ac6df4b50a6a2f933428441f577708c51212fe9ef7"
+      }
+    },
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28": {
+      "Harmonia-Architecture.xml": {
+        "bytes": 48721549,
+        "sha256": "7d01ba533513d5816f5ff6ac6df4b50a6a2f933428441f577708c51212fe9ef7"
+      },
+      "README.md": {
+        "bytes": 1758331,
+        "sha256": "dc72c0e812fead98a42a6f40417b0fec913b64c2fbba35c819aa9524c5cd1ffe"
+      },
+      "continuum-catalogue.tex": {
+        "bytes": 3859503,
+        "sha256": "a044de0d5889e7e83ccced6da463df30c69f53b283a69f350937da136e29290e"
+      },
+      "continuum.html": {
+        "bytes": 32896849,
+        "sha256": "3b5ab51733c5e67e1fade75c3226ee82643cce74df47f944f177f170302d966f"
+      },
+      "navigation.json": {
+        "bytes": 10627317,
+        "sha256": "15466f65a59552cefc3926bca452d9e3641404f44e1c68a8ef6042bbf3741c19"
+      },
+      "publication.json": {
+        "bytes": 964,
+        "sha256": "5002f933f53d3363f585255cec34264f288f7d8e469a04f09a8452079b7fc967"
+      }
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28": {
+      "README.md": {
+        "bytes": 562,
+        "sha256": "669f506110bea653996d0795b630e613fbefdc6540643b6a6ccf3d4101b6f51f"
+      },
+      "continuum-rad.tex": {
+        "bytes": 9687,
+        "sha256": "ba4e334d3737e7d7f23fcb7949286c34d353feabb0adbf3b2c2ab1cade4c93ca"
+      },
+      "parts/application.tex": {
+        "bytes": 410001,
+        "sha256": "a687d1ac72462c648803607c5e6df24b9475b3797a3b1d9ac37aeadf74aada13"
+      },
+      "parts/architecture-governance.tex": {
+        "bytes": 9487,
+        "sha256": "bb8b35a7b23d47c22c5d0ef8eaf7ac926f2f4f2ddc5c082cb7eaf4a350e13821"
+      },
+      "parts/business.tex": {
+        "bytes": 886115,
+        "sha256": "61ae6bf5152a375de859883ded11c9b2c5cfe94aa878bd011c5aef250dbc42c1"
+      },
+      "parts/cross-cutting-references.tex": {
+        "bytes": 1400149,
+        "sha256": "75bf79e567c6609d96ccf3ea5965e1ee00739e4e26577e664181150142657248"
+      },
+      "parts/implementation-and-migration.tex": {
+        "bytes": 335,
+        "sha256": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353"
+      },
+      "parts/motivation.tex": {
+        "bytes": 2381133,
+        "sha256": "df249ba78174e2f5acb09ac6e75f109007cd880da41d6a5b2c5e0527e4692229"
+      },
+      "parts/strategy.tex": {
+        "bytes": 4186353,
+        "sha256": "beabe5225df94a9d6485195f97a5f9c2a2abb7bd4fe07441be7500ee62e20531"
+      },
+      "parts/technology.tex": {
+        "bytes": 7952,
+        "sha256": "a87c87047219e0a44ad3f04382c5ad534ae99da21a5bfd37595dc3bf0c09869d"
+      },
+      "publication.json": {
+        "bytes": 2087,
+        "sha256": "f7984c8054362417ce5b90581b9fac7a9cde321ceb3c554432b44896d518fea8"
+      },
+      "structure.json": {
+        "bytes": 12042027,
+        "sha256": "658c2f0006335d3411f984ce277ac55a2a6d03afa5ecbd41a49706bbc4b2d756"
+      }
+    }
+  }
+}

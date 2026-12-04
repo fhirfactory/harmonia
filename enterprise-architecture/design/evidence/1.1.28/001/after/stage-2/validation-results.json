@@ -1,0 +1,235 @@
+{
+  "status": "PASS — single Architecture 1.1.28 allocation and governed publication verified, pending HCRL closure approval",
+  "release": {
+    "status": "PASS",
+    "before": {
+      "version": "1.1.27",
+      "previous_version": "1.1.26"
+    },
+    "after": {
+      "version": "1.1.28",
+      "previous_version": "1.1.27"
+    },
+    "incrementCommand": "python3 -B enterprise-architecture/tooling/architecture_release.py bump --expect 1.1.27",
+    "incrementsExecuted": 1,
+    "rootReleaseSha256": "45c4758588750f3eeba454a7773460b0d4284b4fab403260a2179219e1f28022",
+    "receipt": "release-increment.json"
+  },
+  "acceptedStage1": {
+    "status": "PASS",
+    "registeredPredecessor": "enterprise-architecture/design/register/1.1.27/hcrl-1.1.27-002.complete.md",
+    "registeredPredecessorSha256": "d46093cc130bdb0835b87963a6f41f8f3aec5413a21ebb50687d54fcb3d5ca7c",
+    "closureReceiptSha256": "df07b859c56f19de6764be0c990e029ba4328fd1409713e7a7e473f25b7e8da1",
+    "stage1EvidenceSha256": "5aa6f769de11bc5080cbe9a6e7eeb499d1a76cc7ce953f695747113c27e0dd21",
+    "exactStage1SourceDiffSha256": "c58a13d35c3191831e0327caecf14999aa09e2fd693555303336c296c3a730e8",
+    "sourceFilesSha256": {
+      "enterprise-architecture/continuum/application/application-component/307b3440a507403f8bc214d290bffb6a.md": "0f9aaa5c57635e1b235b07e2c470e78be4d6f4c3b8d765cc9ab2b3a14cca40c9",
+      "enterprise-architecture/continuum/application/application-function/9c680d56a6b943da8ff22f3264e19bc7.md": "73fd3963bdad924153872fa4a915c32323d28ff55fce43abadc92bb96d2e7dd6",
+      "enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md": "abcb5f6a10a8d800a9fcdf50ff6f80d63dad05d17d31dbdc097680d8dcadc9b5",
+      "enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md": "420f56a70511db5969b930fb0eca49408bb37b63ad895b64df954b131a2f42c7",
+      "enterprise-architecture/continuum/application/data-object/class/74ec609de1ae498fbf9d13e4ef8c6cbe.md": "94393834591df3f4115d55c790f85e102c97603eee8d18d95fbfa826d3f29f22",
+      "enterprise-architecture/continuum/business/business-object/10284034c8534b639284386b064f2c54.md": "dfec05613a7e02baa3bd5f81f3d567ee34cdd4e99c3cc9d3a1331cf4b37b467f",
+      "enterprise-architecture/continuum/strategy/capability/feature/9210349f026b4ff1aca1092c309b4139.md": "faf1e1067d10c1d7ec6ad48ca2ce9570fa1af38be84574ba6a8d9be926ea470d",
+      "enterprise-architecture/governance/software-development-praxis.md": "4994fc897db5366af325212b99cdee9c15d46c8d18e2506ed07c6d075c8fb77e"
+    },
+    "dr5LocatorTreatment": "Preserved the previously incorporated records and retained input digest"
+  },
+  "canonical": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "sourceBindings": 8466,
+    "provenanceCoverage": 6563,
+    "navigation": "PASS",
+    "supportedNativeTypes": 60
+  },
+  "exchange": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "sourceBindings": 8466,
+    "provenanceCoverage": 6563,
+    "navigation": "PASS",
+    "supportedNativeTypes": 60,
+    "archiCatalogue": {
+      "elementEntries": 6563,
+      "nativeTypeDirectories": 28,
+      "relationshipEntries": 9427,
+      "sourceDirectories": 2518
+    },
+    "containment": "PASS",
+    "informationNaming": {
+      "information_elements": 101,
+      "native_types": {
+        "DataObject": 88,
+        "BusinessObject": 13
+      },
+      "classifications": {
+        "Topic": 70,
+        "BusinessObject": 13,
+        "UNRESOLVED": 17,
+        "Class": 1
+      },
+      "fully_derived": 84,
+      "unresolved": 17,
+      "contextual": 60,
+      "preserved_identity": 101,
+      "absent_identity": 0,
+      "canonical_ids_allocated": 0,
+      "metadata_changes": {}
+    },
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "outputSha256": "7d01ba533513d5816f5ff6ac6df4b50a6a2f933428441f577708c51212fe9ef7",
+    "publishedProjection": "enterprise-architecture/design/archimate/published/1.1.28/Harmonia-Architecture.xml",
+    "publicationAllocatedIdentities": 0,
+    "deterministicRegeneration": "PASS for both published copies"
+  },
+  "documentation": {
+    "manifest-check": {
+      "status": "PASS",
+      "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+      "check": true,
+      "sha256": "58d90a89c00d127418cfeeb4c452318f268913efe37b0f8d2824e7895dae94a1"
+    },
+    "reader-check": {
+      "status": "PASS",
+      "artifacts": 5,
+      "check": true
+    },
+    "browser-check": {
+      "status": "PASS",
+      "elements": 6563,
+      "checks": [
+        "initial population",
+        "identity search",
+        "selection",
+        "Feature filter",
+        "combined currentness filter"
+      ],
+      "limits": "DOM-contract smoke test; no pixel/visual browser claim"
+    },
+    "rad-check": {
+      "status": "PASS",
+      "artifacts": 12,
+      "check": true
+    },
+    "links": {
+      "status": "PASS",
+      "renderedLocalLinksChecked": 3045,
+      "promotedAuthorityLinks": 5,
+      "historicalProvenanceLinks": 347,
+      "repositoryInstructionSourceCitations": 2,
+      "missingTargetFiles": [],
+      "unresolvedAnchors": [],
+      "limit": "Current EA local targets/anchors only. Historical source/evidence and repository-instruction citations remain locators and are not prerequisites; external network targets and code examples are not dereferenced."
+    }
+  },
+  "publicationCorrespondence": {
+    "status": "PASS",
+    "exchangeModelReleaseProperty": "propid-60",
+    "stage1ExchangeSha256": "17d0c4c9d9c5e5ae20333fc1656267a45f7596de99eac7ebbc4fbf9ed0f588bd",
+    "publishedExchangeSha256": "7d01ba533513d5816f5ff6ac6df4b50a6a2f933428441f577708c51212fe9ef7",
+    "exchangeDelta": "Only the model-level Architecture Release property changes from 1.1.27 to 1.1.28",
+    "elementsPreserved": 6563,
+    "relationshipsWithEndpointsAndDirectionsPreserved": 9427,
+    "authoredViewsPreserved": 1304,
+    "rootManifestDelta": "Only the release heading changes from the accepted Stage 1 Manifest",
+    "publishedNavigationByteIdenticalToStage1": true,
+    "readerRecordsMatchingStage1AfterRelativeLinkRebase": 6563,
+    "readerCanonicalSourceAndProvenanceRecordsVerified": 6563,
+    "narrativeDelta": "Release metadata and published Exchange digest in structure correspondence",
+    "narrativeCanonicalSourceHashesVerified": 6563,
+    "narrativeHeadingsPreserved": 7103
+  },
+  "publications": {
+    "status": "PASS",
+    "inventory": "publication-inventory.json",
+    "inventorySha256": "7cc91d9f02b878559d184f9f4b413577a87750839e9dee2faa8cf4f66f70d06f",
+    "publishedFileCount": 19,
+    "authorizedDestinations": [
+      "enterprise-architecture/design/archimate/published/1.1.28",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.28",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.28"
+    ],
+    "targetPreflight": "All three destination directories absent before allocation and publication"
+  },
+  "preserved": {
+    "frozen1.1.25PublicationFilesSha256": {
+      "enterprise-architecture/design/archimate/published/1.1.25/Harmonia-Architecture.xml": "cb04e5d14392641e2368c6e4b9d3493b5d5d2e655b9fa9a3d1420031dcf05ab7",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/Harmonia-Architecture.xml": "cb04e5d14392641e2368c6e4b9d3493b5d5d2e655b9fa9a3d1420031dcf05ab7",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/README.md": "ffcf36858f8b1a467324d1b575c193e68e2ee17ca203ec4e7f832bfc65a78b6f",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/continuum-catalogue.tex": "237caf411737c15f80ac0542d1c140e48a81924c24c901d618a223e7e2249d0b",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/continuum.html": "28deff22ea33e5ee8601b99a96b098726bb12cf32bf0d2eb3a3f72cb62b8690f",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/navigation.json": "15466f65a59552cefc3926bca452d9e3641404f44e1c68a8ef6042bbf3741c19",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/publication.json": "8b301a2c4ae121375f70399f481d79a05b5d453210cca48f580f04c4f460f6ff",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/README.md": "8dd3c367b54cc4941eaa5eeb26bea9b2c46ea9956fc39f465aa8d092246ae93e",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/continuum-rad.tex": "09e58da57be093ca79a5c1c4d7bcaeec0c861f13ef2962e72e1f38d9ba61012c",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/application.tex": "15585667e02e1847704e8bd109fa43ee7f482876279b0e33d64b709b91cabc82",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/architecture-governance.tex": "bb8b35a7b23d47c22c5d0ef8eaf7ac926f2f4f2ddc5c082cb7eaf4a350e13821",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/business.tex": "2f2e702b39d69d35168077b344e22525f7d1a20fe325e409d60270450fd47635",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/cross-cutting-references.tex": "75bf79e567c6609d96ccf3ea5965e1ee00739e4e26577e664181150142657248",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/implementation-and-migration.tex": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/motivation.tex": "df249ba78174e2f5acb09ac6e75f109007cd880da41d6a5b2c5e0527e4692229",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/strategy.tex": "a89d73b285afffdd69bedfc5e1039899946597311ce1d344c28add92c084c809",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/technology.tex": "a87c87047219e0a44ad3f04382c5ad534ae99da21a5bfd37595dc3bf0c09869d",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/publication.json": "b1e6cd37eca5f37c28acbf2b89153596ea453e11b57a11e6ac3f97e0f5441bc7",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/structure.json": "bd5690abba4decb68da059d70b70c78890360c3ed694a7c009111f38a8fe33d0"
+    },
+    "final003Source": {
+      "gitCommit": "46a08484e5c824b870fecda59b943ba37a241e2b",
+      "gitPath": "enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.003.md",
+      "retainedPath": "enterprise-architecture/design/evidence/1.1.28/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.003.md",
+      "retainedBytes": 51561,
+      "expectedSha256": "3902908dbffec9b35c15f3d31bf05b9b3a3e885dabecc71780c51fe4d9886043",
+      "verifiedSha256": "3902908dbffec9b35c15f3d31bf05b9b3a3e885dabecc71780c51fe4d9886043",
+      "liveDesignSha256": "d53dcfdc2cc13671dc4d349087d51d4f268f1a0770fbbacc28bb958de766c276",
+      "liveAddendumPreserved": true
+    },
+    "historicalTaskTimestampsSupplementSha256": "117a9258ade107834fe6aa91a38056257f71ca3143ef6aa3df7f61f3be755289",
+    "priorRecords": "Verified all entry hashes apart from the authorised release-file and generated Manifest changes before the pending HCRL update"
+  },
+  "acceptedQualifications": {
+    "basis": "enterprise-architecture/design/evidence/1.1.28/001/after/committed-predecessor-reconstruction/validation-results.json",
+    "strictArchiTransport": {
+      "status": "FAIL",
+      "previouslyUncharacterisedDifferences": 0
+    },
+    "broaderToolingSuite": {
+      "status": "TIMEOUT",
+      "elapsedSeconds": 260
+    },
+    "inheritedIdentityDiagnostic": "FAIL on both candidate and committed predecessor control",
+    "archUnit": "Historical UNRESOLVED (zero tests), explicitly qualified and retired in 1.1.27/002 DR-1/DR-2. Current architecture-only replay uses the maintained EA checks.",
+    "scope": "Accepted results of the earlier review candidate. Incorporated-result verification remains pending.",
+    "applicationArchiExecution": "Retained earlier actual import/save/export and strict qualification. Published Exchange differs from that input only in the model-level release value. Stage 2 transport was not re-executed.",
+    "priorFocusedToolingTests": "52 PASS on the reviewed candidate, carried forward.",
+    "provenance": "Five original Task records retain their recorded flags with accepted supplementary original-event evidence.",
+    "solutionArchitectReview": "Exact-result inspection and HCRL closure approval remain pending."
+  },
+  "git": {
+    "head": "b9f93574f73d0758f56917a648de3e8c0c51ad0e",
+    "tree": "cfb628721fb91d9bf338241e9c114c0d83a37291",
+    "index": "Entry state preserved",
+    "stage": "Working-tree release and publications"
+  },
+  "commands": [
+    "timeout 90s python3 -B enterprise-architecture/tooling/architecture_continuum.py project --output <scratch>/accepted-stage-1.xml --report <scratch>/stage-1-exchange.json",
+    "python3 -B enterprise-architecture/tooling/architecture_release.py check",
+    "make -C enterprise-architecture/tooling continuum continuum-rad CONTINUUM_OUTPUT=<governed reader destination> RAD_OUTPUT=<governed narrative destination>",
+    "timeout 90s python3 -B enterprise-architecture/tooling/architecture_continuum.py validate --report <scratch>/canonical.json",
+    "timeout 90s python3 -B enterprise-architecture/tooling/architecture_continuum.py project --output <published reader Exchange> --publish --check --report <scratch>/exchange-check.json",
+    "timeout 90s python3 -B enterprise-architecture/tooling/continuum_manifest.py --check",
+    "timeout 90s python3 -B enterprise-architecture/tooling/publish_continuum.py --output <published reader destination> --check",
+    "timeout 30s node enterprise-architecture/tooling/tests/continuum-browser-smoke.js <published reader>/continuum.html",
+    "timeout 90s python3 -B enterprise-architecture/tooling/publish_continuum_rad.py --output <published narrative destination> --check",
+    "timeout 90s python3 -B enterprise-architecture/tooling/verify_continuum_links.py --report <scratch>/links.json",
+    "git diff --check"
+  ]
+}
