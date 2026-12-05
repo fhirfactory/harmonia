@@ -8,7 +8,7 @@
   "friendlyName": "IdentityTrustAndInformationProtection.SecurityContextAndPassportPropagation.OperationalPassportCurrency",
   "canonicalName": "CT1-EC-IdentityTrustAndInformationProtection.CT2-EC-SecurityContextAndPassportPropagation.CT3-EC-OperationalPassportCurrency",
   "standing": {
-    "semantic": "Accepted replacement model — Pass3/014; implementation unverified",
+    "semantic": "Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing",
     "currentness": "current",
     "incorporationReview": "Accepted by Solution Architect — 1.1.20 closure disposition"
   },
@@ -70,6 +70,32 @@
       "selector": "Authorised Activity / Scope / B",
       "role": "Explicit canonical incorporation and UUID allocation authority",
       "retainedAt": "enterprise-architecture/design/evidence/1.1.20/001/before/CapabilityReplacementTask.md"
+    },
+    {
+      "source": "enterprise-architecture/design/offline-design/DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+      "selector": "§6.1",
+      "role": "Solution Architect-accepted design input for proposed Continuum incorporation",
+      "retainedAt": "enterprise-architecture/design/evidence/1.1.29/001/before/accepted-inputs/DRP-Authentication-Authorisation-Framework.Draft.000.010.md"
+    },
+    {
+      "source": "enterprise-architecture/design/offline-design/DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+      "selector": "§3.5",
+      "role": "Solution Architect-accepted design input for proposed Continuum incorporation",
+      "retainedAt": "enterprise-architecture/design/evidence/1.1.29/001/before/accepted-inputs/DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md"
+    },
+    {
+      "source": "enterprise-architecture/design/offline-design/DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+      "selector": "§6.1",
+      "role": "Solution Architect Passport lifecycle and Identity amendment",
+      "retainedAt": "enterprise-architecture/design/evidence/1.1.29/001/after/passport-lifecycle/amended-drps/DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+      "authority": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/unresolved-themis-passport-lifecycle-and-identity.md"
+    },
+    {
+      "source": "enterprise-architecture/design/offline-design/DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+      "selector": "§3.5",
+      "role": "Solution Architect Passport lifecycle and Identity amendment",
+      "retainedAt": "enterprise-architecture/design/evidence/1.1.29/001/after/passport-lifecycle/amended-drps/DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+      "authority": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/unresolved-themis-passport-lifecycle-and-identity.md"
     }
   ],
   "sourceBindings": [
@@ -312,6 +338,8 @@
 # [CT3] Operational Passport Currency
 
 ## Architectural content
+
+Satellite verification, startup, revision recovery and heartbeat loss follow the [Themis authority and replication contract](../../application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation). Central communicates authoritative Passport validity and revocation changes even with unchanged policy definitions. A Satellite immediately withholds affected grants upon known revocation and withholds them when necessary authority is unavailable. Established disconnected use remains bounded by the heartbeat timeout.
 
 Make current effective authority available to distributed consumers while preventing use of invalid or expired manifestations.
 

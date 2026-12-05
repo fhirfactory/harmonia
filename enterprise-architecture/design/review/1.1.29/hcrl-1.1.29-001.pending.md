@@ -2,36 +2,36 @@
 
 | Decision Review | Subject | Solution Architect Disposition | Comment |
 | --- | --- | --- | --- |
-| [DR-1](#dr-1) | Themis authorisation model and supersession | Pending | Proposed acceptance of the scoped Passport, Criteria and PEP reconciliation. Preserve provider enforcement and the DR-6 request-fact qualifications. |
-| [DR-2](#dr-2) | Themis distributed authority and essential recovery | Pending | Proposed acceptance of Central/Satellite authority, direct repository persistence and the bounded AX-07 journal treatment. Verify propagation and recovery in the Themis increment and journal import in Kleio. |
-| [DR-3](#dr-3) | Kybernetes operational authority and shared PostgreSQL allocation | Pending | Proposed acceptance of the separate stores, halt and automatic verified recovery. Carry control freshness, partition and readiness evidence to DR-6 and its owning increment. |
-| [DR-4](#dr-4) | Kleio capture and the Petasos recovery boundary | Pending | Proposed acceptance of mandatory capture and durable-work separation, including retirement of shared Artemis audit staging. Verify the integrations in their owning increments. |
-| [DR-5](#dr-5) | Independent Logging and recovery diagnostics | Pending | Proposed acceptance of the independent Logging contracts and source-local diagnostics. Preserve the existing BL-0012 scope and later persistence and supervision verification. |
-| [DR-6](#dr-6) | Effective Policy composition and remaining authority decisions | Effective composition, Bootstrap Role and Passport lifecycle/identity resolved by Solution Architect | Proposed acceptance with explicit carry-forward for unresolved IU facts, control recovery and cross-language participation. |
-| [DR-7](#dr-7) | Exact candidate, release correspondence and review boundary | Pending | Proposed hold on incorporation and closure pending the actual accepted predecessor, verification treatment and confirmation of the exact resulting candidate. |
-| [DR-8](#dr-8) | Bounded Minutiae | Pending | Proposed acceptance with qualification for the unavailable Task issuance events and filename prefixes. |
+| [DR-1](#dr-1) | Themis authorisation model and supersession | ACCEPTED | Incorporate the approved Petasos and Mnemosyne corrections, preserving provider enforcement, the accepted Role and Passport model and the DR-6 request-fact qualifications. |
+| [DR-2](#dr-2) | Themis distributed authority and essential recovery | ACCEPTED | Incorporate the bounded AX-07 and audit-unavailability reconciliation. Preserve normal mandatory Kleio capture and fail-closed enforcement. Carry propagation, recovery and journal import verification to the owning increments. |
+| [DR-3](#dr-3) | Kybernetes operational authority and shared PostgreSQL allocation | ACCEPTED | Accept the separate stores, halt and automatic verified recovery. Carry control freshness, partition and readiness evidence to DR-6 and the owning increment. |
+| [DR-4](#dr-4) | Kleio capture and the Petasos recovery boundary | ACCEPTED | Accept mandatory capture and durable-work separation, including retirement of shared Artemis audit staging. Verify the integrations in their owning increments. |
+| [DR-5](#dr-5) | Independent Logging and recovery diagnostics | ACCEPTED | Accept the independent Logging contracts and source-local diagnostics. Preserve the existing BL-0012 scope and later persistence and supervision verification. |
+| [DR-6](#dr-6) | Effective Policy composition and remaining authority decisions | ACCEPTED WITH QUALIFICATIONS | Preserve resolved Effective Policy composition, Bootstrap Role and Passport lifecycle decisions. Carry the recorded IU facts, vocabulary, control recovery and cross-language obligations to their owners. |
+| [DR-7](#dr-7) | Exact candidate, release correspondence and review boundary | ACCEPTED WITH QUALIFICATIONS | Accept the exact Stage 1 result and authorise the single 1.1.29 allocation and governed publications. Preserve the verification qualifications. The exact Stage 2 result awaits Solution Architect review. |
+| [DR-8](#dr-8) | Bounded Minutiae | ACCEPTED WITH QUALIFICATIONS | `Minutiae-Accepted: Yes`. Preserve two recovered events as supplementary evidence and three unresolved original events and prefixes as explicit qualifications. |
 
 # HCRL 1.1.29 / 001 — Foundational infrastructure Continuum reconciliation
 
-**Status.** Pending Solution Architect review of a proposed Markdown Continuum
-revision. The five DRPs and the Role, Bootstrap Role and Passport lifecycle
-decisions are accepted design inputs. The closure dispositions in the Comment
-column are proposals for Solution Architect review of the integrated result.
-[Final review preparation Task][final-task]
+**Status.** Architecture 1.1.29 is allocated and its governed publications are
+verified. The Solution Architect accepted the exact Stage 1 result with its
+recorded qualifications and authorised the single Stage 2 allocation and
+publication. The exact Stage 2 result awaits Solution Architect review. The
+five DRPs and the Role, Bootstrap Role and Passport lifecycle decisions retain
+their accepted standing. [Stage 1 authorisation][stage-1-task]
+· [Stage 2 authorisation][stage-2-task] · [Stage 2 validation][stage-2-checks]
 
-**Origin.** Accepted Architecture **1.1.26**, Git `dc30cfbc`, Continuum tree
+**Original preparation baseline.** Accepted Architecture **1.1.26**, Git `dc30cfbc`, Continuum tree
 `787ca1cc5c7fb5658ccebdf7c17335a5b41b74d9`. The completed 1.1.26 record
 retains the 1.1.25 frozen publications. [Accepted baseline][origin]
 
-**Review locator.** 1.1.29/001 is proposed and unallocated. Architecture 1.1.26
-is the current accepted release and the verified source of this candidate.
-1.1.27/002 proposes the separate ArchUnit requirement retirement and is pending.
-1.1.28/001 records accepted Topic/TopicMask content with qualified incorporation
-and closure pending the accepted 1.1.27 predecessor. If those separate
-transitions close in the governed order, the infrastructure change is the
-proposed 1.1.28 → 1.1.29 patch. Establish the actual accepted 1.1.28 tree and
-revalidate against it before incorporation. [1.1.27/002][archunit]
-· [1.1.28/001 DR-10][topic-order] · [Release policy][release-policy]
+**Current review locator.** The release authority records **1.1.29** with
+**1.1.28** as its immediate predecessor. Stage 1 applied the exact revised patch
+against registered Architecture 1.1.28, Git
+`ab90d7699ccb6169b4b6010681cd989335a7532c`.
+Registered 1.1.27/002 owns the ArchUnit retirement. Registered 1.1.28/001 owns
+the Topic/TopicMask transition. [Registered predecessor][registered-predecessor]
+· [Release policy][release-policy]
 
 <a id="dr-1"></a>
 ## DR-1 — Themis authorisation model and supersession
@@ -76,6 +76,23 @@ identity-preserving supersessions. Verify they leave no parallel execution
 authority. [Framework §§3–8, 9A and 11][framework] · [Policy §§2–4][policy]
 · [Element correspondence][elements]
 
+**Prior committed-predecessor review finding.** The reviewed
+Petasos forwarding prose and Mnemosyne PEP-hosting row still prescribe
+PEP-Criteria through PEP-Context. Those active statements conflict with the
+replacement representation already described in this DR. The reconstruction
+preserves the exact reviewed bytes. Review the proposed section supersessions
+before incorporation. Both preserve the hosts' existing enforcement obligations.
+[Proposed treatment][committed-reconstruction]
+
+**Solution Architect disposition, 2026-12-04.** Approved the exact replacement
+wording for the Petasos Themis-collaboration bullet and Mnemosyne PEP-hosting
+row in the incorporation proposal. The isolated candidate uses that wording
+and preserves both original descriptions byte for byte in explicit
+supersession blocks. Petasos and Mnemosyne enforce at their existing
+boundaries. Themis retains adjudication and policy authority, and Kleio
+retains independent capture authority. [Correction approval and Task][correction-task]
+· [Revised patch][revised-patch]
+
 <a id="dr-2"></a>
 ## DR-2 — Themis distributed authority and essential recovery
 
@@ -109,6 +126,24 @@ Kleio later validates and reconciles them as authoritative AuditEvents. AX-07
 and the audit-unavailability constraint preserve the mandatory normal-operation
 durability rule. [Framework §§6 and 9][framework] · [Policy §§3.5–3.6][policy]
 · [Kleio §§4–5.1][kleio] · [Element correspondence][elements]
+
+**Prior committed-predecessor review finding.** The accepted
+Bootstrap Role and journal design is retained. The reviewed patch gives the
+bounded timing of essential recovery capture normative force in AX-07 and in
+the audit-unavailability constraint. The committed AX-07 requires fail-closed
+operation where authoritative capture is mandatory. Confirm the exact scoped
+reconciliation before incorporation, including the standing of AX-07 and Kleio's
+sole authority for the subsequent AuditEvent. [Proposed treatment][committed-reconstruction]
+
+**Solution Architect disposition, 2026-12-04.** Approved the scoped AX-07
+reconciliation, its canonical standing, and the consequential audit-unavailability
+sentence. The isolated candidate retains the approved protected journal for
+essential Themis bootstrap and recovery. Kleio subsequently validates and
+reconciles its occurrences and establishes the authoritative AuditEvents.
+Fail-closed enforcement applies whenever the governing rule requires
+authoritative capture. The existing Bootstrap Role bounds and normal mandatory
+capture continue. [Correction approval and Task][correction-task]
+· [Revised patch][revised-patch]
 
 <a id="dr-3"></a>
 ## DR-3 — Kybernetes operational authority and shared PostgreSQL allocation
@@ -291,6 +326,85 @@ integrated candidate, predecessor and outstanding verification. The governed
 patch allocation, publication and confirmation of the incorporated result belong
 to the later transition. [Review Praxis §6][closure-praxis]
 
+**Committed-predecessor reconstruction · submitted for review.** Architecture
+1.1.28 is committed and registered at `ab90d7699ccb6169b4b6010681cd989335a7532c`.
+Its closure receipt, source postimages and frozen and current publications
+match the commit. The 28 reviewed element edits replay with identical preimages
+and postimages. The generated Manifest was rebuilt against 1.1.28. The exact
+Exchange preserves 6,563 element identities, 9,427 relationships and endpoints,
+1,304 authored Views, 8,466 source bindings and navigation. Registered 1.1.27/002
+retired the former ArchUnit requirement. The exact candidate's Archi no-edit
+round trip completed. Strict transport remains **FAIL** with zero previously
+uncharacterised differences against the accepted paired evidence. Fifty-two
+focused tests passed. The broader run timed out. The isolated identity
+diagnostic failure matches the 1.1.28 control. Earlier paragraphs record the
+original review. The current candidate, verification qualifications and conditional incorporation
+steps are linked below. Exact-result inspection and Solution Architect disposition
+remain pending. [Registered 1.1.28][registered-predecessor]
+· [Reconstruction and proposed dispositions][committed-reconstruction]
+· [Reconstruction Report][committed-report]
+
+**Solution Architect disposition, 2026-12-04.** Approved the scoped semantic
+standing wording for 24 continuing elements and the historical wording for
+Criterion, PEP-Criteria and AuthorisationRole Criteria Are Additive. AX-07
+uses `Canonical` under DR-2. The isolated revised candidate preserves
+currentness, other standing attributes, identities, source bindings and
+historical content. The full patch and the earlier patch plus the corrections
+replay to identical postimages. Three descriptions and 28 semantic-standing
+properties account for the Exchange delta from the prior candidate.
+[Correction approval and Task][correction-task] · [Revised patch][revised-patch]
+· [Revised candidate verification][revised-checks]
+
+The isolated revised candidate passed canonical, graph, View, navigation, Exchange,
+documentation and release-integrity checks and 52 focused tests. The isolated
+identity diagnostic reproduced the inherited failure. A fresh actual Archi
+no-edit round trip completed. Strict transport **FAIL** has zero previously
+uncharacterised differences. The earlier broader and supplemental normalised
+workbench timeouts remain recorded qualifications. This evidence preceded
+Stage 1 authorisation.
+[Exchange candidate][revised-exchange] · [Revised candidate verification][revised-checks]
+· [Correction Report][correction-report]
+
+**Stage 1 incorporation and verification.** The Solution Architect authorised
+the accepted revised patch and dispositions on 2026-12-04. All 28 working-tree
+Continuum definitions and the regenerated Manifest match the approved postimage
+hashes. The regenerated Exchange is byte-identical to the accepted candidate.
+It preserves 6,563 element identities, 9,427 relationships and endpoints, 1,304
+authored Views and 8,466 source bindings. All 18 regenerated documentation
+artifacts match the accepted review bytes. The 52 focused tooling tests passed.
+[Stage 1 authorisation][stage-1-task] · [Source postimages][stage-1-postimages]
+· [Stage 1 validation][stage-1-checks]
+
+The exact Exchange retains the reviewed Archi transport **FAIL** with zero
+previously uncharacterised differences. The inherited historical-identity
+diagnostic **FAIL** reproduced. The earlier broader tooling and supplemental
+workbench **TIMEOUT** outcomes and the retired ArchUnit gate's historical
+zero-test outcome retain their accepted qualifications. At the end of Stage 1,
+release authority recorded 1.1.28 / 1.1.27 and the exact result was submitted
+for Solution Architect review. [Working-tree inventory][stage-1-inventory]
+· [Stage 1 Report][stage-1-report]
+
+**Stage 2 allocation and publication.** The Solution Architect accepted the
+exact Stage 1 result and its recorded qualifications on 2026-12-04, and
+authorised the single `1.1.28 → 1.1.29` patch allocation and governed
+publication. All three destinations were absent at preflight and publication
+entry. The governed increment ran once. All 28 Stage 1 definition postimages
+match. The root Manifest changed only in its release heading. The 19 governed
+artifacts pass generation-backed checks. Both published Exchange copies match
+and differ from the accepted Stage 1 Exchange only in the model-level release
+value. Reader and narrative correspondence preserves all governed content,
+with release labels, publication-relative links and derived hashes updated.
+The 1.1.28 and frozen 1.1.25 publications match their recorded digests.
+[Stage 2 authorisation][stage-2-task] · [Allocation receipt][stage-2-release]
+· [Publication inventory][stage-2-publications] · [Stage 2 validation][stage-2-checks]
+
+The accepted verification qualifications carry forward within their reviewed
+scope. The historical Archi no-edit evidence corresponds to the accepted Stage 1
+input. DR-6 obligations and DR-8 Minutiae and provenance treatment retain their
+accepted qualifications. The exact Stage 2 result is submitted for Solution
+Architect review before HCRL closure. [Stage 2 working-tree inventory][stage-2-inventory]
+· [Stage 2 Report][stage-2-report]
+
 <a id="dr-8"></a>
 ## DR-8 — Bounded Minutiae
 
@@ -308,9 +422,17 @@ pre-amendment DRPs and candidate trace the superseded association.
 · [Passport lifecycle Task][passport-task] · [Passport lifecycle Report][passport-report]
 · [Final review preparation Task][final-task] · [Final review preparation Report][final-report]
 
+**Stage 1 disposition.** The Solution Architect accepted the bounded Minutiae
+with qualifications. The recovered original events for the Passport lifecycle
+and final review preparation Tasks remain supplementary evidence. The original
+Task records and filenames are preserved. The original infrastructure
+reconciliation, Role specialisation and Bootstrap Role Task events and filename
+prefixes remain unresolved. [Stage 1 authorisation][stage-1-task]
+· [Timestamp correspondence][committed-reconstruction]
+
 ```text
-Minutiae-Accepted: [awaiting Solution Architect entry: Yes | No]
-Comment: [awaiting Solution Architect / ARB comment]
+Minutiae-Accepted: Yes
+Comment: The Stage 1 instruction accepts the bounded group with two supplementary recovered events and three unresolved original events and prefixes.
 ```
 
 [origin]: ../../register/1.1.26/hcrl-1.1.26-001.complete.md
@@ -346,3 +468,22 @@ Comment: [awaiting Solution Architect / ARB comment]
 [passport-report]: ../../evidence/1.1.29/001/after/ai-agent-reports/20261203T231755Z-themis-passport-lifecycle-and-identity.md
 [final-task]: ../../evidence/1.1.29/001/before/ai-agent-tasks/unresolved-infrastructure-final-review-preparation.md
 [final-report]: ../../evidence/1.1.29/001/after/ai-agent-reports/20261203T233232Z-infrastructure-final-review-preparation.md
+[registered-predecessor]: ../../register/1.1.28/hcrl-1.1.28-001.complete.md
+[committed-reconstruction]: ../../evidence/1.1.29/001/after/committed-predecessor-reconstruction/proposed-incorporation.md
+[committed-report]: ../../evidence/1.1.29/001/after/ai-agent-reports/20261204T033733Z-reconstruct-infrastructure-from-committed-1-1-28.md
+[correction-task]: ../../evidence/1.1.29/001/before/ai-agent-tasks/20261204T035020Z-apply-approved-infrastructure-corrections.md
+[revised-patch]: ../../evidence/1.1.29/001/after/approved-corrections-candidate/infrastructure-continuum.revised.patch
+[revised-exchange]: ../../evidence/1.1.29/001/after/approved-corrections-candidate/Harmonia-Architecture.candidate.xml.gz
+[revised-checks]: ../../evidence/1.1.29/001/after/approved-corrections-candidate/validation-results.json
+[correction-report]: ../../evidence/1.1.29/001/after/ai-agent-reports/20261204T035739Z-apply-approved-infrastructure-corrections.md
+[stage-1-task]: ../../evidence/1.1.29/001/before/ai-agent-tasks/20261204T042301Z-stage-1-apply-and-verify.md
+[stage-1-checks]: ../../evidence/1.1.29/001/after/stage-1/validation-results.json
+[stage-1-postimages]: ../../evidence/1.1.29/001/after/stage-1/source-postimages.json
+[stage-1-inventory]: ../../evidence/1.1.29/001/after/stage-1/changed-file-inventory.json
+[stage-1-report]: ../../evidence/1.1.29/001/after/ai-agent-reports/20261204T042902Z-stage-1-apply-and-verify.md
+[stage-2-task]: ../../evidence/1.1.29/001/before/ai-agent-tasks/20261204T051205Z-stage-2-allocate-and-publish.md
+[stage-2-release]: ../../evidence/1.1.29/001/after/stage-2/release-increment.json
+[stage-2-publications]: ../../evidence/1.1.29/001/after/stage-2/publication-inventory.json
+[stage-2-checks]: ../../evidence/1.1.29/001/after/stage-2/validation-results.json
+[stage-2-inventory]: ../../evidence/1.1.29/001/after/stage-2/changed-file-inventory.json
+[stage-2-report]: ../../evidence/1.1.29/001/after/ai-agent-reports/20261204T051854Z-stage-2-allocate-and-publish.md
