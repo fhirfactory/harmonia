@@ -22,6 +22,7 @@ import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingFieldKind;
 import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingOperation;
 import org.junit.jupiter.api.Test;
 
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /** Verifies Java serialization of the Naming models through validating proxies. */
 class SerializationTest {
 

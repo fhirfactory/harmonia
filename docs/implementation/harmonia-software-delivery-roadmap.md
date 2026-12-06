@@ -4,15 +4,15 @@
 
 **Standing** · Solution Architect-agreed delivery baseline for ChatGPT, Codex and Junie.  
 **Integrated target** · `Harmonia-Software-R0.5.0` — Full-Function Operational Alpha.  
-**Current Architecture baseline** · [1.1.26][architecture].  
-**Next review** · Solution Architect review of [BL-0010 revision 000.001][bl0010] before a Junie implementation assignment.
+**Current Architecture baseline** · [1.1.29][architecture].  
+**Next review** · Solution Architect acceptance of [BL-0010 revision 000.003][bl0010] and [BL-0011 revision 000.003][bl0011] before implementation.
 
 ## Delivery identities and scope
 
 | Identity | Planning meaning |
 | --- | --- |
 | `software-X.Y.Z` | A planned software implementation increment or integration milestone. The authorised assignment and governed software acceptance establish the exact candidate, predecessor and accepted release identity. |
-| Architecture `1.1.26` | Current accepted architectural baseline. Use the root release authority and the applicable accepted contracts for each assignment. |
+| Architecture `1.1.29` | Current accepted architectural baseline. Use the root release authority and the applicable accepted contracts for each assignment. |
 | `Harmonia-Software-R0.5.0` | The integrated target release, with acceptance based on the complete operational alpha. |
 
 The order below defines intended delivery and integration dependencies.
@@ -38,6 +38,7 @@ remain governed by the applicable assignment and acceptance record.
 
 | Increment or target | Capability | Delivery stage |
 | --- | --- | --- |
+| `software-0.0.0` | Themis Foundation | Implementation increment |
 | `software-0.0.1` | Logging | Implementation increment |
 | `software-0.0.2` | Kybernetes Control Plane, excluding Pub/Sub map services | Implementation increment |
 | `software-0.0.3` | Kleio Audit | Implementation increment |
@@ -68,7 +69,14 @@ remain governed by the applicable assignment and acceptance record.
 | `software-0.4.4` | End-to-End Viewer | Implementation increment |
 | **`Harmonia-Software-R0.5.0`** | **Integrated Full-Function Operational Alpha** | Integrated release target |
 
-BL-0010 is the first bounded Logging work specification. Full
+BL-0010 and BL-0011 deliver governed service authorisation, a JVM-local
+Themis decision path, the authoritative Policy Repository with complete signed
+snapshot distribution, the initial governed vocabulary and dictionary, and
+essential bootstrap and recovery. Subsequent increments complete their own
+enforcement integrations, including Kybernetes processing control and Kleio
+authoritative recovery-occurrence capture.
+
+[BL-0012 revision 000.001][bl0012] is the first bounded Logging work specification. Full
 PostgreSQL Log-Persistence with JDBC batching, Grafana retrieval and
 operational views, complete Kybernetes integration, and deployment and
 tuning beyond the first increment are deferred from that item. Plan their
@@ -138,7 +146,9 @@ change when the evidence supports one. The Solution Architect retains final
 architectural decision and acceptance authority. [Architectural decision authority][decision-authority]
 
 [architecture]: ../../architecture-release.json
-[bl0010]: ../backlog/BacklogItem-0010-Harmonia-Logging-Initial-Implementation.v000.001.md
+[bl0010]: ../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
+[bl0011]: ../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
+[bl0012]: ../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.001.md
 [convergence]: harmonia-convergence-runtime-integration-plan.md
 [foundation]: ../../enterprise-architecture/design/register/software-0.1.0/hcrl-software-0.1.0-009.complete.md
 [digest]: ../../enterprise-architecture/design/register/software-0.1.0/hcrl-software-0.1.0-014.complete.md

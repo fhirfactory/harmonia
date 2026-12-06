@@ -11,6 +11,7 @@ import net.fhirfactory.harmonia.model.core.naming.validation.NamingLimits;
 import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingFailureCategory;
 import org.junit.jupiter.api.Test;
 
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /** Exercises TopicBuilder modes, recoverability, snapshots, and field limits. */
 class TopicBuilderTest {
 

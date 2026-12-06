@@ -13,6 +13,7 @@ import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingFieldKind;
 import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingOperation;
 import org.junit.jupiter.api.Test;
 
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /** Covers exact, operator-led, ranged and absent version-constraint semantics. */
 class VersionConstraintTest {
 

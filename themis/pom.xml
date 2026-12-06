@@ -37,5 +37,7 @@
     <modules>
         <module>themis-api</module>
         <module>themis-core</module>
+        <module>themis-satellite</module>
+        <module>themis-central</module>
     </modules>
 </project>

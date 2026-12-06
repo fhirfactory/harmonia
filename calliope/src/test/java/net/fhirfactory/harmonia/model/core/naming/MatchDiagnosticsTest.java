@@ -19,6 +19,7 @@ import net.fhirfactory.harmonia.model.core.naming.matching.NamingDiagnostic;
 import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingFieldKind;
 import org.junit.jupiter.api.Test;
 
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /** Verifies ordered matching, single safe diagnostics, and fail-closed evaluator behavior. */
 class MatchDiagnosticsTest {
 

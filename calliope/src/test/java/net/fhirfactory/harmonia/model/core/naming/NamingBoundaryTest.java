@@ -16,6 +16,7 @@ import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingFieldKind;
 import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingOperation;
 import org.junit.jupiter.api.Test;
 
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /** Verifies that implementation rule violations surface only as the supported exception. */
 class NamingBoundaryTest {
 

@@ -2,7 +2,8 @@
 
 # Themis Foundation Roadmap Proposal
 
-**Standing** · Candidate for Solution Architect review  
+**Standing** · The Solution Architect accepted the roadmap amendment on 2026-12-05T23:43:48.952Z; it is applied in the [software delivery roadmap](harmonia-software-delivery-roadmap.md) and recorded in [HCRL software-0.0.0/001 DR-4](../../enterprise-architecture/design/review/software-0.0.0/hcrl-software-0.0.0-001.pending.md#dr-4).<br>
+**Administrative correction** · The body below is preserved unchanged as the proposal reviewed before Architecture 1.1.29 was accepted. Read its current-state statements as follows. Architecture **1.1.29** is now the accepted baseline, recorded by the [root release authority](../../architecture-release.json) and the [completed HCRL 1.1.29/001](../../enterprise-architecture/design/register/1.1.29/hcrl-1.1.29-001.complete.md). The next Solution Architect review target is [BL-0010 revision 000.003](../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md) and [BL-0011 revision 000.003](../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md), not revision 000.002. This correction changes neither the delivery sequence nor the substantive proposal. [HCRL software-0.0.0/001 DR-6](../../enterprise-architecture/design/review/software-0.0.0/hcrl-software-0.0.0-001.pending.md#dr-6)<br>
 **Planning identity** · `software-0.0.0` — Themis Foundation  
 **Integrated target** · `Harmonia-Software-R0.5.0`
 

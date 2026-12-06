@@ -10,6 +10,7 @@ import net.fhirfactory.harmonia.model.core.information.entity.valuesets.Informat
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.DeltionMetadata;
 
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /**
  * Immutable representation of a logically mutable operational CoreObject.
  * A role-specific assembly path validates role data separately. An authorised

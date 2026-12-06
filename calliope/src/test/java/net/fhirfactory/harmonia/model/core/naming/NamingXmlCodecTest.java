@@ -16,6 +16,7 @@ import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingFieldKind;
 import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingOperation;
 import org.junit.jupiter.api.Test;
 
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /** Checks independently authored XML fixtures, deterministic bytes, and strict reconstruction. */
 class NamingXmlCodecTest {
 

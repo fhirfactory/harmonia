@@ -1,0 +1,150 @@
+{
+  "release": "software-0.0.0",
+  "dictionary": {
+    "className": "AuthorisationDictionary",
+    "contextId": "patient.access.check",
+    "functionCorrespondence": "UNRESOLVED_WITH_CRUD_OR_TRANSPORT",
+    "functionTopic": "access",
+    "methodName": "patientInformationAccess",
+    "changeContextId": "patient.change.check",
+    "changeFunctionTopic": "change",
+    "changeMethodName": "patientInformationChange",
+    "patientConceptTopic": "patientRecord",
+    "securityRequirementsSource": "TRUSTED_EXACT_IU_REVISION",
+    "securityTopic": "confidential"
+  },
+  "fhirPatientSchema": {
+    "canonical": "Domain=Health.Owner=HealthLevelSevenInternational.Standard=FHIR.Release:4\\.0\\.1=R4.Resource=Patient",
+    "code": "Patient",
+    "codeSystem": "http://hl7.org/fhir/resource-types",
+    "display": "FHIR R4 Patient content schema",
+    "factory": "InformationVocabulary.fhirR4ResourceSchema",
+    "resourceType": "Patient",
+    "version": "4.0.1"
+  },
+  "topics": {
+    "access": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS",
+      "code": "ACCESS",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:function",
+      "display": "Themis-native ACCESS function topic; external operation mapping is unresolved",
+      "version": "000.001"
+    },
+    "change": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=CHANGE",
+      "code": "CHANGE",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:function",
+      "display": "Themis-native CHANGE function topic; external operation mapping is unresolved",
+      "version": "000.001"
+    },
+    "confidential": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.SecurityRequirement:000\\.001=Confidential",
+      "code": "Confidential",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:security-requirement",
+      "display": "Synthetic Themis confidentiality requirement for controlled example only",
+      "version": "000.001"
+    },
+    "patientRecord": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=PatientRecord",
+      "code": "PatientRecord",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:concept",
+      "display": "Synthetic managed Patient record concept for controlled FHIR R4-informed example",
+      "version": "000.001"
+    }
+  },
+  "policyRepository": {
+    "softwareRelease": "software-0.0.0",
+    "policies": {
+      "policy.patient-access": {
+        "id": "policy.patient-access",
+        "name": "Patient information access"
+      }
+    },
+    "profileItems": {
+      "item.patient-access": {
+        "id": "item.patient-access",
+        "name": "Complete Patient information access",
+        "strategy": "ADDITIVE_PRIVILEGE_GRANTING",
+        "securityConcerns": [
+          {
+            "informationEnvelope": [
+              {
+                "kind": "ORDINARY",
+                "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=PatientRecord",
+                "includeContainedElements": false
+              }
+            ],
+            "functionEnvelope": [
+              {
+                "kind": "ORDINARY",
+                "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS",
+                "includeContainedElements": false
+              }
+            ],
+            "temporalEnvelope": {
+              "kind": "UNIVERSAL",
+              "opaqueDefinition": null
+            },
+            "locationEnvelope": {
+              "kind": "UNIVERSAL",
+              "opaqueDefinition": null
+            },
+            "supportedSecurityRequirements": [
+              {
+                "kind": "ORDINARY",
+                "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.SecurityRequirement:000\\.001=Confidential",
+                "includeContainedElements": false
+              }
+            ]
+          }
+        ],
+        "grantedPrivileges": [
+          {
+            "informationEnvelope": [
+              {
+                "kind": "ORDINARY",
+                "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=PatientRecord",
+                "includeContainedElements": false
+              }
+            ],
+            "functionEnvelope": [
+              {
+                "kind": "ORDINARY",
+                "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS",
+                "includeContainedElements": false
+              }
+            ],
+            "temporalEnvelope": {
+              "kind": "UNIVERSAL",
+              "opaqueDefinition": null
+            },
+            "locationEnvelope": {
+              "kind": "UNIVERSAL",
+              "opaqueDefinition": null
+            }
+          }
+        ]
+      }
+    },
+    "profiles": {
+      "profile.patient-reader": {
+        "id": "profile.patient-reader",
+        "name": "Patient reader",
+        "authorisationProfileItemIds": [
+          "item.patient-access"
+        ],
+        "containedProfileIds": []
+      }
+    },
+    "roles": {
+      "role.patient-reader": {
+        "id": "role.patient-reader",
+        "name": "Patient reader Role",
+        "authorisationProfileItemIds": [],
+        "containedProfileIds": [
+          "profile.patient-reader"
+        ]
+      }
+    }
+  }
+}

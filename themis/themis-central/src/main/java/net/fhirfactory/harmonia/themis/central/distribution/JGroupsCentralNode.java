@@ -1,0 +1,302 @@
+/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+package net.fhirfactory.harmonia.themis.central.distribution;
+
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Duration;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import net.fhirfactory.harmonia.themis.core.heartbeat.CentralAuthorityHeartbeat;
+import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
+import net.fhirfactory.harmonia.themis.core.heartbeat.SignedCentralHeartbeat;
+import net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot;
+import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
+import net.fhirfactory.harmonia.themis.api.identity.IdentityVerificationException;
+import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
+import net.fhirfactory.harmonia.themis.central.distribution.datatypes.AuthorityCurrencySnapshot;
+import net.fhirfactory.harmonia.themis.central.distribution.CentralAuthoritySnapshotReader;
+import net.fhirfactory.harmonia.themis.central.distribution.datatypes.CentralAuthorityStateSnapshot;
+import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
+import net.fhirfactory.harmonia.themis.central.distribution.SatelliteRegistrationAuthorizer;
+import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
+import net.fhirfactory.harmonia.themis.core.heartbeat.CentralHeartbeatSigner;
+import net.fhirfactory.harmonia.themis.core.snapshot.SnapshotSigner;
+import net.fhirfactory.harmonia.themis.core.distribution.JGroupsTransportConfiguration;
+import net.fhirfactory.harmonia.themis.core.distribution.SatelliteControlMessage;
+import net.fhirfactory.harmonia.themis.core.distribution.factory.SatelliteControlMessageCodec;
+import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
+import org.jgroups.Address;
+import org.jgroups.BytesMessage;
+import org.jgroups.JChannel;
+import org.jgroups.Message;
+import org.jgroups.Receiver;
+import org.jgroups.View;
+import org.jgroups.auth.FixedMembershipToken;
+import org.jgroups.protocols.AUTH;
+
+/**
+ * Central JGroups endpoint. Registration is identity-verified and policy-gated;
+ * active/active nodes serve the same PostgreSQL head and signed full snapshots.
+ */
+public final class JGroupsCentralNode implements AutoCloseable {
+    private static final int MAX_MESSAGE_BYTES = 12 * 1024 * 1024;
+    private final String centralNodeId;
+    private final String clusterName;
+    private final JGroupsTransportConfiguration configuration;
+    private final SatelliteControlMessageCodec messageCodec;
+    private final IdentityEvidenceVerifier identityVerifier;
+    private final SatelliteRegistrationAuthorizer registrationAuthorizer;
+    private final PolicyRepositoryCodec repositoryCodec;
+    private final PolicyValidator policyValidator;
+    private final CentralAuthoritySnapshotReader authoritySnapshotReader;
+    private final SnapshotSigner snapshotSigner;
+    private final CentralHeartbeatSigner heartbeatSigner;
+    private final Clock clock;
+    private final Duration heartbeatInterval;
+    private final ConcurrentMap<Address, RegisteredSatellite> registeredSatellites = new ConcurrentHashMap<>();
+    private final ScheduledExecutorService publisher;
+    private volatile JChannel channel;
+
+    public JGroupsCentralNode(String centralNodeId, String clusterName,
+                              JGroupsTransportConfiguration configuration,
+                              SatelliteControlMessageCodec messageCodec,
+                              IdentityEvidenceVerifier identityVerifier,
+                              SatelliteRegistrationAuthorizer registrationAuthorizer,
+                              PolicyRepositoryCodec repositoryCodec,
+                              PolicyValidator policyValidator,
+                              CentralAuthoritySnapshotReader authoritySnapshotReader,
+                              SnapshotSigner snapshotSigner,
+                              CentralHeartbeatSigner heartbeatSigner,
+                              Clock clock,
+                              Duration heartbeatInterval) {
+        this.centralNodeId = requireText(centralNodeId, "centralNodeId");
+        this.clusterName = requireText(clusterName, "clusterName");
+        this.configuration = Objects.requireNonNull(configuration, "configuration");
+        this.messageCodec = Objects.requireNonNull(messageCodec, "messageCodec");
+        this.identityVerifier = Objects.requireNonNull(identityVerifier, "identityVerifier");
+        this.registrationAuthorizer = Objects.requireNonNull(registrationAuthorizer, "registrationAuthorizer");
+        this.repositoryCodec = Objects.requireNonNull(repositoryCodec, "repositoryCodec");
+        this.policyValidator = Objects.requireNonNull(policyValidator, "policyValidator");
+        this.authoritySnapshotReader = Objects.requireNonNull(authoritySnapshotReader, "authoritySnapshotReader");
+        this.snapshotSigner = Objects.requireNonNull(snapshotSigner, "snapshotSigner");
+        this.heartbeatSigner = Objects.requireNonNull(heartbeatSigner, "heartbeatSigner");
+        this.clock = Objects.requireNonNull(clock, "clock");
+        this.heartbeatInterval = positive(heartbeatInterval, "heartbeatInterval");
+        publisher = Executors.newSingleThreadScheduledExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "themis-central-heartbeat-" + this.centralNodeId);
+            thread.setDaemon(true);
+            return thread;
+        });
+    }
+
+    /** Starts the encrypted/authenticated channel and periodic signed authority publication. */
+    public synchronized void start() throws Exception {
+        if (channel != null) {
+            throw new IllegalStateException("Central JGroups channel is already started");
+        }
+        JChannel candidate = new JChannel(new ByteArrayInputStream(
+                configuration.stackXml().getBytes(StandardCharsets.UTF_8)));
+        installMembershipToken(candidate);
+        candidate.setName(centralNodeId);
+        candidate.setReceiver(new Receiver() {
+            @Override
+            public void receive(Message message) {
+                receiveControlMessage(message);
+            }
+
+            @Override
+            public void viewAccepted(View view) {
+                registeredSatellites.keySet().retainAll(view.getMembers());
+            }
+        });
+        try {
+            candidate.connect(clusterName);
+            channel = candidate;
+            publisher.scheduleWithFixedDelay(this::publishSafely, heartbeatInterval.toMillis(),
+                    heartbeatInterval.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (Exception failure) {
+            candidate.close();
+            throw failure;
+        }
+    }
+
+    @Override
+    public synchronized void close() {
+        publisher.shutdownNow();
+        JChannel current = channel;
+        channel = null;
+        registeredSatellites.clear();
+        if (current != null) {
+            current.close();
+        }
+    }
+
+    private void receiveControlMessage(Message message) {
+        if (message == null || message.getSrc() == null || message.getArray() == null
+                || message.getLength() <= 0 || message.getLength() > MAX_MESSAGE_BYTES) {
+            return;
+        }
+        try {
+            byte[] payload = java.util.Arrays.copyOfRange(message.getArray(), message.getOffset(),
+                    message.getOffset() + message.getLength());
+            SatelliteControlMessage control = messageCodec.decode(payload);
+            if (control instanceof SatelliteControlMessage.Register register) {
+                register(message.getSrc(), register);
+            } else if (control instanceof SatelliteControlMessage.Poll poll) {
+                poll(message.getSrc(), poll);
+            }
+        } catch (RuntimeException invalid) {
+            send(message.getSrc(), new SatelliteControlMessage.Failure("CONTROL_MESSAGE_INVALID"));
+        }
+    }
+
+    private void register(Address address, SatelliteControlMessage.Register request) {
+        try {
+            VerifiedIdentity identity = identityVerifier.verify(request.identityEvidence());
+            if (identity == null) {
+                reject(address, request.satelliteNodeId(), "IDENTITY_UNVERIFIED");
+                return;
+            }
+            AuthorityMaterial reviewed = currentAuthority(false);
+            if (!registrationAuthorizer.authorize(identity, request.satelliteNodeId(), reviewed.content())) {
+                reject(address, request.satelliteNodeId(), "SATELLITE_NOT_AUTHORISED");
+                return;
+            }
+            AuthorityMaterial current = currentAuthority(true);
+            if (!reviewed.state().repository().revision().equals(current.state().repository().revision())) {
+                reject(address, request.satelliteNodeId(), "REPOSITORY_CHANGED_RETRY");
+                return;
+            }
+            RegisteredSatellite existing = registeredSatellites.get(address);
+            if (existing != null && (!existing.nodeId().equals(request.satelliteNodeId())
+                    || !existing.identityId().equals(identity.identityId()))) {
+                reject(address, request.satelliteNodeId(), "SATELLITE_IDENTITY_CONFLICT");
+                return;
+            }
+            send(address, new SatelliteControlMessage.RegistrationResult(request.satelliteNodeId(), true,
+                    current.heartbeat(), current.snapshot(), null));
+            registeredSatellites.put(address, new RegisteredSatellite(request.satelliteNodeId(), identity.identityId()));
+        } catch (IdentityVerificationException | RuntimeException unavailable) {
+            reject(address, request.satelliteNodeId(), "REGISTRATION_AUTHORITY_UNAVAILABLE");
+        }
+    }
+
+    private void poll(Address address, SatelliteControlMessage.Poll request) {
+        RegisteredSatellite registered = registeredSatellites.get(address);
+        if (registered == null || !registered.nodeId().equals(request.satelliteNodeId())) {
+            send(address, new SatelliteControlMessage.Failure("SATELLITE_NOT_REGISTERED"));
+            return;
+        }
+        try {
+            AuthorityMaterial current = currentAuthority(false);
+            if (request.knownRevision() != null
+                    && request.knownRevision().number() > current.state().repository().revision().number()) {
+                send(address, new SatelliteControlMessage.Failure("SATELLITE_REVISION_AHEAD"));
+                return;
+            }
+            send(address, new SatelliteControlMessage.Heartbeat(current.heartbeat()));
+            if (request.knownRevision() == null
+                    || !request.knownRevision().equals(current.state().repository().revision())) {
+                AuthorityMaterial withSnapshot = currentAuthority(true);
+                if (!current.state().repository().revision().equals(withSnapshot.state().repository().revision())) {
+                    send(address, new SatelliteControlMessage.Failure("REPOSITORY_CHANGED_RETRY"));
+                    return;
+                }
+                send(address, new SatelliteControlMessage.Snapshot(withSnapshot.snapshot()));
+            }
+        } catch (RuntimeException unavailable) {
+            send(address, new SatelliteControlMessage.Failure("REPOSITORY_UNAVAILABLE"));
+        }
+    }
+
+    private void publishSafely() {
+        try {
+            send(null, new SatelliteControlMessage.Heartbeat(currentAuthority(false).heartbeat()));
+        } catch (RuntimeException unavailable) {
+            // A missing heartbeat causes Satellites to block at their configured local bound.
+        }
+    }
+
+    private AuthorityMaterial currentAuthority(boolean includeSnapshot) {
+        CentralAuthorityStateSnapshot state = authoritySnapshotReader.current().orElseThrow(() ->
+                new IllegalStateException("authoritative repository is not established"));
+        StoredPolicyRevision repository = state.repository();
+        PolicyRepositoryContent content = repositoryCodec.decode(repository.canonicalContent());
+        if (!repositoryCodec.sha256(content).equals(repository.revision().contentSha256())
+                || !policyValidator.validate(content).valid()) {
+            throw new IllegalStateException("authoritative repository integrity or policy validation failed");
+        }
+        AuthorityCurrencySnapshot currency = state.currency();
+        CentralAuthorityHeartbeat heartbeat = new CentralAuthorityHeartbeat(centralNodeId, repository.revision(),
+                currency.authorityEpoch(), currency.revocationSequence(), currency.revokedPassportIds(), clock.instant());
+        SignedSnapshot snapshot = null;
+        if (includeSnapshot) {
+            snapshot = snapshotSigner.sign(content, repository.revision().number());
+            if (!snapshot.revision().equals(repository.revision())) {
+                throw new IllegalStateException("snapshot revision differs from the authority snapshot");
+            }
+        }
+        return new AuthorityMaterial(state, content, heartbeatSigner.sign(heartbeat), snapshot);
+    }
+
+    private void reject(Address address, String satelliteNodeId, String reasonCode) {
+        send(address, new SatelliteControlMessage.RegistrationResult(satelliteNodeId, false, null, null, reasonCode));
+    }
+
+    private void send(Address destination, SatelliteControlMessage message) {
+        JChannel current = channel;
+        if (current == null || current.isClosed()) {
+            return;
+        }
+        try {
+            byte[] payload = messageCodec.encode(message);
+            if (payload.length > MAX_MESSAGE_BYTES) {
+                throw new IllegalArgumentException("control message exceeds its configured bound");
+            }
+            current.send(new BytesMessage(destination, payload));
+        } catch (Exception unavailable) {
+            // Satellite liveness is bounded by signed heartbeat expiry.
+        }
+    }
+
+    private void installMembershipToken(JChannel candidate) throws java.net.UnknownHostException {
+        AUTH auth = candidate.getProtocolStack().findProtocol(AUTH.class);
+        if (auth == null) {
+            throw new IllegalStateException("JGroups AUTH protocol is missing from the configured stack");
+        }
+        FixedMembershipToken token = new FixedMembershipToken();
+        token.setMemberList(String.join(",", configuration.allowedMemberHosts()));
+        token.setAuth(auth);
+        auth.setAuthToken(token);
+    }
+
+    private static String requireText(String value, String field) {
+        Objects.requireNonNull(value, field);
+        if (value.isBlank() || value.length() > 128) {
+            throw new IllegalArgumentException(field + " must be non-blank and within the configured bound");
+        }
+        return value;
+    }
+
+    private static Duration positive(Duration value, String field) {
+        Objects.requireNonNull(value, field);
+        if (value.isZero() || value.isNegative() || value.toMillis() == 0) {
+            throw new IllegalArgumentException(field + " must be at least one millisecond");
+        }
+        return value;
+    }
+
+    private record RegisteredSatellite(String nodeId, String identityId) {
+    }
+
+    private record AuthorityMaterial(CentralAuthorityStateSnapshot state,
+                                     PolicyRepositoryContent content,
+                                     SignedCentralHeartbeat heartbeat,
+                                     SignedSnapshot snapshot) {
+    }
+}

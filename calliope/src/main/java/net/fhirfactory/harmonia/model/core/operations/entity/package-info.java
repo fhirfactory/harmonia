@@ -7,3 +7,5 @@
  * authorisation, coordination and durable persistence remain runtime concerns.
  */
 package net.fhirfactory.harmonia.model.core.operations.entity;
+
+import net.fhirfactory.harmonia.model.core.security.policy.Role;

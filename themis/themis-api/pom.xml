@@ -33,4 +33,18 @@
     <packaging>jar</packaging>
     <name>Harmonia :: Themis API (Contracts &amp; Domain Model)</name>
     <description>Themis policy and authorization core abstractions, domain models, reason codes, and evaluator contracts</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>net.fhirfactory.harmonia</groupId>
+            <artifactId>calliope</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 </project>

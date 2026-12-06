@@ -538,6 +538,31 @@ information/activity, and Kleio retains audit authority. The canonical
 records the adjudication and deliberate deferrals. This establishes no new
 build/dependency or deployment boundary and does not relax Invariant 10.
 
+Themis module ownership follows the Solution Architect direction recorded in
+[HCRL software-0.0.0/001 DR-8](enterprise-architecture/design/review/software-0.0.0/hcrl-software-0.0.0-001.pending.md#dr-8).
+Calliope holds reusable Themis information and domain models. `themis-api`
+exposes the Themis integration contracts. Both remain infrastructure-independent.
+`themis-core` is the shared Themis implementation library for common policy
+validation, Role composition, adjudication and snapshot verification; it is
+independent of Central persistence and Satellite operational responsibilities.
+`themis-central` and `themis-satellite` are distinct implementation modules with
+the responsibilities defined by Architecture 1.1.29; neither duplicates the
+shared policy or adjudication logic. Maven dependencies remain acyclic, in the
+direction Calliope, `themis-api`, `themis-core`, then `themis-central` or
+`themis-satellite`. Only `themis-central` may use the PostgreSQL JDBC driver.
+Both `themis-central` and `themis-satellite` may use the accepted JGroups
+infrastructure of
+[HCRL 1.1.29/001 DR-2](enterprise-architecture/design/register/1.1.29/hcrl-1.1.29-001.complete.md#dr-2),
+as approved in
+[HCRL software-0.0.0/001 DR-9](enterprise-architecture/design/review/software-0.0.0/hcrl-software-0.0.0-001.pending.md#dr-9);
+`themis-satellite` has no PostgreSQL persistence responsibility. Keycloak is an
+external OIDC/OAuth identity provider reached through provider-independent
+contracts; a direct Keycloak Java dependency is not authorised. Integration
+tests may use Testcontainers, including PostgreSQL HA and Keycloak. Junie
+retains internal package, class and algorithm design. Any departure from these
+module boundaries requires Solution Architect review. This direction does not
+accept BL-0010 or BL-0011 or authorise implementation.
+
   -------------------------------------------------------------------------------
   Subproject        Domain /              Allowed           Invariants &
                     Responsibility        Dependencies      Constraints
@@ -551,11 +576,13 @@ build/dependency or deployment boundary and does not relax Invariant 10.
                                                             Paradeigma, Agora).
 
   **Themis**        Policy evaluation,    JDK, Calliope,    Default-deny security
-  (`themis/`)       RBAC/ABAC             HAPI FHIR         engine; `themis-api`
-                    authorization,                          contains pure
-                    non-PHI security                        contracts without
-                    auditing                                engine or storage
-                                                            dependencies.
+  (`themis/`)       RBAC/ABAC             HAPI FHIR;        engine; `themis-api`
+                    authorization,        `themis-central`: contains pure
+                    non-PHI security      PostgreSQL JDBC,  contracts without
+                    auditing              JGroups;          engine or storage
+                                          themis-satellite: dependencies. See
+                                          JGroups; tests:   Themis module
+                                          Testcontainers    ownership above.
 
   **Hestia**        Mneme:                Calliope, Themis, Mneme state is active
   (`hestia/`)       application-facing    Infinispan, HAPI  and reconstructable,
