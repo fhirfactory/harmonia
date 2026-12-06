@@ -4,34 +4,38 @@ package net.fhirfactory.harmonia.themis.central.passport;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.UUID;
-import java.time.temporal.ChronoUnit;
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
-import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.passport.SignedPassport;
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
+import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityVerificationException;
-import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal;
-import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignalSink;
-import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
-import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
-import net.fhirfactory.harmonia.themis.api.passport.PassportAuthority;
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
+import net.fhirfactory.harmonia.themis.api.passport.PassportAuthority;
+import net.fhirfactory.harmonia.themis.central.access.CentralAccessDeniedException;
+import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
+import net.fhirfactory.harmonia.themis.central.control.ControlSignalSink;
+import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal;
+import net.fhirfactory.harmonia.themis.central.eligibility.IdentityRoleEligibility;
+import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
 import net.fhirfactory.harmonia.themis.central.passport.PassportLedger;
 import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore;
 import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
-import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
 import net.fhirfactory.harmonia.themis.core.passport.PassportSigner;
-import net.fhirfactory.harmonia.themis.core.passport.datatypes.PassportVerificationResult;
 import net.fhirfactory.harmonia.themis.core.passport.PassportVerifier;
+import net.fhirfactory.harmonia.themis.core.passport.datatypes.PassportVerificationResult;
+import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidationResult;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
-
-import net.fhirfactory.harmonia.model.core.security.policy.Role;
-import net.fhirfactory.harmonia.themis.central.access.CentralAccessDeniedException;
-import net.fhirfactory.harmonia.themis.central.eligibility.IdentityRoleEligibility;
-/** Central Passport issue, renewal and self-revocation service using provider-independent identity evidence. */
+/**
+ * Central Passport lifecycle service backed by provider-independent identity verification, current Role eligibility,
+ * an authoritative PostgreSQL ledger, signing and mandatory audit. Identity-provider claims are not eligibility;
+ * an issue or renewal is returned only after ledger mutation and required completion capture, while post-mutation
+ * audit failure triggers revocation/hold handling and remains an explicit uncertain lifecycle outcome.
+ */
 public final class PassportService implements PassportAuthority {
     private final IdentityEvidenceVerifier identityVerifier;
     private final IdentityRoleEligibility roleEligibility;
@@ -46,6 +50,24 @@ public final class PassportService implements PassportAuthority {
     private final Clock clock;
     private final Duration maximumLifetime;
 
+    /**
+     * Composes the authentication, current repository, eligibility, durable lifecycle, signing and audit boundaries.
+     *
+     * @param identityVerifier provider-independent verifier for external identity evidence
+     * @param roleEligibility Central source of active identity-to-Role assignments
+     * @param repositoryStore authoritative policy repository store
+     * @param repositoryCodec canonical repository decoder and digest calculator
+     * @param policyValidator complete repository validator
+     * @param passportLedger transactional Passport lifecycle and currency ledger
+     * @param signer Central Passport signer
+     * @param verifier local Passport signature/time/currency verifier
+     * @param auditCapture mandatory Kleio capture boundary
+     * @param controlSignals hold/halt request port for evidence failures
+     * @param clock trusted timestamp source
+     * @param maximumLifetime deployment upper bound for issued Passport validity
+     * @throws NullPointerException if a required dependency is absent
+     * @throws IllegalArgumentException if maximumLifetime is not positive
+     */
     public PassportService(IdentityEvidenceVerifier identityVerifier,
                            IdentityRoleEligibility roleEligibility,
                            PolicyRepositoryStore repositoryStore,
@@ -72,6 +94,18 @@ public final class PassportService implements PassportAuthority {
         this.maximumLifetime = validateMaximumLifetime(maximumLifetime);
     }
 
+    /**
+     * Authenticates identity, confirms current Role eligibility, signs bounded claims, requires pre-change capture,
+     * persists the Passport and confirms completion capture; failed completion capture triggers revocation/hold.
+     *
+     * @param identityEvidence opaque external identity evidence, never logged or persisted
+     * @param selectedRoleId one eligible Role in the current valid repository
+     * @param lifetime requested positive duration no greater than the configured maximum
+     * @return signed Passport after durable registration and confirmed completion audit
+     * @throws CentralAccessDeniedException if authentication, repository, eligibility or pre-change audit fails
+     * @throws IllegalArgumentException if lifetime is outside the configured bounds
+     * @throws PassportAuditUnconfirmedException if post-issue evidence fails and revocation handling is invoked
+     */
     @Override
     public SignedPassport issue(String identityEvidence, String selectedRoleId, Duration lifetime) {
         VerifiedIdentity identity = authenticate(identityEvidence);
@@ -87,6 +121,18 @@ public final class PassportService implements PassportAuthority {
         return signed;
     }
 
+    /**
+     * Verifies current Passport authority, reauthenticates its owner, rechecks Role eligibility and atomically replaces
+     * the old ledger entry with a newly signed Passport; completion-audit failure triggers revocation/hold handling.
+     *
+     * @param current signed Passport to renew; it must remain current at verification time
+     * @param identityEvidence fresh external evidence for the same identity
+     * @param lifetime requested positive duration within the configured maximum
+     * @return replacement Passport after ledger transaction and confirmed completion audit
+     * @throws CentralAccessDeniedException if current authority, identity, repository or eligibility is not established
+     * @throws IllegalArgumentException if lifetime is outside the configured bounds
+     * @throws PassportAuditUnconfirmedException if post-renewal evidence cannot be confirmed
+     */
     @Override
     public SignedPassport renew(SignedPassport current, String identityEvidence, Duration lifetime) {
         PassportVerificationResult verified = verifier.verify(current);
@@ -111,6 +157,17 @@ public final class PassportService implements PassportAuthority {
         return signedReplacement;
     }
 
+    /**
+     * Reauthenticates the Passport owner, validates a bounded reason, captures the requested revocation before the
+     * durable transition and confirms completion afterward; the ledger advances revocation currency on commit.
+     *
+     * @param passport signed Passport whose claims identify the lifecycle record to revoke
+     * @param identityEvidence external evidence that must resolve to the Passport owner
+     * @param reasonCode bounded uppercase non-sensitive revocation reason
+     * @throws IllegalArgumentException if the reason code is malformed
+     * @throws CentralAccessDeniedException if evidence, ownership or pre-change audit is not established
+     * @throws PassportAuditUnconfirmedException if revocation committed but completion audit is unconfirmed
+     */
     @Override
     public void revoke(SignedPassport passport, String identityEvidence, String reasonCode) {
         if (reasonCode == null || !reasonCode.matches("[A-Z0-9_]{1,64}")) {
@@ -129,6 +186,7 @@ public final class PassportService implements PassportAuthority {
         }
     }
 
+    /** Rejects oversized/blank opaque tokens and converts verifier failures into a non-sensitive authorization denial. */
     private VerifiedIdentity authenticate(String identityEvidence) {
         if (identityEvidence == null || identityEvidence.isBlank() || identityEvidence.length() > 65_536) {
             throw new CentralAccessDeniedException("identity evidence is missing or outside the accepted bound");
@@ -144,6 +202,7 @@ public final class PassportService implements PassportAuthority {
         }
     }
 
+    /** Decodes the committed head and verifies digest plus whole-repository policy validity before eligibility checks. */
     private PolicyRepositoryContent currentContent() {
         StoredPolicyRevision stored = repositoryStore.current().orElseThrow(() ->
                 new CentralAccessDeniedException("Passport authority requires an established repository"));
@@ -162,6 +221,7 @@ public final class PassportService implements PassportAuthority {
         }
     }
 
+    /** Requires both a current Role definition and a durable assignment; authentication is never a substitute. */
     private void requireEligible(VerifiedIdentity identity, String roleId, PolicyRepositoryContent content) {
         if (roleId == null || roleId.isBlank() || !content.roles().containsKey(roleId)
                 || !roleEligibility.isEligible(identity, roleId, content)) {
@@ -169,6 +229,7 @@ public final class PassportService implements PassportAuthority {
         }
     }
 
+    /** Requires pre-mutation Kleio capture and requests a hold if authoritative acceptance is not confirmed. */
     private void requireAudit(String actorIdentity, UUID passportId, String outcomeCode) {
         if (!capture(actorIdentity, passportId, outcomeCode)) {
             signalHold("THEMIS_PASSPORT_AUDIT_UNAVAILABLE");
@@ -176,6 +237,7 @@ public final class PassportService implements PassportAuthority {
         }
     }
 
+    /** Converts audit boundary runtime failures into a false result so the lifecycle caller can apply hold semantics. */
     private boolean capture(String actorIdentity, UUID passportId, String outcomeCode) {
         try {
             return auditCapture.captureConfirmed(new Occurrence(UUID.randomUUID(), clock.instant(), actorIdentity,
@@ -185,6 +247,7 @@ public final class PassportService implements PassportAuthority {
         }
     }
 
+    /** Revokes newly issued authority after missing completion evidence; failed rollback of authority escalates to halt. */
     private void revokeAfterAuditFailure(Passport passport, String operationCode) {
         signalHold("THEMIS_PASSPORT_AUDIT_UNAVAILABLE");
         try {
@@ -212,6 +275,7 @@ public final class PassportService implements PassportAuthority {
         }
     }
 
+    /** Bounds requested lifetime and truncates timestamps to PostgreSQL microsecond precision before signing. */
     private Passport createPassport(VerifiedIdentity identity, String roleId, Duration lifetime) {
         if (lifetime == null || lifetime.isZero() || lifetime.isNegative() || lifetime.compareTo(maximumLifetime) > 0) {
             throw new IllegalArgumentException("Passport lifetime is outside the configured bound");
@@ -227,6 +291,7 @@ public final class PassportService implements PassportAuthority {
                 issuedAt, expiresAt, passportLedger.currentAuthorityEpoch());
     }
 
+    /** Rejects non-positive deployment limits so no configuration can disable Passport expiry. */
     private static Duration validateMaximumLifetime(Duration maximumLifetime) {
         Objects.requireNonNull(maximumLifetime, "maximumLifetime");
         if (maximumLifetime.isZero() || maximumLifetime.isNegative()) {

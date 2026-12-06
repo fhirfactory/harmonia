@@ -11,11 +11,15 @@ import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import javax.sql.DataSource;
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
-import net.fhirfactory.harmonia.themis.core.passport.valuesets.PassportCurrencyStatus;
-
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
 import net.fhirfactory.harmonia.themis.central.distribution.datatypes.AuthorityCurrencySnapshot;
-/** PostgreSQL Passport ledger with epoch invalidation and transactionally replaced credentials. */
+import net.fhirfactory.harmonia.themis.core.passport.valuesets.PassportCurrencyStatus;
+/**
+ * PostgreSQL Passport lifecycle ledger with shared authority epochs, durable revocations and transactionally
+ * replaced credentials. Row locks serialize lifecycle mutations with epoch changes; repeatable-read currency snapshots
+ * give active/active Central nodes a coherent heartbeat view, while database or state uncertainty is never interpreted
+ * as current Passport authority.
+ */
 public final class JdbcPassportLedger implements PassportLedger {
     private static final String CREATE_EPOCH = """
             CREATE TABLE IF NOT EXISTS themis_passport_authority_epoch (
@@ -38,10 +42,21 @@ public final class JdbcPassportLedger implements PassportLedger {
             """;
     private final DataSource dataSource;
 
+    /**
+     * Binds the lifecycle ledger to Central's authoritative PostgreSQL data source.
+     *
+     * @param dataSource connection provider for shared Passport and currency state
+     * @throws NullPointerException if dataSource is {@code null}
+     */
     public JdbcPassportLedger(DataSource dataSource) {
         this.dataSource = Objects.requireNonNull(dataSource, "dataSource");
     }
 
+    /**
+     * Creates or upgrades epoch and Passport tables and inserts the initial zero-valued currency row idempotently.
+     *
+     * @throws PassportLedgerException if schema or initial state setup fails
+     */
     @Override
     public void initialize() {
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
@@ -56,6 +71,12 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
+    /**
+     * Reads the shared non-negative epoch used to invalidate Passports after eligibility changes.
+     *
+     * @return current authoritative identity/Role epoch
+     * @throws PassportLedgerException if the row is absent or the database cannot establish its value
+     */
     @Override
     public long currentAuthorityEpoch() {
         try (Connection connection = dataSource.getConnection();
@@ -71,6 +92,13 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
+    /**
+     * Reads epoch, revocation sequence and all revoked IDs under repeatable-read isolation, enforcing the heartbeat
+     * bound before commit so Central never signs a partial currency view.
+     *
+     * @return immutable currency state from one database snapshot
+     * @throws PassportLedgerException if state is absent, unavailable or exceeds the supported bound
+     */
     @Override
     public AuthorityCurrencySnapshot currentCurrencySnapshot() {
         try (Connection connection = dataSource.getConnection()) {
@@ -105,6 +133,13 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
+    /**
+     * Locks the authority row, requires the Passport epoch to remain current, and inserts claims idempotently by ID.
+     *
+     * @param passport claims authorized and signed by PassportService
+     * @throws NullPointerException if passport is {@code null}
+     * @throws PassportLedgerException if epoch changed, the ID is bound to different claims, or persistence fails
+     */
     @Override
     public void register(Passport passport) {
         Objects.requireNonNull(passport, "passport");
@@ -129,6 +164,16 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
+    /**
+     * Atomically inserts a replacement and revokes its active predecessor while holding the authority lock; the
+     * revocation sequence advances in the same transaction so heartbeats cannot miss the replacement transition.
+     *
+     * @param current active predecessor Passport
+     * @param replacement newly signed same-identity Passport at the current authority epoch
+     * @throws NullPointerException if either Passport is {@code null}
+     * @throws IllegalArgumentException if IDs match or identities differ
+     * @throws PassportLedgerException if the predecessor is no longer current, epoch changed or transaction fails
+     */
     @Override
     public void replace(Passport current, Passport replacement) {
         Objects.requireNonNull(current, "current");
@@ -161,6 +206,16 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
+    /**
+     * Revokes the record bound to the asserted identity and increments revocation sequence only on the first change.
+     * Repeating an already completed revocation is therefore safe and does not create artificial currency advances.
+     *
+     * @param passport claims identifying the target lifecycle record
+     * @param reasonCode bounded non-sensitive reason identifier
+     * @throws NullPointerException if passport is {@code null}
+     * @throws IllegalArgumentException if reasonCode is malformed
+     * @throws PassportLedgerException if the record is missing, identity differs or persistence fails
+     */
     @Override
     public void revoke(Passport passport, String reasonCode) {
         Objects.requireNonNull(passport, "passport");
@@ -193,6 +248,13 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
+    /**
+     * Compares claims with the stored record, revocation state and current authority epoch without performing any
+     * identity-provider call; database errors return unavailable so callers cannot treat uncertainty as current.
+     *
+     * @param passport verified Passport claims to compare with durable lifecycle state
+     * @return current only when identity, Role, issue/expiry claim values, authority epoch and revocation state agree
+     */
     @Override
     public PassportCurrencyStatus check(Passport passport) {
         if (passport == null) {
@@ -213,7 +275,12 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
-    /** Advances the identity/Role authority epoch after a governed eligibility change. */
+    /**
+     * Serializes an eligibility change with Passport registration and advances the epoch, making older claims stale.
+     *
+     * @return newly committed non-negative authority epoch
+     * @throws PassportLedgerException if the row is absent or transaction cannot commit
+     */
     public long advanceAuthorityEpoch() {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
@@ -235,6 +302,7 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
+    /** Locks the singleton epoch row so concurrent Passport and eligibility mutations share one order. */
     private static long lockEpoch(Connection connection) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT epoch FROM themis_passport_authority_epoch WHERE singleton = TRUE FOR UPDATE");
@@ -246,6 +314,7 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
+    /** Reads the current epoch without mutation for a non-locking currency check. */
     private static long readEpoch(Connection connection) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT epoch FROM themis_passport_authority_epoch WHERE singleton = TRUE");
@@ -257,6 +326,7 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
+    /** Advances heartbeat revocation currency in the same transaction as the first revoke/replace mutation. */
     private static void incrementRevocationSequence(Connection connection) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE themis_passport_authority_epoch SET revocation_sequence = revocation_sequence + 1 "
@@ -277,17 +347,20 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
+    /** Implements idempotent issuance only when the existing row exactly matches all immutable claims. */
     private static boolean sameClaims(Connection connection, Passport passport) throws SQLException {
         PassportRow row = readPassport(connection, passport.passportId());
         return row != null && row.matches(passport);
     }
 
+    /** Compares the stored claim tuple and optionally requires an active record for atomic renewal. */
     private static boolean samePassport(Connection connection, Passport passport, boolean requireUnrevoked)
             throws SQLException {
         PassportRow row = readPassport(connection, passport.passportId());
         return row != null && row.matches(passport) && (!requireUnrevoked || row.revokedAt() == null);
     }
 
+    /** Persists the claim tuple; the caller owns the transaction and epoch-lock ordering. */
     private static void insert(Connection connection, Passport passport) throws SQLException {
         String sql = "INSERT INTO themis_passport (passport_id, identity_id, selected_role_id, issued_at, "
                 + "expires_at, authority_epoch) VALUES (?, ?, ?, ?, ?, ?)";
@@ -319,6 +392,7 @@ public final class JdbcPassportLedger implements PassportLedger {
         }
     }
 
+    /** Locks the target Passport row to serialize concurrent revoke and renewal requests. */
     private static PassportRow readPassportForUpdate(Connection connection, java.util.UUID passportId)
             throws SQLException {
         String sql = "SELECT identity_id, selected_role_id, issued_at, expires_at, authority_epoch, revoked_at "

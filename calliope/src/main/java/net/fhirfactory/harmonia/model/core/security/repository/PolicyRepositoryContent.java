@@ -5,13 +5,15 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
-
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /**
- * Immutable full repository content candidate. Validation of references,
- * composition cycles and unsupported strategies is owned by Themis Core.
+ * Immutable full-repository content candidate for one software release, containing policy definitions,
+ * complete profile items, ordinary profiles and Role roots. Maps are copied into key-sorted snapshots so
+ * canonical projection is deterministic and callers cannot mutate the candidate after construction.
+ * Themis Core remains responsible for cross-reference validity, graph-cycle checks and executable strategy
+ * support; creating this value alone does not make it an accepted or active repository revision.
  */
 public record PolicyRepositoryContent(
         String softwareRelease,
@@ -19,7 +21,17 @@ public record PolicyRepositoryContent(
         Map<String, AuthorisationProfileItem> profileItems,
         Map<String, AuthorisationProfile> profiles,
         Map<String, Role> roles) {
-    /** Copies maps into key-sorted immutable snapshots for deterministic projection. */
+    /**
+     * Captures every repository collection as an immutable, key-sorted snapshot for canonical serialization.
+     *
+     * @param softwareRelease software release identity associated with this policy content
+     * @param policies named policy definitions keyed by their stable identifier
+     * @param profileItems complete authorisation items keyed by identifier
+     * @param profiles ordinary profile compositions keyed by identifier
+     * @param roles selectable identity-authority composition roots keyed by identifier
+     * @throws NullPointerException if a map or map value is {@code null}
+     * @throws IllegalArgumentException if the release or any map key is blank
+     */
     public PolicyRepositoryContent {
         requireText(softwareRelease, "softwareRelease");
         policies = immutableSorted(policies, "policies");

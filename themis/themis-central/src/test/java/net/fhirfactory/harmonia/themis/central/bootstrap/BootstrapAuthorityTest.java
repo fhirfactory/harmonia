@@ -17,45 +17,44 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.naming.TopicMask;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationConcern;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
-import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivilege;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
+import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationConcern;
+import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivilege;
+import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
+import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.LocationBoundary;
+import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
+import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
 import net.fhirfactory.harmonia.model.core.security.repository.NamedPolicy;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
-import net.fhirfactory.harmonia.model.core.security.policy.Role;
-import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
-import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
-import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
 import net.fhirfactory.harmonia.themis.api.facts.InformationUnitFacts;
-import net.fhirfactory.harmonia.themis.central.journal.JournalException;
-import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
-import net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal;
 import net.fhirfactory.harmonia.themis.api.facts.RequestContextFacts;
 import net.fhirfactory.harmonia.themis.api.facts.TrustedInformationUnitFacts;
 import net.fhirfactory.harmonia.themis.api.facts.TrustedRequestContextFactsProvider;
+import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
+import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
-import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore;
-import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
-import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
-import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
-import net.fhirfactory.harmonia.themis.core.adjudication.CompleteItemAdjudicator;
-import net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicator;
-import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
-import net.fhirfactory.harmonia.themis.core.adjudication.RequestValidator;
-import net.fhirfactory.harmonia.themis.core.composition.RoleCompositionResolver;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import net.fhirfactory.harmonia.themis.central.bootstrap.datatypes.BootstrapAuthorizationResult;
 import net.fhirfactory.harmonia.themis.central.bootstrap.valuesets.BootstrapState;
 import net.fhirfactory.harmonia.themis.central.control.ControlSignalSink;
 import net.fhirfactory.harmonia.themis.central.journal.FileOccurrenceJournal;
+import net.fhirfactory.harmonia.themis.central.journal.JournalException;
+import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
+import net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal;
+import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore;
+import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
+import net.fhirfactory.harmonia.themis.core.adjudication.CompleteItemAdjudicator;
+import net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicator;
+import net.fhirfactory.harmonia.themis.core.adjudication.RequestValidator;
+import net.fhirfactory.harmonia.themis.core.composition.RoleCompositionResolver;
+import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
+import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
+import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 /** Proves bootstrap/recovery confinement and that journal failure prevents permission. */
 class BootstrapAuthorityTest {
     private static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");
@@ -121,7 +120,7 @@ class BootstrapAuthorityTest {
     }
 
     private BootstrapAuthority authority(OccurrenceJournal journal, AtomicBoolean processingAllowed,
-                                         net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignalSink signalSink) {
+                                         net.fhirfactory.harmonia.themis.central.control.ControlSignalSink signalSink) {
         PolicyRepositoryStore store = new BootstrapStore(bootstrapPolicy, codec);
         TrustedInformationUnitFacts iuFacts = reference ->
                 new InformationUnitFacts(FactsStatus.VERIFIED, IU, List.of());

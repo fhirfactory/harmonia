@@ -11,10 +11,9 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
 import net.fhirfactory.harmonia.themis.api.context.AuthorisationContext;
-import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
 import net.fhirfactory.harmonia.themis.api.facts.RequestContextFacts;
+import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
 import org.junit.jupiter.api.Test;
-
 /** Proves registered context selectors are version-aware and cannot be broadened by request fields. */
 class RegisteredRequestContextFactsProviderTest {
     private static final String CONTEXT_ID = "clinical.patient.read";

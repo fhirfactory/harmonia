@@ -10,19 +10,35 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
-import net.fhirfactory.harmonia.themis.core.heartbeat.CentralAuthorityHeartbeat;
-import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
-
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
+import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
-/** Canonically encodes full Central revision and Passport-status heartbeat state. */
+import net.fhirfactory.harmonia.themis.core.heartbeat.CentralAuthorityHeartbeat;
+/**
+ * Canonical representation codec for complete Central currency heartbeats. It sorts revoked Passport IDs,
+ * encodes exact repository revision and authority counters, and requires exact fields while decoding; this
+ * ensures signature verification covers one stable representation rather than transport-specific object order.
+ */
 public final class CentralHeartbeatCodec {
     private final CanonicalJsonCodec json;
 
+    /**
+     * Installs the bounded canonical JSON codec used for heartbeat payloads.
+     *
+     * @param json canonical encoder/decoder
+     * @throws NullPointerException if json is {@code null}
+     */
     public CentralHeartbeatCodec(CanonicalJsonCodec json) {
         this.json = Objects.requireNonNull(json, "json");
     }
 
+    /**
+     * Produces deterministic canonical bytes for every authority field and a sorted revocation list.
+     *
+     * @param heartbeat complete Central state to serialize
+     * @return canonical UTF-8 bytes that can be signed as a heartbeat-specific payload
+     * @throws NullPointerException if heartbeat is {@code null}
+     */
     public byte[] encode(CentralAuthorityHeartbeat heartbeat) {
         Objects.requireNonNull(heartbeat, "heartbeat");
         Map<String, Object> revision = Map.of("number", heartbeat.repositoryRevision().number(),
@@ -38,6 +54,13 @@ public final class CentralHeartbeatCodec {
         return json.encode(fields);
     }
 
+    /**
+     * Reconstructs heartbeat state only from canonical bytes with the exact field schema and valid typed values.
+     *
+     * @param canonicalPayload signed or persisted canonical heartbeat representation
+     * @return immutable heartbeat state with a deduplicated-free bounded revocation set
+     * @throws IllegalArgumentException if encoding, schema, numeric, date-time or revocation values are malformed
+     */
     public CentralAuthorityHeartbeat decode(byte[] canonicalPayload) {
         Map<String, Object> fields = asObject(json.decodeCanonical(canonicalPayload));
         requireKeys(fields, "centralNodeId", "repositoryRevision", "passportAuthorityEpoch",

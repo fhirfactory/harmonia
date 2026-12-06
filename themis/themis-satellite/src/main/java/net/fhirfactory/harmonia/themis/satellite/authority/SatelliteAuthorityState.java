@@ -5,29 +5,29 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
-import net.fhirfactory.harmonia.themis.core.heartbeat.CentralAuthorityHeartbeat;
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
-import net.fhirfactory.harmonia.themis.core.heartbeat.SignedCentralHeartbeat;
 import net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot;
+import net.fhirfactory.harmonia.themis.core.heartbeat.CentralAuthorityHeartbeat;
+import net.fhirfactory.harmonia.themis.core.heartbeat.CentralHeartbeatVerifier;
+import net.fhirfactory.harmonia.themis.core.heartbeat.SignedCentralHeartbeat;
+import net.fhirfactory.harmonia.themis.core.heartbeat.datatypes.HeartbeatVerificationResult;
+import net.fhirfactory.harmonia.themis.core.heartbeat.valuesets.HeartbeatVerificationStatus;
 import net.fhirfactory.harmonia.themis.core.passport.PassportCurrency;
 import net.fhirfactory.harmonia.themis.core.passport.valuesets.PassportCurrencyStatus;
 import net.fhirfactory.harmonia.themis.core.snapshot.SnapshotVerificationException;
 import net.fhirfactory.harmonia.themis.core.snapshot.SnapshotVerifier;
-import net.fhirfactory.harmonia.themis.core.heartbeat.CentralHeartbeatVerifier;
-import net.fhirfactory.harmonia.themis.core.heartbeat.datatypes.HeartbeatVerificationResult;
-import net.fhirfactory.harmonia.themis.core.heartbeat.valuesets.HeartbeatVerificationStatus;
-
 import net.fhirfactory.harmonia.themis.satellite.authority.valuesets.AuthorityState;
 /**
- * Atomically tracks verified registration, full snapshot and Central currency.
- * A changed revision or failed trust check blocks local decisions until a full
- * matching snapshot is activated.
+ * Atomically tracks registration, a fully verified repository snapshot, and current Central currency for all local
+ * decisions. Signed heartbeats must be trusted, monotonic and match the active snapshot; changed revision, rollback,
+ * stale currency or failed trust blocks use until a complete matching snapshot and heartbeat are re-established.
+ * Immutable state replacement through compare-and-set keeps readers from observing a partially activated pair.
  */
 public final class SatelliteAuthorityState implements PassportCurrency {
     private final Set<String> trustedCentralNodeIds;
@@ -35,6 +35,15 @@ public final class SatelliteAuthorityState implements PassportCurrency {
     private final Clock clock;
     private final AtomicReference<StateSnapshot> state = new AtomicReference<>(StateSnapshot.initial());
 
+    /**
+     * Configures trusted Central node identities, maximum disconnected operation time and a trusted clock.
+     *
+     * @param trustedCentralNodeIds non-empty allowlist of Central node identifiers
+     * @param disconnectedOperationBound positive maximum age for using the last verified heartbeat
+     * @param clock trusted timestamp source used to enforce the disconnected bound
+     * @throws NullPointerException if a required configuration value is {@code null}
+     * @throws IllegalArgumentException if the node set is empty/malformed or the bound is not positive
+     */
     public SatelliteAuthorityState(Set<String> trustedCentralNodeIds,
                                    Duration disconnectedOperationBound,
                                    Clock clock) {
@@ -54,12 +63,22 @@ public final class SatelliteAuthorityState implements PassportCurrency {
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
-    /** Records authenticated registration without activating policy authority. */
+    /**
+     * Marks the remote Central registration as accepted while discarding prior active content and heartbeat state.
+     * This transition alone never enables decisions; a verified matching heartbeat and full snapshot are still needed.
+     */
     public void markRegistered() {
         state.updateAndGet(current -> current.withRegistration(true));
     }
 
-    /** Verifies signed Central authority state and applies only monotonic updates. */
+    /**
+     * Verifies the heartbeat signature/freshness and configured Central identity, then atomically applies only
+     * monotonic revision, Passport epoch and revocation state. Any trust or rollback failure blocks local use.
+     *
+     * @param signed signed heartbeat received from Central
+     * @param verifier configured verifier for heartbeat trust and freshness
+     * @return true when verified heartbeat state was accepted into the local state snapshot
+     */
     public boolean applyHeartbeat(SignedCentralHeartbeat signed, CentralHeartbeatVerifier verifier) {
         HeartbeatVerificationResult result = verifier.verify(signed);
         if (result.status() != HeartbeatVerificationStatus.VALID) {
@@ -89,7 +108,15 @@ public final class SatelliteAuthorityState implements PassportCurrency {
         }
     }
 
-    /** Verifies a full snapshot before atomic activation and rejects rollback or same-version substitution. */
+    /**
+     * Verifies the complete snapshot before a compare-and-set activation, rejecting rollback, same-number digest
+     * substitution and mismatch with the latest heartbeat. It becomes operational only if a fresh matching heartbeat
+     * is already present; otherwise the verified content remains blocked pending currency confirmation.
+     *
+     * @param snapshot full signed repository snapshot candidate
+     * @param verifier trust, signature and whole-policy verification boundary
+     * @return true when the verified snapshot was accepted as current local content
+     */
     public boolean activateSnapshot(SignedSnapshot snapshot, SnapshotVerifier verifier) {
         PolicyRepositoryContent content;
         try {
@@ -129,7 +156,11 @@ public final class SatelliteAuthorityState implements PassportCurrency {
         }
     }
 
-    /** Returns the current state after applying the configured disconnected-use bound. */
+    /**
+     * Returns the current state and atomically blocks OPERATIONAL use if the last heartbeat exceeds the disconnected bound.
+     *
+     * @return registered, blocked or operational state after freshness enforcement
+     */
     public AuthorityState state() {
         StateSnapshot current = state.get();
         if (current.state() == AuthorityState.OPERATIONAL
@@ -140,15 +171,29 @@ public final class SatelliteAuthorityState implements PassportCurrency {
         return state.get().state();
     }
 
+    /**
+     * Returns active policy content only while the whole authority snapshot remains operational and fresh.
+     *
+     * @return current complete content or {@code null} when local authority is withheld
+     */
     public PolicyRepositoryContent activeContent() {
         return state() == AuthorityState.OPERATIONAL ? state.get().content() : null;
     }
 
+    /**
+     * Returns the revision paired with active content only while local authority is operational.
+     *
+     * @return active revision or {@code null} when authority is withheld
+     */
     public RepositoryRevision activeRevision() {
         return state() == AuthorityState.OPERATIONAL ? state.get().revision() : null;
     }
 
-    /** Captures the local policy and revision together only while disconnected-use bounds remain valid. */
+    /**
+     * Captures policy and revision as one immutable pair for a decision, enforcing registration and heartbeat age.
+     *
+     * @return a consistent active authority pair, or empty when any prerequisite is unavailable
+     */
     public Optional<LocalPolicyAuthority> activeAuthority() {
         StateSnapshot current = state.get();
         if (current.state() != AuthorityState.OPERATIONAL || current.content() == null
@@ -160,17 +205,31 @@ public final class SatelliteAuthorityState implements PassportCurrency {
         return Optional.of(new LocalPolicyAuthority(current.content(), current.revision()));
     }
 
-    /** Returns the last verified revision even while blocked, for a safe next poll. */
+    /**
+     * Returns the latest verified sequence even while blocked so polling does not treat an unverified claim as current.
+     *
+     * @return last verified revision number, or zero before any snapshot was activated
+     */
     public long lastKnownRevisionNumber() {
         RepositoryRevision revision = state.get().revision();
         return revision == null ? 0 : revision.number();
     }
 
-    /** Returns the last activated revision and digest for snapshot polling. */
+    /**
+     * Returns the last activated revision and digest for conditional polling, even while decision use is blocked.
+     *
+     * @return last verified snapshot revision or {@code null} before initial activation
+     */
     public RepositoryRevision lastKnownRevision() {
         return state.get().revision();
     }
 
+    /**
+     * Checks local revocation set and Passport epoch only when Central currency remains fresh and operational.
+     *
+     * @param passport verified Passport claims to compare with local heartbeat state
+     * @return current, revoked, stale or unavailable status; only current permits evaluation to continue
+     */
     @Override
     public PassportCurrencyStatus check(Passport passport) {
         if (passport == null) {
@@ -190,7 +249,7 @@ public final class SatelliteAuthorityState implements PassportCurrency {
         return PassportCurrencyStatus.CURRENT;
     }
 
-    /** Explicitly blocks the state after a transport or integrity failure. */
+    /** Explicitly blocks active decisions after a transport, integrity or authority failure. */
     public void block() {
         state.updateAndGet(current -> current.withState(current.registered()
                 ? AuthorityState.BLOCKED : AuthorityState.UNREGISTERED));

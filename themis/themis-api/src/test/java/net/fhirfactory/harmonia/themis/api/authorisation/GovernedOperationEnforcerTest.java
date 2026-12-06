@@ -9,12 +9,11 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationDecision;
-import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.DecisionOutcome;
 import net.fhirfactory.harmonia.model.core.security.authorisation.GroupedAuthorisationDecision;
+import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.DecisionOutcome;
 import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.ReasonCode;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
 import org.junit.jupiter.api.Test;
-
 /** Proves host-owned side effects execute only for a complete PERMIT outcome. */
 class GovernedOperationEnforcerTest {
     @Test

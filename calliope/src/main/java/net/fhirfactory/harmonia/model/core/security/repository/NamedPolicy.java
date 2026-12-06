@@ -2,10 +2,20 @@
 package net.fhirfactory.harmonia.model.core.security.repository;
 
 import java.util.Objects;
-
-/** A governed policy definition name, distinct from profile-item mnemonics. */
+/**
+ * Stable repository identity and governed display name for a named policy definition. It remains distinct
+ * from an AuthorisationProfileItem mnemonic so repository structure does not conflate policy identity with
+ * a vocabulary label used during adjudication.
+ */
 public record NamedPolicy(String id, String name) {
-    /** Validates stable identity and human-readable governed name. */
+    /**
+     * Requires explicit stable identity and display text before this value enters repository content.
+     *
+     * @param id stable identifier used for repository lookup
+     * @param name governed human-readable policy name
+     * @throws NullPointerException if either value is {@code null}
+     * @throws IllegalArgumentException if either value is blank
+     */
     public NamedPolicy {
         requireText(id, "id");
         requireText(name, "name");

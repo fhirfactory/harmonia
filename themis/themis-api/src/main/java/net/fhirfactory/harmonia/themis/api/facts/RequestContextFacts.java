@@ -4,16 +4,30 @@ package net.fhirfactory.harmonia.themis.api.facts;
 import java.time.Instant;
 import java.util.Objects;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
-
 import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
-/** Trusted non-IU request facts established by a host-owned boundary. */
+/**
+ * Trusted non-IU facts for a request, established by the host boundary rather than accepted from caller
+ * assertions. Verified status requires the complete concept, function, time and location tuple; any other
+ * status preserves failure explicitly so missing context cannot become an unconstrained match.
+ */
 public record RequestContextFacts(
         FactsStatus status,
         Topic targetIUConcept,
         Topic requestedFunction,
         Instant associatedInstant,
         String associatedLocation) {
-    /** Requires complete context only when status asserts verified authority. */
+    /**
+     * Requires all contextual facts when the source claims they were verified, while preserving incomplete
+     * values for explicit unavailable/invalid results.
+     *
+     * @param status result of the trusted context lookup
+     * @param targetIUConcept authoritative target information concept when verified
+     * @param requestedFunction authoritative function represented by the host operation when verified
+     * @param associatedInstant trusted operation time when verified
+     * @param associatedLocation trusted non-blank location value when verified
+     * @throws NullPointerException if status is {@code null} or a verified tuple field is absent
+     * @throws IllegalArgumentException if verified location is blank
+     */
     public RequestContextFacts {
         Objects.requireNonNull(status, "status");
         if (status == FactsStatus.VERIFIED) {

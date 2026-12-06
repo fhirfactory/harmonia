@@ -17,8 +17,10 @@ import net.fhirfactory.harmonia.themis.core.validation.PolicyValidationResult;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
 
 /**
- * Loads BL-0011's governed vocabulary source, validates its repository content,
- * and deterministically generates the checked-in infrastructure-free dictionary.
+ * Loads BL-0011's governed vocabulary source, validates its repository content, and deterministically generates
+ * the checked-in infrastructure-free dictionary. It rejects changes to the required vocabulary identity,
+ * trusted-fact standing or unresolved external function correspondence instead of manufacturing new semantics;
+ * generated source remains in themis-api while validation and code generation remain build-time Core duties.
  */
 public final class AuthorisationDictionaryGenerator {
     public static final String DEFINITION_RESOURCE =
@@ -28,6 +30,14 @@ public final class AuthorisationDictionaryGenerator {
     private final PolicyRepositoryCodec policyCodec;
     private final PolicyValidator policyValidator;
 
+    /**
+     * Configures canonical parsing, policy decoding and whole-repository validation for the governed definition.
+     *
+     * @param json bounded JSON parser for vocabulary definitions
+     * @param policyCodec repository value codec for the embedded generic policy
+     * @param policyValidator validator for embedded policy completeness and supported semantics
+     * @throws NullPointerException if any collaborator is {@code null}
+     */
     public AuthorisationDictionaryGenerator(CanonicalJsonCodec json,
                                             PolicyRepositoryCodec policyCodec,
                                             PolicyValidator policyValidator) {
@@ -36,7 +46,13 @@ public final class AuthorisationDictionaryGenerator {
         this.policyValidator = Objects.requireNonNull(policyValidator, "policyValidator");
     }
 
-    /** Loads and validates the packaged release vocabulary definitions. */
+    /**
+     * Loads the bundled software-release definition, enforces its byte bound and validates the embedded policy.
+     *
+     * @return immutable policy repository represented by the packaged vocabulary
+     * @throws IllegalStateException if the resource is missing or cannot be read
+     * @throws IllegalArgumentException if the definition or its policy is malformed or invalid
+     */
     public PolicyRepositoryContent loadDefaultPolicyRepository() {
         try (InputStream input = AuthorisationDictionaryGenerator.class.getResourceAsStream(DEFINITION_RESOURCE)) {
             if (input == null) {
@@ -48,7 +64,13 @@ public final class AuthorisationDictionaryGenerator {
         }
     }
 
-    /** Generates exact Java source for the packaged definitions and dictionary helper signature. */
+    /**
+     * Renders the deterministic dictionary source corresponding to the packaged release vocabulary without writing files.
+     *
+     * @return exact Java source text for the checked-in generated API helper
+     * @throws IllegalStateException if the resource is missing or cannot be read
+     * @throws IllegalArgumentException if the definition fails schema or policy validation
+     */
     public String generateDefaultSource() {
         try (InputStream input = AuthorisationDictionaryGenerator.class.getResourceAsStream(DEFINITION_RESOURCE)) {
             if (input == null) {
@@ -60,17 +82,30 @@ public final class AuthorisationDictionaryGenerator {
         }
     }
 
-    /** Loads policy content from an explicit definition document for tests and build tooling. */
+    /**
+     * Parses and validates repository content embedded in an explicit definition, useful to tests and build tooling.
+     *
+     * @param definitionBytes bounded UTF-8 vocabulary-definition document
+     * @return immutable decoded repository content after semantic validation
+     * @throws IllegalArgumentException if the document is malformed, oversized or policy-invalid
+     */
     public PolicyRepositoryContent loadPolicyRepository(byte[] definitionBytes) {
         Definition definition = parse(definitionBytes);
         return definition.policyRepository();
     }
 
-    /** Generates deterministic Java source without creating files or changing the build. */
+    /**
+     * Parses a supplied vocabulary definition and renders source without creating files or mutating build state.
+     *
+     * @param definitionBytes bounded UTF-8 vocabulary-definition document
+     * @return deterministic Java source text for the definition's dictionary
+     * @throws IllegalArgumentException if the definition is malformed, out of bounds or semantically invalid
+     */
     public String generateSource(byte[] definitionBytes) {
         return render(parse(definitionBytes));
     }
 
+    /** Applies the fixed definition schema, identity checks and embedded repository validation before rendering. */
     private Definition parse(byte[] bytes) {
         if (bytes == null || bytes.length == 0 || bytes.length > MAX_DEFINITION_BYTES) {
             throw new IllegalArgumentException("vocabulary definition is empty or exceeds its configured bound");
@@ -190,14 +225,16 @@ public final class AuthorisationDictionaryGenerator {
                 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
                 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
                 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
-
                 /**
-                 * Generated from the software-0.0.0 governed vocabulary definitions.
+                 * Generated application helper for the release-specific BL-0011 Themis vocabulary. The
+                 * constants identify governed Patient information, ACCESS/CHANGE functions and the
+                 * Confidential requirement; they are vocabulary values, not an external CRUD authorization
+                 * mapping or a policy grant.
                  *
-                 * <p>The helper creates a request envelope only. Themis still resolves trusted
-                 * request context and exact-revision IU facts before adjudication. ACCESS is a
-                 * Themis-native function Topic; its mapping to REST/CRUD/transport semantics is
-                 * explicitly unresolved and is not supplied here.</p>
+                 * <p>Each helper creates a typed request envelope only. The receiving boundary must still
+                 * establish trusted context and exact-revision IU facts before Core adjudicates it. ACCESS
+                 * and CHANGE are Themis-native function Topics; their correspondence to REST/CRUD/transport
+                 * operations remains explicitly unresolved and is not supplied by this class.</p>
                  */
                 public final class AuthorisationDictionary {
                     public static final String SOFTWARE_RELEASE = "%s";
@@ -218,7 +255,20 @@ public final class AuthorisationDictionaryGenerator {
                     private AuthorisationDictionary() {
                     }
 
-                    /** Creates the release's typed Patient-information request using the exact target IU reference. */
+                    /**
+                     * Creates a Patient-information access request bound to the exact supplied IU reference.
+                     * Trusted requirement facts and host context must still be established by the receiving boundary.
+                     *
+                     * @param requestId identifier used to correlate this grouped request
+                     * @param targetIU exact Patient InformationUnit identity and revision
+                     * @param verifiedSecurityRequirements requirements asserted in the request and later checked
+                     *        against trusted facts for this exact revision
+                     * @param associatedInstant operation time to be compared with trusted host context
+                     * @param associatedLocation operation location to be compared with trusted host context
+                     * @return one-item request using the release's Patient concept, ACCESS function and access context
+                     * @throws NullPointerException if a required request field or target IU is absent
+                     * @throws IllegalArgumentException if the IU concept is not the governed Patient concept
+                     */
                     public static AuthorisationRequest %s(
                             UUID requestId,
                             InformationUnitReference targetIU,
@@ -229,7 +279,20 @@ public final class AuthorisationDictionaryGenerator {
                                 associatedLocation, ACCESS_FUNCTION, PATIENT_ACCESS_CONTEXT_ID);
                     }
 
-                    /** Creates a typed Themis CHANGE request; no external CRUD mapping is implied. */
+                    /**
+                     * Creates a Patient-information CHANGE request without asserting an external operation mapping.
+                     * The receiving boundary must establish trusted requirement and context facts before adjudication.
+                     *
+                     * @param requestId identifier used to correlate this grouped request
+                     * @param targetIU exact Patient InformationUnit identity and revision
+                     * @param verifiedSecurityRequirements requirements asserted in the request and later checked
+                     *        against trusted facts for this exact revision
+                     * @param associatedInstant operation time to be compared with trusted host context
+                     * @param associatedLocation operation location to be compared with trusted host context
+                     * @return one-item request using the release's Patient concept, CHANGE function and change context
+                     * @throws NullPointerException if a required request field or target IU is absent
+                     * @throws IllegalArgumentException if the IU concept is not the governed Patient concept
+                     */
                     public static AuthorisationRequest %s(
                             UUID requestId,
                             InformationUnitReference targetIU,

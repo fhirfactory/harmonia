@@ -11,14 +11,16 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
-
 /**
- * Generated from the software-0.0.0 governed vocabulary definitions.
+ * Generated application helper for the release-specific BL-0011 Themis vocabulary. The
+ * constants identify governed Patient information, ACCESS/CHANGE functions and the
+ * Confidential requirement; they are vocabulary values, not an external CRUD authorization
+ * mapping or a policy grant.
  *
- * <p>The helper creates a request envelope only. Themis still resolves trusted
- * request context and exact-revision IU facts before adjudication. ACCESS is a
- * Themis-native function Topic; its mapping to REST/CRUD/transport semantics is
- * explicitly unresolved and is not supplied here.</p>
+ * <p>Each helper creates a typed request envelope only. The receiving boundary must still
+ * establish trusted context and exact-revision IU facts before Core adjudicates it. ACCESS
+ * and CHANGE are Themis-native function Topics; their correspondence to REST/CRUD/transport
+ * operations remains explicitly unresolved and is not supplied by this class.</p>
  */
 public final class AuthorisationDictionary {
     public static final String SOFTWARE_RELEASE = "software-0.0.0";
@@ -39,7 +41,20 @@ public final class AuthorisationDictionary {
     private AuthorisationDictionary() {
     }
 
-    /** Creates the release's typed Patient-information request using the exact target IU reference. */
+    /**
+     * Creates a Patient-information access request bound to the exact supplied IU reference.
+     * Trusted requirement facts and host context must still be established by the receiving boundary.
+     *
+     * @param requestId identifier used to correlate this grouped request
+     * @param targetIU exact Patient InformationUnit identity and revision
+     * @param verifiedSecurityRequirements requirements asserted in the request and later checked
+     *        against trusted facts for this exact revision
+     * @param associatedInstant operation time to be compared with trusted host context
+     * @param associatedLocation operation location to be compared with trusted host context
+     * @return one-item request using the release's Patient concept, ACCESS function and access context
+     * @throws NullPointerException if a required request field or target IU is absent
+     * @throws IllegalArgumentException if the IU concept is not the governed Patient concept
+     */
     public static AuthorisationRequest patientInformationAccess(
             UUID requestId,
             InformationUnitReference targetIU,
@@ -50,7 +65,20 @@ public final class AuthorisationDictionary {
                 associatedLocation, ACCESS_FUNCTION, PATIENT_ACCESS_CONTEXT_ID);
     }
 
-    /** Creates a typed Themis CHANGE request; no external CRUD mapping is implied. */
+    /**
+     * Creates a Patient-information CHANGE request without asserting an external operation mapping.
+     * The receiving boundary must establish trusted requirement and context facts before adjudication.
+     *
+     * @param requestId identifier used to correlate this grouped request
+     * @param targetIU exact Patient InformationUnit identity and revision
+     * @param verifiedSecurityRequirements requirements asserted in the request and later checked
+     *        against trusted facts for this exact revision
+     * @param associatedInstant operation time to be compared with trusted host context
+     * @param associatedLocation operation location to be compared with trusted host context
+     * @return one-item request using the release's Patient concept, CHANGE function and change context
+     * @throws NullPointerException if a required request field or target IU is absent
+     * @throws IllegalArgumentException if the IU concept is not the governed Patient concept
+     */
     public static AuthorisationRequest patientInformationChange(
             UUID requestId,
             InformationUnitReference targetIU,

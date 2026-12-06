@@ -9,25 +9,40 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
 import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.ReasonCode;
-import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
 import net.fhirfactory.harmonia.themis.api.facts.InformationUnitFacts;
 import net.fhirfactory.harmonia.themis.api.facts.RequestContextFacts;
 import net.fhirfactory.harmonia.themis.api.facts.TrustedInformationUnitFacts;
 import net.fhirfactory.harmonia.themis.api.facts.TrustedRequestContextFactsProvider;
-
+import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
 import net.fhirfactory.harmonia.themis.core.adjudication.datatypes.RequestValidationResult;
-/** Validates requests against trusted context and exact-revision IU security facts. */
+/**
+ * Binds caller request values to host-established context and protected InformationUnit facts before policy
+ * matching. It requires exact revision equality and exact requirement-set correspondence; runtime failures
+ * from fact sources become explicit unavailable/non-permit results so a dependency outage cannot widen policy.
+ */
 public final class RequestValidator {
     private final TrustedInformationUnitFacts informationUnitFacts;
     private final TrustedRequestContextFactsProvider requestContextFacts;
 
+    /**
+     * Installs the two independent trusted-fact sources required for request validation.
+     *
+     * @param informationUnitFacts source for exact-revision protected IU metadata
+     * @param requestContextFacts source for host-established operation context
+     * @throws NullPointerException if either source is {@code null}
+     */
     public RequestValidator(TrustedInformationUnitFacts informationUnitFacts,
                             TrustedRequestContextFactsProvider requestContextFacts) {
         this.informationUnitFacts = Objects.requireNonNull(informationUnitFacts, "informationUnitFacts");
         this.requestContextFacts = Objects.requireNonNull(requestContextFacts, "requestContextFacts");
     }
 
-    /** Validates all grouped request members; no incomplete or unknown fact is a wildcard. */
+    /**
+     * Validates every member of one grouped request and stops at the first non-valid fact result.
+     *
+     * @param request grouped operation request to validate
+     * @return verified only when the request is non-empty and every item has trusted complete facts
+     */
     public RequestValidationResult validate(AuthorisationRequest request) {
         if (request == null || request.items().isEmpty()) {
             return RequestValidationResult.invalidFacts(ReasonCode.INVALID_REQUEST);
@@ -41,7 +56,15 @@ public final class RequestValidator {
         return RequestValidationResult.validFacts();
     }
 
-    /** Validates one request member against injected authoritative fact sources. */
+    /**
+     * Checks one item against its registered host context, then resolves the exact IU revision and compares
+     * complete security-requirement sets. Caller facts are only claims; mismatches, missing authority and
+     * source failures are distinct fail-closed reasons.
+     *
+     * @param registeredContextId host-registered intent identifier carried by the request
+     * @param request request item whose facts must be verified
+     * @return verified-facts sentinel only when every required fact is established and equal
+     */
     public RequestValidationResult validate(String registeredContextId, AuthorisationRequestItem request) {
         if (registeredContextId == null || registeredContextId.isBlank()) {
             return RequestValidationResult.invalidFacts(ReasonCode.UNREGISTERED_CONTEXT);
@@ -90,6 +113,10 @@ public final class RequestValidator {
         return RequestValidationResult.validFacts();
     }
 
+    /**
+     * Converts a provider runtime failure to explicit unavailability because context-source outages cannot
+     * safely be distinguished from absent authority by the adjudicator.
+     */
     private RequestContextFacts safelyResolveContext(String registeredContextId, AuthorisationRequestItem request) {
         try {
             return requestContextFacts.resolve(registeredContextId, request);
@@ -98,6 +125,10 @@ public final class RequestValidator {
         }
     }
 
+    /**
+     * Resolves the exact referenced IU and represents provider failure as unavailable rather than an empty
+     * verified requirement set.
+     */
     private InformationUnitFacts safelyResolveIU(AuthorisationRequestItem request) {
         try {
             return informationUnitFacts.resolve(request.targetIU());

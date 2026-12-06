@@ -3,10 +3,19 @@ package net.fhirfactory.harmonia.themis.core.snapshot;
 
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot;
-
-/** Verifies signature, content digest, revision binding and full policy validity before activation. */
+/**
+ * Contract for verifying the complete signed repository authority before Satellite activation. A successful
+ * return establishes decoded and valid content only; the owning Satellite still controls atomic activation and
+ * currency state, while any failed gate must withhold the candidate snapshot.
+ */
 @FunctionalInterface
 public interface SnapshotVerifier {
-    /** Returns verified complete content or throws without exposing partial authority. */
+    /**
+     * Verifies all trust and policy gates before exposing any repository content.
+     *
+     * @param snapshot signed full repository candidate to verify
+     * @return complete decoded policy content after every required check succeeds
+     * @throws SnapshotVerificationException if trust, integrity, revision binding or policy validity fails
+     */
     PolicyRepositoryContent verify(SignedSnapshot snapshot) throws SnapshotVerificationException;
 }

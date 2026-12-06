@@ -4,10 +4,13 @@ package net.fhirfactory.harmonia.themis.central.bootstrap;
 import java.time.Clock;
 import java.util.Objects;
 import java.util.UUID;
+import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
+import net.fhirfactory.harmonia.themis.central.bootstrap.datatypes.BootstrapAuthorizationResult;
+import net.fhirfactory.harmonia.themis.central.control.ControlSignalSink;
 import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal;
-import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignalSink;
 import net.fhirfactory.harmonia.themis.central.journal.JournalException;
 import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
 import net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal;
@@ -17,11 +20,12 @@ import net.fhirfactory.harmonia.themis.central.repository.RepositoryCommitUncert
 import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidationResult;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
-
-import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
-import net.fhirfactory.harmonia.model.core.security.policy.Role;
-import net.fhirfactory.harmonia.themis.central.bootstrap.datatypes.BootstrapAuthorizationResult;
-/** First-load API that requires restricted Bootstrap PERMIT and durable before/after occurrences. */
+/**
+ * First-load API for establishing the initial repository under the independently restricted Bootstrap policy.
+ * It validates a complete candidate, requires a Bootstrap permit and commits only at expected revision zero,
+ * then records a protected local occurrence. A commit or journal ambiguity triggers halt handling and remains
+ * explicitly unresolved for operation-ID reconciliation; the journal is not a substitute for Kleio capture.
+ */
 public final class ThemisBootstrapRepositoryLoader {
     private final BootstrapAuthority bootstrapAuthority;
     private final PolicyRepositoryStore repositoryStore;
@@ -31,6 +35,18 @@ public final class ThemisBootstrapRepositoryLoader {
     private final ControlSignalSink controlSignals;
     private final Clock clock;
 
+    /**
+     * Configures the Bootstrap decision boundary, authoritative repository, policy validation and protected evidence.
+     *
+     * @param bootstrapAuthority independently restricted authorization lifecycle
+     * @param repositoryStore authoritative transactional repository store
+     * @param repositoryCodec canonical content encoder and digest source
+     * @param policyValidator complete content validator
+     * @param journal protected occurrence journal
+     * @param controlSignals external hold/halt request port
+     * @param clock trusted timestamp source
+     * @throws NullPointerException if a required dependency is absent
+     */
     public ThemisBootstrapRepositoryLoader(BootstrapAuthority bootstrapAuthority,
                                            PolicyRepositoryStore repositoryStore,
                                            PolicyRepositoryCodec repositoryCodec,
@@ -47,7 +63,21 @@ public final class ThemisBootstrapRepositoryLoader {
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
-    /** Loads the first complete repository exactly once through the restricted bootstrap policy. */
+    /**
+     * Establishes the first full repository exactly once through restricted Bootstrap authority, with a compare
+     * against revision zero and a journal append after commit. If the operation outcome cannot be confirmed, the
+     * caller receives an exception containing its ID and any known committed revision for reconciliation.
+     *
+     * @param content full initial policy repository candidate
+     * @param operationId stable idempotency identifier used to reconcile uncertain commit outcomes
+     * @param bootstrapIdentityEvidence external evidence for a configured Bootstrap identity
+     * @param request operation request evaluated by the Bootstrap Role
+     * @return committed first repository revision
+     * @throws IllegalArgumentException if the candidate is invalid
+     * @throws IllegalStateException if a repository head already exists or Bootstrap does not permit the request
+     * @throws BootstrapOutcomeUncertainException if commit or required journalling is unresolved
+     * @throws NullPointerException if operationId or request is absent
+     */
     public RepositoryRevision loadInitial(PolicyRepositoryContent content, UUID operationId,
                                           String bootstrapIdentityEvidence,
                                           net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest request) {

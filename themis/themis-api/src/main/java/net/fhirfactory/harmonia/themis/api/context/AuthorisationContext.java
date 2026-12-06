@@ -3,10 +3,21 @@ package net.fhirfactory.harmonia.themis.api.context;
 
 import java.util.Objects;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
-
-/** Registered description of a security question; registration conveys no privilege. */
+/**
+ * Immutable host-defined description of the concept and function expected for one named security question.
+ * Registration lets Themis bind a request to known operation intent; it grants no privilege, cannot be
+ * overridden by caller-selected facts, and must be matched before the policy engine evaluates a request.
+ */
 public record AuthorisationContext(String id, Topic expectedConcept, Topic expectedFunction) {
-    /** Validates the registration identity and expected request selectors. */
+    /**
+     * Requires a stable identifier and explicit expected concept/function selectors.
+     *
+     * @param id host-assigned context identifier referenced by an authorisation request
+     * @param expectedConcept concept the host operation is permitted to address
+     * @param expectedFunction function the host operation represents
+     * @throws NullPointerException if any value is {@code null}
+     * @throws IllegalArgumentException if the identifier is blank
+     */
     public AuthorisationContext {
         Objects.requireNonNull(id, "id");
         if (id.isBlank()) {

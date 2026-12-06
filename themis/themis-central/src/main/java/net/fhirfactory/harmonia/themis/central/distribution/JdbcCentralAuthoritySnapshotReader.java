@@ -11,21 +11,37 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import javax.sql.DataSource;
-import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
-
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
+import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
 import net.fhirfactory.harmonia.themis.central.distribution.datatypes.AuthorityCurrencySnapshot;
 import net.fhirfactory.harmonia.themis.central.distribution.datatypes.CentralAuthorityStateSnapshot;
 import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStoreException;
 import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
-/** PostgreSQL repeatable-read projection for a coherent active/active Central heartbeat. */
+/**
+ * PostgreSQL repeatable-read reader that projects repository head and Passport currency from one transaction snapshot.
+ * Active/active Central nodes use this boundary to avoid mixing data across commit points; missing repository head
+ * returns empty, while incomplete or unavailable database authority raises a store failure rather than a partial view.
+ */
 public final class JdbcCentralAuthoritySnapshotReader implements CentralAuthoritySnapshotReader {
     private final DataSource dataSource;
 
+    /**
+     * Binds the consistent authority reader to Central's configured PostgreSQL data source.
+     *
+     * @param dataSource connection provider for the authoritative Central database
+     * @throws NullPointerException if dataSource is {@code null}
+     */
     public JdbcCentralAuthoritySnapshotReader(DataSource dataSource) {
         this.dataSource = java.util.Objects.requireNonNull(dataSource, "dataSource");
     }
 
+    /**
+     * Reads repository head and currency rows under repeatable-read isolation and commits the read snapshot only
+     * after both components are established.
+     *
+     * @return complete consistent state, or empty before the repository has been initialized
+     * @throws PolicyRepositoryStoreException if a database read or currency bound check fails
+     */
     @Override
     public Optional<CentralAuthorityStateSnapshot> current() {
         try (Connection connection = dataSource.getConnection()) {

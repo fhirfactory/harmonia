@@ -8,28 +8,33 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
 import net.fhirfactory.harmonia.model.core.security.authorisation.GroupedAuthorisationDecision;
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
-import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal;
-import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignalSink;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityVerificationException;
-import net.fhirfactory.harmonia.themis.central.journal.JournalException;
-import net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal;
-import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
-import net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource;
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
-import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore;
-import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
-import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
-import net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicator;
-import net.fhirfactory.harmonia.themis.core.validation.PolicyValidationResult;
-import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
-
-import net.fhirfactory.harmonia.model.core.security.policy.Role;
 import net.fhirfactory.harmonia.themis.central.bootstrap.datatypes.BootstrapAuthorizationResult;
 import net.fhirfactory.harmonia.themis.central.bootstrap.valuesets.BootstrapState;
-/** Restricted, independently configured bootstrap and recovery policy authority. */
+import net.fhirfactory.harmonia.themis.central.control.ControlSignalSink;
+import net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource;
+import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal;
+import net.fhirfactory.harmonia.themis.central.journal.JournalException;
+import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
+import net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal;
+import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore;
+import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
+import net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicator;
+import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
+import net.fhirfactory.harmonia.themis.core.validation.PolicyValidationResult;
+import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
+/**
+ * Restricted Bootstrap and Recovery authority backed by independently configured identities and an immutable
+ * bootstrap policy. Its atomic lifecycle prevents Bootstrap evaluation during normal OPERATIONAL state, requires
+ * operational processing to be withheld before recovery, and fails closed if policy, identity, durable occurrence
+ * capture or separately owned permission cannot be established. The local occurrence journal is custody evidence,
+ * not a substitute for Kleio capture.
+ */
 public final class BootstrapAuthority {
     private final IdentityEvidenceVerifier identityVerifier;
     private final Set<String> deploymentEligibleIdentityIds;
@@ -46,6 +51,25 @@ public final class BootstrapAuthority {
     private final Clock clock;
     private final AtomicReference<BootstrapState> state = new AtomicReference<>(BootstrapState.BOOTSTRAP);
 
+    /**
+     * Establishes the deployment bootstrap trust set, restricted policy and operational dependencies at startup.
+     * The policy and selected Role are validated once and pinned to a deterministic local revision.
+     *
+     * @param identityVerifier provider-independent authentication verifier
+     * @param deploymentEligibleIdentityIds explicitly configured bootstrap identities
+     * @param bootstrapPolicy immutable restricted policy content
+     * @param bootstrapRoleId the dedicated Bootstrap Role in that policy
+     * @param adjudicator shared policy decision point
+     * @param repositoryStore authoritative operational repository reader
+     * @param repositoryCodec canonical repository representation codec
+     * @param policyValidator complete repository validator
+     * @param journal protected occurrence journal
+     * @param controlSignals external hold/halt request boundary
+     * @param processingPermission separately governed permission source
+     * @param clock trusted timestamp source
+     * @throws NullPointerException if a required dependency is absent
+     * @throws IllegalArgumentException if no deployment identity is configured or the bootstrap policy/Role is invalid
+     */
     public BootstrapAuthority(IdentityEvidenceVerifier identityVerifier,
                               Set<String> deploymentEligibleIdentityIds,
                               PolicyRepositoryContent bootstrapPolicy,
@@ -81,7 +105,14 @@ public final class BootstrapAuthority {
         this.bootstrapRevision = new RepositoryRevision(1, repositoryCodec.sha256(bootstrapPolicy));
     }
 
-    /** Evaluates a restricted operation only while first bootstrap remains active. */
+    /**
+     * Authenticates the configured bootstrap identity, evaluates its restricted Role and journals the result only
+     * while initial Bootstrap is active; a successful policy result without durable occurrence evidence is not permit.
+     *
+     * @param identityEvidence external evidence for the configured bootstrap identity
+     * @param request restricted operation request
+     * @return explicit decision and whether the occurrence was durably recorded
+     */
     public BootstrapAuthorizationResult authorizeBootstrap(String identityEvidence, AuthorisationRequest request) {
         if (state.get() != BootstrapState.BOOTSTRAP) {
             return failure("BOOTSTRAP_UNAVAILABLE");
@@ -89,7 +120,14 @@ public final class BootstrapAuthority {
         return evaluateAndRecord(identityEvidence, request);
     }
 
-    /** Enters recovery only after operational processing is withheld and the Bootstrap Role permits it. */
+    /**
+     * Begins recovery only from OPERATIONAL state when the separate processing-permission source confirms a hold and
+     * the Bootstrap Role permits the request; an atomic compare-and-set prevents concurrent lifecycle entry.
+     *
+     * @param identityEvidence external evidence for a configured bootstrap identity
+     * @param request governed recovery-entry operation request
+     * @return decision, identity and occurrence-evidence status; non-permit results leave the state unchanged
+     */
     public BootstrapAuthorizationResult beginRecovery(String identityEvidence, AuthorisationRequest request) {
         if (state.get() != BootstrapState.OPERATIONAL || processingMayContinue()) {
             return failure("RECOVERY_NOT_AUTHORISED");
@@ -104,7 +142,13 @@ public final class BootstrapAuthority {
         return result;
     }
 
-    /** Applies Bootstrap policy during recovery while operational processing remains withheld. */
+    /**
+     * Evaluates restricted recovery operations only while RECOVERY remains active and normal processing is withheld.
+     *
+     * @param identityEvidence external evidence for a configured bootstrap identity
+     * @param request governed recovery operation request
+     * @return explicit Bootstrap decision and durable occurrence status
+     */
     public BootstrapAuthorizationResult authorizeRecovery(String identityEvidence, AuthorisationRequest request) {
         if (state.get() != BootstrapState.RECOVERY || processingMayContinue()) {
             return failure("RECOVERY_NOT_ACTIVE");
@@ -134,6 +178,11 @@ public final class BootstrapAuthority {
         signalSystemHalt("THEMIS_AUTHORITY_WITHHELD");
     }
 
+    /**
+     * Returns the current atomic lifecycle state for operational gating and diagnostics.
+     *
+     * @return current Bootstrap, Recovery, Operational or Withheld state
+     */
     public BootstrapState state() {
         return state.get();
     }

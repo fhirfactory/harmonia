@@ -1,10 +1,10 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.themis.central.identity;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -26,10 +26,11 @@ import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityVerificationException;
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
-
 /**
- * Provider-independent OIDC RS256 token verifier using configured issuer,
- * audience and JWKS trust. It uses no Keycloak Java client or provider DTO.
+ * Provider-independent OIDC RS256 verifier using a configured issuer, audience and HTTPS/JWKS trust source. It
+ * checks token bounds, signature, issuer, subject, audience and time claims, with a bounded refreshable key cache;
+ * it uses no Keycloak SDK or provider DTO, and opaque evidence is never persisted or logged. This implementation
+ * does not establish Harmonia Role eligibility, which remains a separate Central decision.
  */
 public final class OidcJwtVerifier implements IdentityEvidenceVerifier {
     private static final int MAX_TOKEN_LENGTH = 65_536;
@@ -44,6 +45,18 @@ public final class OidcJwtVerifier implements IdentityEvidenceVerifier {
     private final Clock clock;
     private final AtomicReference<CachedKeys> cachedKeys = new AtomicReference<>();
 
+    /**
+     * Configures the exact issuer, service audience, JWKS endpoint, bounded HTTP client, canonical parser and clock.
+     *
+     * @param issuer exact trusted token issuer
+     * @param audience service audience required in verified claims
+     * @param jwksUri configured key-set URI, restricted to HTTPS
+     * @param httpClient bounded HTTP client for key retrieval
+     * @param json bounded JSON parser for JWT and JWKS data
+     * @param clock trusted timestamp source for claim validity
+     * @throws NullPointerException if a required dependency is absent
+     * @throws IllegalArgumentException if issuer/audience is blank or JWKS URI is not allowed
+     */
     public OidcJwtVerifier(String issuer, String audience, URI jwksUri,
                            HttpClient httpClient, CanonicalJsonCodec json, Clock clock) {
         this.issuer = requireText(issuer, "issuer");
@@ -55,6 +68,15 @@ public final class OidcJwtVerifier implements IdentityEvidenceVerifier {
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
+    /**
+     * Verifies a bounded compact JWT using RS256 and the configured issuer, audience, required expiry and optional
+     * not-before/issued-at claims. A cache miss or unknown key triggers one JWKS refresh; all token/provider errors
+     * are returned as typed verification failures without embedding token contents.
+     *
+     * @param identityEvidence opaque compact OIDC token
+     * @return verified issuer/subject identity and verification instant
+     * @throws IdentityVerificationException if format, signature, trust, claims, time or key retrieval is invalid
+     */
     @Override
     public VerifiedIdentity verify(String identityEvidence) throws IdentityVerificationException {
         if (identityEvidence == null || identityEvidence.isBlank() || identityEvidence.length() > MAX_TOKEN_LENGTH) {
@@ -119,6 +141,7 @@ public final class OidcJwtVerifier implements IdentityEvidenceVerifier {
         }
     }
 
+    /** Uses fresh cached keys first and refreshes once when a token refers to an unknown key ID. */
     private PublicKey lookupKey(String keyId, boolean forceRefresh) throws IdentityVerificationException {
         CachedKeys cached = cachedKeys.get();
         if (!forceRefresh && cached != null && cached.expiresAt().isAfter(clock.instant())) {
@@ -130,6 +153,7 @@ public final class OidcJwtVerifier implements IdentityEvidenceVerifier {
         return replacement.keys().get(keyId);
     }
 
+    /** Fetches and bounds JWKS, accepting only unique RSA signing keys with a minimum modulus size. */
     private Map<String, PublicKey> loadKeys() throws IdentityVerificationException {
         HttpRequest request = HttpRequest.newBuilder(jwksUri).timeout(HTTP_TIMEOUT).GET().build();
         HttpResponse<InputStream> response;
@@ -196,6 +220,7 @@ public final class OidcJwtVerifier implements IdentityEvidenceVerifier {
         }
     }
 
+    /** Verifies the JWT's exact ASCII header.payload bytes rather than a reserialized JSON representation. */
     private static void verifySignature(PublicKey key, String[] parts) throws IdentityVerificationException {
         try {
             Signature signature = Signature.getInstance("SHA256withRSA");

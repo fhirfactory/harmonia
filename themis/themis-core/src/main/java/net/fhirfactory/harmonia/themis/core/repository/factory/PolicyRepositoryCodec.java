@@ -12,30 +12,47 @@ import java.util.Objects;
 import java.util.TreeMap;
 import net.fhirfactory.harmonia.model.core.naming.TopicMask;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationConcern;
+import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivilege;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
-import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivilege;
-import net.fhirfactory.harmonia.model.core.security.policy.valuesets.BoundaryKind;
-import net.fhirfactory.harmonia.model.core.security.policy.datatypes.LocationBoundary;
-import net.fhirfactory.harmonia.model.core.security.repository.NamedPolicy;
-import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
 import net.fhirfactory.harmonia.model.core.security.policy.SecurityContext;
+import net.fhirfactory.harmonia.model.core.security.policy.datatypes.LocationBoundary;
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
-
+import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
+import net.fhirfactory.harmonia.model.core.security.policy.valuesets.BoundaryKind;
+import net.fhirfactory.harmonia.model.core.security.repository.NamedPolicy;
+import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
-/** Canonically encodes and decodes complete generic Themis repository content. */
+/**
+ * Deterministic canonical codec between complete Calliope policy repository values and their signed JSON form.
+ * It uses exact object schemas and typed vocabulary values, preserving explicit boundary kinds and Role/profile
+ * separation. Decoding establishes representation only; {@link PolicyValidator} must still validate references,
+ * graph structure and executable policy semantics before content is activated or signed.
+ */
 public final class PolicyRepositoryCodec {
     private static final String[] ROOT_KEYS = {"policies", "profileItems", "profiles", "roles", "softwareRelease"};
     private final CanonicalJsonCodec json;
 
+    /**
+     * Installs the canonical JSON codec used for every repository representation.
+     *
+     * @param json bounded canonical JSON codec
+     * @throws NullPointerException if json is {@code null}
+     */
     public PolicyRepositoryCodec(CanonicalJsonCodec json) {
         this.json = Objects.requireNonNull(json, "json");
     }
 
-    /** Encodes complete policy content as deterministic canonical UTF-8 bytes. */
+    /**
+     * Projects all repository maps and nested policy values into one canonical UTF-8 representation.
+     *
+     * @param content complete repository content to serialize
+     * @return canonical bytes suitable for digesting and snapshot signing
+     * @throws NullPointerException if content is {@code null}
+     * @throws IllegalArgumentException if a model value cannot be represented by the supported JSON schema
+     */
     public byte[] encode(PolicyRepositoryContent content) {
         Objects.requireNonNull(content, "content");
         Map<String, Object> root = object(
@@ -47,7 +64,14 @@ public final class PolicyRepositoryCodec {
         return json.encode(root);
     }
 
-    /** Decodes canonical bytes into immutable model values; semantic checks remain in PolicyValidator. */
+    /**
+     * Decodes only canonical bytes with the exact repository and nested-object fields expected by this codec.
+     * Semantic repository checks remain separate so representation parsing cannot imply policy validity.
+     *
+     * @param canonicalContent canonical UTF-8 bytes previously produced from repository content
+     * @return reconstructed Calliope model values with immutable collection snapshots
+     * @throws IllegalArgumentException if the bytes are non-canonical, malformed, incomplete or contain unknown fields
+     */
     public PolicyRepositoryContent decode(byte[] canonicalContent) {
         Map<String, Object> root = asObject(json.decodeCanonical(canonicalContent));
         requireKeys(root, ROOT_KEYS);
@@ -59,7 +83,13 @@ public final class PolicyRepositoryCodec {
                 decodeMap(root.get("roles"), this::decodeRole));
     }
 
-    /** Returns the lowercase SHA-256 digest of the canonical repository bytes. */
+    /**
+     * Computes the revision digest from the exact canonical byte projection, not map iteration order or object identity.
+     *
+     * @param content complete repository content to digest
+     * @return lowercase 64-character SHA-256 hexadecimal digest
+     * @throws IllegalStateException if SHA-256 is unavailable from the required JDK provider
+     */
     public String sha256(PolicyRepositoryContent content) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(encode(content)));
@@ -140,6 +170,7 @@ public final class PolicyRepositoryCodec {
         return object("kind", boundary.kind().name(), "opaqueDefinition", boundary.opaqueDefinition());
     }
 
+    /** Preserves explicit universal/null encoding and refuses to treat omitted definitions as universal. */
     private TemporalBoundary decodeTemporal(Object value) {
         Map<String, Object> fields = asObject(value);
         requireKeys(fields, "kind", "opaqueDefinition");
@@ -156,6 +187,7 @@ public final class PolicyRepositoryCodec {
         return object("kind", boundary.kind().name(), "opaqueDefinition", boundary.opaqueDefinition());
     }
 
+    /** Preserves explicit universal/null encoding and refuses to treat omitted definitions as universal. */
     private LocationBoundary decodeLocation(Object value) {
         Map<String, Object> fields = asObject(value);
         requireKeys(fields, "kind", "opaqueDefinition");
@@ -183,6 +215,7 @@ public final class PolicyRepositoryCodec {
                         "includeContainedElements", mask.isIncludeContainedElements())).toList();
     }
 
+    /** Decodes each mask by its explicit kind, retaining the difference between universal and ordinary selectors. */
     private List<TopicMask> decodeMasks(Object value) {
         List<TopicMask> masks = new ArrayList<>();
         for (Object element : asList(value)) {

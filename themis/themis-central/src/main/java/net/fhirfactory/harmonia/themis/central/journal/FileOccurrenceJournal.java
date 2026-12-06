@@ -30,7 +30,6 @@ import net.fhirfactory.harmonia.themis.central.journal.JournalException;
 import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
 import net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal;
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
-
 /**
  * Protected append-only occurrence journal with file locking, sequence/hash
  * chaining, HMAC verification, owner-only permissions and forced writes.
@@ -50,6 +49,15 @@ public final class FileOccurrenceJournal implements OccurrenceJournal {
     private final byte[] hmacKey;
     private final CanonicalJsonCodec json;
 
+    /**
+     * Configures an owner-protected journal path, a cloned HMAC key and the bounded canonical record codec.
+     *
+     * @param journalPath deployment-protected append-only journal location
+     * @param hmacKey external secret bytes used to authenticate each chained record
+     * @param json bounded canonical JSON codec
+     * @throws NullPointerException if a required argument is {@code null}
+     * @throws IllegalArgumentException if the HMAC key is shorter than 32 bytes or longer than 128 bytes
+     */
     public FileOccurrenceJournal(Path journalPath, byte[] hmacKey, CanonicalJsonCodec json) {
         this.journalPath = Objects.requireNonNull(journalPath, "journalPath").toAbsolutePath().normalize();
         this.hmacKey = Objects.requireNonNull(hmacKey, "hmacKey").clone();
@@ -59,6 +67,14 @@ public final class FileOccurrenceJournal implements OccurrenceJournal {
         this.json = Objects.requireNonNull(json, "json");
     }
 
+    /**
+     * Verifies the existing chain under process and OS file locks, appends the next sequence with HMAC and predecessor
+     * hash, then forces the file before returning success. A capacity or integrity failure withholds the operation.
+     *
+     * @param occurrence attributable restricted-operation facts to preserve for later reconciliation
+     * @throws JournalException if path protection, integrity, capacity, cryptography or durable write fails
+     * @throws NullPointerException if occurrence is {@code null}
+     */
     @Override
     public void append(Occurrence occurrence) throws JournalException {
         Objects.requireNonNull(occurrence, "occurrence");
@@ -94,6 +110,13 @@ public final class FileOccurrenceJournal implements OccurrenceJournal {
         });
     }
 
+    /**
+     * Reads and verifies every record under both locks before returning an immutable replay list; any chain, HMAC or
+     * canonical-encoding failure prevents partial replay.
+     *
+     * @return all source occurrences in original sequence order
+     * @throws JournalException if the journal cannot be read or any record fails integrity validation
+     */
     @Override
     public List<Occurrence> replay() throws JournalException {
         return withExclusiveLock(() -> {

@@ -1,24 +1,41 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.themis.api.identity;
 
-import java.time.Instant;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.Objects;
+import java.time.Instant;
 import java.util.HexFormat;
-
-/** Provider-independent identity facts established by a trusted verifier. */
+import java.util.Objects;
+/**
+ * Provider-independent issuer and subject facts produced only after successful identity evidence verification.
+ * The pair is retained rather than trusting a caller-supplied identity key; {@link #identityId()} derives a
+ * stable framed digest for local persistence without embedding raw subject text in downstream identifiers.
+ */
 public record VerifiedIdentity(String issuer, String subject, Instant verifiedAt) {
-    /** Requires identity facts produced by successful authentication verification. */
+    /**
+     * Requires explicit, non-blank issuer and subject values and records when verification succeeded.
+     *
+     * @param issuer trusted identity-provider issuer URI or identifier
+     * @param subject issuer-scoped identity subject
+     * @param verifiedAt instant the verifier established these facts
+     * @throws NullPointerException if a required fact is {@code null}
+     * @throws IllegalArgumentException if issuer or subject is blank
+     */
     public VerifiedIdentity {
         requireText(issuer, "issuer");
         requireText(subject, "subject");
         Objects.requireNonNull(verifiedAt, "verifiedAt");
     }
 
-    /** Returns the stable provider-qualified identity key. */
+    /**
+     * Derives a deterministic provider-qualified key by hashing length-framed UTF-8 issuer and subject bytes.
+     * Framing prevents ambiguous concatenations, and the raw identity values are not returned in the key.
+     *
+     * @return {@code oidc:} followed by the lowercase SHA-256 digest of the framed identity pair
+     * @throws IllegalStateException if the required JDK SHA-256 implementation is unavailable
+     */
     public String identityId() {
         byte[] issuerBytes = issuer.getBytes(StandardCharsets.UTF_8);
         byte[] subjectBytes = subject.getBytes(StandardCharsets.UTF_8);
@@ -31,6 +48,11 @@ public record VerifiedIdentity(String issuer, String subject, Instant verifiedAt
         }
     }
 
+    /**
+     * Redacts issuer and subject values from routine object rendering.
+     *
+     * @return constant redacted representation
+     */
     @Override
     public String toString() {
         return "VerifiedIdentity{redacted}";

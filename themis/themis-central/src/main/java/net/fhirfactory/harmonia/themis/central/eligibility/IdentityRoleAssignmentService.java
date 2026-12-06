@@ -4,29 +4,30 @@ package net.fhirfactory.harmonia.themis.central.eligibility;
 import java.time.Clock;
 import java.util.Objects;
 import java.util.UUID;
-import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.DecisionOutcome;
 import net.fhirfactory.harmonia.model.core.security.authorisation.GroupedAuthorisationDecision;
-import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
-import net.fhirfactory.harmonia.model.core.security.passport.SignedPassport;
-import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal;
-import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignalSink;
-import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
-import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
-import net.fhirfactory.harmonia.themis.central.access.CentralAccessDeniedException;
-import net.fhirfactory.harmonia.themis.central.repository.valuesets.RepositoryOperation;
-import net.fhirfactory.harmonia.themis.central.repository.valuesets.RepositoryOperationAuthorizer;
-import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
-import net.fhirfactory.harmonia.themis.core.passport.datatypes.PassportVerificationResult;
-import net.fhirfactory.harmonia.themis.core.passport.PassportVerifier;
-import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
-
+import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.DecisionOutcome;
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
+import net.fhirfactory.harmonia.model.core.security.passport.SignedPassport;
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
+import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
+import net.fhirfactory.harmonia.themis.central.access.CentralAccessDeniedException;
+import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
+import net.fhirfactory.harmonia.themis.central.control.ControlSignalSink;
+import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal;
+import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
 import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore;
+import net.fhirfactory.harmonia.themis.central.repository.RepositoryOperationAuthorizer;
 import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
+import net.fhirfactory.harmonia.themis.central.repository.valuesets.RepositoryOperation;
+import net.fhirfactory.harmonia.themis.core.passport.PassportVerifier;
+import net.fhirfactory.harmonia.themis.core.passport.datatypes.PassportVerificationResult;
+import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
+import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
 /**
- * Applies Themis-authorised identity/Role assignment changes and advances the
- * Passport epoch atomically with the durable assignment update.
+ * Applies Themis-authorized identity-to-Role changes against the current verified repository and advances the
+ * Passport authority epoch transactionally with each durable assignment mutation. A valid administrator Passport,
+ * explicit policy permit and confirmed mandatory audit capture are required; failure before mutation withholds the
+ * change, while unconfirmed completion audit is reported with the resulting epoch for reconciliation.
  */
 public final class IdentityRoleAssignmentService {
     private final JdbcIdentityRoleEligibility assignments;
@@ -39,6 +40,21 @@ public final class IdentityRoleAssignmentService {
     private final ControlSignalSink controlSignals;
     private final Clock clock;
 
+    /**
+     * Configures current-role validation, Passport verification, policy authorization and mandatory audit/control
+     * boundaries for authorized eligibility changes.
+     *
+     * @param assignments Central JDBC eligibility and epoch ledger
+     * @param repositoryStore authoritative current policy repository
+     * @param repositoryCodec codec for stored canonical policy content
+     * @param policyValidator whole-repository policy validator
+     * @param passportVerifier trusted Passport and currency verifier
+     * @param operationAuthorizer shared policy gate for the selected management operation
+     * @param auditCapture authoritative Kleio capture boundary
+     * @param controlSignals hold request port used when audit is unresolved
+     * @param clock trusted timestamp source for submitted occurrence evidence
+     * @throws NullPointerException if a required dependency is absent
+     */
     public IdentityRoleAssignmentService(JdbcIdentityRoleEligibility assignments,
                                          PolicyRepositoryStore repositoryStore,
                                          PolicyRepositoryCodec repositoryCodec,
@@ -59,12 +75,34 @@ public final class IdentityRoleAssignmentService {
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
-    /** Grants an existing Role only after current Themis administrator and mandatory audit permits. */
+    /**
+     * Grants an existing Role to another identity only after current administrator authority and required audit
+     * capture succeed; the durable grant advances the common Passport authority epoch.
+     *
+     * @param administrator signed administrator Passport
+     * @param targetIdentityId provider-qualified identity key receiving eligibility
+     * @param roleId existing Role in the current valid repository
+     * @return resulting authority epoch, unchanged if eligibility was already present
+     * @throws CentralAccessDeniedException if identity, Role, repository, authorization or pre-change audit fails
+     * @throws RoleAssignmentAuditUnconfirmedException if the change committed but completion audit is unconfirmed
+     */
     public long grant(SignedPassport administrator, String targetIdentityId, String roleId) {
         return apply(administrator, targetIdentityId, roleId, RepositoryOperation.ROLE_ASSIGN, null);
     }
 
-    /** Withdraws an existing Role only after current Themis administrator and mandatory audit permits. */
+    /**
+     * Withdraws an existing Role after current administrator authority and pre-change audit confirmation, recording
+     * a bounded reason and advancing the shared Passport epoch when an active assignment is removed.
+     *
+     * @param administrator signed administrator Passport
+     * @param targetIdentityId provider-qualified identity key losing eligibility
+     * @param roleId existing Role in the current valid repository
+     * @param reasonCode bounded non-sensitive reason identifier for the withdrawal
+     * @return resulting authority epoch, unchanged if no active assignment existed
+     * @throws IllegalArgumentException if the reason code is malformed
+     * @throws CentralAccessDeniedException if authorization or mandatory pre-change audit fails
+     * @throws RoleAssignmentAuditUnconfirmedException if withdrawal committed but completion audit is unconfirmed
+     */
     public long withdraw(SignedPassport administrator, String targetIdentityId, String roleId,
                          String reasonCode) {
         if (reasonCode == null || !reasonCode.matches("[A-Z0-9_]{1,64}")) {

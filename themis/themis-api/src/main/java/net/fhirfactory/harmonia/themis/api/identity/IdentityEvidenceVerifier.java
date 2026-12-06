@@ -1,7 +1,11 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.themis.api.identity;
 
-/** Verifies external OIDC/OAuth evidence without exposing provider SDK types. */
+/**
+ * Provider-independent boundary for verifying external OIDC/OAuth identity evidence. Implementations own
+ * issuer, audience, key and token-validation configuration and return only the verified issuer/subject facts
+ * needed by Central; the caller must not persist or log the opaque credential.
+ */
 @FunctionalInterface
 public interface IdentityEvidenceVerifier {
     /**

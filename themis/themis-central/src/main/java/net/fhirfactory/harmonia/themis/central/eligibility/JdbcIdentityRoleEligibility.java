@@ -9,14 +9,17 @@ import java.sql.Statement;
 import java.util.Objects;
 import java.util.UUID;
 import javax.sql.DataSource;
+import net.fhirfactory.harmonia.model.core.security.passport.Passport;
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
 import net.fhirfactory.harmonia.themis.central.eligibility.IdentityRoleEligibility;
-
-import net.fhirfactory.harmonia.model.core.security.passport.Passport;
-import net.fhirfactory.harmonia.model.core.security.policy.Role;
 import net.fhirfactory.harmonia.themis.central.passport.PassportLedgerException;
-/** Durable Central identity-to-Role eligibility; provider claims alone never grant a Role. */
+/**
+ * PostgreSQL-backed durable Central identity-to-Role eligibility ledger. Assignment history is retained rather than
+ * physically deleted, active grants are unique per identity/Role pair, and every effective change locks and advances
+ * the shared Passport authority epoch in the same transaction so previously issued Passports become stale.
+ */
 public final class JdbcIdentityRoleEligibility implements IdentityRoleEligibility {
     private static final String CREATE_ASSIGNMENTS = """
             CREATE TABLE IF NOT EXISTS themis_identity_role_assignment (
@@ -32,11 +35,22 @@ public final class JdbcIdentityRoleEligibility implements IdentityRoleEligibilit
             """;
     private final DataSource dataSource;
 
+    /**
+     * Binds the eligibility ledger to Central's configured PostgreSQL data source.
+     *
+     * @param dataSource transactional database connection provider
+     * @throws NullPointerException if dataSource is {@code null}
+     */
     public JdbcIdentityRoleEligibility(DataSource dataSource) {
         this.dataSource = Objects.requireNonNull(dataSource, "dataSource");
     }
 
-    /** Creates assignment history and the partial uniqueness guard for current grants. */
+    /**
+     * Creates the append-preserving assignment table and partial unique index for active grants. Initialization is
+     * safe to repeat and does not create identity eligibility implicitly.
+     *
+     * @throws PassportLedgerException if schema creation cannot be completed
+     */
     public void initialize() {
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute(CREATE_ASSIGNMENTS);
@@ -47,6 +61,15 @@ public final class JdbcIdentityRoleEligibility implements IdentityRoleEligibilit
         }
     }
 
+    /**
+     * Returns false for unknown identities/Roles and database failures; only an active durable assignment to a
+     * Role present in current content can establish eligibility.
+     *
+     * @param identity verified provider-independent identity
+     * @param roleId selected Role requested for issuance
+     * @param currentContent complete current repository content
+     * @return true only when the Role exists and its active assignment is found
+     */
     @Override
     public boolean isEligible(VerifiedIdentity identity, String roleId, PolicyRepositoryContent currentContent) {
         if (identity == null || roleId == null || currentContent == null
@@ -76,8 +99,17 @@ public final class JdbcIdentityRoleEligibility implements IdentityRoleEligibilit
         return grantBootstrapRole(identityId, roleId, "deployment-bootstrap");
     }
 
-    /** Adds initial eligibility with the verified Bootstrap actor recorded in assignment history. */
-    long grantBootstrapRole(String identityId, String roleId, String bootstrapActor) {
+    /**
+     * Adds initial eligibility for the restricted Bootstrap provisioning boundary and records the verified actor.
+     *
+     * @param identityId provider-qualified stable identity key receiving the grant
+     * @param roleId stable selected Role identifier
+     * @param bootstrapActor bounded identity of the Bootstrap actor
+     * @return current or newly advanced authority epoch after the transaction
+     * @throws IllegalArgumentException if identity, Role or actor identifiers are malformed
+     * @throws PassportLedgerException if the transactional assignment update fails
+     */
+    public long grantBootstrapRole(String identityId, String roleId, String bootstrapActor) {
         return grant(identityId, roleId, bootstrapActor);
     }
 

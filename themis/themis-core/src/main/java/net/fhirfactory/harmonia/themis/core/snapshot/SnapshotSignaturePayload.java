@@ -7,12 +7,25 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
-
-/** Builds unambiguous signed fields that bind snapshot bytes to one revision and digest. */
+/**
+ * Internal deterministic framing for snapshot signatures. It binds the sequence, textual content digest and
+ * exact canonical repository bytes using length-prefixed components, so a valid signature cannot be detached
+ * from the revision it is intended to establish.
+ */
 final class SnapshotSignaturePayload {
+    /** Utility class; instances carry no mutable signature state. */
     private SnapshotSignaturePayload() {
     }
 
+    /**
+     * Creates the exact revision-bound byte sequence used by both snapshot signer and verifier.
+     *
+     * @param revision positive repository sequence and canonical content digest
+     * @param canonicalContent complete canonical repository bytes
+     * @return unambiguous framed signature input
+     * @throws NullPointerException if revision or content bytes are {@code null}
+     * @throws IllegalStateException if in-memory framing unexpectedly fails
+     */
     static byte[] create(RepositoryRevision revision, byte[] canonicalContent) {
         Objects.requireNonNull(revision, "revision");
         Objects.requireNonNull(canonicalContent, "canonicalContent");

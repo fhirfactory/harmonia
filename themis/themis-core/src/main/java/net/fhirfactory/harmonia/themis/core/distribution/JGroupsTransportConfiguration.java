@@ -3,8 +3,12 @@ package net.fhirfactory.harmonia.themis.core.distribution;
 
 import java.util.List;
 import java.util.Objects;
-
-/** External-secret-backed JGroups TCP stack configuration with encrypted payloads and authenticated joins. */
+/**
+ * Immutable deployment configuration for an encrypted and authenticated JGroups TCP control stack. Discovery
+ * and membership endpoints are explicit, while keystore credentials are injected from an external secret
+ * source rather than repository defaults. The rendered stack contains the password and therefore must be
+ * treated as secret-bearing configuration, not logged or persisted in diagnostics.
+ */
 public record JGroupsTransportConfiguration(
         String bindAddress,
         int bindPort,
@@ -14,7 +18,20 @@ public record JGroupsTransportConfiguration(
         String keyStoreType,
         String keyStorePassword,
         String keyAlias) {
-    /** Validates network endpoints and keeps all cryptographic material outside repository defaults. */
+    /**
+     * Validates explicit endpoints and secret-bearing keystore settings before stack generation.
+     *
+     * @param bindAddress address on which the local transport listens
+     * @param bindPort valid TCP port for the local transport
+     * @param initialHosts non-empty JGroups host[port] discovery list
+     * @param allowedMemberHosts non-empty authenticated host/port membership allowlist
+     * @param keyStoreName externally provisioned keystore path or name
+     * @param keyStoreType allowed keystore representation, such as JKS or PKCS12
+     * @param keyStorePassword externally supplied password of at least the configured minimum length
+     * @param keyAlias signing/encryption key alias in the keystore
+     * @throws NullPointerException if required values or lists are absent
+     * @throws IllegalArgumentException if ports, endpoints, keystore type or required text are invalid
+     */
     public JGroupsTransportConfiguration {
         requireText(bindAddress, "bindAddress");
         if (bindPort < 1 || bindPort > 65_535) {
@@ -39,7 +56,13 @@ public record JGroupsTransportConfiguration(
         }
     }
 
-    /** Produces a bounded XML stack with TCP discovery, fixed-member AUTH and AES SYM_ENCRYPT. */
+    /**
+     * Renders the configured TCP stack with fixed-member authentication and AES symmetric payload encryption.
+     * XML metacharacters are escaped, but the returned XML embeds the keystore password and must be handled as
+     * secret material by the deployment bootstrapper.
+     *
+     * @return complete JGroups stack XML containing the configured endpoints and secret-backed encryption settings
+     */
     public String stackXml() {
         String hosts = String.join(",", initialHosts);
         return """
@@ -64,6 +87,11 @@ public record JGroupsTransportConfiguration(
                 xml(keyStorePassword), xml(keyStorePassword), xml(keyAlias));
     }
 
+    /**
+     * Redacts the keystore password while retaining non-secret topology information for diagnostics.
+     *
+     * @return safe configuration summary without cryptographic password material
+     */
     @Override
     public String toString() {
         return "JGroupsTransportConfiguration{bindAddress=" + bindAddress + ", bindPort=" + bindPort

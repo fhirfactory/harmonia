@@ -9,17 +9,32 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
-
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
-/** Canonically encodes Passport claims without provider-specific identity fields. */
+/**
+ * Canonical codec for the exact provider-independent Passport claim set. The codec includes identity ID, selected
+ * Role, lifecycle timestamps and authority epoch, while excluding OIDC provider evidence; its strict six-field
+ * schema prevents unknown claims from entering the signed representation.
+ */
 public final class PassportCodec {
     private final CanonicalJsonCodec json;
 
+    /**
+     * Composes the canonical JSON codec used to encode and validate Passport claims.
+     *
+     * @param json bounded canonical JSON codec
+     * @throws NullPointerException if json is {@code null}
+     */
     public PassportCodec(CanonicalJsonCodec json) {
         this.json = Objects.requireNonNull(json, "json");
     }
 
-    /** Encodes the exact signed claim set in canonical UTF-8. */
+    /**
+     * Encodes all Passport claims into their exact canonical UTF-8 representation for signing.
+     *
+     * @param passport immutable Passport claims
+     * @return canonical claim bytes
+     * @throws NullPointerException if passport is {@code null}
+     */
     public byte[] encode(Passport passport) {
         Objects.requireNonNull(passport, "passport");
         Map<String, Object> values = new LinkedHashMap<>();
@@ -32,7 +47,13 @@ public final class PassportCodec {
         return json.encode(values);
     }
 
-    /** Decodes a canonical Passport claim set, rejecting missing or unknown claims. */
+    /**
+     * Parses canonical claim bytes and requires exactly the known six fields before constructing a Passport.
+     *
+     * @param canonicalClaims canonical UTF-8 claim bytes to decode
+     * @return immutable Passport reconstructed from the validated claims
+     * @throws IllegalArgumentException if bytes are malformed/non-canonical, fields are missing/unknown, or values invalid
+     */
     public Passport decode(byte[] canonicalClaims) {
         Object parsed = json.decodeCanonical(canonicalClaims);
         if (!(parsed instanceof Map<?, ?> fields)

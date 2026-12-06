@@ -7,8 +7,8 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
-import net.fhirfactory.harmonia.themis.core.distribution.SatelliteControlChannel;
 import net.fhirfactory.harmonia.themis.core.distribution.JGroupsTransportConfiguration;
+import net.fhirfactory.harmonia.themis.core.distribution.SatelliteControlChannel;
 import net.fhirfactory.harmonia.themis.core.distribution.SatelliteControlMessage;
 import net.fhirfactory.harmonia.themis.core.distribution.factory.SatelliteControlMessageCodec;
 import org.jgroups.BytesMessage;
@@ -17,8 +17,12 @@ import org.jgroups.Message;
 import org.jgroups.Receiver;
 import org.jgroups.auth.FixedMembershipToken;
 import org.jgroups.protocols.AUTH;
-
-/** Encrypted/authenticated JGroups adapter for Satellite registration and control messages. */
+/**
+ * Satellite-side JGroups adapter for authenticated membership and encrypted bounded control messages. It validates
+ * node identity, message size and request order, but transport membership is not Themis authorization: Central must
+ * independently verify registration evidence, and Satellite must verify every signed heartbeat and snapshot before
+ * changing authority state. Callback failures are reduced to safe reason codes to avoid leaking wire or credential data.
+ */
 public final class JGroupsSatelliteControlChannel implements SatelliteControlChannel {
     private static final int MAX_MESSAGE_BYTES = 12 * 1024 * 1024;
     private final String satelliteNodeId;
@@ -29,6 +33,16 @@ public final class JGroupsSatelliteControlChannel implements SatelliteControlCha
     private volatile Listener listener;
     private volatile JChannel channel;
 
+    /**
+     * Configures the local node, cluster, secret-backed JGroups stack and provider-independent message codec.
+     *
+     * @param satelliteNodeId stable deployment identity for this Satellite
+     * @param clusterName configured JGroups cluster shared with Central nodes
+     * @param configuration authenticated and encrypted stack configuration
+     * @param codec bounded typed control-message codec
+     * @throws NullPointerException if a required argument is {@code null}
+     * @throws IllegalArgumentException if node or cluster identity is blank or oversized
+     */
     public JGroupsSatelliteControlChannel(String satelliteNodeId, String clusterName,
                                           JGroupsTransportConfiguration configuration,
                                           SatelliteControlMessageCodec codec) {
@@ -38,6 +52,14 @@ public final class JGroupsSatelliteControlChannel implements SatelliteControlCha
         this.codec = Objects.requireNonNull(codec, "codec");
     }
 
+    /**
+     * Creates the configured channel, installs authenticated membership and a bounded receiver, then connects it.
+     * Failed connection closes the candidate channel and clears its listener before propagating the setup failure.
+     *
+     * @param listener receiver for typed control events
+     * @throws Exception if stack construction, authentication setup or cluster connection fails
+     * @throws IllegalStateException if a channel is already open
+     */
     @Override
     public synchronized void start(Listener listener) throws Exception {
         if (channel != null) {
@@ -49,6 +71,11 @@ public final class JGroupsSatelliteControlChannel implements SatelliteControlCha
         installMembershipToken(candidate);
         candidate.setName(satelliteNodeId);
         candidate.setReceiver(new Receiver() {
+            /**
+             * Hands each received JGroups payload to the bounded typed control decoder.
+             *
+             * @param message received JGroups message to validate and dispatch
+             */
             @Override
             public void receive(Message message) {
                 receiveControlMessage(message);
@@ -64,6 +91,15 @@ public final class JGroupsSatelliteControlChannel implements SatelliteControlCha
         }
     }
 
+    /**
+     * Sends one opaque identity-evidence registration request only for this channel's configured node identity.
+     * The evidence is passed to Central for verification and is never placed in diagnostic messages.
+     *
+     * @param nodeId node identity expected by this channel
+     * @param identityEvidence bounded opaque external identity credential
+     * @throws IllegalArgumentException if node identity differs or evidence is invalid/oversized
+     * @throws IllegalStateException if transport is not open or send fails
+     */
     @Override
     public void register(String nodeId, String identityEvidence) {
         if (!satelliteNodeId.equals(nodeId)) {
@@ -76,6 +112,14 @@ public final class JGroupsSatelliteControlChannel implements SatelliteControlCha
         send(new SatelliteControlMessage.Register(nodeId, identityEvidence));
     }
 
+    /**
+     * Polls only after registration has been requested and sends the last known verified revision, if any.
+     *
+     * @param nodeId configured Satellite node identity
+     * @param knownRevision last locally activated revision, or null before initial synchronization
+     * @throws IllegalStateException if registration is not pending or channel is unavailable
+     * @throws IllegalArgumentException if nodeId does not match this channel
+     */
     @Override
     public void poll(String nodeId, RepositoryRevision knownRevision) {
         if (!satelliteNodeId.equals(nodeId) || !registrationRequested.get()) {
@@ -84,6 +128,9 @@ public final class JGroupsSatelliteControlChannel implements SatelliteControlCha
         send(new SatelliteControlMessage.Poll(nodeId, knownRevision));
     }
 
+    /**
+     * Closes transport resources, clears registration state and drops the listener reference.
+     */
     @Override
     public synchronized void close() {
         JChannel current = channel;
@@ -95,6 +142,7 @@ public final class JGroupsSatelliteControlChannel implements SatelliteControlCha
         listener = null;
     }
 
+    /** Encodes and sends within the message-size bound, notifying the owner before propagating send failure. */
     private void send(SatelliteControlMessage message) {
         JChannel current = channel;
         if (current == null || current.isClosed()) {
@@ -113,6 +161,7 @@ public final class JGroupsSatelliteControlChannel implements SatelliteControlCha
         }
     }
 
+    /** Installs the fixed-host membership allowlist into the configured AUTH protocol before joining the cluster. */
     private void installMembershipToken(JChannel candidate) throws java.net.UnknownHostException {
         AUTH auth = candidate.getProtocolStack().findProtocol(AUTH.class);
         if (auth == null) {
@@ -124,6 +173,7 @@ public final class JGroupsSatelliteControlChannel implements SatelliteControlCha
         auth.setAuthToken(token);
     }
 
+    /** Rejects oversized/invalid wire payloads, dispatches only server response types, and gates delivery on registration. */
     private void receiveControlMessage(Message message) {
         if (message == null || message.getArray() == null || message.getLength() <= 0
                 || message.getLength() > MAX_MESSAGE_BYTES) {
@@ -160,6 +210,7 @@ public final class JGroupsSatelliteControlChannel implements SatelliteControlCha
         }
     }
 
+    /** Swallows listener exceptions because a failing observer cannot restore transport or authority trust. */
     private void notifyFailure(String reasonCode) {
         Listener current = listener;
         if (current != null) {

@@ -10,18 +10,17 @@ import java.util.List;
 import java.util.Map;
 import net.fhirfactory.harmonia.model.core.naming.TopicMask;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationConcern;
+import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivilege;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
-import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivilege;
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.LocationBoundary;
+import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
+import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
 import net.fhirfactory.harmonia.model.core.security.repository.NamedPolicy;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
-import net.fhirfactory.harmonia.model.core.security.policy.Role;
-import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
-import org.junit.jupiter.api.Test;
-
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
+import org.junit.jupiter.api.Test;
 /** Checks deterministic repository interchange and rejection of noncanonical JSON. */
 class PolicyRepositoryCodecTest {
     private final PolicyRepositoryCodec codec = new PolicyRepositoryCodec(new CanonicalJsonCodec());

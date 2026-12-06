@@ -1,10 +1,12 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.themis.core.passport.valuesets;
 
-
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
-
-/** Distinguishable Passport trust, temporal and revocation results. */
+/**
+ * Distinct Passport trust, integrity, temporal-validity and currency outcomes. Only {@link #VALID} exposes claims;
+ * every other status—including unknown key, revocation, stale authority and unavailable dependencies—must fail
+ * closed and retain its specific diagnostic classification.
+ */
 public enum PassportVerificationStatus {
     VALID,
     MALFORMED,

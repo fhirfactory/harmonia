@@ -9,7 +9,6 @@ import java.sql.SQLFeatureNotSupportedException;
 import java.util.Objects;
 import java.util.logging.Logger;
 import javax.sql.DataSource;
-
 /** Small JDK DataSource adapter; connection pooling remains deployment-owned. */
 public final class DriverManagerDataSource implements DataSource {
     private final String jdbcUrl;

@@ -2,15 +2,28 @@
 package net.fhirfactory.harmonia.model.core.security.repository;
 
 import java.util.Objects;
-
-/** Immutable signed full-repository snapshot transport value. */
+/**
+ * Immutable transport value for a signed complete repository snapshot. It carries the revision identity,
+ * signer key identifier, canonical bytes and signature as evidence; consumers must verify trust, signature,
+ * digest and full policy validity before activation, because this data carrier makes no authority decision.
+ */
 public final class SignedSnapshot {
     private final RepositoryRevision revision;
     private final String keyId;
     private final byte[] canonicalContent;
     private final byte[] signature;
 
-    /** Copies all binary values to prevent caller mutation after construction. */
+    /**
+     * Captures the exact signed bytes defensively and checks envelope bounds before transport or verification.
+     *
+     * @param revision revision and content digest asserted by the snapshot
+     * @param keyId deployment-managed identifier of the signing key
+     * @param canonicalContent complete canonical repository representation
+     * @param signature signature over the domain-separated snapshot payload
+     * @throws NullPointerException if a required argument is {@code null}
+     * @throws IllegalArgumentException if the key identifier is malformed or content/signature is empty,
+     *         or if content exceeds the supported size limit
+     */
     public SignedSnapshot(RepositoryRevision revision, String keyId, byte[] canonicalContent, byte[] signature) {
         this.revision = Objects.requireNonNull(revision, "revision");
         if (keyId == null || !keyId.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")) {
@@ -25,22 +38,38 @@ public final class SignedSnapshot {
         }
     }
 
-    /** Returns the content revision. */
+    /**
+     * Returns the revision claim that verification must bind to the canonical content digest.
+     *
+     * @return immutable revision number and digest
+     */
     public RepositoryRevision revision() {
         return revision;
     }
 
-    /** Returns the deployment-managed signing key identifier. */
+    /**
+     * Returns the identifier used to select a trusted verification key.
+     *
+     * @return deployment-managed signing key identifier
+     */
     public String keyId() {
         return keyId;
     }
 
-    /** Returns a defensive copy of canonical repository content. */
+    /**
+     * Returns the exact canonical content bytes claimed by the signer, isolated from caller mutation.
+     *
+     * @return a new array containing the complete canonical repository representation
+     */
     public byte[] canonicalContent() {
         return canonicalContent.clone();
     }
 
-    /** Returns a defensive copy of the signature. */
+    /**
+     * Returns the signature bytes to be checked by the configured cryptographic verifier.
+     *
+     * @return a new array containing the snapshot signature
+     */
     public byte[] signature() {
         return signature.clone();
     }

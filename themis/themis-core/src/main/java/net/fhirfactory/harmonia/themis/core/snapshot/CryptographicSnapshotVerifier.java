@@ -10,13 +10,16 @@ import java.util.Objects;
 import java.util.function.Supplier;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot;
-import net.fhirfactory.harmonia.themis.core.signature.TrustAnchors;
 import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
+import net.fhirfactory.harmonia.themis.core.signature.Ed25519SignatureService;
+import net.fhirfactory.harmonia.themis.core.signature.TrustAnchors;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidationResult;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
-
-import net.fhirfactory.harmonia.themis.core.signature.Ed25519SignatureService;
-/** Verifies snapshot key trust, signature, canonical bytes, digest, revision and complete policy validity. */
+/**
+ * Verifies deployment trust, domain-separated signature, digest-to-revision binding, canonical repository bytes
+ * and complete policy validity before returning snapshot content. No partial content is exposed: unknown keys,
+ * tampering, malformed encoding, unsupported policy or unavailable trust are all verification failures.
+ */
 public final class CryptographicSnapshotVerifier implements SnapshotVerifier {
     private static final String SIGNATURE_DOMAIN = "harmonia.themes.snapshot.v1";
     private final Supplier<TrustAnchors> trustAnchors;
@@ -24,6 +27,15 @@ public final class CryptographicSnapshotVerifier implements SnapshotVerifier {
     private final PolicyValidator validator;
     private final Ed25519SignatureService signatures;
 
+    /**
+     * Configures trusted key lookup and the independent codecs, validator and cryptographic verification service.
+     *
+     * @param trustAnchors deployment-managed snapshot verification keys
+     * @param codec canonical repository content codec
+     * @param validator whole-repository policy validator
+     * @param signatures domain-separated Ed25519 verification service
+     * @throws NullPointerException if any collaborator is {@code null}
+     */
     public CryptographicSnapshotVerifier(Supplier<TrustAnchors> trustAnchors,
                                          PolicyRepositoryCodec codec,
                                          PolicyValidator validator,
@@ -34,6 +46,14 @@ public final class CryptographicSnapshotVerifier implements SnapshotVerifier {
         this.signatures = Objects.requireNonNull(signatures, "signatures");
     }
 
+    /**
+     * Verifies a full snapshot in trust/digest/signature/decoding/policy order and returns content only after every
+     * gate succeeds; the signed revision binds both the digest and canonical bytes.
+     *
+     * @param snapshot signed full repository snapshot received from Central
+     * @return complete validated policy content that may be considered for activation
+     * @throws SnapshotVerificationException if any authority, integrity, representation or policy check fails
+     */
     @Override
     public PolicyRepositoryContent verify(SignedSnapshot snapshot) throws SnapshotVerificationException {
         if (snapshot == null) {

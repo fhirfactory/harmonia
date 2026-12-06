@@ -10,13 +10,27 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.Signature;
 import java.util.Objects;
-
-/** Domain-separated Ed25519 signing over length-prefixed key identifiers and payload bytes. */
+/**
+ * JDK Ed25519 signing service for bounded Themis authority payloads. It domain-separates each protocol purpose
+ * and length-frames the domain, key identifier and payload so distinct inputs cannot share an ambiguous byte
+ * concatenation; callers remain responsible for key custody and trust-anchor configuration.
+ */
 public final class Ed25519SignatureService {
     private static final int MAX_KEY_ID_BYTES = 256;
     private static final int MAX_PAYLOAD_BYTES = 8 * 1024 * 1024 + 1024;
 
-    /** Signs one bounded domain-specific payload. */
+    /**
+     * Signs the framed domain/key/payload input with the configured private key.
+     *
+     * @param privateKey Ed25519 private key held by the owning authority boundary
+     * @param domain protocol-specific purpose string preventing cross-protocol signature reuse
+     * @param keyId stable identifier bound into the signed input
+     * @param payload canonical bytes to authenticate
+     * @return Ed25519 signature bytes
+     * @throws NullPointerException if key or payload is absent
+     * @throws IllegalArgumentException if domain, key ID or payload exceeds configured bounds
+     * @throws GeneralSecurityException if the provider cannot initialize or perform Ed25519 signing
+     */
     public byte[] sign(PrivateKey privateKey, String domain, String keyId, byte[] payload)
             throws GeneralSecurityException {
         Objects.requireNonNull(privateKey, "privateKey");
@@ -26,7 +40,20 @@ public final class Ed25519SignatureService {
         return signer.sign();
     }
 
-    /** Verifies one bounded domain-specific payload. */
+    /**
+     * Verifies a signature over the same domain-separated framed input used by {@link #sign(PrivateKey, String,
+     * String, byte[])}.
+     *
+     * @param publicKey trusted Ed25519 verification key selected by the caller
+     * @param domain protocol-specific purpose string
+     * @param keyId stable identifier expected to be bound into the signed input
+     * @param payload canonical bytes to authenticate
+     * @param signature candidate signature bytes
+     * @return {@code true} only when the signature verifies for this exact input
+     * @throws NullPointerException if key, payload or signature is absent
+     * @throws IllegalArgumentException if domain, key ID or payload exceeds configured bounds
+     * @throws GeneralSecurityException if the provider cannot initialize or perform Ed25519 verification
+     */
     public boolean verify(PublicKey publicKey, String domain, String keyId, byte[] payload, byte[] signature)
             throws GeneralSecurityException {
         Objects.requireNonNull(publicKey, "publicKey");
@@ -37,6 +64,7 @@ public final class Ed25519SignatureService {
         return verifier.verify(signature);
     }
 
+    /** Uses length prefixes so each signed component has one unambiguous parse boundary. */
     private static byte[] input(String domain, String keyId, byte[] payload) {
         Objects.requireNonNull(payload, "payload");
         if (domain == null || !domain.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")

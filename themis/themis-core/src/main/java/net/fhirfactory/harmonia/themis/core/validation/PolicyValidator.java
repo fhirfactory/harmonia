@@ -8,14 +8,23 @@ import java.util.Map;
 import java.util.Set;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
-import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
-import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
 import net.fhirfactory.harmonia.model.core.security.policy.SecurityContext;
-
-/** Validates repository completeness, reference integrity and supported R1/R2 policy semantics. */
+import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
+import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
+/**
+ * Validates complete policy-repository structure before signing, activation or adjudication. It checks populated
+ * collections, map-key identity, complete items, references, profile cycles, Role containment and supported
+ * R1/R2 strategy/boundary semantics, returning safe paths rather than policy payloads. A structurally valid
+ * result does not itself authorize a management operation or publish a repository revision.
+ */
 public final class PolicyValidator {
-    /** Returns stable safe issues; an empty result is the only valid outcome. */
+    /**
+     * Runs every whole-repository check and returns a deterministic set of safe findings.
+     *
+     * @param content full candidate content to validate
+     * @return validation result; only an empty issue list is valid
+     */
     public PolicyValidationResult validate(PolicyRepositoryContent content) {
         List<PolicyValidationIssue> issues = new ArrayList<>();
         if (content == null) {
@@ -110,6 +119,7 @@ public final class PolicyValidator {
         });
     }
 
+    /** Uses active-path and completed sets to detect recursion while avoiding repeat traversal of shared profiles. */
     private static void checkCycles(Map<String, AuthorisationProfile> profiles,
                                     List<PolicyValidationIssue> issues) {
         Set<String> complete = new HashSet<>();
@@ -119,6 +129,7 @@ public final class PolicyValidator {
         }
     }
 
+    /** A back-edge to an active profile is a cycle; completed nodes may be safely reused by another parent. */
     private static void visit(String id, Map<String, AuthorisationProfile> profiles,
                               Set<String> complete, Set<String> active,
                               List<PolicyValidationIssue> issues) {

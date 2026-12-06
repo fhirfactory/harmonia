@@ -15,11 +15,12 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.sql.DataSource;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
-
 import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
 /**
- * PostgreSQL authoritative revision store with row-locked compare-and-set,
- * operation-ID idempotency and explicit reconciliation for uncertain commits.
+ * PostgreSQL authoritative revision store with a singleton head, row-locked compare-and-set, operation-ID
+ * idempotency and explicit reconciliation for uncertain commits. Revision bytes, digest, actor and operation ID are
+ * committed together; database conflicts are distinct from uncertain commit outcomes, and no retry is safe under a
+ * different operation ID until the original transaction has been reconciled.
  */
 public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
     private static final String CREATE_REVISION = """
@@ -41,10 +42,22 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
             """;
     private final DataSource dataSource;
 
+    /**
+     * Binds the authoritative store to the Central PostgreSQL data source.
+     *
+     * @param dataSource connection provider for the shared authoritative database
+     * @throws NullPointerException if dataSource is {@code null}
+     */
     public JdbcPolicyRepositoryStore(DataSource dataSource) {
         this.dataSource = Objects.requireNonNull(dataSource, "dataSource");
     }
 
+    /**
+     * Creates revision/head tables and inserts the singleton revision-zero head if absent; repeated initialization
+     * leaves existing committed revision state unchanged.
+     *
+     * @throws PolicyRepositoryStoreException if schema or initial-head setup fails
+     */
     @Override
     public void initialize() {
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
@@ -57,6 +70,12 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
         }
     }
 
+    /**
+     * Joins the singleton head to its revision row so callers never observe a head without matching canonical bytes.
+     *
+     * @return current persisted revision, or empty while only the uninitialized revision-zero head exists
+     * @throws PolicyRepositoryStoreException if the authoritative head cannot be read from PostgreSQL
+     */
     @Override
     public Optional<StoredPolicyRevision> current() {
         String query = """
@@ -75,6 +94,23 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
         }
     }
 
+    /**
+     * Validates bytes/digest, locks the singleton head, checks idempotent operation history, and atomically appends
+     * a revision while advancing the head. If the commit call fails, it reconciles by the same UUID before deciding
+     * whether the result is known or uncertain.
+     *
+     * @param canonicalContent exact full repository bytes to persist
+     * @param contentSha256 SHA-256 digest that must match those bytes
+     * @param operationId stable idempotency key
+     * @param actorIdentity verified actor recorded with the revision
+     * @param expectedCurrentRevision head sequence required for compare-and-set
+     * @return committed revision or the same revision for an exact idempotent retry
+     * @throws IllegalArgumentException if identity, digest, bytes or expected revision are invalid
+     * @throws ConcurrentRevisionException if the head is known to have changed
+     * @throws OperationIdConflictException if the UUID is bound to another actor or digest
+     * @throws RepositoryCommitUncertainException if transaction outcome cannot be established safely
+     * @throws PolicyRepositoryStoreException if the transaction fails before commit is attempted
+     */
     @Override
     public RepositoryRevision commit(byte[] canonicalContent, String contentSha256, UUID operationId,
                                      String actorIdentity, long expectedCurrentRevision) {
@@ -121,6 +157,7 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
         }
     }
 
+    /** Row-locks the singleton head so concurrent Central instances serialize candidate revision allocation. */
     private long lockCurrentRevision(Connection connection) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT revision_number FROM themis_policy_head WHERE singleton = TRUE FOR UPDATE");
@@ -159,6 +196,7 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
         }
     }
 
+    /** Uses a fresh connection after commit failure to determine whether the operation UUID already committed. */
     private Optional<StoredPolicyRevision> reconcile(UUID operationId, String digest, String actorIdentity) {
         try (Connection connection = dataSource.getConnection()) {
             return byOperation(connection, operationId).map(stored -> {
@@ -185,6 +223,7 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
         }
     }
 
+    /** Reads one persisted row and trims PostgreSQL CHAR padding before validating the digest value object. */
     private static StoredPolicyRevision readRevision(ResultSet rows) throws SQLException {
         long number = rows.getLong("revision_number");
         String digest = rows.getString("content_sha256").trim();

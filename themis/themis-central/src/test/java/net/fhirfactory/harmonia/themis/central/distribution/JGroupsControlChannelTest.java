@@ -16,11 +16,11 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.crypto.KeyGenerator;
-import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
-import net.fhirfactory.harmonia.themis.core.heartbeat.factory.CentralHeartbeatCodec;
 import net.fhirfactory.harmonia.themis.core.distribution.JGroupsTransportConfiguration;
 import net.fhirfactory.harmonia.themis.core.distribution.SatelliteControlMessage;
 import net.fhirfactory.harmonia.themis.core.distribution.factory.SatelliteControlMessageCodec;
+import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
+import net.fhirfactory.harmonia.themis.core.heartbeat.factory.CentralHeartbeatCodec;
 import org.jgroups.BytesMessage;
 import org.jgroups.JChannel;
 import org.jgroups.Message;
@@ -28,7 +28,6 @@ import org.jgroups.Receiver;
 import org.jgroups.View;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
 /** Proves two real JGroups stack instances exchange control bytes under AUTH and SYM_ENCRYPT. */
 class JGroupsControlChannelTest {
     @Test

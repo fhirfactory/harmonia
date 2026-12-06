@@ -7,24 +7,43 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import net.fhirfactory.harmonia.themis.core.heartbeat.CentralAuthorityHeartbeat;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
-import net.fhirfactory.harmonia.themis.core.heartbeat.SignedCentralHeartbeat;
 import net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot;
-import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
-import net.fhirfactory.harmonia.themis.core.heartbeat.factory.CentralHeartbeatCodec;
-
 import net.fhirfactory.harmonia.themis.core.distribution.SatelliteControlMessage;
-/** Bounded canonical JSON wire codec shared by Central and Satellite JGroups adapters. */
+import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
+import net.fhirfactory.harmonia.themis.core.heartbeat.CentralAuthorityHeartbeat;
+import net.fhirfactory.harmonia.themis.core.heartbeat.SignedCentralHeartbeat;
+import net.fhirfactory.harmonia.themis.core.heartbeat.factory.CentralHeartbeatCodec;
+/**
+ * Bounded canonical JSON wire codec shared by Central and Satellite transport adapters. It maps the closed
+ * message vocabulary to exact field sets, preserves revision and signed-envelope bytes, and rejects unknown
+ * fields or malformed values rather than accepting ambiguous protocol messages. JSON/Base64 framing provides
+ * transport representation only; cryptographic trust is verified by separate Core services.
+ */
 public final class SatelliteControlMessageCodec {
     private final CanonicalJsonCodec json;
     private final CentralHeartbeatCodec heartbeatCodec;
 
+    /**
+     * Composes canonical JSON and heartbeat codecs so nested heartbeat values use their governed representation.
+     *
+     * @param json canonical JSON encoder/decoder
+     * @param heartbeatCodec canonical heartbeat payload codec
+     * @throws NullPointerException if either codec is {@code null}
+     */
     public SatelliteControlMessageCodec(CanonicalJsonCodec json, CentralHeartbeatCodec heartbeatCodec) {
         this.json = Objects.requireNonNull(json, "json");
         this.heartbeatCodec = Objects.requireNonNull(heartbeatCodec, "heartbeatCodec");
     }
 
+    /**
+     * Serializes one supported control message to canonical JSON bytes, preserving nested signed data as Base64url.
+     *
+     * @param message closed control message to encode
+     * @return canonical UTF-8 JSON bytes suitable for the transport adapter
+     * @throws NullPointerException if message is {@code null}
+     * @throws IllegalArgumentException if the message subtype is unsupported
+     */
     public byte[] encode(SatelliteControlMessage message) {
         Objects.requireNonNull(message, "message");
         Map<String, Object> fields = new LinkedHashMap<>();
@@ -59,6 +78,14 @@ public final class SatelliteControlMessageCodec {
         return json.encode(fields);
     }
 
+    /**
+     * Decodes canonical bytes only when their fields exactly match the selected message type and values satisfy
+     * their bounded data contracts.
+     *
+     * @param bytes canonical JSON message received from the transport
+     * @return reconstructed typed control message, still requiring authority verification where signed
+     * @throws IllegalArgumentException if bytes are non-canonical, malformed, oversized or contain unknown fields
+     */
     public SatelliteControlMessage decode(byte[] bytes) {
         Map<String, Object> fields = asObject(json.decodeCanonical(bytes));
         return switch (text(fields.get("type"))) {
@@ -143,6 +170,7 @@ public final class SatelliteControlMessageCodec {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
+    /** Bounds Base64 expansion before allocating decoded payload data from an untrusted peer. */
     private static byte[] decodeBytes(String value) {
         if (value.length() > 11 * 1024 * 1024) {
             throw new IllegalArgumentException("encoded control payload exceeds its configured bound");

@@ -8,23 +8,27 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationDecision;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
-import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.DecisionOutcome;
 import net.fhirfactory.harmonia.model.core.security.authorisation.GroupedAuthorisationDecision;
-import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
+import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.DecisionOutcome;
 import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.ReasonCode;
-import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
-
+import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
+import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
+import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
 import net.fhirfactory.harmonia.themis.core.adjudication.datatypes.ItemEvaluation;
 import net.fhirfactory.harmonia.themis.core.adjudication.datatypes.RequestValidationResult;
 import net.fhirfactory.harmonia.themis.core.composition.RoleCompositionResolver;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidationIssue;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidationResult;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
-/** Local deterministic PDP that requires trusted facts and one selected Role. */
+/**
+ * Deterministic local policy decision point shared by Central and Satellite. It validates complete repository
+ * content, resolves exactly one selected Role, binds every request item to trusted context and IU facts, and
+ * aggregates item results with all-items-required semantics. The injected clock makes decision timestamps
+ * reproducible in tests; no remote authority lookup is performed by this class.
+ */
 public final class PolicyAdjudicator {
     private final PolicyValidator policyValidator;
     private final RoleCompositionResolver roleCompositionResolver;
@@ -32,6 +36,17 @@ public final class PolicyAdjudicator {
     private final CompleteItemAdjudicator itemAdjudicator;
     private final Clock clock;
 
+    /**
+     * Composes the validation, Role-resolution, fact-verification and item-evaluation collaborators used by all
+     * decisions. Dependencies are fixed at construction so one invocation cannot switch adjudication rules.
+     *
+     * @param policyValidator whole-repository contract validator
+     * @param roleCompositionResolver selected Role graph resolver
+     * @param requestValidator trusted request-context and exact-revision IU validator
+     * @param itemAdjudicator complete policy-item evaluator
+     * @param clock source of decision timestamps
+     * @throws NullPointerException if any collaborator is {@code null}
+     */
     public PolicyAdjudicator(PolicyValidator policyValidator,
                              RoleCompositionResolver roleCompositionResolver,
                              RequestValidator requestValidator,
@@ -44,7 +59,17 @@ public final class PolicyAdjudicator {
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
-    /** Evaluates every request member locally and retains each member's outcome. */
+    /**
+     * Evaluates every request item against the supplied repository snapshot and retains item-level outcomes.
+     * Validation or missing authority produces a fail-closed result for each requested item; only a non-empty
+     * request whose every item permits can produce aggregate {@code PERMIT}.
+     *
+     * @param content complete policy repository snapshot to validate and evaluate
+     * @param revision established revision that binds the candidate content, or {@code null} if unavailable
+     * @param selectedRoleId one selected Role identifier from the caller's verified Passport
+     * @param request grouped request to validate and adjudicate
+     * @return aggregate decision with individual outcomes and authority provenance
+     */
     public GroupedAuthorisationDecision adjudicate(
             PolicyRepositoryContent content,
             RepositoryRevision revision,

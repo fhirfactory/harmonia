@@ -14,9 +14,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
-
 /**
- * Bounded, dependency-free JSON codec for signed policy data.
+ * Bounded, dependency-free JSON codec for signed policy data and Themis protocol values. It accepts only the
+ * supported JSON tree types, orders object keys, normalizes numbers, rejects duplicate keys and invalid Unicode,
+ * and enforces byte, depth and node limits so attacker-controlled payloads cannot cause unbounded parsing work.
  *
  * <p>Encoding sorts object keys and emits no insignificant whitespace.
  * Decoding accepts JSON syntax only when its input bytes exactly equal the
@@ -28,7 +29,14 @@ public final class CanonicalJsonCodec {
     private static final int MAX_DEPTH = 64;
     private static final int MAX_NODES = 100_000;
 
-    /** Encodes a JSON-compatible tree as bounded canonical UTF-8. */
+    /**
+     * Encodes a supported JSON tree as canonical UTF-8 with sorted object keys and no insignificant whitespace.
+     *
+     * @param value null, string, boolean, decimal/integer number, list or string-keyed map to encode
+     * @return canonical UTF-8 bytes within the configured maximum size
+     * @throws IllegalArgumentException if the value tree contains unsupported types, invalid Unicode, excessive
+     *         nesting, or exceeds configured size limits
+     */
     public byte[] encode(Object value) {
         StringBuilder output = new StringBuilder();
         write(value, output, 0);
@@ -39,7 +47,15 @@ public final class CanonicalJsonCodec {
         return bytes;
     }
 
-    /** Parses a bounded canonical UTF-8 JSON document with duplicate-key rejection. */
+    /**
+     * Parses bounded UTF-8 JSON and requires the original bytes to equal canonical re-encoding. This rejects
+     * alternate numeric, whitespace, key-order or escape spellings before bytes are used for signature trust.
+     *
+     * @param bytes non-empty UTF-8 JSON document to parse and canonicality-check
+     * @return immutable parsed maps/lists and scalar values
+     * @throws NullPointerException if bytes is {@code null}
+     * @throws IllegalArgumentException if input is malformed, oversized, has duplicate keys, or is not canonical
+     */
     public Object decodeCanonical(byte[] bytes) {
         Object parsed = decode(bytes);
         if (!Arrays.equals(bytes, encode(parsed))) {
@@ -48,7 +64,15 @@ public final class CanonicalJsonCodec {
         return parsed;
     }
 
-    /** Parses bounded UTF-8 JSON with duplicate-key rejection but without canonical-byte requirements. */
+    /**
+     * Parses a bounded UTF-8 JSON document while rejecting duplicate keys, but does not require canonical byte
+     * representation; use {@link #decodeCanonical(byte[])} when bytes participate in signatures or revisions.
+     *
+     * @param bytes non-empty UTF-8 JSON document
+     * @return immutable parsed maps/lists and scalar values
+     * @throws NullPointerException if bytes is {@code null}
+     * @throws IllegalArgumentException if input is malformed UTF-8/JSON, duplicated, empty, or oversized
+     */
     public Object decode(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
         if (bytes.length == 0 || bytes.length > MAX_BYTES) {
@@ -128,6 +152,7 @@ public final class CanonicalJsonCodec {
         output.append('}');
     }
 
+    /** Removes representational scale differences before output so equal decimal values have one byte form. */
     private static void writeNumber(BigDecimal number, StringBuilder output) {
         BigDecimal normalized = number.stripTrailingZeros();
         long estimatedLength = normalized.signum() == 0
@@ -181,6 +206,7 @@ public final class CanonicalJsonCodec {
         }
     }
 
+    /** Recursive-descent parser with explicit depth/node bounds and immutable container results. */
     private static final class Parser {
         private final String input;
         private int offset;
@@ -190,6 +216,7 @@ public final class CanonicalJsonCodec {
             this.input = input;
         }
 
+        /** Parses exactly one JSON value and rejects any non-whitespace suffix. */
         private Object parse() {
             skipWhitespace();
             Object value = value(0);
@@ -200,6 +227,7 @@ public final class CanonicalJsonCodec {
             return value;
         }
 
+        /** Counts each value node before dispatch to keep deeply nested and wide inputs bounded. */
         private Object value(int depth) {
             if (depth > MAX_DEPTH || ++nodes > MAX_NODES) {
                 throw error("JSON structure exceeds the configured limit");

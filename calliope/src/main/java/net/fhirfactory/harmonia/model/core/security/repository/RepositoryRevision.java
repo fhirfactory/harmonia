@@ -2,10 +2,20 @@
 package net.fhirfactory.harmonia.model.core.security.repository;
 
 import java.util.Objects;
-
-/** Monotonic repository revision bound to a SHA-256 digest of canonical content. */
+/**
+ * Immutable repository sequence and digest binding for one canonical policy-content snapshot. The sequence
+ * supports stale/newer comparisons while the SHA-256 digest binds the exact content bytes; equality of the
+ * sequence number alone is not proof that two nodes hold identical repository content.
+ */
 public record RepositoryRevision(long number, String contentSha256) implements Comparable<RepositoryRevision> {
-    /** Requires a positive revision and a lowercase SHA-256 digest. */
+    /**
+     * Rejects revisions that cannot identify a canonical repository snapshot unambiguously.
+     *
+     * @param number positive monotonic repository revision number
+     * @param contentSha256 lowercase hexadecimal SHA-256 digest of canonical repository content
+     * @throws IllegalArgumentException if the number is not positive or the digest is not 64 lowercase hex characters
+     * @throws NullPointerException if the digest is {@code null}
+     */
     public RepositoryRevision {
         if (number < 1) {
             throw new IllegalArgumentException("number must be positive");
@@ -16,6 +26,13 @@ public record RepositoryRevision(long number, String contentSha256) implements C
         }
     }
 
+    /**
+     * Orders revisions by sequence number; callers needing content identity must compare the digest as well.
+     *
+     * @param other revision to compare with
+     * @return a negative, zero, or positive value according to the sequence-number ordering
+     * @throws NullPointerException if {@code other} is {@code null}
+     */
     @Override
     public int compareTo(RepositoryRevision other) {
         Objects.requireNonNull(other, "other");

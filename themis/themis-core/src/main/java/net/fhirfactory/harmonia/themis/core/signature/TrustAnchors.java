@@ -5,10 +5,19 @@ import java.security.PublicKey;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
-
-/** Immutable deployment-managed verification key set with stable key identifiers. */
+/**
+ * Immutable deployment-managed map of trusted verification keys. Policy content cannot add, replace or remove
+ * these anchors; callers select by stable key identifier and key rotation is performed through trusted deployment
+ * configuration rather than through an unverified repository snapshot.
+ */
 public record TrustAnchors(Map<String, PublicKey> verificationKeys) {
-    /** Copies a key-id map; policy content cannot add or replace trust anchors. */
+    /**
+     * Copies and validates key identifiers and key objects into an immutable trust snapshot.
+     *
+     * @param verificationKeys non-empty deployment-controlled key-id to public-key map
+     * @throws NullPointerException if the map or any public key is {@code null}
+     * @throws IllegalArgumentException if a key id is malformed or the map is empty
+     */
     public TrustAnchors {
         Objects.requireNonNull(verificationKeys, "verificationKeys");
         TreeMap<String, PublicKey> copy = new TreeMap<>();

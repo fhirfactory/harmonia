@@ -14,7 +14,6 @@ import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
 /** Validates protected durable append, replay, restart, tamper detection and key custody. */
 class FileOccurrenceJournalTest {
     private static final byte[] JOURNAL_KEY = new byte[32];

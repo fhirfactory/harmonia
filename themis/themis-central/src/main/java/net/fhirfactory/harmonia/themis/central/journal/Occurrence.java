@@ -4,15 +4,28 @@ package net.fhirfactory.harmonia.themis.central.journal;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
-
-/** Durable source occurrence required for restricted bootstrap/recovery evidence. */
+/**
+ * Immutable attributable source occurrence retained for restricted Bootstrap/Recovery operations. The record carries
+ * identity, original time, operation context and a bounded outcome code without asserting authoritative Kleio
+ * AuditEvent standing; it preserves evidence for later reconciliation and must not be used to represent clinical data.
+ */
 public record Occurrence(
         UUID occurrenceId,
         Instant originalTime,
         String actorIdentity,
         String context,
         String outcomeCode) {
-    /** Requires attributable recovery facts without implying Kleio AuditEvent standing. */
+    /**
+     * Requires complete attributable facts and bounded text before the journal serializes this occurrence.
+     *
+     * @param occurrenceId unique identifier for this source occurrence
+     * @param originalTime time the operation occurred, not replay time
+     * @param actorIdentity verified actor identifier
+     * @param context bounded non-sensitive operation context
+     * @param outcomeCode bounded non-sensitive result code
+     * @throws NullPointerException if a required fact is {@code null}
+     * @throws IllegalArgumentException if text facts are blank or exceed the configured size limit
+     */
     public Occurrence {
         Objects.requireNonNull(occurrenceId, "occurrenceId");
         Objects.requireNonNull(originalTime, "originalTime");

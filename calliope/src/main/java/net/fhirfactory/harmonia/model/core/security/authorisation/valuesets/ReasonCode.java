@@ -1,7 +1,11 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.model.core.security.authorisation.valuesets;
 
-/** Safe, stable reasons for decisions without embedding request or clinical data. */
+/**
+ * Stable non-sensitive explanation codes for authorisation outcomes and authority failures. These
+ * values support safe diagnostics without copying request facts, patient information or clinical data
+ * into a decision record; they do not alter the permit semantics of {@link DecisionOutcome}.
+ */
 public enum ReasonCode {
     PERMITTED,
     VERIFIED_REQUEST_FACTS,

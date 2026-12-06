@@ -10,14 +10,17 @@ import java.util.function.Supplier;
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
 import net.fhirfactory.harmonia.model.core.security.passport.SignedPassport;
 import net.fhirfactory.harmonia.themis.core.passport.PassportCurrency;
-import net.fhirfactory.harmonia.themis.core.passport.valuesets.PassportCurrencyStatus;
-import net.fhirfactory.harmonia.themis.core.signature.TrustAnchors;
-import net.fhirfactory.harmonia.themis.core.passport.factory.PassportCodec;
-
 import net.fhirfactory.harmonia.themis.core.passport.datatypes.PassportVerificationResult;
+import net.fhirfactory.harmonia.themis.core.passport.factory.PassportCodec;
+import net.fhirfactory.harmonia.themis.core.passport.valuesets.PassportCurrencyStatus;
 import net.fhirfactory.harmonia.themis.core.passport.valuesets.PassportVerificationStatus;
 import net.fhirfactory.harmonia.themis.core.signature.Ed25519SignatureService;
-/** Verifies signed Passport claims, time validity and current local revocation authority. */
+import net.fhirfactory.harmonia.themis.core.signature.TrustAnchors;
+/**
+ * Verifies Passport payload correspondence, trusted Ed25519 signature, temporal validity and local Central
+ * currency before exposing claims. Failures are distinct and never return the Passport, preserving fail-closed
+ * use even when keys, clocks or current revocation state are unavailable.
+ */
 public final class PassportVerifier {
     private static final String SIGNATURE_DOMAIN = "harmonia.themes.passport.v1";
     private final Supplier<TrustAnchors> trustAnchors;
@@ -26,6 +29,16 @@ public final class PassportVerifier {
     private final PassportCurrency currency;
     private final Clock clock;
 
+    /**
+     * Configures deployment trust lookup, canonical claims decoding, signature verification, currency state and time.
+     *
+     * @param trustAnchors supplier of deployment-managed Passport verification keys
+     * @param codec canonical claim encoder/decoder
+     * @param signatures Ed25519 service using the Passport signature domain
+     * @param currency local verified view of Central revocation and authority state
+     * @param clock trusted time source for issued-at and expiry checks
+     * @throws NullPointerException if any collaborator is {@code null}
+     */
     public PassportVerifier(Supplier<TrustAnchors> trustAnchors, PassportCodec codec,
                             Ed25519SignatureService signatures, PassportCurrency currency, Clock clock) {
         this.trustAnchors = Objects.requireNonNull(trustAnchors, "trustAnchors");
@@ -35,7 +48,13 @@ public final class PassportVerifier {
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
-    /** Withholds claims for every invalid, expired, revoked or uncertain result. */
+    /**
+     * Validates canonical claims, key trust and signature, then checks time and current local currency before
+     * returning the claims. Any malformed, invalid, expired, revoked, stale or unavailable condition withholds them.
+     *
+     * @param signedPassport signed Passport envelope to verify
+     * @return status with claims only for a fully valid and current Passport
+     */
     public PassportVerificationResult verify(SignedPassport signedPassport) {
         if (signedPassport == null) {
             return result(PassportVerificationStatus.MALFORMED);

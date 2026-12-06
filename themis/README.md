@@ -23,10 +23,10 @@ Logging service.
 
 | Module | Responsibility | Dependencies |
 | --- | --- | --- |
-| `calliope` | Infrastructure-free Themis policy, Role, request, Passport, revision, heartbeat and snapshot values | JDK; existing Calliope model dependencies only |
-| `themis-api` | Infrastructure-independent integration contracts, trusted-facts ports, identity and audit/control boundaries, generated release dictionary | JDK, Calliope |
-| `themis-core` | Strict canonical codecs, policy validation, Role composition, trusted-fact checking, complete-item PDP, Ed25519 signing/verification | JDK, Calliope, `themis-api` |
-| `themis-central` | Authoritative PostgreSQL revisions and Passport ledger, provider-independent OIDC verification, policy-gated management, restricted bootstrap, occurrence journal, JGroups cluster node | `themis-core`, PostgreSQL JDBC, JGroups |
+| `calliope` | Infrastructure-free Themis policy, Role, request, Passport, revision and snapshot values | JDK; existing Calliope model dependencies only |
+| `themis-api` | Conceptual application contracts for authorisation, context, trusted facts, identity, Passport and repository management; generated release dictionary | JDK, Calliope |
+| `themis-core` | Shared validation, Role composition, adjudication, canonical representation, signing/verification and internal control-channel contracts | JDK, Calliope, `themis-api` |
+| `themis-central` | Authoritative PostgreSQL repository/Passport services, provider-independent OIDC verification, restricted bootstrap, protected occurrence journal and JGroups node | `themis-core`, PostgreSQL JDBC, JGroups |
 | `themis-satellite` | Authorised registration, signed heartbeat/snapshot activation, local Passport verification and local PDP | `themis-core`, JGroups; no PostgreSQL dependency |
 
 The dependency graph is acyclic: Calliope → `themis-api` → `themis-core` →
@@ -35,13 +35,33 @@ Central/Satellite. Keycloak is reached through the provider-independent
 
 ## Exposed contracts
 
-The API defines the `IdentityEvidenceVerifier`, `LocalAuthoriser`,
-`PolicyRepositoryManagement`, `PassportAuthority`, `SnapshotVerifier`,
-`OccurrenceJournal`, `MandatoryAuditCapture`, `ControlSignalSink`,
-`ProcessingPermissionSource`, trusted IU/request-fact sources, registered
-authorisation contexts, and a provider-independent Satellite control channel.
-Callers must enforce the complete grouped decision at their own operation
-boundary; only `PERMIT` can execute a host action.
+The application-facing API defines `LocalAuthoriser` and
+`GovernedOperationEnforcer`, provider-independent `IdentityEvidenceVerifier`,
+`PolicyRepositoryManagement` and `PassportAuthority` contracts, registered
+`AuthorisationContext` values, and trusted request-context/InformationUnit fact
+contracts. The generated dictionary is in `themis.api.vocabulary`. Callers
+enforce the complete grouped decision at their own operation boundary; only
+`PERMIT` can execute a host action.
+
+Snapshot verification and trust anchors, Satellite control messaging, occurrence
+journalling, Kleio audit capture, Kybernetes control signals and processing
+permission are internal Themis Core/Central collaboration boundaries. They are
+not exposed as interchangeable API contracts and application developers do not
+need to depend on their transport, cryptographic or persistence mechanisms.
+
+## Package organization
+
+| Module | Concept-oriented package responsibilities |
+| --- | --- |
+| `calliope` | `model.core.security.policy` holds concerns, privileges, items, profiles and Roles; `repository`, `authorisation` and `passport` hold their corresponding immutable information values. `datatypes` and `valuesets` subpackages contain boundary descriptors and closed vocabularies. |
+| `themis-api` | `authorisation`, `context`, `facts`, `identity`, `passport`, `repository` and `vocabulary` separate application contracts and their concepts. The root package is an umbrella only. |
+| `themis-core` | `adjudication`, `composition` and `validation` own shared policy behaviour; `encoding`, `signature`, `repository.factory`, `snapshot`, `passport` and `heartbeat` own internal representation and verification; `distribution` is the internal Satellite control mechanism. |
+| `themis-central` | `repository`, `passport` and `eligibility` own authoritative persistence and lifecycle; `bootstrap`, `journal`, `audit`, `control`, `identity` and `distribution` isolate their distinct operational responsibilities. |
+| `themis-satellite` | `authority` owns local authority state and `distribution` owns the JGroups adapter; the module root contains Satellite registration and the local authorisation entry point. |
+
+Packages are not generic buckets for unrelated services or persistence classes.
+Each groups one concept or cohesive implementation responsibility, while
+internal middleware contracts remain separate from application-facing API.
 
 The selected Passport names exactly one Role. A Role is the effective profile
 composition root; ordinary profiles may nest but cannot contain a Role. An

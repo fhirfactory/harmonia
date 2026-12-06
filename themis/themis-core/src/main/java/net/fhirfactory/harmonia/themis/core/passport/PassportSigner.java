@@ -7,9 +7,12 @@ import java.util.Objects;
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
 import net.fhirfactory.harmonia.model.core.security.passport.SignedPassport;
 import net.fhirfactory.harmonia.themis.core.passport.factory.PassportCodec;
-
 import net.fhirfactory.harmonia.themis.core.signature.Ed25519SignatureService;
-/** Creates Ed25519-signed Passport envelopes for locally verifiable authority. */
+/**
+ * Creates domain-separated Ed25519 Passport envelopes for later local verification. Claims are canonically
+ * encoded and signed with a dedicated Passport purpose string; this class does not issue, renew or revoke
+ * Passport authority, and its private key remains under the owning Central deployment's custody.
+ */
 public final class PassportSigner {
     private static final String SIGNATURE_DOMAIN = "harmonia.themes.passport.v1";
     private final PrivateKey signingKey;
@@ -17,6 +20,16 @@ public final class PassportSigner {
     private final PassportCodec codec;
     private final Ed25519SignatureService signatures;
 
+    /**
+     * Configures the private signing key, its deployment key ID and the claim/signature codecs.
+     *
+     * @param signingKey private Ed25519 key held by Central
+     * @param keyId stable trusted identifier included in the signature input
+     * @param codec canonical Passport claim codec
+     * @param signatures domain-separated Ed25519 service
+     * @throws NullPointerException if a required dependency is {@code null}
+     * @throws IllegalArgumentException if keyId is malformed
+     */
     public PassportSigner(PrivateKey signingKey, String keyId, PassportCodec codec,
                           Ed25519SignatureService signatures) {
         this.signingKey = Objects.requireNonNull(signingKey, "signingKey");
@@ -28,7 +41,14 @@ public final class PassportSigner {
         this.signatures = Objects.requireNonNull(signatures, "signatures");
     }
 
-    /** Signs claims; signature verification remains mandatory at every use site. */
+    /**
+     * Canonically encodes and signs Passport claims; every consumer must still verify trust, validity and currency.
+     *
+     * @param passport immutable claims authorized by the caller's lifecycle operation
+     * @return defensive signed envelope for local cryptographic verification
+     * @throws NullPointerException if passport is {@code null}
+     * @throws IllegalStateException if the JDK Ed25519 provider cannot sign the claims
+     */
     public SignedPassport sign(Passport passport) {
         byte[] claims = codec.encode(passport);
         try {

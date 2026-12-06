@@ -2,12 +2,26 @@
 package net.fhirfactory.harmonia.themis.central.journal;
 
 import java.util.List;
-
-/** Protected durable Themis source journal for essential bootstrap and recovery only. */
+/**
+ * Protected durable source journal used only for essential Bootstrap and Recovery evidence. It supports later replay
+ * and reconciliation when the authoritative audit system is unavailable; journal custody is not an authoritative
+ * Kleio AuditEvent and must never be treated as satisfying that separate capture contract.
+ */
 public interface OccurrenceJournal {
-    /** Durably appends an occurrence before reporting success. */
+    /**
+     * Persists one occurrence before reporting success; implementations must fail the governed action if durability
+     * cannot be confirmed.
+     *
+     * @param occurrence source occurrence to preserve for reconciliation
+     * @throws JournalException if it cannot be durably appended or existing chain integrity fails
+     */
     void append(Occurrence occurrence) throws JournalException;
 
-    /** Replays original source occurrences for later authoritative Kleio reconciliation. */
+    /**
+     * Replays all verified occurrences in original sequence order for later authoritative reconciliation.
+     *
+     * @return immutable verified source-occurrence list
+     * @throws JournalException if any record or chain authentication check fails
+     */
     List<Occurrence> replay() throws JournalException;
 }

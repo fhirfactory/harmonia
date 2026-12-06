@@ -11,24 +11,24 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import net.fhirfactory.harmonia.themis.core.heartbeat.CentralAuthorityHeartbeat;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
-import net.fhirfactory.harmonia.themis.core.heartbeat.SignedCentralHeartbeat;
 import net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityVerificationException;
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
-import net.fhirfactory.harmonia.themis.central.distribution.datatypes.AuthorityCurrencySnapshot;
 import net.fhirfactory.harmonia.themis.central.distribution.CentralAuthoritySnapshotReader;
+import net.fhirfactory.harmonia.themis.central.distribution.SatelliteRegistrationAuthorizer;
+import net.fhirfactory.harmonia.themis.central.distribution.datatypes.AuthorityCurrencySnapshot;
 import net.fhirfactory.harmonia.themis.central.distribution.datatypes.CentralAuthorityStateSnapshot;
 import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
-import net.fhirfactory.harmonia.themis.central.distribution.SatelliteRegistrationAuthorizer;
-import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
-import net.fhirfactory.harmonia.themis.core.heartbeat.CentralHeartbeatSigner;
-import net.fhirfactory.harmonia.themis.core.snapshot.SnapshotSigner;
 import net.fhirfactory.harmonia.themis.core.distribution.JGroupsTransportConfiguration;
 import net.fhirfactory.harmonia.themis.core.distribution.SatelliteControlMessage;
 import net.fhirfactory.harmonia.themis.core.distribution.factory.SatelliteControlMessageCodec;
+import net.fhirfactory.harmonia.themis.core.heartbeat.CentralAuthorityHeartbeat;
+import net.fhirfactory.harmonia.themis.core.heartbeat.CentralHeartbeatSigner;
+import net.fhirfactory.harmonia.themis.core.heartbeat.SignedCentralHeartbeat;
+import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
+import net.fhirfactory.harmonia.themis.core.snapshot.SnapshotSigner;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
 import org.jgroups.Address;
 import org.jgroups.BytesMessage;
@@ -38,10 +38,10 @@ import org.jgroups.Receiver;
 import org.jgroups.View;
 import org.jgroups.auth.FixedMembershipToken;
 import org.jgroups.protocols.AUTH;
-
 /**
- * Central JGroups endpoint. Registration is identity-verified and policy-gated;
- * active/active nodes serve the same PostgreSQL head and signed full snapshots.
+ * Central JGroups endpoint for identity-verified, policy-gated Satellite registration and encrypted control traffic.
+ * Active/active nodes read one coherent PostgreSQL authority snapshot and publish signed complete repository state;
+ * neither cluster membership nor transport encryption grants Themis policy authority.
  */
 public final class JGroupsCentralNode implements AutoCloseable {
     private static final int MAX_MESSAGE_BYTES = 12 * 1024 * 1024;
@@ -62,6 +62,25 @@ public final class JGroupsCentralNode implements AutoCloseable {
     private final ScheduledExecutorService publisher;
     private volatile JChannel channel;
 
+    /**
+     * Configures node identity, secure transport, identity/policy gates, consistent state reader, signers and heartbeat cadence.
+     *
+     * @param centralNodeId deployment identity of this Central node
+     * @param clusterName configured JGroups cluster name
+     * @param configuration secret-backed authenticated/encrypted stack configuration
+     * @param messageCodec bounded provider-independent message codec
+     * @param identityVerifier external identity evidence verifier
+     * @param registrationAuthorizer current policy gate for Satellite enrollment
+     * @param repositoryCodec canonical full repository codec
+     * @param policyValidator complete policy validator
+     * @param authoritySnapshotReader coherent PostgreSQL repository/currency reader
+     * @param snapshotSigner full snapshot signing service
+     * @param heartbeatSigner Central currency signing service
+     * @param clock trusted timestamp source
+     * @param heartbeatInterval positive delay between signed authority publications
+     * @throws NullPointerException if a required dependency is absent
+     * @throws IllegalArgumentException if node/cluster identifiers are invalid or interval is not positive
+     */
     public JGroupsCentralNode(String centralNodeId, String clusterName,
                               JGroupsTransportConfiguration configuration,
                               SatelliteControlMessageCodec messageCodec,
@@ -94,7 +113,13 @@ public final class JGroupsCentralNode implements AutoCloseable {
         });
     }
 
-    /** Starts the encrypted/authenticated channel and periodic signed authority publication. */
+    /**
+     * Starts the encrypted/authenticated channel and periodic signed authority publication. A failed connection
+     * closes the candidate channel before the setup exception is propagated.
+     *
+     * @throws IllegalStateException if the node is already started
+     * @throws Exception if JGroups stack setup, membership configuration or cluster connection fails
+     */
     public synchronized void start() throws Exception {
         if (channel != null) {
             throw new IllegalStateException("Central JGroups channel is already started");
@@ -104,11 +129,21 @@ public final class JGroupsCentralNode implements AutoCloseable {
         installMembershipToken(candidate);
         candidate.setName(centralNodeId);
         candidate.setReceiver(new Receiver() {
+            /**
+             * Receives one bounded encoded request and dispatches it to the policy-gated control handler.
+             *
+             * @param message JGroups control message received from an authenticated member
+             */
             @Override
             public void receive(Message message) {
                 receiveControlMessage(message);
             }
 
+            /**
+             * Removes registration records for departed addresses to avoid retaining stale membership authority.
+             *
+             * @param view current JGroups membership view
+             */
             @Override
             public void viewAccepted(View view) {
                 registeredSatellites.keySet().retainAll(view.getMembers());
@@ -125,6 +160,7 @@ public final class JGroupsCentralNode implements AutoCloseable {
         }
     }
 
+    /** Stops scheduled publication and closes the cluster channel without retaining stale registered nodes. */
     @Override
     public synchronized void close() {
         publisher.shutdownNow();

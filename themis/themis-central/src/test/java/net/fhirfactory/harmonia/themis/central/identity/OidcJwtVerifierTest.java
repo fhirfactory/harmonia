@@ -27,7 +27,6 @@ import net.fhirfactory.harmonia.themis.api.identity.IdentityVerificationExceptio
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
 import org.junit.jupiter.api.Test;
-
 /** Tests provider-independent JWT validation against generated RSA keys and a bounded local JWKS endpoint. */
 class OidcJwtVerifierTest {
     private static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");

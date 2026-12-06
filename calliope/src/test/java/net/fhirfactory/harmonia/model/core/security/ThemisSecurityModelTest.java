@@ -13,8 +13,6 @@ import java.util.List;
 import java.util.UUID;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.naming.TopicMask;
-import org.junit.jupiter.api.Test;
-
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationDecision;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
@@ -25,6 +23,7 @@ import net.fhirfactory.harmonia.model.core.security.policy.datatypes.LocationBou
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
 import net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot;
+import org.junit.jupiter.api.Test;
 /** Verifies defensive construction and explicit authority distinctions in Calliope's Themis values. */
 class ThemisSecurityModelTest {
     @Test
