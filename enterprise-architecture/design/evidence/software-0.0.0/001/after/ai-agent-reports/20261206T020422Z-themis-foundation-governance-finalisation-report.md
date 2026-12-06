@@ -16,10 +16,10 @@ Event source: Junie session `session-261206-103646-o36v`, `SessionA2uxEvent.time
 [assessment-report]: 20261205T235701Z-themis-foundation-authority-assessment-report.md
 [module-report]: 20261206T001001Z-themis-module-ownership-report.md
 [agents]: ../../../../../../../AGENTS.md
-[roadmap]: ../../../../../../../docs/implementation/harmonia-software-delivery-roadmap.md
+[roadmap]: ../../../../../../implementation/harmonia-software-delivery-roadmap.md
 [proposal]: ../../../../../../../docs/implementation/harmonia-themis-foundation-roadmap-proposal.md
-[bl0010]: ../../../../../../../docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
-[bl0011]: ../../../../../../../docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
+[bl0010]: ../../../../../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
+[bl0011]: ../../../../../../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
 [release]: ../../../../../../../architecture-release.json
 
 ## 1. Authority applied

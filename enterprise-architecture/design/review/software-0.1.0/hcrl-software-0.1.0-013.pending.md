@@ -181,7 +181,7 @@ Solution Architect as post-emission Git-state verification.
 
 [predecessor]: ../../register/software-0.1.0/hcrl-software-0.1.0-012.complete.md
 [predecessor-dr-2]: ../../register/software-0.1.0/hcrl-software-0.1.0-012.complete.md#dr-2
-[backlog]: ../../../../docs/backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.002.md
+[backlog]: ../../../backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.002.md
 [task]: ../../evidence/software-0.1.0/013/before/ai-agent-tasks/UNRESOLVED-bl-0007-calliope-model-architecture-refactoring-task.md
 [report]: ../../evidence/software-0.1.0/013/after/ai-agent-reports/UNRESOLVED-bl-0007-calliope-model-architecture-refactoring-implementation-report.md
 [candidate]: ../../evidence/software-0.1.0/013/after/candidate-001/bl-0007-candidate-001.patch

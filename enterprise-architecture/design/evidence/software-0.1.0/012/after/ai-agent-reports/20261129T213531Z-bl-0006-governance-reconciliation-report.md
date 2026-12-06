@@ -54,9 +54,9 @@ the [Software Development Praxis][praxis].
 
 [reconciliation]: ../../before/ai-agent-tasks/20261129T213239Z-bl-0006-governance-reconciliation-task.md
 [implementation]: ../../before/ai-agent-tasks/20261129T213105Z-bl-0006-calliope-deltion-pragma-implementation-task.md
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md
+[backlog]: ../../../../../../backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md
 [framework]: ../../../../../offline-design/DRP-Harmonia-Undertaking-and-Execution-Framework.Draft.000.009.md#10-proposed-implementation-backlog-decomposition
-[experiment]: ../../../../../../../docs/backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.001.md
+[experiment]: ../../../../../../backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.001.md
 [predecessor]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-011.complete.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-012.pending.md
 [snapshot]: ../../before/reviewed-design/DRP-Calliope-Pragma-Information-Model.Draft.000.003.md.gz

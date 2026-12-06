@@ -54,4 +54,4 @@ Return the final path, identity, revision and reference-verification results.
 
 [dr3]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-008.pending.md#dr-3-backlog-compatibility-and-historical-migration
 [application]: ../../after/ai-agent-reports/20261124T011356Z-calliope-backlog-revision-2-acceptance.md
-[predecessor]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[predecessor]: ../../../../../../backlog/calliope-oo-01-topic-models.md

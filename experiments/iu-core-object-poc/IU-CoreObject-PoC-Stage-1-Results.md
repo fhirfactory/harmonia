@@ -161,7 +161,7 @@ For one edit on the 4 KiB fixture, a whole snapshot emitted 4,541 bytes, a state
 
 The direct PostgreSQL and PersistenceService measurements specified for Stage 2 can use the same typed and known-reference inputs under a separate assignment, without an additional architecture decision for that scope. Establish the common history and acknowledgement semantics in each paired database case. Report database and service costs in their own right. A benchmark that establishes a globally current IU state still requires an agreed governing mapping for publication, related IU coherence and predecessor checking. [Experimental design][design]
 
-[backlog]: ../../docs/backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.002.md
+[backlog]: ../../enterprise-architecture/backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.002.md
 [design]: ../../enterprise-architecture/design/offline-design/DRP-Harmonia-IU-CoreObject-PoC-Experimental-Design.Draft.002.md
 [manifest]: results/stage1/manifest.txt
 [commands]: results/stage1/commands.txt

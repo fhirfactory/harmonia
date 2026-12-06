@@ -504,4 +504,4 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 
 ## Implementation Philosophy, Defensive Programming and Educational Documentation
 Please refer to [Harmonia Implementation Guide]
-(docs/implementation/Harmonia-Implementation-Guide-Philosophy.md)
+(enterprise-architecture/implementation/Harmonia-Implementation-Guide-Philosophy.md)

@@ -110,7 +110,7 @@ No source code, POM, Maven version, Architecture release authority, accepted HCR
 [hcrl]: ../../../../../review/software-0.0.0/hcrl-software-0.0.0-001.pending.md
 [architecture-hcrl]: ../../../../../register/1.1.29/hcrl-1.1.29-001.complete.md
 [architecture-dr6]: ../../../../../register/1.1.29/hcrl-1.1.29-001.complete.md#dr-6
-[bl0010]: ../../../../../../../docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
-[bl0011]: ../../../../../../../docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
-[roadmap]: ../../../../../../../docs/implementation/harmonia-software-delivery-roadmap.md#roadmap
+[bl0010]: ../../../../../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
+[bl0011]: ../../../../../../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
+[roadmap]: ../../../../../../implementation/harmonia-software-delivery-roadmap.md#roadmap
 [proposal]: ../../../../../../../docs/implementation/harmonia-themis-foundation-roadmap-proposal.md

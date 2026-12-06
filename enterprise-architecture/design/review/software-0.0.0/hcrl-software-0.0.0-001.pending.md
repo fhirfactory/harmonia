@@ -204,11 +204,11 @@ No Architecture or software release was allocated or incremented. Architecture r
 [reports]: ../../evidence/software-0.0.0/001/after/ai-agent-reports/
 [report]: ../../evidence/software-0.0.0/001/after/ai-agent-reports/20261205T235701Z-themis-foundation-authority-assessment-report.md
 [architecture-hcrl]: ../../register/1.1.29/hcrl-1.1.29-001.complete.md
-[bl0010-002]: ../../../../docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.002.md
-[bl0011-002]: ../../../../docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.002.md
-[bl0010-003]: ../../../../docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
-[bl0011-003]: ../../../../docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
-[roadmap]: ../../../../docs/implementation/harmonia-software-delivery-roadmap.md#roadmap
+[bl0010-002]: ../../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.002.md
+[bl0011-002]: ../../../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.002.md
+[bl0010-003]: ../../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
+[bl0011-003]: ../../../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
+[roadmap]: ../../../implementation/harmonia-software-delivery-roadmap.md#roadmap
 [proposal]: ../../../../docs/implementation/harmonia-themis-foundation-roadmap-proposal.md
 [software-praxis]: ../../../../enterprise-architecture/governance/software-development-praxis.md#2-baselines-and-release-identities
 [axioms]: ../../../../enterprise-architecture/governance/architectural-axioms.md

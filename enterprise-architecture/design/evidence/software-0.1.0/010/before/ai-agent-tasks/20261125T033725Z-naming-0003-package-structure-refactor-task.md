@@ -95,6 +95,6 @@ that API boundary.
 
 [granularity]: ../../../../../../../docs/design/DesignNote-Object-and-Class-Granularity.md
 [calliope-architecture]: ../../../../../../../docs/design/DesignNote-Calliope-Initial-Model-Architecture.md
-[implementation-guide]: ../../../../../../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md
+[implementation-guide]: ../../../../../../implementation/Harmonia-Implementation-Guide-Philosophy.md
+[backlog]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.003.md

@@ -12,7 +12,7 @@ Event source: Codex interaction response_item timestamp for the user message con
 
 **Originating state** · `feature/BL-0008-Calliope-InformationUnit-Digest` at `1eaac7979bb7e0e41b6b731c4527a7fd358065e8`, tree `9ab957315a48719c63588bb8098bfd4546c76652`, with existing uncommitted backlog, Candidate 001 and review files. Candidate 001 is implementation evidence. Architecture baseline is `1.1.26`. The [existing pending BL-0008 HCRL][hcrl] establishes software iteration `014` as the review provenance boundary.
 
-[spec]: ../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.002.md
+[spec]: ../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.002.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md
 
 ## Operative instruction (verbatim)

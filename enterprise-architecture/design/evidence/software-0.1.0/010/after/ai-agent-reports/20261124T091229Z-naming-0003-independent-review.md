@@ -180,10 +180,10 @@ Review deliverables are the Codex Task, this Report and the pending software rev
 [junie-task]: ../../before/ai-agent-tasks/20261124T082329Z-naming-0003-implementation-task.md
 [junie-report]: unresolved-naming-0003-implementation-report.md
 [patch]: ../naming-0003-candidate.patch
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md
+[backlog]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.001.001.md
 [design-review]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md#dr-10
-[guide]: ../../../../../../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md
+[guide]: ../../../../../../implementation/Harmonia-Implementation-Guide-Philosophy.md
 [praxis]: ../../../../../../governance/software-development-praxis.md#6-solution-wide-candidate-submission-and-evidence
 [foundation]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-009.complete.md
 [architecture]: ../../../../../review/1.1.28/hcrl-1.1.28-001.pending.md#dr-6

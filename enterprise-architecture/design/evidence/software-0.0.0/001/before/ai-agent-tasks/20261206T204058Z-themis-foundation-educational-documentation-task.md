@@ -11,8 +11,8 @@ Event source: Junie session `session-261206-103646-o36v`, UserPromptEvent `promp
 **Architecture baseline** · 1.1.29. This is a documentation-quality correction to the existing implementation candidate. It does not authorize behavior, architecture, backlog-scope, Maven-release or software-release changes.
 
 [hcrl]: ../../../../../review/software-0.0.0/hcrl-software-0.0.0-001.pending.md
-[bl0010]: ../../../../../../../docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
-[bl0011]: ../../../../../../../docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
+[bl0010]: ../../../../../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
+[bl0011]: ../../../../../../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
 
 ## Operative instruction (verbatim)
 

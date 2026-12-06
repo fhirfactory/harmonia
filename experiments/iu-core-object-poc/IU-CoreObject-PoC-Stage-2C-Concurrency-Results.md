@@ -113,7 +113,7 @@ The ordered arguments are output directory, run mode, warm-up seconds, measureme
 | Computed views | [READ and WRITE latency and spans][latency] · [Per-worker counts and pacing][worker-counts] · [Per-window resources][resources] · [Five-second timeline][timeline] |
 | Environment and validation | [Manifest][manifest] · [Commands][commands] · [Schema setup][schema] · [PostgreSQL settings][database] · [JUnit results][tests] · [Architecture selector][arch-tests] · [Prior experiment hashes][prior-hashes] · [Prior experiment hash check][prior-check] |
 
-[backlog]: ../../docs/backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.002.md
+[backlog]: ../../enterprise-architecture/backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.002.md
 [design]: ../../enterprise-architecture/design/offline-design/DRP-Harmonia-IU-CoreObject-PoC-Experimental-Design.Draft.002.md
 [axioms]: ../../enterprise-architecture/governance/architectural-axioms.md
 [stage1]: IU-CoreObject-PoC-Stage-1-Results.md

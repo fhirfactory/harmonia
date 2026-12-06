@@ -171,9 +171,9 @@ All inputs below are synthetic. Use the candidate Jackson mapper for core JSON a
 [ergon-codec]: ../../../../../../../calliope/src/main/java/net/fhirfactory/harmonia/model/core/domain/fhir/ErgonPayloadFhirConverter.java#L370
 [ponos]: ../../../../../../../energeia/ponos/src/main/java/net/fhirfactory/harmonia/praxis/messaging/ArtemisPonosProducer.java#L163
 [pylai]: ../../../../../../../pylai/pylai-mllp-base/src/main/java/net/fhirfactory/harmonia/mllpgateway/service/OutboundTaskResourceBuilder.java#L66
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
-[backlog-acs]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md#L181
-[backlog-scope]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md#L82
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md
+[backlog-acs]: ../../../../../../backlog/calliope-oo-01-topic-models.md#L181
+[backlog-scope]: ../../../../../../backlog/calliope-oo-01-topic-models.md#L82
 [iu-id]: ../../../../../../../calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationUnitIdentifier.java#L168
 [limits]: ../../../../../../../calliope/src/main/java/net/fhirfactory/harmonia/model/core/naming/support/TopicLimits.java#L27
 [pom]: ../../../../../../../calliope/pom.xml#L38
@@ -185,7 +185,7 @@ All inputs below are synthetic. Use the candidate Jackson mapper for core JSON a
 [philog]: ../../../../../../../calliope/src/main/java/net/fhirfactory/harmonia/logging/PhiLogger.java#L22
 [docker-test]: ../../../../../../../hestia/mneme-persistence/src/test/java/net/fhirfactory/harmonia/persistence/client/DistributedAuthoritativeDockerPathTest.java
 [broker-test]: ../../../../../../../petasos/petasos-artemis/src/test/java/net/fhirfactory/harmonia/petasos/artemis/connection/ArtemisHarmoniaSecurityIntegrationTest.java
-[guide]: ../../../../../../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md#4-source-code-as-educational-documentation
+[guide]: ../../../../../../implementation/Harmonia-Implementation-Guide-Philosophy.md#4-source-code-as-educational-documentation
 [builder-input]: ../../../../../../../calliope/src/main/java/net/fhirfactory/harmonia/model/core/naming/factory/TopicBuilder.java#L164
 [topic-test]: ../../../../../../../calliope/src/test/java/net/fhirfactory/harmonia/model/core/naming/TopicTest.java#L38
 [builder-test]: ../../../../../../../calliope/src/test/java/net/fhirfactory/harmonia/model/core/naming/factory/TopicBuilderTest.java#L31

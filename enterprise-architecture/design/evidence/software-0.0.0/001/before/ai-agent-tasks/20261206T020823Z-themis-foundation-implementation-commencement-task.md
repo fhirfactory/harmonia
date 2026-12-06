@@ -11,8 +11,8 @@ Event source: Junie session `session-261206-103646-o36v`, UserPromptEvent `promp
 **Architecture baseline** · 1.1.29. The Solution Architect accepted BL-0010 and BL-0011 revision 000.003 for implementation and authorised implementation under this increment. The implementation candidate remains subject to Solution Architect review and acceptance.
 
 [hcrl]: ../../../../../review/software-0.0.0/hcrl-software-0.0.0-001.pending.md
-[bl0010]: ../../../../../../../docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
-[bl0011]: ../../../../../../../docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
+[bl0010]: ../../../../../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
+[bl0011]: ../../../../../../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
 
 ## Operative instruction (verbatim)
 

@@ -70,4 +70,4 @@ Stop after G06 acceptance.
 [draft]: ../../../../../offline-design/DRP-Calliope-Lifecycle-Revision-and-Operational-State.draft.000.002.md
 [refinement]: ../../after/ai-agent-reports/20261120T093435Z-calliope-g06-draft-000-002-refinement-report.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md

@@ -12,7 +12,7 @@ Event source: Codex interaction response_item timestamp for the user message con
 
 **Originating state** · `feature/BL-0008-Calliope-InformationUnit-Digest` at `1eaac7979bb7e0e41b6b731c4527a7fd358065e8`, with existing uncommitted backlog, Candidate 001 and review evidence. Architecture `1.1.26`, [pending software HCRL 014][hcrl].
 
-[spec]: ../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
+[spec]: ../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
 [input]: ../dr-7-reviewed-input/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md.gz
 [correction]: ../../after/ai-agent-reports/20261130T093002Z-bl-0008-revision-000-004-corrections-report.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md#dr-7

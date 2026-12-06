@@ -25,7 +25,7 @@ Event source: architecture_review_evidence.emit_record system UTC clock immediat
 [task]: ../../before/ai-agent-tasks/20261130T110607Z-bl-0008-candidate-003-acceptance-task.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md#candidate-003-acceptance
 [patch]: ../candidate-003/bl-0008-candidate-003.patch
-[spec]: ../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
+[spec]: ../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
 [recovered]: ../../before/ai-agent-tasks/20261130T103911Z-bl-0008-candidate-002-bounded-corrections-task-recovered.md
 [original-task]: ../../before/ai-agent-tasks/unresolved-bl-0008-candidate-002-bounded-corrections-task.md
 [original-report]: 20261130T104648Z-bl-0008-candidate-003-implementation-report.md

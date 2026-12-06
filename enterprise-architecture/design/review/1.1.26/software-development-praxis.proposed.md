@@ -22,7 +22,7 @@ Mark Hunter, Solution Architect, retains final acceptance authority. An
 implementation agent cannot accept its own work or declare architectural closure.
 
 The [Architectural Axioms](../../../governance/architectural-axioms.md), accepted
-contracts, repository guardrails and [Implementation Guide](../../../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md)
+contracts, repository guardrails and [Implementation Guide](../../../implementation/Harmonia-Implementation-Guide-Philosophy.md)
 remain binding. Applicable implementation-sequencing constraints remain in force.
 This Praxis creates no runtime component, architectural element or parallel board.
 

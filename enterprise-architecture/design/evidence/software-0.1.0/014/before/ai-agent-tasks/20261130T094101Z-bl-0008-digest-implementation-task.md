@@ -10,7 +10,7 @@ Event source: Junie session index lastPromptAt for the operative BL-0008 impleme
 
 **Originating source** · `1eaac7979bb7e0e41b6b731c4527a7fd358065e8`; Architecture `1.1.26`; software line `0.1.0-SNAPSHOT`.
 
-**Accepted specification** · [BL-0008 revision 000.004](../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md), SHA-256 `49f16e98485127c1fb145b26994dfff4a9416bcde546fbbdf7c8aa78f106ba37`.
+**Accepted specification** · [BL-0008 revision 000.004](../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md), SHA-256 `49f16e98485127c1fb145b26994dfff4a9416bcde546fbbdf7c8aa78f106ba37`.
 
 **Governance boundary** · [Pending software HCRL 014](../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md). Candidate 001 is historical, unaccepted evidence and is not the implementation baseline.
 

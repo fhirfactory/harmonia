@@ -19,7 +19,7 @@ Prepared [Draft.001.002][draft] from the initial and continuation adjudications.
 The documentation additions are untracked and pending review. No code, test, POM, accepted Continuum, HCRL or release change was made. No ADD, publication, commit or push occurred.
 
 [task]: ../../before/ai-agent-tasks/unresolved-f-01-design-consolidation-task.md
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [report]: ../F-01-Execution-Report.md
 [draft]: ../../../../../offline-design/DRP-Topic-and-TopicMask.draft.001.002.md
 [acceptance]: ../../../../../offline-design/DRP-Topic-and-TopicMask.draft.001.002.md#10-mandatory-behavioural-acceptance

@@ -121,7 +121,7 @@ Do not commit or push.
 Do not independently promote the DRP to an acceptance candidate or Final.
 ~~~
 
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [prior-draft]: ../../../../../offline-design/DRP-Calliope-Identity-and-Classification-Framework.draft.000.001.md
 [prior-task]: unresolved-calliope-g02-identity-and-classification-framework-task.md
 [prior-report]: ../../after/ai-agent-reports/20261120T042553Z-calliope-g02-identity-and-classification-framework-report.md

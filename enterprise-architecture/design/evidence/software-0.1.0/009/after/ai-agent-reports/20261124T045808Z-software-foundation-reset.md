@@ -5,7 +5,7 @@ Event source: architecture_review_evidence.emit_record system UTC clock immediat
 # Software Foundation Reset — implementation report
 
 **Task** [Issued reset assignment](../../before/ai-agent-tasks/unresolved-software-foundation-reset.md)  
-**Work specification** [Backlog Item 0004, revision 001](../../../../../../../docs/backlog/BacklogItem-0004-Software-Foundation-Reset.001.md)  
+**Work specification** [Backlog Item 0004, revision 001](../../../../../../backlog/BacklogItem-0004-Software-Foundation-Reset.001.md)\
 **Review** [Software 0.1.0 / 009](../../../../../review/software-0.1.0/hcrl-software-0.1.0-009.pending.md)
 
 The originating source is clean branch `feature/BL-CALLIOPE-OO-01` at

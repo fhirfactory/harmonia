@@ -6,7 +6,7 @@ Event source: The operative user instruction in the Codex interaction is reprodu
 
 # Task — Calliope architectural issue consolidation
 
-**Activity** · Codex analysis for `software-0.1.0/005`, using [HCRL.004](../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md) at `6b058c1b332ac6244e6ff2d6aecad9d6c9e2a48d`. Assignment correspondence is [BL-CALLIOPE-OO-01 revision 1](../../../../../../../docs/backlog/calliope-oo-01-topic-models.md) and the assignment-specific whole-Calliope scope retained in HCRL.004 DR-1.
+**Activity** · Codex analysis for `software-0.1.0/005`, using [HCRL.004](../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md) at `6b058c1b332ac6244e6ff2d6aecad9d6c9e2a48d`. Assignment correspondence is [BL-CALLIOPE-OO-01 revision 1](../../../../../../backlog/calliope-oo-01-topic-models.md) and the assignment-specific whole-Calliope scope retained in HCRL.004 DR-1.
 
 ## Operative instruction
 

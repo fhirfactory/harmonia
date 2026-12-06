@@ -20,7 +20,7 @@ Task is issued by the current interaction. No external ACP delivery is claimed.
 **Repository** · `fhirfactory/harmonia`.
 
 **Accepted work specification** · Backlog Item 0003, revision `000.003`,
-[`docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md`](../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md),
+[`docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md`](../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md),
 SHA-256 `6c5b7bf1612105d8043e62becadb8923d66d74cbf9151130567dd030dba5947b`.
 It is accepted with qualifications by the Solution Architect. The operative
 approved Task source is

@@ -11,7 +11,7 @@ Event source: Codex session JSONL response_item timestamp for this operative use
 **Software target** · `software-0.1.0` / `012`, development identity `0.1.0-SNAPSHOT`  
 **Architecture baseline** · `1.1.26`  
 **Originating source** · commit `e9b9587c113be79980201f5d0bf6a15fdc0c0dba`, tree `58468650152378a2df1a5b2b54cd5619f736b4f8`. Draft.000.002 and Draft.000.003 design and report files were already untracked.  
-**Backlog specification** · [Item 0006 revision 000.001](../../../../../../../docs/backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md)  
+**Backlog specification** · [Item 0006 revision 000.001](../../../../../../backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md)\
 **Accepted design** · [Draft.000.003](../../../../../offline-design/DRP-Calliope-Pragma-Information-Model.Draft.000.003.md) with the [recorded `assemble()` amendment](../../../../../review/software-0.1.0/hcrl-software-0.1.0-012.pending.md#dr-1). The [reviewed bytes](../reviewed-design/DRP-Calliope-Pragma-Information-Model.Draft.000.003.md.gz) preserve the input before amendment.  
 **Accepted development predecessor** · [BL-0005, HCRL software-0.1.0/011](../../../../../register/software-0.1.0/hcrl-software-0.1.0-011.complete.md)
 

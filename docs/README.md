@@ -2,17 +2,14 @@
 
 Welcome to the engineering documentation index for the **Harmonia Health Integration Environment (HIE)**.
 
-`/docs/markdown` is the **Reference Architecture Documentation Set (RADS)**,
-authoritative for the current Harmonia architecture. Documentation elsewhere
-in the repository is **legacy-doco**, governed by the standing
-[RADS and legacy documentation rules](../AGENTS.md#12-rads-and-legacy-documentation-governance).
-Architectural information requires review, reconciliation and any necessary
-adjudication before incorporation into RADS; affected legacy sections are
-preserved unchanged within supersession wrappers referencing their RADS
-replacements. Implementation-status labels in this index do not confer
-architectural authority.
+This directory is the intended publication destination. Maintained
+[Architecture and engineering specifications](../enterprise-architecture/README.md)
+are under the repository's Enterprise Architecture tree. The [RADS and
+legacy documentation rules](../AGENTS.md#12-rads-and-legacy-documentation-governance)
+preserve qualified and unresolved source material until separately reconciled.
+Implementation-status labels in this index record documentation claims.
 
-[Canonical Architectural Axioms](markdown/governance/architectural-axioms.md) — the single maintained axiom register in [cross-domain governance](markdown/governance/README.md).
+[Canonical Architectural Axioms](../enterprise-architecture/governance/architectural-axioms.md).
 
 [Harmonia R1.x/R2.x Architecture Completion Plan](markdown/architecture-completion-plan.md)
 
@@ -41,9 +38,6 @@ docs/
 │   ├── terminology.md                        # Greek metaphor register, etymology & healthcare glossary
 │   ├── build.md                              # Prerequisites, Maven commands & compilation guide
 │   └── first-deployment.md                   # Docker Compose local deployment & MLLP verification runbook
-│
-├── implementation /                          # Implementation Philosophies and Principles
-│   ├── Harmonia-Implementation-Guide-Philosophy.md # Engineering Philosophy, Defensive Programming and Educational Documentation
 │
 ├── concepts/                                 # The 16 Core Architectural Concepts
 │   ├── harmonia.md                           # Platform cohesion, architecture invariants & lifecycle

@@ -165,4 +165,4 @@ Do not create HCRL.005, commit or push.
 [draft]: ../../../../../offline-design/DRP-Calliope-Lifecycle-Revision-and-Operational-State.draft.000.001.md
 [prior-task]: unresolved-calliope-g06-lifecycle-revision-and-operational-state-task.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md

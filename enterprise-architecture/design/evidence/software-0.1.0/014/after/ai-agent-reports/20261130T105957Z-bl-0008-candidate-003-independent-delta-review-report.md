@@ -64,7 +64,7 @@ Recommend an authorised additive provenance correction in iteration 014 using th
 
 Candidate 003 and HCRL 014 remain pending Solution Architect disposition.
 
-[spec]: ../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
+[spec]: ../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md
 [dr12]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md#dr-12
 [dr14]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md#dr-14

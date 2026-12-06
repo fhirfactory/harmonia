@@ -8,7 +8,7 @@ Event source: Codex interaction. The attributable original instruction-entry tim
 
 **Attribution and scope** · The user issued the instruction below in the Codex interaction. It commissions read-only architecture and candidate analysis with a reconciliation document for Solution Architect adjudication. Existing review evidence establishes the `software-0.1.0/005` evidence boundary. [Issue inventory](../../after/Calliope-Architectural-Issue-Groups-005.md)
 
-**Originating state** · Branch `feature/BL-CALLIOPE-OO-01`, HEAD `6b058c1b332ac6244e6ff2d6aecad9d6c9e2a48d`, commit subject `Software-Version-0.1.0-Snapshot-004`, and [Architecture release 1.1.26](../../../../../../../architecture-release.json). [HCRL.004 DR-1](../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md#dr-1-whole-of-calliope-scope-and-candidate) locates the reviewed implementation and the accepted historical [BL-CALLIOPE-OO-01 revision 1](../../../../../../../docs/backlog/calliope-oo-01-topic-models.md). This instruction specifically commissions A03–A05 analysis.
+**Originating state** · Branch `feature/BL-CALLIOPE-OO-01`, HEAD `6b058c1b332ac6244e6ff2d6aecad9d6c9e2a48d`, commit subject `Software-Version-0.1.0-Snapshot-004`, and [Architecture release 1.1.26](../../../../../../../architecture-release.json). [HCRL.004 DR-1](../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md#dr-1-whole-of-calliope-scope-and-candidate) locates the reviewed implementation and the accepted historical [BL-CALLIOPE-OO-01 revision 1](../../../../../../backlog/calliope-oo-01-topic-models.md). This instruction specifically commissions A03–A05 analysis.
 
 ## Operative instruction
 

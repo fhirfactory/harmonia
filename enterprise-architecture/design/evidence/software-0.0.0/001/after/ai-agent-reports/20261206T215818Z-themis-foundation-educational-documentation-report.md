@@ -25,8 +25,8 @@ Amendment event source 6: Junie session `session-261206-103646-o36v`, `FileChang
 
 [hcrl]: ../../../../../review/software-0.0.0/hcrl-software-0.0.0-001.pending.md
 [task]: ../../before/ai-agent-tasks/20261206T204058Z-themis-foundation-educational-documentation-task.md
-[bl0010]: ../../../../../../../docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
-[bl0011]: ../../../../../../../docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
+[bl0010]: ../../../../../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
+[bl0011]: ../../../../../../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
 [implementation-report]: 20261206T063153Z-themis-foundation-implementation-report.md
 [package-report]: 20261206T203414Z-themis-foundation-package-encapsulation-review-report.md
 [commit-task]: ../../before/ai-agent-tasks/20261206T222217Z-themis-existing-commit-authority-disposition-task.md

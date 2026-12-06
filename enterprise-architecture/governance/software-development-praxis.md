@@ -15,7 +15,7 @@ Mark Hunter, Solution Architect, retains final acceptance authority. An
 implementation agent cannot accept its own work or declare architectural closure.
 
 The [Architectural Axioms](architectural-axioms.md), accepted
-contracts, repository guardrails and [Implementation Guide](../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md)
+contracts, repository guardrails and [Implementation Guide](../implementation/Harmonia-Implementation-Guide-Philosophy.md)
 remain binding. Applicable implementation-sequencing constraints remain in force.
 This Praxis creates no runtime component, architectural element or parallel board.
 
@@ -79,9 +79,21 @@ Apply the existing release classification and acceptance rules. At and after
 Harmonia Software `1.0.0`, any compatibility requirements follow the applicable
 release and interface contracts.
 
+## Engineering artefact locations
+
+| Artefact | Maintained location and role |
+| --- | --- |
+| Backlog Item | [backlog/](../backlog/) is the authoritative source for work specifications and acceptance criteria. |
+| Implementation specification or guidance | [implementation/](../implementation/) holds maintained implementation specifications and guidance with their recorded standing. Executable implementation stays in its owning modules. |
+| Test Plan | [testing/plans/](../testing/plans/) holds reusable, versioned verification specifications. The [System Test Plan](../testing/plans/system-test-plan.md) references applicable subsystem plans. Each test retains the classification of its executable scope. Apply the [Test Identification Convention](test-identification.md) to maintained case and vector identifiers. |
+| Executable test | The owning module or applicable solution-level harness holds the implementation of the test. |
+| Test Report and execution evidence | Retain candidate-specific coverage, environment, executable references and outcomes in the applicable HCRL evidence iteration under the [Provenance contract](architecture-change-provenance.md). Cite the exact Test Plan revision where applicable. |
+| Acceptance and dispositions | The applicable HCRL records the Solution Architect's dispositions and exact accepted result. |
+| Published documentation | [`docs/`](../../docs/) is the intended publication destination. Existing immutable publications and historical and qualified sources retain their current standing and locations. |
+
 ## 3. Backlog Items, assignments and traceability
 
-`docs/backlog/` SHALL be the single authoritative location for Harmonia Backlog
+`enterprise-architecture/backlog/` SHALL be the single authoritative location for Harmonia Backlog
 Items authored by humans or agents. Backlog Items are work-management artefacts;
 they are not Continuum elements and neither replace nor duplicate Motivation
 elements. They may reference Requirements, Constraints, Goals, Outcomes, Journeys,
@@ -120,7 +132,7 @@ locator. The item revision identifies its work specification, independently of
 Architecture/software releases and HCRL iteration numbers.
 
 The Overview summarises the detailed sections; it is not a second specification.
-Use the [repository Backlog Item template](../../docs/backlog/backlog-item-template.md), stable
+Use the [repository Backlog Item template](../backlog/backlog-item-template.md), stable
 item identifiers and exact source/version references. The existing Task 9 sample is
 historical work material, not the desired structure/content for future items.
 No historical item is rewritten or retrospectively declared compliant by this Praxis.

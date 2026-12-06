@@ -12,7 +12,7 @@ Event source: The issue context supplied only local date and minute `2026-11-30 
 **Architecture baseline** · `1.1.26`  
 **Originating source** · commit `fe834fd1e8e34973e1857cbc18fb75f13d03bebe`, tree `28ac816a7b2706d66f31f2607252445a77df4f2a`; clean worktree at task start. This is the `mainline` baseline from which the active feature branch is forked.  
 **Accepted predecessor** · [BL-0006, HCRL software-0.1.0/012](../../../../../register/software-0.1.0/hcrl-software-0.1.0-012.complete.md), accepted with the four qualifications recorded in DR-2.  
-**Backlog specification** · [Item 0007 revision 000.002](../../../../../../../docs/backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.002.md), marked reviewed and approved by the Solution Architect. Revision 000.001 is superseded as the working specification for this assignment.
+**Backlog specification** · [Item 0007 revision 000.002](../../../../../../backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.002.md), marked reviewed and approved by the Solution Architect. Revision 000.001 is superseded as the working specification for this assignment.
 
 This assignment authorises implementation and preparation of an exact candidate for independent review. It does not authorise acceptance, commit, push, merge, tag, release, publication or deployment.
 

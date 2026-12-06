@@ -18,7 +18,7 @@ remains `0.1.0-SNAPSHOT`; this is not an accepted software release or terminal
 tagged baseline. The Git transition remains reserved to the Solution Architect.
 
 **Backlog** · The originating implementation Task referenced accepted revision
-000.004; [revision 000.005](../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md)
+000.004; [revision 000.005](../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md)
 is now accepted and supersedes it for the reconciled scope and subsequent
 assignments. Preserve the earlier [independent Codex review](../../evidence/software-0.1.0/010/after/ai-agent-reports/20261124T091229Z-naming-0003-independent-review.md)
 as historical review evidence. The [completion Report](../../evidence/software-0.1.0/010/after/ai-agent-reports/20261125T094849Z-naming-0003-completion-report.md)
@@ -152,7 +152,7 @@ HCRL 010 is registered complete with this qualification.
 **Solution Architect disposition · ACCEPTED.** Accept the implementation
 reconciliation addendum to [Final.003](../../offline-design/DRP-Topic-and-TopicMask.Final.003.md#implementation-reconciliation-addendum)
 and incorporate it into the accepted design without changing §§1–10. Accept
-[Backlog Item 0003 revision 000.005](../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md)
+[Backlog Item 0003 revision 000.005](../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md)
 as superseding 000.004 for the reconciled scope and subsequent assignments; keep
 000.004 and its original assignment history unchanged. Codex review is complete
 and no further independent review is required for this candidate. The

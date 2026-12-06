@@ -569,7 +569,7 @@ approval of the exact result remain pending. [Stage 2 Report][stage-2-report]
 [coherence-praxis]: ../../evidence/1.1.28/001/after/software-development-praxis-pre-1-0-0.proposed.patch
 [hcrl-preimage]: ../../evidence/1.1.28/001/before/review-disposition/hcrl.before-final-003-incorporation.md.gz
 [review-praxis]: ../../../governance/architecture-review-praxis.md
-[backlog-0003]: ../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md
+[backlog-0003]: ../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md
 [software-010]: ../software-0.1.0/hcrl-software-0.1.0-010.pending.md
 [independent-010]: ../../evidence/software-0.1.0/010/after/ai-agent-reports/20261124T091229Z-naming-0003-independent-review.md
 [reconcile-task]: ../../evidence/1.1.28/001/before/ai-agent-tasks/unresolved-architecture-predecessor-reconciliation.md

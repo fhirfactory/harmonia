@@ -85,8 +85,8 @@ contains the separate proposal-to-acceptance patch.
 +[historical-predecessor]: calliope-oo-01-topic-models.md
 ```
 
-[corrective]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
-[predecessor]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[corrective]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
+[predecessor]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [dr3]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-008.pending.md#dr-3-backlog-compatibility-and-historical-migration
 [task]: ../../before/ai-agent-tasks/unresolved-calliope-backlog-identity-correction.md
 [application]: 20261124T011356Z-calliope-backlog-revision-2-acceptance.md

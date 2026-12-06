@@ -54,5 +54,5 @@ Draft.002 and the iteration-002 Markdown evidence are working-tree documents pen
 [gaps]: ../F-01-Implementation-Gap-Analysis.md
 [dr3]: ../../../../../register/1.1.25/hcrl-1.1.25-001.complete.md#dr-3
 [hcrl001]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-001.pending.md
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
-[wider-backlog]: ../../../../../../../docs/backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md
+[wider-backlog]: ../../../../../../backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md

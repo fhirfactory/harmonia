@@ -35,7 +35,7 @@ specification and a separate Junie assignment precede implementation. AC-2
 binding evidence and the eventual candidate's component, integrated and
 architecture verification remain due.
 
-[spec]: ../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
+[spec]: ../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md
 [dr7]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md#dr-7
 [input]: ../../before/dr-7-reviewed-input/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md.gz

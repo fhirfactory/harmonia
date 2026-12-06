@@ -153,7 +153,7 @@ Architecture change or HCRL closure is authorised by this assignment.
 > independent review. The next activity is Codex review and Solution Architect
 > adjudication—not automatic software acceptance.”
 
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md
+[backlog]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md
 [acceptance]: ../../../../../../../docs/backlog/evidence/0003/000.004-acceptance-report.md
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.003.md
 [dr6]: ../../../../../review/1.1.28/hcrl-1.1.28-001.pending.md#dr-6

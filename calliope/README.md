@@ -3,7 +3,7 @@
 # Calliope Naming
 
 This document describes the supported software contract implemented under the
-accepted [Backlog Item 0003 revision 000.004](../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md)
+accepted [Backlog Item 0003 revision 000.004](../enterprise-architecture/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md)
 and [Final.003 design](../enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.003.md).
 Those governed sources remain authoritative; this README is implementation
 documentation, not an independent design decision.
@@ -182,7 +182,7 @@ Harmonia components.
 # Calliope InformationUnit
 
 This section describes the InformationUnit (IU) development candidate that
-implements [Backlog Item 0005 revision 000.004](../docs/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.004.md)
+implements [Backlog Item 0005 revision 000.004](../enterprise-architecture/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.004.md)
 and the reconciled model in [Draft 002.007 §1](../enterprise-architecture/design/offline-design/DRP-Information-Unit-Framework.Draft.002.007.md).
 The Solution Architect dispositions it applies are recorded in
 [software HCRL 0.1.0/011](../enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-011.pending.md).
@@ -261,7 +261,7 @@ this allows two versions of the same version-independent Topic identity to
 coexist and makes lookup exact. Collection construction rejects duplicate exact
 keys before collapsing them. The digest is extensible: the standard vocabulary
 is not an allow-list. The accepted functional contract is
-[BL-0008 revision 000.004](../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md).
+[BL-0008 revision 000.004](../enterprise-architecture/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md).
 
 The initial standard designation is `Harmonia.Ingress.Interface`, bound to
 `System=Harmonia.Scope=Ingress.DigestEntry:1=Interface`. The binding is stable

@@ -9,7 +9,7 @@ Event source: The interaction did not expose the attributable instruction-entry 
 - **Assigned agent** · Codex
 - **Issuing authority** · Solution Architect, as identified in the operative instruction in this interaction
 - **Governed boundary** · `software-0.1.0/004`, design consolidation and review preparation
-- **Relevant backlog provenance** · [BL-CALLIOPE-OO-01, revision 1](../../../../../../../docs/backlog/calliope-oo-01-topic-models.md). The earlier [assignment-specific Backlog Item 00001, revision 001](../../../../../../../docs/backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md) is carried with its original scope treatment in [HCRL 001](../../../../../review/software-0.1.0/hcrl-software-0.1.0-001.pending.md).
+- **Relevant backlog provenance** · [BL-CALLIOPE-OO-01, revision 1](../../../../../../backlog/calliope-oo-01-topic-models.md). The earlier [assignment-specific Backlog Item 00001, revision 001](../../../../../../backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md) is carried with its original scope treatment in [HCRL 001](../../../../../review/software-0.1.0/hcrl-software-0.1.0-001.pending.md).
 - **Repository correspondence** · The supplied iteration 004 adjudications are physically present as [F-01-Topic-TopicMask-Adjudications-Continuation-004.md](../F-01-Topic-TopicMask-Adjudications-Continuation-004.md). The issued locator below is preserved verbatim.
 
 ## Operative instruction

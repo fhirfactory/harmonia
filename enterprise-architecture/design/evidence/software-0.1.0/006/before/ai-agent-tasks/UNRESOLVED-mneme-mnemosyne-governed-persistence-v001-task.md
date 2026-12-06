@@ -11,7 +11,7 @@ Event source: The attributable system timestamp of the operative implementation 
 - **Governed boundary** · `software-0.1.0/006`
 - **Target software candidate** · `0.1.0`
 - **Accepted Architecture baseline** · `1.1.26`, supplemented only by accepted offline designs
-- **Backlog Item** · [00002, revision 1 — Mneme–Mnemosyne Governed Persistence V001](../../../../../../../docs/backlog/BacklogItem-0002-Mneme-Mnemosyne-Governed-Persistence-V001.001.md)
+- **Backlog Item** · [00002, revision 1 — Mneme–Mnemosyne Governed Persistence V001](../../../../../../backlog/BacklogItem-0002-Mneme-Mnemosyne-Governed-Persistence-V001.001.md)
 - **Entry branch / HEAD** · `feature/BL-CALLIOPE-OO-01` / `8af315134a1f2e03e75512f66513ef2f7eeb80b8`
 - **Entry working tree** · Clean before this Task's Backlog Item was created; no pre-existing modifications were present.
 - **Repository transition authority** · Implementation, testing and submission for review only. No commit, tag, push, deployment, Architecture release allocation or software acceptance authority.

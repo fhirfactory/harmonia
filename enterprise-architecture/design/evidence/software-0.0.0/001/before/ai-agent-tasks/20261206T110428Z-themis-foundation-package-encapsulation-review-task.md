@@ -11,8 +11,8 @@ Event source: Junie session `session-261206-103646-o36v`, UserPromptEvent `promp
 **Architecture baseline** · 1.1.29. The implementation is a candidate under review, not an accepted software release. This task directs correction to existing Harmonia object-oriented engineering standards; it does not authorise an architecture, scope, Maven-release or software-release change.
 
 [hcrl]: ../../../../../review/software-0.0.0/hcrl-software-0.0.0-001.pending.md
-[bl0010]: ../../../../../../../docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
-[bl0011]: ../../../../../../../docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
+[bl0010]: ../../../../../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
+[bl0011]: ../../../../../../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
 
 ## Operative instruction (verbatim)
 

@@ -1,0 +1,1146 @@
+{
+  "head": "bef761bd1a3dcb2e34ecadba6a6069c4b3fb770a",
+  "intendedRelease": "1.1.30",
+  "predecessor": "1.1.29",
+  "purpose": "Restored, accepted pre-allocation working-tree snapshot. Listed paths record the reviewed candidate and prior closure evidence. Subsequent differences are limited to authorised closure and status/cross-reference alignment.",
+  "paths": [
+    {
+      "status": " M",
+      "path": "AGENTS.md",
+      "sha256": "ca807689881bc90fb2c30891d83a669d59b8bd1ac70d961ac78bacc453a1cca4"
+    },
+    {
+      "status": " M",
+      "path": "README.md",
+      "sha256": "95df58fc0427e8e1afbe122bb3cf2d7fc59794b2a450d832cdda25936f019705"
+    },
+    {
+      "status": " M",
+      "path": "calliope/README.md",
+      "sha256": "e236a29e2e4cb7ac4f927d135407079a8a0ddaf1271916c6f9af76ceb2e1a33a"
+    },
+    {
+      "status": " M",
+      "path": "docs/AGENTS.md",
+      "sha256": "185d81c70ba20427795f44de806d9de17e86201736260b0f689c3fac83aaf8a7"
+    },
+    {
+      "status": " M",
+      "path": "docs/README.md",
+      "sha256": "820c088b6ad9ccfa7c0c7eec47a15e2b66658c598798df1aa08c112bb8f01ac2"
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.002.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0002-Mneme-Mnemosyne-Governed-Persistence-V001.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0004-Software-Foundation-Reset.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.002.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.003.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.004.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.002.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.002.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.003.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0009-Calliope-PragmaSubscription.v000.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.002.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.002.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.001.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/README.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/backlog-item-template.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/backlog/calliope-oo-01-topic-models.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/implementation/Harmonia-Implementation-Guide-Philosophy.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/implementation/harmonia-convergence-runtime-integration-plan.md",
+      "sha256": null
+    },
+    {
+      "status": " D",
+      "path": "docs/implementation/harmonia-software-delivery-roadmap.md",
+      "sha256": null
+    },
+    {
+      "status": " M",
+      "path": "docs/markdown/04-information-architecture/reviews/dokimasia-r1-motivation-traceability-ax05-investigation.md",
+      "sha256": "88137ffa8ee8a5a0b3a4a5b6ab679bfb0f884603aac818647e539ce1d396cea7"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/README.md",
+      "sha256": "1b55a1ec5704785c1cdb09e00e2316ec29992e11118894cdee63cdf2938dd166"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/1.1.26/001/after/ai-agent-reports/20261116T011524Z-software-development-praxis-application.md",
+      "sha256": "197cc08ccd30634c18be31e713f9e5e3834a0f3138b26f23a2582d8a143ca546"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/1.1.26/001/after/governance-assessment.md",
+      "sha256": "d662a6515e0d66b12b4ac05fdb077e303c5f2410fc22cf376fdebc0dfd82ff22"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/1.1.27/001/after/ai-agent-reports/20261116T031417Z-calliope-oo-backlog-preparation.md",
+      "sha256": "833b0cd3f175a20e6c6957f4cf876c63922a0ff64e591081e72afa2fe7f900b3"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/1.1.27/001/after/engineering-assessment.md",
+      "sha256": "8de755bb2c2a9e0e8d75fb2705cbd984c709fa5a7e9813976f4f6faa8e635f87"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/1.1.27/001/before/ai-agent-tasks/unresolved-calliope-oo-backlog-preparation.md",
+      "sha256": "22d4f6b5eb50e4ada24dea0d01eb74a948686bf65bea2210ffb76239663e138a"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/ai-agent-reports/20261124T205619Z-topic-drp-reconciliation-and-draft.md",
+      "sha256": "f4ccbc16b3d3577f9f3a072929b8d211948e8749c65d9d5f4d39a1d0885d395b"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/ai-agent-reports/20261124T222056Z-topic-drp-draft-002-004.md",
+      "sha256": "f9405b174fd24c007e0156d9442ab09d2f3d966dcad10142ceb76a1ab36f5072"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/ai-agent-reports/20261124T235126Z-final-003-incorporation-review.md",
+      "sha256": "e4ac91979ce6321809ccc929b31fa87870a7cc37d2b44e69c9d79e218dfe42de"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/final-003-incorporation-proposal.md",
+      "sha256": "edd79d88c9d28df6635beb45023fae20db812df89a86b8f1ec133c3cade1adfa"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/topic-drp-filename-inventory.md",
+      "sha256": "839a38774991c83f9c46ed174bbbb44603b6da3892a60d069720c2f94e0d0093"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/ai-agent-reports/20261203T231755Z-themis-passport-lifecycle-and-identity.md",
+      "sha256": "376dde35ad3abddfd6ec9d94f7f86d4d97e2b64bb7321200c1d2889d1ece92be"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/after/ai-agent-reports/20261205T235701Z-themis-foundation-authority-assessment-report.md",
+      "sha256": "8ed81e26a66ada924005d750c2ee6a956d4b082824d6f7b9032fd434192d102d"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/after/ai-agent-reports/20261206T020422Z-themis-foundation-governance-finalisation-report.md",
+      "sha256": "9b814bea47d1b85406f272be7f99b2f7f0a1df9151d2813670effb0a7984efc4"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/after/ai-agent-reports/20261206T063153Z-themis-foundation-implementation-report.md",
+      "sha256": "c95416de19b48a7fc642b6b413350b22a38adeed6d26edb80379769708681ffc"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/after/ai-agent-reports/20261206T203414Z-themis-foundation-package-encapsulation-review-report.md",
+      "sha256": "79392b7da50c8c9a15bc4101f1a4fc09653aa4486ccdc91c66362cf131e49264"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/after/ai-agent-reports/20261206T215818Z-themis-foundation-educational-documentation-report.md",
+      "sha256": "3aaefca627c766c68ef307ef7cee1495ada31d61fd84bb94192f523cf53f21b1"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/before/ai-agent-tasks/20261205T233733Z-themis-foundation-implementation-assignment-task.md",
+      "sha256": "9545a92cc822abae897270808761a88f79ed99929e2880cafc54e319db6fffdf"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/before/ai-agent-tasks/20261206T020823Z-themis-foundation-implementation-commencement-task.md",
+      "sha256": "15a31a481b97d9cdc06826025dfb669e37f21d6af028a712cac3d5b893e92878"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/before/ai-agent-tasks/20261206T110428Z-themis-foundation-package-encapsulation-review-task.md",
+      "sha256": "75bdd72e3c5b1a40f3c842082a4adb9c429f8a22227b7d9d74ff1434d5f526ce"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/before/ai-agent-tasks/20261206T204058Z-themis-foundation-educational-documentation-task.md",
+      "sha256": "6f0c664ded88b2947de5476d0e47fc492581a216385b0c4a597b71c6eb460f26"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/001/after/ai-agent-reports/UNRESOLVED-calliope-model-engineering-report.md",
+      "sha256": "805968c352dec84263fbcd1a850835777eca1d1c602566feb5eba1ed6b89a85a"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/001/before/ai-agent-tasks/20261117T092256Z-calliope-model-engineering-task.md",
+      "sha256": "30adff78040aa2ef19f5fa05527705cdde650f070fc0ced9000bd4f80f11167a"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/002/after/ai-agent-reports/20261120T004322Z-f-01-execution-report.md",
+      "sha256": "c77f9c6c807c408f3b5d38a813fd57af8013a82032258e57fa8c9944238de5d1"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/003/after/F-01-Execution-Report.md",
+      "sha256": "1c0f3d4dfb7d1a1b5fdf206b4a0cabfbd881041f1cdbe47e75f0d858f5870490"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/003/after/ai-agent-reports/20261120T015908Z-f-01-execution-report.md",
+      "sha256": "032e012ea488e6832163717fdb05ef733ccbd34e7bf8dcd9f8f15a3399c2f2b5"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/003/before/ai-agent-tasks/unresolved-f-01-design-consolidation-task.md",
+      "sha256": "4327b8b3f8bc2411992e30285bf96f35dfcb3b6a07c3fcbe2b818c908ae94738"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/004/after/ai-agent-reports/20261120T022608Z-f-01-design-consolidation-and-hcrl-preparation.md",
+      "sha256": "941c3caf93251bd9e501717a37a3587cbb79e689f5a98ca9a5ca433f063d6739"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/004/before/ai-agent-tasks/unresolved-f-01-design-consolidation-and-hcrl-preparation.md",
+      "sha256": "2d50e220928d4c8c9a05feb1fe26975660d527077e10ce5d1d1323dad6503a15"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/after/Calliope-Architectural-Issue-Groups-005.md",
+      "sha256": "c7a278377d662b400afc89c39b720932a5a4a940554d9563155c9c6a3033fcae"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/after/ai-agent-reports/20261120T035219Z-calliope-g02-architectural-reconciliation-report.md",
+      "sha256": "c3943455248b3b6d452933c7db27837f71d276c0bc66979770929e8f4b43da1b"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/after/ai-agent-reports/20261120T042553Z-calliope-g02-identity-and-classification-framework-report.md",
+      "sha256": "5d0bc4ba5a55b6efc37380714d1704c6a7aec77c1063c65ecb01a01fa8d8c59b"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/after/ai-agent-reports/20261120T054711Z-calliope-g02-identity-and-classification-framework-refinement-report.md",
+      "sha256": "b0c027c731937bf4845b38ddcfad00d662e8471a98fb884ae0a6b37dc38cfa33"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/after/ai-agent-reports/20261120T085006Z-calliope-g02-identity-and-classification-framework-acceptance-report.md",
+      "sha256": "5895ecd9c139d455f812cd9187e5970ce56617a7f4e67fca5f3c272ccf0cb46c"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/before/ai-agent-tasks/UNRESOLVED-calliope-architectural-issue-consolidation-task.md",
+      "sha256": "ab879971151cdda200d18d386e5b8e91835bb373d57a9f92b7d41b40fb7de64d"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/before/ai-agent-tasks/unresolved-calliope-a04-informationunit-conceptfdn-clarification-task.md",
+      "sha256": "908551fce765a883cdd15a43cc22d2efa70bca134c0ba8ea5a45885ad19f4138"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/before/ai-agent-tasks/unresolved-calliope-g02-architectural-reconciliation-task.md",
+      "sha256": "89dc741e65492c534274a7009e3d444bbaee0c4993670e96a123f98c1f95f268"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/before/ai-agent-tasks/unresolved-calliope-g02-identity-and-classification-framework-acceptance-task.md",
+      "sha256": "02211c40bf743e2d63361b96ebed217923354d01950874fc957fd245d2260234"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/before/ai-agent-tasks/unresolved-calliope-g02-identity-and-classification-framework-refinement-task.md",
+      "sha256": "a28d04ba04c00c998a4776783b0c22f8fd20be32108a967e387b63e127214f6d"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/before/ai-agent-tasks/unresolved-calliope-g02-identity-and-classification-framework-task.md",
+      "sha256": "0c27393d35b58bb83963c6b0d653f423f860f27401fe5ed53431167dc095754f"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/before/ai-agent-tasks/unresolved-calliope-g06-architectural-acceptance-task.md",
+      "sha256": "29c1d238137e1bc474d32f2bc8006062daddf969c3c3f22f3fc1ddfccef1e259"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/before/ai-agent-tasks/unresolved-calliope-g06-draft-000-002-refinement-task.md",
+      "sha256": "a1551f4aa2296b2e1b2d2e5c8c48ba04a8a694c4fbf0f57d04a481f6f80fa604"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/005/before/ai-agent-tasks/unresolved-calliope-g06-lifecycle-revision-and-operational-state-task.md",
+      "sha256": "b9e711e269d8cc50cd33ae9871e91d90ab9df7795c4c846e943ab7d8561dddc5"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/006/after/ai-agent-reports/UNRESOLVED-mneme-mnemosyne-governed-persistence-v001-implementation-report.md",
+      "sha256": "f586542de3dfa9baece80f087b5416b456daedb2d9a3295a92281c9061c109bb"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/006/before/ai-agent-tasks/UNRESOLVED-mneme-mnemosyne-governed-persistence-v001-task.md",
+      "sha256": "867eb77cb7930af14d4e2404743fe1696e7aa9d69b5db1eeb7561b6190210667"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/008/after/ai-agent-reports/20261124T005629Z-calliope-topic-topicmask-independent-review.md",
+      "sha256": "e8a5658e1ebb1daa7f9eb8712d9d43ea4075199636184c59200fd6d0a0bb5376"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/008/after/ai-agent-reports/20261124T010622Z-calliope-backlog-revision-2-preparation.md",
+      "sha256": "491f627dd7cd24392fff38d145c84df58297bf570b095343ac3882d5bdba5021"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/008/after/ai-agent-reports/20261124T011356Z-calliope-backlog-revision-2-acceptance.md",
+      "sha256": "66203332215d7bc5f8fda86f02d6f254958471f4fe622d3372b3ec0f7e7f9d99"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/008/after/ai-agent-reports/20261124T011844Z-calliope-backlog-identity-correction.md",
+      "sha256": "f4a4ac2c0991a950548b638af2883a49dce4dcac0d519f8a8487a1fea4fbfa1d"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/008/after/ai-agent-reports/20261124T031123Z-calliope-topic-topicmask-corrective-implementation.md",
+      "sha256": "325fb06336bc50e0fe4ef6fda2b973658cbe9fcf89c6dc7d929c41b0b193dd43"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/008/after/ai-agent-reports/20261124T032411Z-calliope-topic-topicmask-corrective-verification.md",
+      "sha256": "b59cb4164da4e74adb6b57422ed207371ed10cedfd5848f2812060c22a119d66"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/008/after/ai-agent-reports/UNRESOLVED-calliope-topic-topicmask-implementation-report.md",
+      "sha256": "ad6b41286929503396c6a927a4deac293e92b0d15d22c7c4e7efc78aeccd6c61"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/008/before/ai-agent-tasks/unresolved-calliope-backlog-identity-correction.md",
+      "sha256": "63ed5a8e98e0b2a2d04e00757b9d01e740733a0bffec8fd16657656327726fe2"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/008/before/ai-agent-tasks/unresolved-calliope-backlog-revision-2-acceptance.md",
+      "sha256": "4bea6f863bbec7afa236b7e01c81205f5960792aa0d97c5dac4502b59f60a0e8"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/008/before/ai-agent-tasks/unresolved-calliope-backlog-revision-2-preparation.md",
+      "sha256": "b6b9d8b11f343c8ad4fe6821150887454152a256461e8230c08431a9fcda6405"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/008/before/ai-agent-tasks/unresolved-calliope-topic-topicmask-independent-review.md",
+      "sha256": "b901d53cc071a3d1774703c1dc5552aae6a92e4fc634064878a226b2d0608bf7"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/009/after/ai-agent-reports/20261124T045808Z-software-foundation-reset.md",
+      "sha256": "d9da4c9ec637993364e261e4261c2dc9899da14353985067c3fa4c335572ad54"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/009/before/ai-agent-tasks/unresolved-software-foundation-reset.md",
+      "sha256": "410729ec179c8780d861907242b7df6d7582b2f8fe1db2bdecffa916e1426fae"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/010/after/ai-agent-reports/20261124T091229Z-naming-0003-independent-review.md",
+      "sha256": "f0e5ba024f575e5d4b1738faa9e4f998f76a86a4994c705f9acea8be901e923d"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/010/after/ai-agent-reports/20261125T031323Z-naming-0003-v000004-implementation-report.md",
+      "sha256": "6cf93443d75419b232a63da9a652201d8b36686d3554065a5c36222425188cce"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/010/after/ai-agent-reports/20261125T094849Z-naming-0003-completion-report.md",
+      "sha256": "37ce28ae1aab5057176c89681bce235f420b221708ed7933c96d84c79d30e0da"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/010/after/ai-agent-reports/20261125T105242Z-naming-0003-final-closure-report.md",
+      "sha256": "449e2aa6637881e4052726f274f4da453033252e1fb1166d5228b3071e4ec13a"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/010/after/ai-agent-reports/unresolved-naming-0003-implementation-report.md",
+      "sha256": "7ab931c420e94cea7775eba5f7c76fe1b98ba17c329449fc6fb512b0686b7da8"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/010/before/ai-agent-tasks/20261124T082329Z-naming-0003-implementation-task.md",
+      "sha256": "1f2620c061a6a3df503fc671902d81b77d1d198ff8de355d9ce6d29bf1f6ef0d"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/010/before/ai-agent-tasks/20261124T090642Z-naming-0003-independent-review.md",
+      "sha256": "9287aec89d5b908b648849cc72b6aea597dba576dbc7ed0fb1e38d9030cbb8cd"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/010/before/ai-agent-tasks/20261125T014336Z-naming-0003-v000004-implementation-task.md",
+      "sha256": "e4b8e682aaae4246ff4977e17e080d2d1b357a8de61e1b7c70df32126749d02c"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/010/before/ai-agent-tasks/20261125T033725Z-naming-0003-package-structure-refactor-task.md",
+      "sha256": "6629f2fdbaa3a22454e589cc1afb932c0be85ceb95bc4c793d157360ebc9cb1e"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/010/before/ai-agent-tasks/20261125T043558Z-naming-0003-function-package-redesign-task.md",
+      "sha256": "7479347714f29d4671591d82a143bf2f4414a111e226ad457f57e6e1705bfa00"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/010/before/ai-agent-tasks/20261125T091303Z-naming-0003-completion-task.md",
+      "sha256": "f0ca740838069fc74a1daa183c31a599cf08f92823876642eeaf7e0b2783ca0a"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/011/after/ai-agent-reports/UNRESOLVED-bl-0005-calliope-informationunit-completion-report.md",
+      "sha256": "03172cf410c7561d8a32cd71784380140f1385fb904eebc60fafacc7ad28beec"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/011/after/ai-agent-reports/UNRESOLVED-bl-0005-calliope-informationunit-implementation-report.md",
+      "sha256": "c64f31053d869b40be09950691209575bb009df27c835c661e73794813fe1fda"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/011/before/ai-agent-tasks/UNRESOLVED-bl-0005-calliope-informationunit-implementation-task.md",
+      "sha256": "46cde6949be66ad17ce76cdab1ace7dbd0bb99d21fe5e0092333aa86d34bc0c9"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/012/after/ai-agent-reports/20261129T213531Z-bl-0006-governance-reconciliation-report.md",
+      "sha256": "b78fcb953d2c73d777ff336b178baf2b4bdc52f274052aaf53cf826517d70997"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/012/after/ai-agent-reports/20261129T215122Z-bl-0006-calliope-deltion-pragma-implementation-report.md",
+      "sha256": "279e17963ebbdf47a221645264dd90a114b2e691e84c0100ac3c7d8d781911c8"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/012/after/ai-agent-reports/20261129T220300Z-bl-0006-candidate-001-acceptance-preparation-report.md",
+      "sha256": "a0c9a8f809dc3654047cbce58893e144b8b1333f5c7d60ca46693cdc75faf0c4"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/012/after/ai-agent-reports/20261130T000109Z-bl-0006-candidate-001-acceptance-closure-report.md",
+      "sha256": "07e7df9c2b9c17446f99eab2324c4ee3b3393293f93f49963ab24ca05974c0a1"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/012/before/ai-agent-tasks/20261129T213105Z-bl-0006-calliope-deltion-pragma-implementation-task.md",
+      "sha256": "1c0a9f8442dcdc1cc46c47020533deb54a94514fc4f59658414ab910ad0d9cb0"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/012/before/ai-agent-tasks/20261129T213239Z-bl-0006-governance-reconciliation-task.md",
+      "sha256": "a1fb7e5f7c4d74ecc3d7bb84d2dcac6e8815cbc4053d1067458e85519a3d0a39"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/012/before/ai-agent-tasks/20261129T214305Z-bl-0006-implementation-resumption-task.md",
+      "sha256": "2f559d176483eba37092e2805298d9f956efc8565a69ef7aade3628d439a2522"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/012/before/ai-agent-tasks/20261129T220140Z-bl-0006-candidate-001-acceptance-preparation-task.md",
+      "sha256": "30d9e713944be2fe4ecc7e9bc6f719c8a865d73e3f3b0dae11e90c466c2e208f"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/012/before/ai-agent-tasks/20261129T235838Z-bl-0006-candidate-001-acceptance-closure-task.md",
+      "sha256": "f2f905968f9205cd6b08edd4342e54fd1c890ddc299acff04728f4d8a62d1ae2"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/013/after/ai-agent-reports/20261130T024612Z-bl-0007-candidate-001-review-disposition-closure-report.md",
+      "sha256": "5decebbc08b6dd35acf6eb4b61af39f483c4216be5972597cadbfdb5e2830e92"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/013/after/ai-agent-reports/UNRESOLVED-bl-0007-calliope-model-architecture-refactoring-implementation-report.md",
+      "sha256": "22d1927affdcbbde1f412c4ca7eefea2f4634ffc55ce61f953b59f17eed230e2"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/013/before/ai-agent-tasks/20261130T022240Z-bl-0007-candidate-001-review-disposition-closure-task.md",
+      "sha256": "10ecd5f9fef766cf942432e1606afa2960d66d408d10fb24a1303a162d4ea348"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/013/before/ai-agent-tasks/UNRESOLVED-bl-0007-calliope-model-architecture-refactoring-task.md",
+      "sha256": "d957399bfca95d099483721479e813b5b8523315754d09bf2dd46cd8a8f409c0"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T031428Z-bl-0008-information-unit-digest-implementation-report.md",
+      "sha256": "9334e0c6df23413d0d60b355d13b5cd24dc314d3151d8b8b9d7a871fb4a5037c"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T040428Z-bl-0008-independent-design-review-report.md",
+      "sha256": "8f50acbaa3af3d45d56a841a88e61ee6d3d2a81655d7d3c1583a85c0eddc1411"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T085947Z-bl-0008-revision-000-004-sanity-review-report.md",
+      "sha256": "e4fa68313c3e49cab3cc3a70d6bed0dc2ce72642d73c65059b7feeac755094b2"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T093002Z-bl-0008-revision-000-004-corrections-report.md",
+      "sha256": "9d1be0218f7b05b7b9ff55082f216727b26d87194d45d7ef8893a13da2f32e6a"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T093416Z-bl-0008-final-dr-7-disposition-report.md",
+      "sha256": "751ca2989c6cb475dd597a6637e2c3c2e8ad234ffa0a43d814cbae805bcf4341"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T093901Z-bl-0008-specification-acceptance-report.md",
+      "sha256": "43ce421685f47986b28989e1e921f88957bc0079f638c28f52564c97a14d05dc"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T102243Z-bl-0008-candidate-002-implementation-report.md",
+      "sha256": "1c616cc8621604c251805d5912de58d87678a214a80a32535327aee2e1c7fdfb"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T103454Z-bl-0008-candidate-002-independent-review-report.md",
+      "sha256": "ec8e880847e1b3d50ad59aca9aacb43bb55054d555558a83b28805740423c038"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T104648Z-bl-0008-candidate-003-implementation-report.md",
+      "sha256": "88c3125b33d896416611bb410dac83c0b31efe196b4e38813abfb3ef883b426b"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T105957Z-bl-0008-candidate-003-independent-delta-review-report.md",
+      "sha256": "50206028272f563b59669148f3ab00ac28f711f7c396f908e4f1ce6a7fd1edac"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T110934Z-bl-0008-candidate-003-acceptance-and-provenance-report.md",
+      "sha256": "d5e6285ab3d863e10c9fc2d1b09efdbcf783d075feb402521ee9244bbf351a72"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/after/ai-agent-reports/20261130T111550Z-bl-0008-hcrl-014-closure-report.md",
+      "sha256": "66a51a748c30f834b72e5409c3873b1437b718cf3cf5184c764e41e7249cc0d0"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T030846Z-bl-0008-information-unit-digest-task.md",
+      "sha256": "68ac2849b2f4b77db6df08e952865996ef5a1ca8560934d6baefc2bde753d664"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T040010Z-bl-0008-independent-design-review-task.md",
+      "sha256": "25ba4c87ef452be2e5052241ee0a35dd0c1218dbca10750e7d8c241a3e8ff1a6"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T085631Z-bl-0008-revision-000-004-sanity-review-task.md",
+      "sha256": "450face65bf29b20afcc96e31f12dd1af160bfb20259cdac7fe58cf86de9fd6c"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T092550Z-bl-0008-revision-000-004-corrections-task.md",
+      "sha256": "2de09547ea8d4f71bbc4b5d3e5d7ee8221247f4f73aac399459427a9dc48ca98"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T093213Z-bl-0008-final-dr-7-disposition-task.md",
+      "sha256": "2d5340a6461ef8c019cb79f589f43d8868b43ed307b13874818182f01d16a379"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T093713Z-bl-0008-specification-acceptance-task.md",
+      "sha256": "db7b6aff3bd0fea983395d10b7c8feadb9519a2034f194b4725098f0a65d2bab"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T094101Z-bl-0008-digest-implementation-task.md",
+      "sha256": "39ee135ca0a4fbb4185744d588ae90d1c8b75d90e2d8dcc69b5c557cb8a8929c"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T102804Z-bl-0008-candidate-002-independent-review-task.md",
+      "sha256": "82f7d383f0a549085d2780081875adb18d6effc11f4df8dde6f0b0a05eea188e"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T105356Z-bl-0008-candidate-003-independent-delta-review-task.md",
+      "sha256": "e2b27aff1ab7bf39ef3a23b115561fe5b1e6f006deb25dad4a687aeaa8233b7d"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T110607Z-bl-0008-candidate-003-acceptance-task.md",
+      "sha256": "567e505c1676c8be1d8e750155acc7243b7b4a089ebb88f0e398b6c25bb6c9e3"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T111152Z-bl-0008-hcrl-014-closure-task.md",
+      "sha256": "7a1d47084bafeefe4213ab35d47769350e47408841a201dd4b97a1742520b319"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/evidence/software-0.1.0/014/before/ai-agent-tasks/unresolved-bl-0008-candidate-002-bounded-corrections-task.md",
+      "sha256": "86dd42563c64d17c81d904270691c6643b0860a6b28b5d33ac9f9a8a9c62cea5"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/1.1.26/software-development-praxis.proposed.md",
+      "sha256": "93a99431723a5a9cbb5e57a49cdd743250e1e70f09d027b3b5e3018c0c30c8cf"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/1.1.27/hcrl-1.1.27-001.pending.md",
+      "sha256": "a570f61c3a54534dbe6fa2dd3a404dd1b30d47312e3b6c8b1abbfd4d5c59ec1d"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/1.1.28/hcrl-1.1.28-001.pending.md",
+      "sha256": "d60e3ab855e3a87d235c49a779474829a01c1b8436d38bcada8aaf78a10d2986"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/software-0.0.0/hcrl-software-0.0.0-001.pending.md",
+      "sha256": "a22e321487ec706ffe70c309cfa019f5c46e7cca4512eda4035178772c0e4b75"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-001.pending.md",
+      "sha256": "34054e72c18ade30f2163b9567cf81a54c2dbfec4869bccf7ad5b4a0980cc2c8"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-004.pending.md",
+      "sha256": "f7cb28d9694051320bf0943380884648823cf050a685ae24b1caf7195969a2b7"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-006.pending.md",
+      "sha256": "4c4d0cfdb583f0e365240678c87eeb022cfdc6b6faf76049eb7106c48b4adb8b"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-008.pending.md",
+      "sha256": "d1a3b1e6e10fd68ca41eb4b694b7a6212876d937acacf09dc54ce96921226217"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-009.pending.md",
+      "sha256": "45aad4d575d85048a683a607259d2cd8967a275c3a895828e73114b94b5cca44"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-010.pending.md",
+      "sha256": "329cf36ecaf6515d3664ef50682a26925563502215eaed0f4b7ade955589c672"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-011.pending.md",
+      "sha256": "687d042a6e731af0319bdcdec25e049927140b360379d17049657db680d7836c"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-012.pending.md",
+      "sha256": "a75cbc1fdce4310946bd2b511f614d3dc6a6db34ce93bf8c1207d9ada7b9e8c9"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-013.pending.md",
+      "sha256": "1b6397e2f6a844dfb430c9f59e5e389eb50e5ab8e385bcf0c00785d7df292a28"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-014.pending.md",
+      "sha256": "a9c3df3b169aa8382332de659e98c011a57f1e3b1e1b55490936e5685d0fcaff"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/governance/architecture-change-provenance.md",
+      "sha256": "9c7d264c638bc5e7d04f1388ed020ccc275d8b94c8527c57bc892112a63fecd4"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/governance/architecture-governance.md",
+      "sha256": "b792511945ba147c98935f534d32f8ae9929670683ba27146dcf7cb9bfeadee1"
+    },
+    {
+      "status": " M",
+      "path": "enterprise-architecture/governance/software-development-praxis.md",
+      "sha256": "a8eb1eca996f1991e10ecb3297e8ba56c72ff41e36ef66dfc91299ef5953b154"
+    },
+    {
+      "status": " M",
+      "path": "experiments/iu-core-object-poc/IU-CoreObject-PoC-Stage-1-Results.md",
+      "sha256": "4c65422908602edf5c42684cb2971bc09549ff919a7abd01e8d883017a374f9a"
+    },
+    {
+      "status": " M",
+      "path": "experiments/iu-core-object-poc/IU-CoreObject-PoC-Stage-2-Results.md",
+      "sha256": "cb8cea7124b9e3fcb5f0e9fb14b58c078f4f79675e1b6ae8dc7ba6da1e923c86"
+    },
+    {
+      "status": " M",
+      "path": "experiments/iu-core-object-poc/IU-CoreObject-PoC-Stage-2C-Concurrency-Results.md",
+      "sha256": "6404cd244fac213a1838dfa0ac36eef20d63c8e570f7ab9f494ed414b907fe2b"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/AGENTS.md",
+      "sha256": "7ac96c6eebd2fca2996320168115ab21cdccbb9629b967926f73139f5ec9ac57"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.001.md",
+      "sha256": "07e550cce07c4556fa069724d326e151647b917aca9d034a0fa72743eaedea4c"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.002.md",
+      "sha256": "9af4133e946dc2dee1348e492735b988a1b98f703fafaf7544fab231032cd498"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md",
+      "sha256": "21d3e9dcc28b56833867091a093fa55afb2395e790ecf3f42ffc197f4e4d1b37"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0002-Mneme-Mnemosyne-Governed-Persistence-V001.001.md",
+      "sha256": "042eb071aa1c020fe5112b9ccae7456f22855f2658dd23aaf278e877835fa37d"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md",
+      "sha256": "a150f8a68fdb7edf1fabbfe2d7c3a9d2a573997731fb6ce903ae27685a6bd2b9"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md",
+      "sha256": "03fa7ceaf72f67094c7c7f91e4f2dbca341b76e578a6ec9ecfe8529d36f0bb32"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md",
+      "sha256": "07244dadc453e51338557f15283b7cc45a630413d6f98a0bc2eb59d0518a6c9c"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md",
+      "sha256": "203c7c031929944886889a3ee3cbff053763de91c0c1567f4beb186984a48616"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0004-Software-Foundation-Reset.001.md",
+      "sha256": "e2e40156e67039bfe251fe94511e552fa23204d9da53657a7f6c787dc101a66f"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.001.md",
+      "sha256": "d089cae251ba1cb3a591bc0828fcdd162a90b36c867fee1a83f77e170f3a366f"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.002.md",
+      "sha256": "276e017c0cc728a62b9856749a709bbd083b85b8a31505187bd2d9ca92ccd140"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.003.md",
+      "sha256": "42cb690358fdf4bf64d5065ef0a1eea8d6506a666cd28f4d243419f1b1011d70"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.004.md",
+      "sha256": "b68e5fc1ccbcd154b5616cf9f6870d98d739d2c3ea97efc4b7084536eb389e8c"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md",
+      "sha256": "0788f0bff2ea8a6f9c4111c20cf63355545a51630410a9a9df66e4b88e3b1cfd"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.001.md",
+      "sha256": "86cdee3944357e97236cddc070436371ad1c285b8ef43a808d2d0ac12d0c90f8"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.002.md",
+      "sha256": "240e3012b8509ded0a7dd09156a707e4adc89647f9c6c26dee181fd063bd7b3b"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md",
+      "sha256": "93fad44ba5c82d2ccbf6c24595ea14f13ca196be0b0cbba8e144ac0792498da3"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.002.md",
+      "sha256": "b2d4e0ec8c662425ecb10e318cb3c24e74b5f1bc31ef0a8e3ba6fbca0621c263"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.003.md",
+      "sha256": "0b82b731218839dd094868d127a024f87cd14b73fd49859f65a428b83e1d70bb"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md",
+      "sha256": "2766cbab494ba61a9735d2edfcf46a0f20e40bde855f29d873f1f0002bcf3816"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0009-Calliope-PragmaSubscription.v000.001.md",
+      "sha256": "a3b2b1f93c4c0bf845258bc65b2c232364c68391554c01d13ebb742e8514ef15"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.001.md",
+      "sha256": "050a81a0da7e41099818406f1337463cec419ad15bf5411371f4d21989b55a00"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.002.md",
+      "sha256": "1ec30b61aaef5901534355425082e6b046a939fb8846e27c1bdde3bf94b2d328"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md",
+      "sha256": "fcb823a39f823e71173fc9644d6f87d0d88f64c63c23e368b2da2c229cbd0e84"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.001.md",
+      "sha256": "df775b66f53026101a966e1716905eca4d25de2c134b51be647f397ecb9910ca"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.002.md",
+      "sha256": "276e761cd68366b8a85f04a80fab1ec08f05619e832bd2b25fbe604d683571e9"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md",
+      "sha256": "6d0b6ed6a9688ac706d7cfa0e33e4f1991439e6d32fd1b46cb086ae9b0b32ad8"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.001.md",
+      "sha256": "de66afbe21e5af6b421a7b5211539de6232b5c4a5f3fececcc9138afabda7db7"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/README.md",
+      "sha256": "42d41c1a93441605e26798c595f22328b4a9c5486fe337ae455080d899a3e1e3"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/backlog-item-template.md",
+      "sha256": "b968c33dc54e12434b85081fe386ef0016498c963770c6fd444654055a76e5d9"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/backlog/calliope-oo-01-topic-models.md",
+      "sha256": "b81186e196f579b49d06af68a619ecc0ef6d1164172d30cb7e6b780c1776b06b"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/after/ai-agent-reports/20261206T231601Z-engineering-continuum-reorganisation-report.md",
+      "sha256": "dab7b3cf89e809191d7f6ef0fd9b81f961ee207dd1abc5a0e55d67a0ab986d24"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/after/ai-agent-reports/20261206T233630Z-test-identification-convention-report.md",
+      "sha256": "0a28abcc516b8dd3c8ef3406cc6531cd6e251e75696d08793411c44c76212c0d"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/after/ai-agent-reports/20261206T234219Z-formal-architecture-change-review-report.md",
+      "sha256": "aac6bd2588361500132e18a15814755b6eb6b1c0d75b827d2871e9903f64862a"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/after/ai-agent-reports/20261206T234645Z-review-corrections-report.md",
+      "sha256": "ad7b343bf53a092d93c980a7472bd44cedaf53ccc1750320916a1263244b1963"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/after/ai-agent-reports/20261206T235028Z-architecture-closure-preflight-report.md",
+      "sha256": "2d2c14989a479e9e3d0039210818757e35599adb4b6f812fb333901dd70220b8"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/after/relocation-and-reference-inventory.json",
+      "sha256": "cf3bb050a0851b71e20700b9e983be6b0d4ee00db927c68c179621c350a60451"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/before/ai-agent-tasks/20261206T230738Z-engineering-continuum-reorganisation-task.md",
+      "sha256": "a2b25239ec51c7e90a04858d94d49713d25a3e907ea837884c5d2225914b36c2"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/before/ai-agent-tasks/20261206T233435Z-test-identification-convention-task.md",
+      "sha256": "3ad13fe3571c0132ceffd29bcfc27ec247a1e63fd86fec4e6b626e1c252351e7"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/before/ai-agent-tasks/20261206T233926Z-formal-architecture-change-review-task.md",
+      "sha256": "98dcf5164b284b07774614227f8f60183e71ad7c993f30fdc0a21f3413753d97"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/before/ai-agent-tasks/20261206T234429Z-review-corrections-task.md",
+      "sha256": "cb0d009c99dfa52c20ae5a283794e996bb3b1bce85cffc4c7d203064a423641e"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/before/ai-agent-tasks/20261206T234858Z-architecture-closure-task.md",
+      "sha256": "8de0392363e5b5d964a27b7e19b00ccef56836e2a3aced531dfd8f5eb64a4f1c"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/before/ai-agent-tasks/20261206T235122Z-restore-reviewed-candidate-task.md",
+      "sha256": "58d83aa1b11e0229a49cfe9e6bec6d55675fcde3c3533873e6dfef19f6ee5617"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/1.1.30/001/before/reviewed-candidate.json",
+      "sha256": "5cb9547ab9a2c3140bbcdbc9ae97e180a8ccc8c8901be01727bdc5a36fe3ccb1"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/after/ai-agent-reports/20261206T225041Z-themis-foundation-test-plan-report.md",
+      "sha256": "dccb33390c048efbbd75e08c765f6a50d964a99c98ac38c06cc3b261ebddef11"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/after/test-planning/themis-foundation-test-plan-coverage.v000.001.md",
+      "sha256": "890b4e1b8d02304160f2b81fc7b9f9a9c2d8477bf560b59f86ecfabf8e059a92"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/after/test-planning/themis-foundation-test-plan.v000.001.md.gz",
+      "sha256": "17d165bb0c602aaf335a6b3688cc93fa63db1f494634c5a79e02dab2b259b161"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/before/ai-agent-tasks/20261206T224603Z-themis-foundation-test-plan-task.md",
+      "sha256": "03bd74f3d6386f68973702fd21ba7f6e1c88270d9fcf9222c85eb28187161c6e"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/evidence/software-0.0.0/001/before/test-planning/20261206T224005Z-independent-themis-test-coverage-assessment.md",
+      "sha256": "866f8782f935d6e6db8effb54afaef6c8c3567a38a70915003e7ee7a3610d8a5"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/design/review/1.1.30/hcrl-1.1.30-001.pending.md",
+      "sha256": "e8f0a71a47549a79286a4dafa5948033390c8b9382dea757dab5ecbefa08c25d"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/governance/test-identification.md",
+      "sha256": "ce68bfddbe8e7c94630a699efc0664a7fb2e743ccf074640c311cdb276f7e47c"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/implementation/Harmonia-Implementation-Guide-Philosophy.md",
+      "sha256": "8a22632dd2fd9566923f77846da5d269626b1938cc919c1c9dabc907475adf20"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/implementation/harmonia-convergence-runtime-integration-plan.md",
+      "sha256": "a93af380d8ee9ac4b9cf71e2acd45a12daa534d28c06bc9fe81866617fd0f557"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/implementation/harmonia-software-delivery-roadmap.md",
+      "sha256": "e7fc2e3635098e45d51aaca255750afc7f76adc756316c80f113717623b00b5e"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/testing/plans/system-test-plan.md",
+      "sha256": "35e9c181307409765b7059549053add7ee42da3274ef2c2b313e724b45abd280"
+    },
+    {
+      "status": "??",
+      "path": "enterprise-architecture/testing/plans/themis-test-plan.md",
+      "sha256": "d3be727734bfe1af59ae7490147ee714a3d27271e78cd8293dc09144c60723a8"
+    }
+  ],
+  "restoredOriginalRecords": {
+    "docs/backlog/evidence/0003/000.003-reviewed.md.gz": "581316a33180cdb72f69cf7d64609189785649747fcf319f9b7e2903fab2d008",
+    "docs/backlog/evidence/0003/000.004-acceptance-report.md": "1d2821d6bbb00cfdc13f7df7382d2616e648e739c3266a3b1f49b6f98c1be299",
+    "docs/backlog/evidence/0003/000.004-preparation-report.md": "6f5dbbaa1db849a1f1c09217ab11d0989bb02da81ac33424821173022ee13361",
+    "docs/backlog/evidence/0003/000.004-reviewed.md.gz": "14398c61e06ecc380bbd2b70f6ae783cab294549ccb81d8d8db0e4ba26e7511f"
+  },
+  "preservedPendingThemisHcrl": "a22e321487ec706ffe70c309cfa019f5c46e7cca4512eda4035178772c0e4b75",
+  "originalIndexTreeUnchangedByClosure": true
+}

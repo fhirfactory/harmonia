@@ -12,7 +12,7 @@ Carrier: [HCRL 1.1.27/001](../../../../../review/1.1.27/hcrl-1.1.27-001.pending.
 
 ## Result and scope
 
-Created [BL-CALLIOPE-OO-01, revision 1](../../../../../../../docs/backlog/calliope-oo-01-topic-models.md) using the accepted six-section template, all four Overview synopses and explicit item/revision metadata. It bounds future work to Topic/TopicMask cohesive decomposition, compatibility, construction invariants, documentation and verification. It supplies no implementation authority, accepted software baseline or release allocation.
+Created [BL-CALLIOPE-OO-01, revision 1](../../../../../../backlog/calliope-oo-01-topic-models.md) using the accepted six-section template, all four Overview synopses and explicit item/revision metadata. It bounds future work to Topic/TopicMask cohesive decomposition, compatibility, construction invariants, documentation and verification. It supplies no implementation authority, accepted software baseline or release allocation.
 
 Inspected source: `dc30cfbcc7ad4113b29e3710904453c023df4dc1`, `Mneme-and-Mnemosyne-Build`, initially clean. Accepted Architecture 1.1.26 (previous 1.1.25) remains unchanged. The retained [source state](../../before/source-state.json) pins inputs and all 69 Calliope production files. This uncommitted item is identified by its retained bytes and the SHA-256 in [document validation](../document-validation.json), not by claiming it exists in the starting commit.
 

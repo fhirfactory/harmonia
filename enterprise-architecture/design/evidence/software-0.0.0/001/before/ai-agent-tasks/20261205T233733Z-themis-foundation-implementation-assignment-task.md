@@ -17,8 +17,8 @@ Amendment (provenance maintenance, recorded 2026-12-06 in the same iteration): t
 
 [hcrl]: ../../../../../review/software-0.0.0/hcrl-software-0.0.0-001.pending.md
 [architecture-hcrl]: ../../../../../register/1.1.29/hcrl-1.1.29-001.complete.md
-[bl0010]: ../../../../../../../docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.002.md
-[bl0011]: ../../../../../../../docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.002.md
+[bl0010]: ../../../../../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.002.md
+[bl0011]: ../../../../../../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.002.md
 
 ## Operative assignment (verbatim)
 

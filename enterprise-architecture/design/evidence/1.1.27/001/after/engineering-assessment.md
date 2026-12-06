@@ -3,7 +3,7 @@
 # Independent engineering assessment — Calliope OO first increment
 
 Preparation evidence for [HCRL 1.1.27/001](../../../../review/1.1.27/hcrl-1.1.27-001.pending.md)
-and [BL-CALLIOPE-OO-01 revision 1](../../../../../../docs/backlog/calliope-oo-01-topic-models.md).
+and [BL-CALLIOPE-OO-01 revision 1](../../../../../backlog/calliope-oo-01-topic-models.md).
 Proposed work only; no implementation acceptance or refactoring authority.
 
 ## Inputs and limits

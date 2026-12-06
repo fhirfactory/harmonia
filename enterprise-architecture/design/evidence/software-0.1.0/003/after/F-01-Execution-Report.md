@@ -43,7 +43,7 @@ timeout 240s env JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 mvn -o -B -ntp tes
 The four named outputs are retained under iteration 003 `after/`, with the formal Task and Report in the governed provenance directories. The draft and iteration evidence are untracked working-tree additions. Java, tests, Maven configuration, accepted architecture, HCRLs and release metadata were outside the change set. No ADD, publication, commit or push occurred. The next checkpoint is Solution Architect review of the exact draft and disposition of its open matters. [Formal Report][formal]
 
 [task]: ../before/ai-agent-tasks/unresolved-f-01-design-consolidation-task.md
-[backlog]: ../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../backlog/calliope-oo-01-topic-models.md
 [final]: ../../../../offline-design/DRP-Topic-and-TopicMask.Final.001.000.md
 [draft]: ../../../../offline-design/DRP-Topic-and-TopicMask.draft.001.002.md
 [open]: ../../../../offline-design/DRP-Topic-and-TopicMask.draft.001.002.md#9-open-decisions-and-evidence

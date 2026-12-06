@@ -64,12 +64,12 @@ historical rewrite, migration or unrelated disposal authority is supplied.
 
 For software transitions, `<target-key>` is `software-X.Y.Z` under the common
 [Software Development Praxis](../enterprise-architecture/governance/software-development-praxis.md);
-Architecture targets retain their numeric release key. `docs/backlog/` is the
-single human/agent Backlog Item location; the common Praxis and backlog template
-supply its minimum structure and correspondence rules. Existing sample content is
-historical, not the template. Use references between items, Tasks, Reports and
-HCRLs rather than duplicate complete specifications. Historical evidence is not
-migrated or reclassified by this extension.
+Architecture targets retain their numeric release key. Maintained engineering
+specifications are listed in the [Software Development Praxis](../enterprise-architecture/governance/software-development-praxis.md#engineering-artefact-locations).
+Follow the [Backlog preparation instructions](../enterprise-architecture/backlog/AGENTS.md)
+for work on Backlog Items. This directory is the intended publication destination.
+Existing historical and specifically governed source sections retain their recorded
+standing pending separately authorised reconciliation.
 
 Every change receives review; material implementation discoveries require
 adjudication. The accepted target structure does not authorise repository
@@ -81,28 +81,7 @@ For architecture-completion tasks, also follow the
 including its context-loading guidance and completion gates. This scoped file
 adds no architectural rules or exceptions and does not duplicate the root policy.
 
-## Backlog Item Preparation — AI Agent Operating Rules
+<a id="backlog-item-preparation--ai-agent-operating-rules"></a>
 
-Preparing or updating a Backlog Item under docs/backlog/ is a work-planning activity, not inherently a software implementation or Architecture Continuum modification.
-
-Agents SHALL:
-
-1. Use the accepted Backlog Item template and structure.
-
-2. Base the item on the requested objective, relevant Architecture Continuum elements, existing code and available engineering evidence.
-
-3. Exercise independent engineering judgement to establish coherent scope, expected activities, outcomes and verifiable acceptance criteria.
-
-4. Perform investigation proportionate to the work item being prepared.
-
-5. Identify architectural discrepancies as observations or dependencies without independently initiating architectural changes.
-
-6. Present the resulting Backlog Item for review.
-
-Backlog Item preparation SHALL NOT, by itself, initiate ADD, HCRL, release allocation, architecture publication or software implementation acceptance procedures.
-
-Formal AI-agent Task/Report provenance SHALL NOT be created solely because an agent is drafting a Backlog Item, unless required by applicable authoritative governance or expressly requested.
-
-Agents SHALL NOT modify implementation code, commit, push or commence downstream implementation unless separately authorised.
-
-These provisions do not exempt subsequent architectural changes or software implementation from their applicable governance.
+The [Backlog Item preparation rules](../enterprise-architecture/backlog/AGENTS.md#backlog-item-preparation--ai-agent-operating-rules)
+are maintained with the authoritative backlog.

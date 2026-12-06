@@ -186,5 +186,5 @@ The review identified **no new substantive contradiction among F-01.1–F-01.81 
 [agents]: ../../../../../../AGENTS.md
 [design-note]: ../../../../../../docs/design/DesignNote-Calliope-Initial-Model-Architecture.md
 [fdn]: ../../../../../../docs/design/DesignNote-ConceptFDN-and-InstanceFDN.md#72-informationunit
-[guide]: ../../../../../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md
+[guide]: ../../../../../implementation/Harmonia-Implementation-Guide-Philosophy.md
 [pom]: ../../../../../../calliope/pom.xml

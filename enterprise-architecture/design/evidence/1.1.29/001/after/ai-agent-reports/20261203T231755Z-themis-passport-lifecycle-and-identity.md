@@ -49,8 +49,8 @@ verified local adjudication and unavailable revocation authority outcomes.
 BL-0011 uses BL-0010's identity and Passport path for its examples. The proposal
 removes Passport ownership and identity-provider selection as blocking questions
 and retains the existing delivery ordering.
-[BL-0010](../../../../../../../docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.002.md) ·
-[BL-0011](../../../../../../../docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.002.md) ·
+[BL-0010](../../../../../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.002.md) ·
+[BL-0011](../../../../../../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.002.md) ·
 [Roadmap proposal](../../../../../../../docs/implementation/harmonia-themis-foundation-roadmap-proposal.md)
 
 ## Verification

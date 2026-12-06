@@ -15,12 +15,12 @@ Event source: Junie session `session-261206-103646-o36v`, `SessionA2uxEvent.time
 
 [hcrl]: ../../../../../review/software-0.0.0/hcrl-software-0.0.0-001.pending.md
 [task]: ../../before/ai-agent-tasks/20261206T020823Z-themis-foundation-implementation-commencement-task.md
-[bl0010]: ../../../../../../../docs/backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
-[bl0011]: ../../../../../../../docs/backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
+[bl0010]: ../../../../../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
+[bl0011]: ../../../../../../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
 [agents]: ../../../../../../../AGENTS.md
 [readme]: ../../../../../../../themis/README.md
 [software-praxis]: ../../../../../../../enterprise-architecture/governance/software-development-praxis.md
-[implementation-guide]: ../../../../../../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md
+[implementation-guide]: ../../../../../../implementation/Harmonia-Implementation-Guide-Philosophy.md
 [architecture-release]: ../../../../../../../architecture-release.json
 
 ## 1. Authority and scope applied

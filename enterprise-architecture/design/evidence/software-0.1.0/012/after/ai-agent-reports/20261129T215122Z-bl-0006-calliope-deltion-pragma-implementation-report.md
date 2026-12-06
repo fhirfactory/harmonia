@@ -62,7 +62,7 @@ design qualifications. The worktree holds the uncommitted candidate and
 review records. The Architecture baseline remains `1.1.26`.
 [Pending implementation review][hcrl] · [Design qualifications][qualifications]
 
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md
+[backlog]: ../../../../../../backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-012.pending.md#dr-2
 [predecessor]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-011.complete.md
 [design]: ../../../../../offline-design/DRP-Calliope-Pragma-Information-Model.Draft.000.003.md

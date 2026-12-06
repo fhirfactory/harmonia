@@ -149,7 +149,7 @@ Comment: Limited to the verified governance reconciliation and supporting proven
 [reconciliation-task]: ../../evidence/software-0.1.0/012/before/ai-agent-tasks/20261129T213239Z-bl-0006-governance-reconciliation-task.md
 [design]: ../../offline-design/DRP-Calliope-Pragma-Information-Model.Draft.000.003.md
 [reviewed-design]: ../../evidence/software-0.1.0/012/before/reviewed-design/DRP-Calliope-Pragma-Information-Model.Draft.000.003.md.gz
-[backlog]: ../../../../docs/backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md
+[backlog]: ../../../backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md
 [qualifications]: ../../offline-design/DRP-Calliope-Pragma-Information-Model.Draft.000.003.md#8-implementation-qualifications-and-outstanding-decisions
 [canonical]: ../../../continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md#architectural-content
 [framework]: ../../offline-design/DRP-Harmonia-Undertaking-and-Execution-Framework.Draft.000.009.md#10-proposed-implementation-backlog-decomposition

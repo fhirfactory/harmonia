@@ -94,7 +94,7 @@ Do not create intermediate acceptance-candidate versions.
 **Stop following G02 acceptance. Do not initiate G06 in this assignment.**
 ~~~
 
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [draft]: ../../../../../offline-design/DRP-Calliope-Identity-and-Classification-Framework.draft.000.002.md
 [refinement]: ../../after/ai-agent-reports/20261120T054711Z-calliope-g02-identity-and-classification-framework-refinement-report.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md#dr-1-whole-of-calliope-scope-and-candidate

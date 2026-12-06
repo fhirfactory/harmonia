@@ -916,7 +916,7 @@ A Junie plan MUST be interpreted against, in order of authority:
 2. this `AGENTS.md`
 3. applicable accepted Architecture Decision Records
 4. applicable requirements and design contracts
-5. `docs/implementation/harmonia-convergence-runtime-integration-plan.md` for
+5. `enterprise-architecture/implementation/harmonia-convergence-runtime-integration-plan.md` for
    convergence/runtime implementation sequencing
 6. the task-specific Junie plan
 
@@ -941,7 +941,7 @@ work, the existing implementation, and those axioms.
 The repository-wide master implementation sequence for the current Harmonia
 convergence and runtime-integration programme is:
 
-    docs/implementation/harmonia-convergence-runtime-integration-plan.md
+    enterprise-architecture/implementation/harmonia-convergence-runtime-integration-plan.md
 
 Junie MUST consult that document before planning or implementing work that
 falls within the convergence/runtime programme.
@@ -1025,7 +1025,7 @@ followed the plan.
 ## Software Development Assignments
 
 Load and follow the [Software Development Praxis](enterprise-architecture/governance/software-development-praxis.md)
-for implementation assignments and implementation review. `docs/backlog/` is the
+for implementation assignments and implementation review. `enterprise-architecture/backlog/` is the
 single location for human- and agent-authored Backlog Items; use the governed
 minimum structure/template, not the historical sample. Items specify work and
 may propose architecture changes subject to established governance, ADD and HCRL;
@@ -1051,12 +1051,22 @@ but cannot accept their own implementation. Retain the common Task/Report model
 at the explicitly established Architecture or software target/iteration; no
 additional per-command, per-test or provenance-maintenance task loop is required.
 
+## Maintained engineering specifications
+
+The [Software Development Praxis](enterprise-architecture/governance/software-development-praxis.md#engineering-artefact-locations)
+defines the authoritative Backlog, implementation and maintained Test Plan locations.
+Use the [System Test Plan](enterprise-architecture/testing/plans/system-test-plan.md)
+to navigate verification obligations. Retain candidate Test Reports and execution
+evidence in their HCRL iteration. The intended publication destination is
+`docs/`. Existing publications, design evidence and the canonical
+Architecture Continuum follow their established locations.
+
 ## Harmonia Implementation Standards
 
 The normative implementation standard for Harmonia is:
 
 [Harmonia Implementation Guide]
-(docs/implementation/Harmonia-Implementation-Guide-Philosophy.md)
+(enterprise-architecture/implementation/Harmonia-Implementation-Guide-Philosophy.md)
 
 All software implementation and implementation-review
 activities MUST comply with this guide.
@@ -1092,9 +1102,9 @@ They do not authorise architectural changes.
 
 ## Backlog Item Preparation
 
-Preparation or maintenance of a Backlog Item under docs/backlog/ is a work-planning activity, not inherently an Architecture Continuum change or software implementation activity.
+Preparation or maintenance of a Backlog Item under enterprise-architecture/backlog/ is a work-planning activity, not inherently an Architecture Continuum change or software implementation activity.
 
-All AI agents, including Codex, Junie and Claude, SHALL follow the Backlog Item preparation instructions in docs/AGENTS.md and the accepted structure in docs/backlog/backlog-item-template.md.
+All AI agents, including Codex, Junie and Claude, SHALL follow the Backlog Item preparation instructions in enterprise-architecture/backlog/AGENTS.md and the accepted structure in enterprise-architecture/backlog/backlog-item-template.md.
 
 When specifically assigned to prepare a Backlog Item, agents SHALL:
 
