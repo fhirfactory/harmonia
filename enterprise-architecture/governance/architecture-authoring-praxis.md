@@ -525,6 +525,427 @@ Metabolē establishes no common manager. Existing detailed deferrals remain.
 B2.1 records capability enablement only; it adds no application allocation and
 does not commence B2.2.
 
+### Model information assembly, projection and membership
+
+<a id="assembly-view-semantics"></a>
+
+#### Information Assembly and Information View
+
+> **Information Assembly**: A governed semantic composition of independently meaningful Information Concepts assembled under explicit business rules for a defined operational or clinical purpose.
+>
+> **Information View**: A purpose- or consumer-oriented projection of information from one or more Information Concepts or Assemblies tailored for a specific actor, role, presentation display, or external integration contract.
+
+> **Assemblies and Views SHALL NOT acquire originating authority over their constituent information merely through composition, aggregation, or presentation.**
+
+- Every clinical or demographic fact within an assembly or view retains its **original Information Authority**, **original Information Responsibility**, and **original Provenance**.
+- An assembly owns only the *governance rules and metadata of the composition itself* (e.g. assembly snapshot timestamp, inclusion criteria applied, correlation algorithm version).
+- A view owns only the *presentation projection configuration* (e.g. field selection, sorting, redaction masks, display templates).
+
+The canonical [Information Unit](../continuum/business/business-object/10284034c8534b639284386b064f2c54.md) defines the governed information
+management boundary. Structured, composite or related Content does not redefine
+Assembly or View. Composition or projection alone establishes neither an
+Information Unit nor acceptance of management responsibility. No Assembly/View
+to Information Unit mapping follows.
+
+<a id="assembly-lifecycle"></a>
+
+#### Assembly and constituent lifecycles
+
+1. **Independent Lifecycle Progression**: An assembly instance (e.g. an active `Encounter Context`) has an operational lifecycle that progresses independently of the lifecycles of the entities it binds (e.g. the patient, the attending doctor, or the physical bed).
+2. **Dynamic Aggregation vs. Static Snapshot**:
+   - **Dynamic Assembly**: Continuously evaluates constituent facts to reflect the current active state across the HIE.
+   - **Historical Snapshot / Document Assembly**: Freezes constituent facts at a specific moment in time (e.g. a *Clinical Discharge Summary* assembly) for legal non-repudiation.
+3. **Fail-Closed Privacy Projections**: When projecting an assembly into an Information View for a specific consumer, privacy directives and access control policies (governed by *Client Privacy* and *Health Information Control*) must be evaluated at projection time.
+
+The canonical [Search Result Set](../continuum/business/business-object/b683ae87c72a4c16aba948a4b8cb0998.md) governs ordinary
+Harmonia-managed search. Its metadata records membership by Information Unit
+Version reference without copying member content. Snapshot, export, document
+generation, archival and transmission packaging are separate semantic acts.
+
+<a id="collection-membership"></a>
+
+#### Collection membership and containment
+
+A common failure mode in domain modelling is conflating **Collection Membership** with **Containment / Composition**. Harmonia enforces a strict semantic boundary:
+
+> **Containment and Collection Membership are distinct relationship semantics represented through the common Information Relationship pattern.**
+> **Collection Membership does not imply containment, hierarchy, composition, or ownership unless the semantics of that Collection explicitly establish it.**
+>
+> $$\text{Containment} \neq \text{Membership}$$
+
+This rule preserves the common Information Relationship semantics. It supplies
+neither a native ArchiMate edge nor a TopicMask containment rule.
+
+### Apply the Business clinical-work integration boundary
+
+This is the Business Architecture specialisation of [AX-18](../continuum/motivation/principle/architectural-axiom/b8cafe3cf5904d2bb9a9767260fddf78.md).
+The clinical and operational responsibilities remain distinct at this layer.
+
+<a id="clinical-operational-privilege"></a>
+
+#### Clinical and Operational Privilege
+
+**Clinical Privilege** concerns whether a practitioner is authorised/credentialed to undertake applicable clinical activity. **Operational Privilege** concerns whether an actor is authorised to undertake applicable operational activity. They are distinct responsibilities; an activity may require both.
+
+Practitioner Role information may contextualise or contribute to a privilege determination, but Practitioner Role Resolution establishes neither Clinical Privilege nor Operational Privilege. These distinctions do not allocate new Roles, Services or policy mechanisms.
+
+<a id="clinical-work-integration"></a>
+
+#### Clinical-work integration and progression
+
+**Harmonia may integrate and coordinate around clinical work; it does not thereby manage clinical work.** It may exchange work information, receive externally established requirements, route operational activity, observe progression, coordinate Harmonia-managed consequences and apply established qualification, privilege and policy constraints. It SHALL NOT thereby determine clinical work, manage clinical handover, acquire clinical allocation or decision authority, own clinical worklists or assume EMR workflow ownership. Information assembly for handover is distinct from performing or managing the handover.
+
+Clinical facts retain their originating authority when consumed by patient-flow, capacity or discharge coordination. Clinical progression and operational patient progression SHALL remain distinct. A clinical/professional clearance may affect discharge readiness without the operational consumer acquiring authority to establish that clearance. Clinical Privilege and Operational Privilege retain the [established distinct meanings](#clinical-operational-privilege).
+
+Harmonia terminology remains **Work Order = human doing**, **To Do = human review/update/approval**, and **Task = synthetic task**. External work/task vocabulary does not redefine Harmonia Task. Coordination of a To Do supports an authorised review or approval; it does not confer clinical-work management authority.
+
+### Qualify Strategy constructs
+
+<a id="strategic-qualification"></a>
+
+The [Capability and Feature profile](capability-feature-profile.md) governs
+current Capability/Feature classification and ancestry. Use technical enablement
+lenses as cross-cutting evaluation criteria for realisation. A lens is neither a
+peer Business Enabling Capability nor an alternative Enterprise Capability.
+Review enduring responsibility independently of the mechanism that realises it.
+
+#### Technology substitution
+
+To maintain enduring architectural documentation and prevent transient software products from masquerading as capabilities, Harmonia applies the **Technology-Substitution Test**:
+
+$$\text{\bf Question: } \text{\it "If the named product, protocol, programming language, or deployment mechanism were replaced tomorrow, would the capability still exist?"}$$
+
+- **If YES**: It represents an enduring capability or technical enablement lens.
+- **If NO**: It is a technology realization, concrete software product, or transient implementation detail.
+
+A positive result alone does not distinguish a Capability from a lens or
+classify a native element. Use established identities and responsibility tests.
+
+#### Courses of Action
+
+Derive the technology-neutral approach from established Drivers, Goals, Business
+Outcomes or Axioms and applicable reusable Capability responsibilities.
+
+Every proposed Course of Action must satisfy five mandatory quality criteria:
+
+1. **Motivational Traceability**: Explicitly addresses one or more strategic Drivers, Goals, Business Outcomes, or Architectural Axioms in the [current authoritative register](architectural-axioms.md), including AX-17 as the authority and explicit-uncertainty guardrail.
+2. **Capability Influence**: Materially shapes how Enterprise Capabilities within their established scopes are configured, scoped, and delivered.
+3. **Technology Invariance**: Remains valid, meaningful, and binding even if underlying software libraries, databases, or runtime platforms are replaced.
+4. **Architectural Breadth**: Spans more than a single component implementation decision, establishing broad platform-wide architectural direction.
+5. **Downstream Direction**: Provides actionable architectural constraints and guidance for downstream execution domains (Domains 03 through 13).
+
+A product selection, deployment step or implementation mechanism alone does not
+qualify. The test supplies no new Course of Action or Capability relationship.
+
+#### Strategic Resource significance
+
+A Strategic Resource is an asset whose own enduring strategic significance
+enables Harmonia's capabilities or courses of action and whose absence would
+materially impair that mission.
+
+To adjudicate whether a candidate asset qualifies as a Domain 02 Strategic Resource, Harmonia applies a formal qualification test:
+
+> **The Strategic Significance Test:**
+> *"If this asset disappeared or became unavailable, would Harmonia's strategic ability to realise its intended capabilities or Courses of Action materially change?"*
+
+[Continuum Representation](continuum-representation.md) governs native placement.
+The historical Domain-placement tree is evidence of the earlier modelling view.
+
+### Qualify Business participants and behaviour
+
+<a id="actor-role-qualification"></a>
+
+The seven Business Actor categories are Person, Group, Organisation,
+Organisational Unit, Government / Regulatory Body, System and Device. A
+Government / Regulatory Body is used when an identifiable participating
+organisation needs a BusinessActor facet. A reference to an external authority
+alone does not require an Actor. Q-03 preserves existing Actor and Role
+identities and the participation test. A Person is an individual human. A Group
+is a collective with a shared purpose or common structure outside the categories
+of incorporated Organisation and formal Organisational Unit. An Organisation is
+a formally constituted entity. An Organisational Unit is a defined subdivision.
+A System is an autonomous external software participant and a Device a physical
+clinical instrument or appliance participating directly. These classifications
+supply no Actor instances, identities or automatic Role bindings.
+
+#### 3.1 Actor vs. Role Demarcation
+- An **Actor** defines *who or what* exists (e.g., `Person`, `Organisation`, `System`).
+- A **Role** defines *in what capacity* the actor acts (e.g., `Patient`, `Clinician`, `InformationSupplier`).
+- Actors fulfil Roles; an Actor must **never** be conflated with the Role it fulfils.
+
+#### 3.2 External Systems vs. Internal Application Components
+- **System and Device as Business Actors**: External software applications (e.g., `ACT Pathology LIS`) and clinical appliances (e.g., `Bedside Monitor`) are legitimate Business Actors when they autonomously initiate or receive business interactions.
+- **Internal Harmonia Components are NOT Business Actors**: Internal software modules, pipelines, queues, or databases (such as ingress gateways, persistence engines, or workflow coordinators) are implementation mechanisms that realise capabilities. They **must never be modelled as Business Actors**.
+
+<a id="business-behaviour-qualification"></a>
+
+Describe Business behaviour within its established owning Capability or Feature
+responsibility. The five healthcare contextual views are navigation. Unresolved
+ancestry, tier or structural code does not prevent bounded derivation from an
+established owner, and the view supplies no ownership or identity. A Feature
+association requires material semantic realisation. Shared subject matter, Role,
+information or clinical purpose alone supplies no association. When unestablished,
+record the Feature association as unresolved and preserve the established owner.
+
+Use the [cross-view definitions](#step-b-function-definition) with their
+respective accountability. Exposure requires an identifiable consumer outside
+the owning responsibility boundary and creates no transfer of the underlying
+Function or information. Neither a Function nor a Feature mechanically requires
+a corresponding Service. Record information responsibility where material.
+
+Role, Actor, Function, Service, Interaction, Collaboration and Process relationships SHALL be established where they materially explain responsibility, participation, exposure, collaboration or Business progression. Their absence alone does not establish missing architecture. Exhaustive Function-to-Role, Function-to-Service, Interaction-to-Service or Actor-to-Function matrices are not required.
+
+A Service dependency requires consuming behaviour that needs behaviour actually exposed by that Service. Related information or subject matter is insufficient. Capability dependency, Service consumption, Interaction participation and Collaboration involvement SHALL retain their distinct types and meanings. Descriptive or abbreviated references do not create aliases. An unestablished element or relationship SHALL remain explicitly unresolved; no replacement dependency is inferred.
+
+<a id="business-process-qualification"></a>
+
+#### Process justification, ownership and consistency
+
+> **Model a Business Process where ordered Function decomposition is material to
+> understanding, structuring or managing a complex Business change and its
+> progression.**
+
+Meaningful states, dispositions and outcomes may justify that decomposition.
+Not all Functions require a Process. Search, lookup, mapping, verification or
+presentation labels alone neither establish a Process nor exclude one where
+the bounded change requires decomposition. Primary Information traceability
+remains with the responsible Functions; Process-level aggregation does not
+replace it. Existing named Business Processes and responsibility boundaries are
+preserved; this rule creates no new catalogue entry.
+
+##### 4.2 Cross-Capability Process Guardrail
+If a proposed Business Process appears to span multiple Capability responsibility boundaries:
+1. Examine whether the process has been scoped incorrectly (conflating independent sequential activities with a single process); or
+2. Examine whether an architectural responsibility is missing or misassigned.
+
+**Cross-capability processes must never be used to erase or blur Capability ownership boundaries.** Cross-boundary coordination is achieved via event notifications and service invocations between bounded capabilities.
+
+##### 4.3 Behaviour and Process Consistency
+
+A Business Process may elaborate progression for a defined activity within its owning Capability or Feature without reproducing the Behaviour stage list. It SHALL preserve established responsibility, ownership, authority boundaries and supported obligations. Scoped applicability, compound checkpoints and alternative dispositions SHALL remain explicit; additional Process detail SHALL NOT silently become a universal requirement or redefine owning responsibility.
+
+Omission of a Process checkpoint from a Behaviour summary does not invalidate that checkpoint; omission of Behaviour responsibility from a Process does not remove that responsibility. Stage-count equality is not required. Greater Process detail does not override established responsibility.
+
+Illustrations do not establish transitions. Show material uncertainty about
+outcomes, terminal behaviour or post-completion relationships in the text and
+the relevant diagram, under [AX-15](architectural-axioms.md#ax-15). This supplies no universal
+indeterminate Process state.
+
+### Model Information Concepts and Relationships
+
+<a id="information-modelling-guardrails"></a>
+
+The numbered Domain04 guardrails follow. Apply them to conceptual models,
+relationships and downstream derivation. Information Unit-specific constraints
+retain their distinct scope in the [Information Unit](../continuum/business/business-object/10284034c8534b639284386b064f2c54.md).
+
+1. **Business meaning precedes representation.** Derive each Information Concept
+   from established business meaning and responsibility. Syntax, wire payload
+   and storage do not determine meaning.
+2. **FHIR independence.** Boundary standards retain their native meaning under
+   [AX-02](architectural-axioms.md#ax-02) and [AX-03](architectural-axioms.md#ax-03). FHIR resource boundaries and
+   profiles do not define Harmonia's Information Concepts.
+3. **No class or schema conflation.** Keep Information Concept, Application Data
+   Object, FHIR Resource, persistence entity, Java Class, database table and
+   API payload distinct. Do not introduce implementation attributes or storage
+   definitions in a Concept.
+4. **Shared physical mapping.** An Information Concept may have multiple
+   representations. Distinct Concepts may share physical storage or machinery
+   while retaining their conceptual meaning. The Business Work Order, To Do
+   and Synthetic Task meanings remain distinct. The generic Task family can
+   represent their work without imposing Information Architecture subclasses.
+5. **Structural similarity.** Shared attributes establish no semantic identity
+   where meaning, lifecycle or responsibility differs.
+6. **Bounded ownership.** Apply the [Business-to-Information trace](#business-to-information-traceability)
+   to Concepts for which Harmonia claims responsibility. Representation of
+   referenced, consumed, contextual or externally authoritative Concepts
+   confers no ownership.
+7. **Non-transfer by operation.** Access, query, transport, cache, index,
+   coordination, transformation, presentation and persistence do not in
+   themselves transfer responsibility or originating authority.
+   [AX-06](architectural-axioms.md#ax-06) and [AX-18](architectural-axioms.md#ax-18) control explicit authority.
+8. **Role boundary.** A Relationship Role is local to an Information
+   Relationship. It does not create or imply a Business Role and does not
+   establish that an Actor holds one. Healthcare Subject is an entity/subject
+   context distinct from the Patient Business Role.
+9. **Containment versus membership.** Apply [the maintained distinction](#collection-membership)
+   and [qualified containment](#qualified-information-containment). The
+   TaskOutcome constraint excludes recursive outcome containment. TaskOutcome
+   references participating undertakings and contains Task Completion Metadata
+   and contains/represents Task.Output(s). General containment supplies no
+   aggregation hierarchy or detailed metadata/output structure.
+10. **Forward authoring.** Apply the [forward and authority rules](#information-relationship-pattern).
+11. **Distinct semantic stages.** Definition, Contextualisation, Fulfilment,
+    Outcome and Accountability are distinct semantic concerns with independent
+    identities, authority and lifecycles where established. Task archetype,
+    work instance, undertaking and outcome retain distinct meanings. Preserve
+    ActionableTask ExecutionConcurrency, OutcomeConcurrency.Mode and
+    Outcome.OutputRules.Mode as orthogonal. TaskOutcome identity, additional
+    cardinality and lifecycle matters, and ReportedTask accountability remain
+    unresolved where reserved.
+12. **Granular authority.** Bind originating or attesting authority to
+    individual assertions and relationships where their meaning requires it.
+13. **Concept-specific lifecycles.** Lifecycle must reflect the Concept's
+    authentic progression. An undertaking's execution state does not by
+    itself establish satisfaction or completion of its ActionableTask.
+14. **Assemblies preserve authority.** Apply [Assembly and View semantics](#assembly-view-semantics)
+    and their [lifecycles and projection rules](#assembly-lifecycle).
+15. **Preserve multi-party meaning.** Use the [Relationship pattern](#information-relationship-pattern)
+    where lossy binary relationships would erase contextual or N-ary meaning.
+16. **No speculative Concepts.** Justify a Concept with established business
+    requirements, behaviour or information responsibility. A downstream
+    representation, standard or product is insufficient authority.
+
+The general [Information Concept characteristics](#information-concept-characteristics)
+apply where architecturally or clinically meaningful. They supply no universally
+populated schema.
+
+Harmonia governs observable information according to the established semantics
+of its own constructs. Encapsulated domain content supplies no intrinsic domain
+comprehension. Optional interpretation by developer-defined Ergo logic supplies
+no new architectural authority. See the [Information Unit](../continuum/business/business-object/10284034c8534b639284386b064f2c54.md)
+and [Ergo](../continuum/application/application-component/49c9eb2bef0c47b8b5328621d5fc5479.md).
+
+<a id="information-concept-characteristics"></a>
+
+#### Concept identity, classification and characteristics
+
+An Information Concept is an identifiable unit of governed business meaning.
+Entity, Activity, Event, Assertion, Relationship, Definition, Collection and
+Assembly are semantic categories. A Concept may combine their characteristics
+where meaningful. The categories supply no inheritance tree, native
+classification or instance. Activity information represents an undertaking.
+An Event is an instantaneous, immutable occurrence represented as information.
+Use [Assembly and View semantics](#assembly-view-semantics) for compositions
+and projections. A Collection groups Concepts under common criteria subject
+to the [membership rule](#collection-membership).
+
+| Characteristic | Semantic test |
+| --- | --- |
+| Identity and reference | Preserve the conceptual instance across changes to attributes, states or representations. More than one business identifier may bind to that instance. |
+| Classification | Apply meaningful clinical, operational and legal dimensions independently. |
+| Relationships | Use the forward [Information Relationship pattern](#information-relationship-pattern). |
+| Responsibility | Identify established owning responsibility where Harmonia claims it. Use, custody or representation leave that allocation intact. |
+| Authority | Distinguish originating and attesting authority from custody and link the authority to the relevant assertion or relationship. |
+| Provenance and lineage | Preserve who asserted or recorded the information, when, in what context and on what evidence. Retain applicable derivation and transformation history. |
+| Qualification and usage context | Record meaningful confidence, verification, evidence and preconditions for valid use. |
+| Lifecycle | Use concept-specific progression. |
+| Temporal and effective context | Keep effective time distinct from recording/assertion time and preserve the distinction for historical reconstruction where applicable. |
+
+These semantic tests establish no common attributes, value sets, lifecycle
+states, temporal storage implementation or mandatory reconstruction mechanism.
+
+<a id="information-relationship-pattern"></a>
+
+#### Governed Information Relationships
+
+Use a reified semantic association for an Information Relationship. Source,
+target and type describe the association, including where an association binds
+multiple participants. The available characteristics are concept-level semantics,
+separate from native ArchiMate edges, implementation schemas and TopicMasks.
+
+Harmonia establishes a clear distinction between what is **fundamental** to every relationship and what is an **available semantic characteristic**:
+
+1. **Fundamental Elements (Present in all Relationships)**:
+   - **Relationship Source**: The Information Concept in the source position of the forward relationship expression; this position does not identify the originating assertion authority.
+   - **Relationship Target**: The destination Information Concept.
+   - **Relationship Type**: The primary semantic nature of the association (e.g. *Contains*, *Delivers*, *Performs*, *Targets*, *Asserts*, *Directs*, *ParticipatesIn*, *MemberOf*).
+
+2. **Available Semantic Characteristics (Applied where meaningful)**:
+   - **Relationship Roles**: The specific semantic role occupied by the source and/or target within the relationship context.
+   - **Relationship Qualification**: Contextual nuance, clinical setting, or degree of association (e.g. *Direct Clinical Supervision*, *Emergency Proxy*).
+   - **Effective Period**: The bounded real-world temporal validity during which the relationship holds true (`start_time` $\to$ `end_time`).
+   - **Authority / Evidence**: The legal, professional, or evidentiary basis asserting the relationship (e.g. legal mandate, statutory certificate, practitioner attestation).
+   - **Primacy**: Priority or ordering in multi-target associations (e.g. *Primary Nominated Next-of-Kin*, *Secondary Emergency Contact*).
+   - **Validity / Status**: The verification or lifecycle state of the relationship (e.g. *Active*, *Suspended*, *Refuted*, *Entered-in-Error*).
+   - **Provenance**: The author, time, mechanism, and transaction through which the relationship was established or modified.
+
+These available characteristics **SHALL be used where they carry architectural or clinical meaning**, but are not universally mandatory properties of trivial or structurally opaque links.
+
+Domain 04 enforces **Forward Semantic Clarity**:
+- Relationships are modeled, authored, and validated in their natural forward semantic direction (e.g. `Organisation.contains(OrganisationalUnit)`, `Practitioner.delivers(HealthcareService)`).
+- Forward direction does not identify who is entitled to assert the relationship. Assertion authority and provenance follow the [established information responsibility and source](#business-to-information-traceability), which may be another participant or an external authority. [AX-06](architectural-axioms.md#ax-06) and [AX-18](architectural-axioms.md#ax-18) preclude acquiring that authority merely through representation or coordination.
+- Inverse navigability (e.g. finding the parent organisation of a unit, or finding all services delivered by a practitioner) is a **derived query and indexing concern** in Application and Integration architectures, not a distinct conceptual entity.
+- Bidirectional relationship definitions that duplicate authority or create dual-source inconsistencies are forbidden.
+
+Where healthcare scenarios involve multi-party or contextual associations (such as a multidisciplinary clinical encounter involving a patient, primary physician, specialist consultant, and family carer):
+- The relationship is modeled through a reified association concept (e.g. `CareTeamMembership` or `EncounterParticipation`) rather than collapsing the association into artificially decoupled, lossy binary pairs.
+- Each participant attaches to the association with its own specific `Relationship Role`, `Effective Period`, and `Authority`.
+
+<a id="qualified-information-containment"></a>
+
+#### Qualified containment and membership
+
+Use `Object.contains(Object)` for the forward semantics of containment.
+
+- **Forward Direction**: Containment is expressed as `Container.contains(Contained)`. The container's position does not make it the authoritative asserting source; authority and provenance remain attributable to the established governing responsibility/source under the [relationship direction boundary](#information-relationship-pattern).
+- **Inverse Derivation**: Navigating upward from child to container (`Child.parent()`) is an operational convenience and query projection derived downstream in Application and Integration architectures. Inverse pointers are never modeled as primary conceptual relationships.
+- **Qualified Containment**: The containment relationship may be qualified to denote physical containment, legal jurisdiction, administrative subordination, or clinical composition.
+
+> **Person-oriented concepts SHALL NOT use recursive containment merely to represent familial, social, care, representation or authority relationships. Those semantics SHALL use appropriate Information Relationships or Collections.**
+
+- Familial, guardian, or caregiving associations (e.g. parent/child, legal proxy) are modeled via distinct relationship patterns (e.g. `Relationship Roles`, `Support Network Associations`), never via structural containment (`Person.contains(Person)`).
+- Practitioner relationships such as clinical supervision, care team collaborations, and referral networks are modeled via explicit participation and role bindings rather than recursive containment.
+
+Despite their distinct business semantics, **Collection Membership does not require a second, redundant relationship engine**.
+
+Membership is expressed using the canonical Information Relationship pattern:
+- **Relationship Source**: The `Collection` concept.
+- **Relationship Target**: The member `Information Concept`.
+- **Relationship Type**: `IncludesMember` (or inversely queried as `MemberOf`).
+- **Available Characteristics**: `Membership Role` (e.g. *Principal Subject*, *Control Subject*), `Effective Period`, `Inclusion Basis / Criterion`, and `Authority`.
+
+<a id="business-to-information-traceability"></a>
+
+#### Trace Business responsibility into conceptual information
+
+Trace from the established Business Capability or Feature, through the Business
+Function or Process that discharges the responsibility, to the Business
+Information Responsibility and the Information Concepts, Relationships or
+Assemblies that express it. This is a semantic derivation. It does not derive a
+new Capability, alter ownership or prescribe native relationship endpoints.
+Architectural information responsibility is a Capability property, distinct from
+the governance role of Information Steward. Use the evidenced owner and
+responsibility preserved through Q-10 and subsequent accepted changes.
+
+3. **Bounded Responsibility Derivation**: Information Concepts for which Harmonia claims architectural responsibility SHALL trace to an owning Domain 03 Information Responsibility. Referenced, consumed, externally authoritative or contextual Information Concepts may be represented where required to discharge a traced Harmonia responsibility, but SHALL NOT thereby acquire Harmonia ownership or authority.
+4. **Truthful Traceability**: Under [AX-17](architectural-axioms.md#ax-17), traceability represents established relationships and explicitly preserves unestablished ones. Unresolved Capability Tier, complete ancestry or full Canonical ID does not prevent derivation from an established owning element and responsibility. Candidates remain non-authoritative until accepted.
+
+The Healthcare Service example distinguishes responsibility for the mapping
+associations from responsibility and originating authority for the Providers,
+Locations and Practitioners referenced by them. That distinction survives any
+change to an example label or identifier. The established examples confer no
+additional ownership or unestablished Feature relationship.
+
+### Preserve bounded Application specialisation
+
+<a id="application-specialisation-succession"></a>
+
+> Specialised Harmonia execution constructs SHALL reuse the common platform
+> management, assurance, reporting and integration capabilities inherited through
+> their base architectural constructs. Specialisation introduces only those
+> behaviours and information semantics necessary for the specialised role.
+
+“Inherited” expresses architectural specialisation/reuse, not mandatory
+programming-language inheritance or runtime containment. DigitalTwin and
+Dokimasia reuse Ponos execution, Ergo/Ergon activity contracts, Mneme Pragma
+Management, process-management and platform integration. Behaviour reuses
+Context Loading and Context Unloading, process-management mechanisms,
+Petasos/platform integration, assurance integration, logging/observability,
+reporting, checkpoint/platform integration and other common Ergo/Ergon facilities.
+Stimulus/Effector reuse common Pragma process-management, assurance, reporting
+and management facilities. Neither specialisation establishes a parallel
+messaging, context, task/progression, reporting, assurance or persistence framework;
+Dokimasia's explicit terminal rules constrain common assurance/evidence hooks.
+
+This is the bounded Domain05 U02/U06/U19 direction. It preserves the standing
+of each individual reuse assertion. A candidate example establishes no native
+Realisation, new application allocation or required physical structure. The
+[finite assurance boundary](../continuum/motivation/constraint/3ba73277abf146728ca8c1f5846227d7.md) and
+[own-execution evidence constraint](../continuum/motivation/constraint/e1ce978457e543d5894de24e9be9ac2c.md) govern the
+Dokimasia exceptions at their recorded standing. Keep detailed representation,
+lifecycle, interfaces and relationship classifications expressly qualified.
+
 ### Use Views for reasoning and review
 
 Archi Views are legitimate authoring artefacts. The architect MAY create Views,

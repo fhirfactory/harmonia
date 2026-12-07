@@ -46,6 +46,11 @@ graph TD
 
 ### 1.1 Fundamental Elements vs. Available Characteristics
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#information-relationship-pattern) for the bounded material below.
+---------------------------------------------------------
+
 Harmonia establishes a clear distinction between what is **fundamental** to every relationship and what is an **available semantic characteristic**:
 
 1. **Fundamental Elements (Present in all Relationships)**:
@@ -63,6 +68,9 @@ Harmonia establishes a clear distinction between what is **fundamental** to ever
    - **Provenance**: The author, time, mechanism, and transaction through which the relationship was established or modified.
 
 These available characteristics **SHALL be used where they carry architectural or clinical meaning**, but are not universally mandatory properties of trivial or structurally opaque links.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ---
 
@@ -106,16 +114,31 @@ graph LR
 
 ## 3. Forward Semantic Authoring & Traversal
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#information-relationship-pattern) for the bounded material below.
+---------------------------------------------------------
+
 Domain 04 enforces **Forward Semantic Clarity**:
 - Relationships are modeled, authored, and validated in their natural forward semantic direction (e.g. `Organisation.contains(OrganisationalUnit)`, `Practitioner.delivers(HealthcareService)`).
 - Forward direction does not identify who is entitled to assert the relationship. Assertion authority and provenance follow the [established information responsibility and source](../../03-business-architecture/information-responsibility/information-responsibility.md#12-non-transfer-of-ownership-guardrail), which may be another participant or an external authority. [AX-06](../../governance/architectural-axioms.md#ax-06) and [AX-18](../../governance/architectural-axioms.md#ax-18) preclude acquiring that authority merely through representation or coordination.
 - Inverse navigability (e.g. finding the parent organisation of a unit, or finding all services delivered by a practitioner) is a **derived query and indexing concern** in Application and Integration architectures, not a distinct conceptual entity.
 - Bidirectional relationship definitions that duplicate authority or create dual-source inconsistencies are forbidden.
 
+
+------- Legacy Content - Superseded ------- Finish ----
+
 ---
 
 ## 4. Multi-Target and N-Ary Relationships
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#information-relationship-pattern) for the bounded material below.
+---------------------------------------------------------
+
 Where healthcare scenarios involve multi-party or contextual associations (such as a multidisciplinary clinical encounter involving a patient, primary physician, specialist consultant, and family carer):
 - The relationship is modeled through a reified association concept (e.g. `CareTeamMembership` or `EncounterParticipation`) rather than collapsing the association into artificially decoupled, lossy binary pairs.
 - Each participant attaches to the association with its own specific `Relationship Role`, `Effective Period`, and `Authority`.
+
+------- Legacy Content - Superseded ------- Finish ----

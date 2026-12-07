@@ -46,6 +46,11 @@ DOMAIN 02: STRATEGY
 ```
 
 ### The 5-Point Quality Test
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#strategic-qualification) for the bounded material below.
+---------------------------------------------------------
+
 Every proposed Course of Action must satisfy five mandatory quality criteria:
 
 1. **Motivational Traceability**: Explicitly addresses one or more strategic Drivers, Goals, Business Outcomes, or Architectural Axioms in the [current authoritative register](../../governance/architectural-axioms.md), including AX-17 as the authority and explicit-uncertainty guardrail.
@@ -53,6 +58,9 @@ Every proposed Course of Action must satisfy five mandatory quality criteria:
 3. **Technology Invariance**: Remains valid, meaningful, and binding even if underlying software libraries, databases, or runtime platforms are replaced.
 4. **Architectural Breadth**: Spans more than a single component implementation decision, establishing broad platform-wide architectural direction.
 5. **Downstream Direction**: Provides actionable architectural constraints and guidance for downstream execution domains (Domains 03 through 13).
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ### Negative Filter (Rejection of Implementation Mechanisms)
 Candidates that describe specific technologies, software frameworks, or runtime mechanisms are immediately rejected. The following are examples of rejected candidates:

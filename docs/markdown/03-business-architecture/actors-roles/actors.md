@@ -86,6 +86,11 @@ Business Actor
 
 ## 3. Actor Guardrails and Invariants
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#actor-role-qualification) for the bounded material below.
+---------------------------------------------------------
+
 ### 3.1 Actor vs. Role Demarcation
 - An **Actor** defines *who or what* exists (e.g., `Person`, `Organisation`, `System`).
 - A **Role** defines *in what capacity* the actor acts (e.g., `Patient`, `Clinician`, `InformationSupplier`).
@@ -94,3 +99,5 @@ Business Actor
 ### 3.2 External Systems vs. Internal Application Components
 - **System and Device as Business Actors**: External software applications (e.g., `ACT Pathology LIS`) and clinical appliances (e.g., `Bedside Monitor`) are legitimate Business Actors when they autonomously initiate or receive business interactions.
 - **Internal Harmonia Components are NOT Business Actors**: Internal software modules, pipelines, queues, or databases (such as ingress gateways, persistence engines, or workflow coordinators) are implementation mechanisms that realise capabilities. They **must never be modelled as Business Actors**.
+
+------- Legacy Content - Superseded ------- Finish ----

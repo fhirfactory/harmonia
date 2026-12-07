@@ -51,12 +51,20 @@ For example:
 
 ## The Technology-Substitution Test
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#strategic-qualification) for the bounded material below.
+---------------------------------------------------------
+
 To maintain enduring architectural documentation and prevent transient software products from masquerading as capabilities, Harmonia applies the **Technology-Substitution Test**:
 
 $$\text{\bf Question: } \text{\it "If the named product, protocol, programming language, or deployment mechanism were replaced tomorrow, would the capability still exist?"}$$
 
 - **If YES**: It represents an enduring capability or technical enablement lens.
 - **If NO**: It is a technology realization, concrete software product, or transient implementation detail.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ### Application Examples
 

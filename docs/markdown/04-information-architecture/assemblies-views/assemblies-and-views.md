@@ -6,9 +6,17 @@ Healthcare integration requires aggregating information across disparate clinica
 
 Harmonia formalises the distinction between an **Information Assembly** and an **Information View**:
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#assembly-view-semantics) for the bounded material below.
+---------------------------------------------------------
+
 > **Information Assembly**: A governed semantic composition of independently meaningful Information Concepts assembled under explicit business rules for a defined operational or clinical purpose.
 >
 > **Information View**: A purpose- or consumer-oriented projection of information from one or more Information Concepts or Assemblies tailored for a specific actor, role, presentation display, or external integration contract.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 The [Information Unit](../metamodel/information-architecture-metamodel.md#8-relationship-to-existing-information-architecture)
 is a distinct governed management boundary. It permits structured, composite or
@@ -59,11 +67,19 @@ graph TD
 The Person Identity and Client Privacy labels identify [Business information responsibility](../../03-business-architecture/information-responsibility/information-responsibility.md#2-canonical-business-information-ownership-matrix), not originating assertion authority. Constituent sources/attestors retain their authority; this illustration establishes no universal clinical source allocation or revised credibility model.
 
 ### 1.1 The Authority Preservation Invariant
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#assembly-view-semantics) for the bounded material below.
+---------------------------------------------------------
+
 > **Assemblies and Views SHALL NOT acquire originating authority over their constituent information merely through composition, aggregation, or presentation.**
 
 - Every clinical or demographic fact within an assembly or view retains its **original Information Authority**, **original Information Responsibility**, and **original Provenance**.
 - An assembly owns only the *governance rules and metadata of the composition itself* (e.g. assembly snapshot timestamp, inclusion criteria applied, correlation algorithm version).
 - A view owns only the *presentation projection configuration* (e.g. field selection, sorting, redaction masks, display templates).
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ---
 
@@ -86,11 +102,19 @@ Domain 04 identifies candidate Context Assemblies that illustrate how Informatio
 
 ## 3. Assembly Lifecycle vs. Constituent Lifecycle
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#assembly-lifecycle) for the bounded material below.
+---------------------------------------------------------
+
 1. **Independent Lifecycle Progression**: An assembly instance (e.g. an active `Encounter Context`) has an operational lifecycle that progresses independently of the lifecycles of the entities it binds (e.g. the patient, the attending doctor, or the physical bed).
 2. **Dynamic Aggregation vs. Static Snapshot**:
    - **Dynamic Assembly**: Continuously evaluates constituent facts to reflect the current active state across the HIE.
    - **Historical Snapshot / Document Assembly**: Freezes constituent facts at a specific moment in time (e.g. a *Clinical Discharge Summary* assembly) for legal non-repudiation.
 3. **Fail-Closed Privacy Projections**: When projecting an assembly into an Information View for a specific consumer, privacy directives and access control policies (governed by *Client Privacy* and *Health Information Control*) must be evaluated at projection time.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 Ordinary managed search records Version-reference membership in a metadata
 Search Result Set. It does not create a self-contained duplicated parcel of

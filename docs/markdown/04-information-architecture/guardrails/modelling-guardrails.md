@@ -4,6 +4,11 @@ This document codifies the sixteen core, repository-wide modelling guardrails fo
 
 ---
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#information-modelling-guardrails) for the bounded material below.
+---------------------------------------------------------
+
 ### Guardrail 1: Business Meaning Precedes Representation
 > **Business meaning and responsibility define the Information Concept; downstream syntax, wire payloads, or storage structures do not.**
 >
@@ -138,3 +143,5 @@ applies across these guardrails: Harmonia governs its own semantic constructs
 without intrinsically inferring the meaning of all encapsulated domain
 content. Optional AI invoked by developer-defined Ergo logic does not change
 that boundary or supply missing architectural authority.
+
+------- Legacy Content - Superseded ------- Finish ----

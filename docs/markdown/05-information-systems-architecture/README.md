@@ -250,6 +250,11 @@ it does not accept the whole Candidate Architecture or finalise detailed design.
 
 ### Common specialisation principle
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../enterprise-architecture/governance/architecture-authoring-praxis.md#application-specialisation-succession) for the bounded material below.
+---------------------------------------------------------
+
 > Specialised Harmonia execution constructs SHALL reuse the common platform
 > management, assurance, reporting and integration capabilities inherited through
 > their base architectural constructs. Specialisation introduces only those
@@ -266,6 +271,9 @@ Stimulus/Effector reuse common Pragma process-management, assurance, reporting
 and management facilities. Neither specialisation establishes a parallel
 messaging, context, task/progression, reporting, assurance or persistence framework;
 Dokimasia's explicit terminal rules constrain common assurance/evidence hooks.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 The [system map](candidate-system-map.md#specialisation-and-reuse) distinguishes
 these relationships from containment and collaboration. Domain04 Task meaning,

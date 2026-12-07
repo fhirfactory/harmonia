@@ -16,9 +16,17 @@ graph TD
 ```
 
 ### 1.1 Forward Authoring Invariant
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#qualified-information-containment) for the bounded material below.
+---------------------------------------------------------
+
 - **Forward Direction**: Containment is expressed as `Container.contains(Contained)`. The container's position does not make it the authoritative asserting source; authority and provenance remain attributable to the established governing responsibility/source under the [relationship direction boundary](information-relationships.md#3-forward-semantic-authoring--traversal).
 - **Inverse Derivation**: Navigating upward from child to container (`Child.parent()`) is an operational convenience and query projection derived downstream in Application and Integration architectures. Inverse pointers are never modeled as primary conceptual relationships.
 - **Qualified Containment**: The containment relationship may be qualified to denote physical containment, legal jurisdiction, administrative subordination, or clinical composition.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ---
 
@@ -37,14 +45,27 @@ Recursive containment occurs when an entity contains entities of the same concep
 Containment does not require the source and target to be identical concrete subtypes, provided they belong to a semantically compatible information family (e.g. a `Location (Campus)` contains a `Location (Ward)`).
 
 ### 2.2 Person Containment Constraints
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#qualified-information-containment) for the bounded material below.
+---------------------------------------------------------
+
 > **Person-oriented concepts SHALL NOT use recursive containment merely to represent familial, social, care, representation or authority relationships. Those semantics SHALL use appropriate Information Relationships or Collections.**
 
 - Familial, guardian, or caregiving associations (e.g. parent/child, legal proxy) are modeled via distinct relationship patterns (e.g. `Relationship Roles`, `Support Network Associations`), never via structural containment (`Person.contains(Person)`).
 - Practitioner relationships such as clinical supervision, care team collaborations, and referral networks are modeled via explicit participation and role bindings rather than recursive containment.
 
+
+------- Legacy Content - Superseded ------- Finish ----
+
 ---
 
 ## 3. Collections vs. Containment: Distinct Semantics
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#collection-membership) for the bounded material below.
+---------------------------------------------------------
 
 A common failure mode in domain modelling is conflating **Collection Membership** with **Containment / Composition**. Harmonia enforces a strict semantic boundary:
 
@@ -52,6 +73,9 @@ A common failure mode in domain modelling is conflating **Collection Membership*
 > **Collection Membership does not imply containment, hierarchy, composition, or ownership unless the semantics of that Collection explicitly establish it.**
 >
 > $$\text{Containment} \neq \text{Membership}$$
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ```mermaid
 graph TD
@@ -77,6 +101,11 @@ graph TD
 | **Lifecycle Coupling** | Decommissioning a container may structurally affect contained entities. | Removing a member from a collection has zero effect on the member's underlying existence or identity. |
 
 ### 3.2 Unified Relationship Mechanism
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#qualified-information-containment) for the bounded material below.
+---------------------------------------------------------
+
 Despite their distinct business semantics, **Collection Membership does not require a second, redundant relationship engine**.
 
 Membership is expressed using the canonical Information Relationship pattern:
@@ -84,3 +113,5 @@ Membership is expressed using the canonical Information Relationship pattern:
 - **Relationship Target**: The member `Information Concept`.
 - **Relationship Type**: `IncludesMember` (or inversely queried as `MemberOf`).
 - **Available Characteristics**: `Membership Role` (e.g. *Principal Subject*, *Control Subject*), `Effective Period`, `Inclusion Basis / Criterion`, and `Authority`.
+
+------- Legacy Content - Superseded ------- Finish ----

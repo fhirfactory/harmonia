@@ -96,7 +96,7 @@ constitute an independent workflow engine, security or search service, or
 transport adapter. Its identity does not imply a dedicated persistence record,
 permanently resident object, thread or independent deployable component.
 
-The [Business clinical-work boundary](../../../../docs/markdown/03-business-architecture/metamodel/business-architecture-metamodel.md#37-clinical-work-integration-boundary)
+The [Business clinical-work boundary](../../../governance/architecture-authoring-praxis.md#clinical-work-integration)
 remains controlling. Twin coordination does not originate clinical information,
 constitute an EMR, determine clinical work, manage clinical handover, allocate
 clinical work, own clinical worklists or confer clinical decision authority.

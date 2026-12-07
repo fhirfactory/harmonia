@@ -32,10 +32,18 @@ Under this qualification:
 
 ## 2. The Strategic Significance Test
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#strategic-qualification) for the bounded material below.
+---------------------------------------------------------
+
 To adjudicate whether a candidate asset qualifies as a Domain 02 Strategic Resource, Harmonia applies a formal qualification test:
 
 > **The Strategic Significance Test:**  
 > *"If this asset disappeared or became unavailable, would Harmonia's strategic ability to realise its intended capabilities or Courses of Action materially change?"*
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ### Adjudication Decision Tree
 

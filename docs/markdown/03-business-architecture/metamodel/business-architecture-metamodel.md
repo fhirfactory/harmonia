@@ -226,15 +226,31 @@ Capability A (Owner) ── provides ── Service X ── used by ── Capa
 
 ### 3.4 Significance-Driven Relationships and Typed Dependencies
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#business-behaviour-qualification) for the bounded material below.
+---------------------------------------------------------
+
 Role, Actor, Function, Service, Interaction, Collaboration and Process relationships SHALL be established where they materially explain responsibility, participation, exposure, collaboration or Business progression. Their absence alone does not establish missing architecture. Exhaustive Function-to-Role, Function-to-Service, Interaction-to-Service or Actor-to-Function matrices are not required.
 
 A Service dependency requires consuming behaviour that needs behaviour actually exposed by that Service. Related information or subject matter is insufficient. Capability dependency, Service consumption, Interaction participation and Collaboration involvement SHALL retain their distinct types and meanings. Descriptive or abbreviated references do not create aliases. An unestablished element or relationship SHALL remain explicitly unresolved; no replacement dependency is inferred.
 
+
+------- Legacy Content - Superseded ------- Finish ----
+
 ### 3.5 Clinical and Operational Privilege
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#clinical-operational-privilege) for the bounded material below.
+---------------------------------------------------------
 
 **Clinical Privilege** concerns whether a practitioner is authorised/credentialed to undertake applicable clinical activity. **Operational Privilege** concerns whether an actor is authorised to undertake applicable operational activity. They are distinct responsibilities; an activity may require both.
 
 Practitioner Role information may contextualise or contribute to a privilege determination, but Practitioner Role Resolution establishes neither Clinical Privilege nor Operational Privilege. These distinctions do not allocate new Roles, Services or policy mechanisms.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ### 3.6 Business Responsibility and Reusable Composition
 
@@ -244,11 +260,19 @@ A domain-specific Business Enabling Feature MAY be realised through composition 
 
 ### 3.7 Clinical Work Integration Boundary
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#clinical-work-integration) for the bounded material below.
+---------------------------------------------------------
+
 **Harmonia may integrate and coordinate around clinical work; it does not thereby manage clinical work.** It may exchange work information, receive externally established requirements, route operational activity, observe progression, coordinate Harmonia-managed consequences and apply established qualification, privilege and policy constraints. It SHALL NOT thereby determine clinical work, manage clinical handover, acquire clinical allocation or decision authority, own clinical worklists or assume EMR workflow ownership. Information assembly for handover is distinct from performing or managing the handover.
 
 Clinical facts retain their originating authority when consumed by patient-flow, capacity or discharge coordination. Clinical progression and operational patient progression SHALL remain distinct. A clinical/professional clearance may affect discharge readiness without the operational consumer acquiring authority to establish that clearance. Clinical Privilege and Operational Privilege retain §3.5's distinct meanings.
 
 Harmonia terminology remains **Work Order = human doing**, **To Do = human review/update/approval**, and **Task = synthetic task**. External work/task vocabulary does not redefine Harmonia Task. Coordination of a To Do supports an authorised review or approval; it does not confer clinical-work management authority.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ---
 
@@ -285,6 +309,11 @@ Service → Process → Function hierarchy.
 ------- Legacy Content - Superseded ------- Finish ----
 
 ### 4.1 Process Justification Rule
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.36/001):
+[Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#business-process-qualification) for the bounded material below.
+---------------------------------------------------------
+
 > **Model a Business Process where ordered Function decomposition is material to
 > understanding, structuring or managing a complex Business change and its
 > progression.**
@@ -309,6 +338,9 @@ If a proposed Business Process appears to span multiple Capability responsibilit
 A Business Process may elaborate progression for a defined activity within its owning Capability or Feature without reproducing the Behaviour stage list. It SHALL preserve established responsibility, ownership, authority boundaries and supported obligations. Scoped applicability, compound checkpoints and alternative dispositions SHALL remain explicit; additional Process detail SHALL NOT silently become a universal requirement or redefine owning responsibility.
 
 Omission of a Process checkpoint from a Behaviour summary does not invalidate that checkpoint; omission of Behaviour responsibility from a Process does not remove that responsibility. Stage-count equality is not required. Greater Process detail does not override established responsibility.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ### 4.4 Illustrative Progression and Material Outcome Uncertainty
 
