@@ -1,3 +1,17 @@
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [Architecture Review Praxis](../../enterprise-architecture/governance/architecture-review-praxis.md#architecture-derivation-and-scoped-completion-assessments) for derivation and scoped completion assessments.
+- [Root agent instructions](../../AGENTS.md#11-ai-context-and-architecture-authority) for context loading and [legacy source reconciliation](../../AGENTS.md#12-rads-and-legacy-documentation-governance).
+- [Continuum Representation](../../enterprise-architecture/governance/continuum-representation.md#source-succession-and-governance) and [Incorporation Praxis](../../enterprise-architecture/governance/continuum-incorporation-praxis.md) for canonical architecture and source succession.
+- [Software Development Praxis](../../enterprise-architecture/governance/software-development-praxis.md) for authorised software planning and execution.
+---------------------------------------------------------
+
+**Standing:** [Architecture 1.1.31/001, DR-1](../../enterprise-architecture/design/register/1.1.31/hcrl-1.1.31-001.complete.md#dr-1)
+retains §§1–11 solely as the historical R1.x/R2.x programme record.
+Its [provision dispositions](../../enterprise-architecture/design/evidence/1.1.31/001/after/provision-dispositions.md)
+record the section-specific treatment. Previous assessments, scope and gate
+outcomes retain their original standing.
+
 <!--
   Copyright (c) 2026 Mark Hunter
 
@@ -807,3 +821,5 @@ Report:
 Do not declare a domain complete while known required architectural knowledge
 for that domain remains solely outside `/docs/markdown`.
 ```
+
+------- Legacy Content - Superseded ------- Finish ----

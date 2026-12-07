@@ -76,10 +76,9 @@ adjudication. The accepted target structure does not authorise repository
 migration. Existing documentation remains at its current paths until bounded
 mapping and application are separately authorised.
 
-For architecture-completion tasks, also follow the
-[Architecture Completion Plan](markdown/architecture-completion-plan.md),
-including its context-loading guidance and completion gates. This scoped file
-adds no architectural rules or exceptions and does not duplicate the root policy.
+Use the [root context-loading instructions](../AGENTS.md#11-ai-context-and-architecture-authority).
+For an authorised architecture-completion assessment, follow the
+[Architecture Review Praxis](../enterprise-architecture/governance/architecture-review-praxis.md#architecture-derivation-and-scoped-completion-assessments).
 
 <a id="backlog-item-preparation--ai-agent-operating-rules"></a>
 

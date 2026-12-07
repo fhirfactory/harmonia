@@ -11,7 +11,9 @@ Implementation-status labels in this index record documentation claims.
 
 [Canonical Architectural Axioms](../enterprise-architecture/governance/architectural-axioms.md).
 
-[Harmonia R1.x/R2.x Architecture Completion Plan](markdown/architecture-completion-plan.md)
+The [R1.x/R2.x Architecture Completion Plan](markdown/architecture-completion-plan.md)
+records the legacy programme sequence and assessments. Current review guidance
+is maintained in the [Architecture Review Praxis](../enterprise-architecture/governance/architecture-review-praxis.md).
 
 Harmonia is a modular, high-performance, healthcare-grade integration and interoperability platform uniting presentation services (**Iris**), perimeter protocol gateways (**Pylai**), workflow and task processing (**Energeia**: Ponos/Erga/Praxis), resilient messaging (**Petasos**), in-memory caching (**Mneme**), durable relational persistence (**Mnemosyne**), core data foundation (**Hestia**), security policy governance (**Themis**), canonical schemas (**Calliope**), collaboration bridging (**Agora**), and synthetic clinical simulation (**Paradeigma**).
 

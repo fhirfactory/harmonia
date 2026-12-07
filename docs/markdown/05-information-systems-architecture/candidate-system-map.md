@@ -9,7 +9,7 @@ Components are detailed in the [register](component-register.md); source keys
 resolve through [Sources](sources.md).
 
 **Current baseline:** A4 — PASS; accepted for Step B. The
-[B1 traceability method](traceability/step-b-method.md) governs subsequent
+[B1 traceability method](../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-step-b-capability-and-information-traceability) governs subsequent
 mapping. [B2.1](traceability/b2-1-individual-care-delivery-health-information-access.md)
 records capability enablement as PASS without software allocation; B2.2 is not
 commenced. Pragma C07 and Pylai.Diadromí C44 are distinct

@@ -46,8 +46,8 @@ The [B2.1 trace](traceability/b2-1-individual-care-delivery-health-information-a
 records the approved L1 and six L2 capability-enablement relationships and their
 rationales. B2.2 is not commenced; no other capability mapping or application
 allocation is established by this reconciliation.
-The [governing method](traceability/step-b-method.md), canonical Domain04
-[Metabolē pattern](../04-information-architecture/patterns/metabole.md) and
+The [governing method](../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-step-b-capability-and-information-traceability), canonical
+[Metabolē element](../../../enterprise-architecture/continuum/business/business-object/c34b4929f71946708d37dbe6c1da920a.md) and
 [Health Information Retrieval Service example](traceability/health-information-access-worked-example.md)
 retain the B1 decisions and method demonstration. The earlier B1 reconciliation
 was returned for Mark/ChatGPT adjudication; this task does not separately declare
@@ -97,7 +97,7 @@ record does not declare the Domain Completion Gate satisfied.
 
 | View | Contents |
 | :--- | :--- |
-| [Step B traceability method](traceability/step-b-method.md) | Canonical B1-R01–R12 rules, graph, enablement semantics, B2-R05/R06 references and B2-R07 scope. |
+| [Step B traceability method](../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-step-b-capability-and-information-traceability) | Canonical B1-R01–R12 rules, graph, enablement semantics, B2-R05/R06 references and B2-R07 scope. |
 | [B2.1 — Individual Care Delivery ↔ Health Information Access](traceability/b2-1-individual-care-delivery-health-information-access.md) | PASS for L1 and six L2 relationships; no L3 or application allocation; B2.2 not commenced. |
 | [Health Information Access worked example](traceability/health-information-access-worked-example.md) | Six Function-level requires/consumes/produces traces and additive Metabolē progression; no component allocation. |
 | [B1 reconciliation and validation record](reviews/b1-method-reconciliation.md) | Affected files, terminology conflicts, checks and retained questions for Mark/ChatGPT adjudication. |
@@ -134,7 +134,9 @@ Information Systems Layer
 
 The [Architectural Axioms](../governance/architectural-axioms.md), repository
 [AGENTS.md](../../../AGENTS.md), [documentation instructions](../../AGENTS.md)
-and [Completion Plan](../architecture-completion-plan.md) govern. Established
+and [Architecture Review Praxis](../../../enterprise-architecture/governance/architecture-review-praxis.md#architecture-derivation-and-scoped-completion-assessments)
+govern current review. The [historical Completion Plan](../architecture-completion-plan.md)
+records the programme under which this candidate was assessed. Established
 RADS decisions constrain reconstruction; legacy material supplies candidate
 solution meaning. A historical `[IMPLEMENTED]`, `Accepted` or `authoritative`
 label is not a new Domain05 approval. Accepted ADRs retain their governance role
@@ -754,7 +756,7 @@ physical custodian and persistence provider remain distinct.
 
 The repeated assessment compares current system, component, feature, information,
 middleware, source-disposition and CDG-01–52 responsibility boundaries against the
-[Step-A sufficiency criterion](../architecture-completion-plan.md#33-domain05-five-stage-completion-method).
+[Step-A sufficiency criterion in force for that assessment](../architecture-completion-plan.md#33-domain05-five-stage-completion-method).
 U16 already resolved CA-01–03; U17 resolves the remaining CA-04 responsibility
 rather than removing binary content from the candidate. No further concrete
 unresolved Candidate Architecture responsibility question was established.

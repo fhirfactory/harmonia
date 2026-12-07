@@ -241,7 +241,7 @@ Digital Twin / Praxis
              governed Ergo execution
 ```
 
-This is conceptual responsibility/execution guidance, not mandatory runtime topology. An Ergo does not require AI to be an Ergo. A [Digital Twin](../markdown/02-strategy/strategic-views/logical-component-responsibilities.md#component-7-digital-twin-entity-centred-operational-coordination-construct) does not require AI to be a Digital Twin; AI, assurance and Dokimasia do not define Twin identity.
+This is conceptual responsibility/execution guidance, not mandatory runtime topology. An Ergo does not require AI to be an Ergo. A [Digital Twin](../../enterprise-architecture/continuum/strategy/course-of-action/f601fe1f39a3447f8e9fb2cc4ffe9dee.md#entity-specific-operational-coordination) does not require AI to be a Digital Twin; AI, assurance and Dokimasia do not define Twin identity.
 
 An AI agent/service may perform or assist with business logic on behalf of a governed Harmonia execution construct. Architectural responsibility remains with the Harmonia construct invoking and governing that execution. Use alone does not make the AI a Digital Twin, Business Role, Service Guardian, governance authority, independent workflow authority or owner of the business responsibility. AI remains execution capability unless later approved architecture explicitly establishes a different responsibility. The existing [Praxis](../concepts/praxis.md) and [Ponos](../concepts/ponos.md) responsibility boundaries remain applicable; this principle allocates no Dokimasia execution engine.
 

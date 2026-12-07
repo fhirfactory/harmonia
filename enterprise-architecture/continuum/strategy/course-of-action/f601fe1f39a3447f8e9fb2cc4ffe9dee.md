@@ -69,6 +69,40 @@ Healthcare operations naturally center around authentic real-world entities: pat
 - **Demand-Driven Lifecycle**: A managed entity does not require a permanently running execution thread or process. Twins are activated when entity-centred operational activity or active monitoring is required, and become quiescent when work concludes.
 - **Representation $\neq$ Twin**: Simply possessing a database record or FHIR resource does not justify or constitute a Digital Twin. Coordination is justified only when the entity is operationally active and evolving in state.
 
+#### Entity-specific operational coordination
+
+> **Accepted source succession:** [HCRL 1.1.32/001, DR-1](../../../design/register/1.1.32/hcrl-1.1.32-001.complete.md#dr-1).
+
+A managed real-world entity is a candidate for a Digital Twin when it is
+operationally significant in its own right and Harmonia must coordinate its
+evolving governed information, state and activity. Compose context from the
+related information needed for that operational meaning. Entity and Twin
+identity are distinct from any single FHIR resource or fixed count of resources.
+Representation or durable preservation alone does not require a Twin.
+
+Where operational activity becomes associated with a specific managed real-world
+entity, execution **SHOULD** be coordinated through that entity's Digital Twin
+unless an explicit architectural reason requires non-Twin execution.
+Implementation convenience supplies no such reason. Population or cohort
+identification may precede individual patient activity. Once activity concerns
+a specific managed patient, the Patient Twin is its natural coordination context
+with the applicable configured workflow or Praxis. This does not route all
+population work, searches or queries through a Twin.
+
+The Twin coordinates information and operational consequences. Mneme manages
+active information and state, Ponos governs operational execution, and
+Mnemosyne establishes authoritative durable state. The construct does not
+constitute an independent workflow engine, security or search service, or
+transport adapter. Its identity does not imply a dedicated persistence record,
+permanently resident object, thread or independent deployable component.
+
+The [Business clinical-work boundary](../../../../docs/markdown/03-business-architecture/metamodel/business-architecture-metamodel.md#37-clinical-work-integration-boundary)
+remains controlling. Twin coordination does not originate clinical information,
+constitute an EMR, determine clinical work, manage clinical handover, allocate
+clinical work, own clinical worklists or confer clinical decision authority.
+[AX-18](../../motivation/principle/architectural-axiom/b8cafe3cf5904d2bb9a9767260fddf78.md) governs authority at this seam. The strategic construct
+and the application execution specialisation retain their separate standing.
+
 #### Motivational Grounding & Traceability
 - **Architectural Axioms**:
   - `AX-01` (Health-Information Centric): Architecture aligns with genuine healthcare entities and clinical relationships.

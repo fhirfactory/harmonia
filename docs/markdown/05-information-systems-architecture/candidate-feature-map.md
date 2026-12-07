@@ -19,7 +19,7 @@ without inventing a component owner. Feature IDs are local navigation keys.
 within Step A; those corrections did not themselves establish whole-candidate
 acceptance or Step-B upstream traceability. The explicit B1 task now confirms
 **A4 — PASS**, accepting the candidate as the Step-B baseline. The
-[B1 method](traceability/step-b-method.md) governs later traceability; this
+[B1 method](../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-step-b-capability-and-information-traceability) governs later traceability; this
 feature map adds no B2 mappings or component allocations for the worked example.
 Common features below are reused by specialised
 components under the [specialisation principle](README.md#specialisation-principle).

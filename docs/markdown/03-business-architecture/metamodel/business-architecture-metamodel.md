@@ -161,6 +161,11 @@ qualify Business behaviour; they do not replace these definitions.
 
 ### 3.1 Business Function Rule
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[architecture-authoring-praxis.md](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#step-b-function-definition) for the bounded material below.
+---------------------------------------------------------
+
 > A **Function** is a mechanism that moves the state of information, or the state
 > of a capability concern as a whole, from one status to another. A Function may
 > operate over a small, medium or large concern. Its architectural meaning
@@ -170,6 +175,8 @@ qualify Business behaviour; they do not replace these definitions.
 A Function answers **what change is effected?** Function accountability concerns
 achievement of the defined state transition. Function size does not determine
 whether something is a Function.
+
+------- Legacy Content - Superseded ------- Finish ----
 
 > **A Business Function represents behaviour delivered within the responsibility boundary of its owning Capability or Feature.**
 
@@ -182,6 +189,11 @@ Therefore, **ownership of a Function does not imply ownership of every informati
 
 ### 3.2 Business Service Exposure Rule
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[architecture-authoring-praxis.md](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#step-b-service-definition) for the bounded material below.
+---------------------------------------------------------
+
 > A **Service** is a mechanism through which a client interacts with a capability
 > to request change, request information, or be informed of change. A Service
 > represents the interface between the capability and its client and operates
@@ -192,6 +204,8 @@ A Service answers **what can the client ask for, obtain, or be informed about?**
 Service accountability concerns fulfilment of the **Service Contract**. A Service
 may use Functions directly, Processes, or both; a Function need not be exposed
 through a Service.
+
+------- Legacy Content - Superseded ------- Finish ----
 
 > **When Function behaviour is exposed for consumption outside the owning Capability or Feature responsibility boundary, that behaviour is exposed through a Business Service.**
 
@@ -240,6 +254,11 @@ Harmonia terminology remains **Work Order = human doing**, **To Do = human revie
 
 ## 4. Business Process Semantics
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[architecture-authoring-praxis.md](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#step-b-process-definition) for the bounded material below.
+---------------------------------------------------------
+
 > A **Process** is an ordered chain of Functions used to realise a complex
 > change. A Process provides a convenient mechanism for decomposing, structuring
 > and managing change that would otherwise be difficult to understand or control
@@ -262,6 +281,8 @@ Function
 A Business Process applies this meaning to progressing Business behaviour within
 an owning Capability or Feature responsibility boundary. There is no mandatory
 Service → Process → Function hierarchy.
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ### 4.1 Process Justification Rule
 > **Model a Business Process where ordered Function decomposition is material to

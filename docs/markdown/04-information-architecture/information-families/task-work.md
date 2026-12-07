@@ -272,7 +272,7 @@ inheritance tree or execution mechanism. References, completion metadata and
 resulting outputs are established as above; other mandatory cardinalities,
 payload structures and detailed lifecycle rules are not inferred.
 
-The [Definition-to-Accountability pattern](../patterns/definition-to-accountability.md#3-reference-example-2-task--work-progression)
+The [Definition-to-Accountability pattern](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-the-definition-to-accountability-pattern)
 places the archetype at Definition, the work instance at Contextualisation,
 the undertaking at Fulfilment and governed ActionableTask resolution at
 Outcome. The pattern does not supply unresolved `TaskOutcome` identity or

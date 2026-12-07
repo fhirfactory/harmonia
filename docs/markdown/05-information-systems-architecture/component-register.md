@@ -15,7 +15,7 @@ read together with the [feature](candidate-feature-map.md) and
 [data](data-and-persistence.md) views.
 
 **Current baseline:** A4 — PASS; accepted for Step B. The
-[B1 method](traceability/step-b-method.md) governs subsequent traceability.
+[B1 method](../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-step-b-capability-and-information-traceability) governs subsequent traceability.
 Metabolē is a Domain04 conceptual construct, not another component/register row;
 the C07/C44 Realisation links below create no B2 allocations. Dated statements
 that earlier corrections did not accept A4 retain their historical scope.

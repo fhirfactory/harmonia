@@ -7,7 +7,7 @@
 
 The **Healthcare Service** information family formalises the semantic models for healthcare service definitions, contextual service bindings (Service Provision), service delivery execution, resulting outcomes, and quality/assurance accountability models.
 
-This family exercises the frozen Domain 04 **Definition-to-Accountability Progression** across five distinct semantic stages, models clinical requisition directives (`Order`) as an associated request mechanism, and formalises the multi-dimensional Service Provision mapping derived from Domain 03 Business Information Responsibilities.
+This family exercises the [Definition-to-Accountability progression](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-the-definition-to-accountability-pattern) across five distinct semantic stages, models clinical requisition directives (`Order`) as an associated request mechanism, and formalises the multi-dimensional Service Provision mapping derived from Domain 03 Business Information Responsibilities.
 
 An Information Concept may refer to a real-world clinical activity, event, result or consequence without becoming it. Responsibility for its information representation does not confer responsibility for performing the represented phenomenon or originating authority over it. The following chain remains conceptual; Harmonia does not perform healthcare service delivery.
 

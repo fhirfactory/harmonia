@@ -14,7 +14,7 @@ Illustrations are not complete normative transition models. Their scoped applica
 Where Healthcare Service context is material to the activity's meaning, authority, coordination, progression or accountability, retain that context in the relevant activity/information responsibility. Location, Organisation, Practitioner or Role cannot substitute for it; no representation or implementation binding follows.
 
 In the Harmonia Business Architecture, a **Business Process** applies the
-[canonical Process definition](../metamodel/business-architecture-metamodel.md#4-business-process-semantics):
+[canonical Process definition](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#step-b-process-definition):
 ordered Function decomposition of complex change within the owning Capability
 or Feature responsibility. Existing activity-instance states, dispositions and
 outcomes retain their established meaning; no new transition model is inferred.

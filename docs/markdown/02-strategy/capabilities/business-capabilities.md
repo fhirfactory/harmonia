@@ -78,6 +78,11 @@ exclusions explain capabilities without establishing more children. History-taki
 diagnosis, prescribing, medication administration, surgery, therapy and counselling
 are examples unless an explicit adjudication establishes a Capability identity.
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[capability-feature-profile.md](../../../../enterprise-architecture/governance/capability-feature-profile.md#b2-r05) for the bounded material below.
+---------------------------------------------------------
+
 <a id="b2-r05"></a>
 
 ### B2-R05 — Capability Is Independent of Care Delivery Context
@@ -93,6 +98,8 @@ If changing setting, mode or time context does not materially change the busines
 ability, it remains the same Capability. Acute, Planned/Scheduled and Longitudinal
 Care are not Individual Care Delivery's CT2 decomposition. Inpatient, ambulatory,
 community, home, virtual, emergency and elective remain illustrative contexts.
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ## Harmonia Relevance Taxonomy
 

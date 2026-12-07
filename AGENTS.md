@@ -78,8 +78,11 @@ If sufficient authority cannot be established, or authority is ambiguous or
 contradictory, agents MUST preserve and raise the uncertainty under AX-17
 rather than resolve it through memory, convention or inference.
 
-The [Architecture Completion Plan's context-loading guardrail](docs/markdown/architecture-completion-plan.md#81-ai-context-independence-and-progressive-authority-loading)
-provides the programme guidance. The existing authority rules remain in force.
+Begin with the applicable repository instructions and governance. Consult the
+bounded subject and its governing upstream authority, then follow references,
+dependencies and traceability as needed to establish sufficient authority. See
+the [Architecture Review Praxis](enterprise-architecture/governance/architecture-review-praxis.md#1-establish-the-task-and-originating-state)
+for the review entry requirements.
 
 ### 1.2 RADS and Legacy Documentation Governance
 

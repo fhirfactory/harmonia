@@ -32,7 +32,7 @@ traceability matrices:
 - [Capability Decomposition & Derivation Model](capability-tier-model.md): Distinct BC CT1 → CT2 → CT3 and BEC CT1 → CT2 → CT3 → FT decomposition, semantic tier roles and mandatory Feature ancestry, separately from the five-stage derivation progression; composition rules, representative derivations and rationale for omitting exhaustive $N \times M$ matrices.
 - [Fixed Capability Decomposition Decision](../reviews/fixed-capability-decomposition-decision.md): Approved target metamodel, rationale, bounded CT3 scope, supersession and preserved unresolved catalogue consequences.
 - [Health Service Assurance Derivation](health-service-assurance-derivation.md): Approved REQ-FND-005 → BC-18 → Assurance Design, Assurance Criteria Management and Governed Assurance → collaborative Enterprise Capability realisation, including EC-14 Service Guardian; bounded first-pass contribution matrix with no component or downstream solution allocation.
-- [Strategic Logical Component Responsibilities](../strategic-views/logical-component-responsibilities.md): Capability compositions describing six strategic logical components and the Digital Twin coordination construct and the canonical Strategic Responsibility View.
+- [Historical Strategic Logical Component Responsibilities](../strategic-views/logical-component-responsibilities.md): Original Capability compositions, six component profiles, the Digital Twin construct and the original Strategic Responsibility View.
 
 ---
 

@@ -12,7 +12,7 @@ Domain 02 establishes an authoritative, technology-neutral architecture that def
 - **What atomic system behaviour is required**: The atomic, testable features that constitute those enabling capabilities.
 - **What should be reusable**: The reusable Enterprise Capabilities that recur across clinical and operational features.
 - **How technical realization is evaluated**: The ICT Foundation lenses that guide technical realization without distorting functional capability boundaries.
-- **How architectural responsibility is organized**: How coherent clusters of capabilities inform the strategic logical component responsibility boundaries as defined in the [Strategic Logical Component Responsibility Model](strategic-views/logical-component-responsibilities.md).
+- **How architectural responsibility is organized**: How coherent clusters of capabilities inform the strategic logical component responsibility boundaries as illustrated in the [historical responsibility model](strategic-views/logical-component-responsibilities.md). See the maintained [boundary assessment](../../../enterprise-architecture/governance/architecture-authoring-praxis.md#evaluate-strategic-logical-component-boundaries).
 
 ---
 
@@ -202,7 +202,7 @@ The documentation for Domain 02 is organized as follows:
 1. **Strategic Views & Value Streams**
    - [Strategic Views Index](strategic-views/index.md): Architectural views overview and conceptual guidelines.
    - [Strategic Value Streams](strategic-views/strategic-value-streams.md): Normative R1.x/R2.x model defining VS-01 through VS-04, value transformation stages, sufficiency boundaries, and representative traceability.
-   - [Strategic Logical Component Responsibilities](strategic-views/logical-component-responsibilities.md): Responsibility model for six strategic logical components and the Digital Twin coordination construct, 6-point boundary tests, 6 critical seam validations, capability compositions, and Strategic Responsibility View.
+   - [Historical Strategic Logical Component Responsibilities](strategic-views/logical-component-responsibilities.md): Original responsibility model for six strategic logical components and the Digital Twin coordination construct, 6-point boundary tests, 6 critical seam validations, capability compositions, and Strategic Responsibility View.
 2. **Capability Model & Catalogues**
    - [Capability Framework Index](capabilities/index.md): Multi-tier capability progression framework and directory guide.
    - [Business Capabilities](capabilities/business-capabilities.md): Complete catalogue of the 18 CT1 Business Capability domains across five natural regions, with quality rules, established Harmonia relevance classifications and explicit unresolved BC issues and downstream dimensions.

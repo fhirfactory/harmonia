@@ -163,7 +163,7 @@ graph TD
 2. **Reified Relationships**: Relationships are first-class semantic constructs with fundamental elements (`Source`, `Target`, `Type`) and available characteristics (`Roles`, `Qualification`, `Effective Period`, `Authority / Evidence`, `Primacy`, `Validity / Status`, `Provenance`) used where meaningful.
 3. **Role Separation**: `Relationship Role` (e.g. *Parent, Child, Attending*) is the semantic role within a specific relationship and SHALL NOT imply or create a Domain 03 `Business Role`.
 4. **Distinct Containment and Membership**: `Object.contains(Object)` represents hierarchical containment. Collection Membership uses the common relationship pattern without implying containment, composition, hierarchy, or ownership (`Containment ≠ Membership`). Person-oriented concepts do not use recursive containment merely to represent relationships.
-5. **Definition-to-Accountability Progression**: The 5-stage pattern (`Definition → Contextualisation / Binding → Fulfilment → Outcome → Accountability`) represents independent semantic concepts with distinct identities, authorities, and lifecycles (encompassing clinical, operational, and administrative outcomes)—not lifecycle states of a single record.
+5. **[Definition-to-Accountability Progression](../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-the-definition-to-accountability-pattern)**: Maintained reusable guidance for identifying semantically distinct stages and their applicable boundaries.
 6. **Granular Assertion-Level Authority**: Information Authority can attach directly to individual assertions and relationships, enabling multi-author composite health records.
 7. **Authority Preservation in Assemblies**: Assemblies and Views project and coordinate information without acquiring originating authority over constituent data.
 8. **Bounded Task Semantics**: `ActionableTaskArchetype` defines reusable work; `ActionableTask` identifies particular work; `FulfillmentTask` represents an undertaking (`0..*` per work instance) with execution state/output. `TaskOutcome` is the governed resolution of the ActionableTask under its explicit outcome policy, referencing participating undertakings and containing Task Completion Metadata and resulting Task.Output(s). ExecutionConcurrency, OutcomeConcurrency.Mode and Outcome.OutputRules.Mode remain orthogonal; recursive TaskOutcome containment is excluded. Remaining detailed questions and ReportedTask remain unresolved in the [bounded Task model](information-families/task-work.md).
@@ -185,7 +185,7 @@ docs/markdown/04-information-architecture/
 ├── patterns/
 │   ├── information-relationships.md             # Reusable relationship pattern, role separation
 │   ├── containment-and-collections.md           # Qualified containment, recursion, collections vs containment
-│   ├── definition-to-accountability.md          # 5-stage pattern, Healthcare Service & Task/Work reference models
+│   ├── definition-to-accountability.md          # Historical pattern source and worked examples
 │   ├── search-results.md                       # Managed Version-reference result sets and external Ergo search
 │   └── metabole.md                             # Bounded information progression, ActivityContext and Realisation
 ├── governance/
@@ -215,7 +215,7 @@ docs/markdown/04-information-architecture/
 2. **Reusable Information Patterns**:
    - **[Information Relationships](patterns/information-relationships.md)**: The canonical relationship structure, fundamental elements, available characteristics, and strict separation between Relationship Roles and Business Roles.
    - **[Containment and Collections](patterns/containment-and-collections.md)**: Qualified forward recursive containment (`Object.contains(Object)`), entity recursion boundaries, and distinct collection membership semantics.
-   - **[Definition to Accountability](patterns/definition-to-accountability.md)**: The 5-stage semantic progression, illustrated via *Healthcare Service* (`OfferedHealthcareService` to `AssuredHealthcareService` with `Order` as an associated direction mechanism) and the bounded *Task / Work* model (archetype, work instance, undertaking and governed ActionableTask resolution), with ReportedTask / Accountability unresolved.
+   - **[Definition to Accountability](../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-the-definition-to-accountability-pattern)**: Maintained five-stage method. The [original pattern source](patterns/definition-to-accountability.md) records the Healthcare Service and Task / Work derivations. ReportedTask / Accountability remains unresolved.
    - **[Search Result Semantics](patterns/search-results.md)**: The managed metadata Search Result Set and its Version-reference membership, governed external search acquisition within Ergo, and distinct snapshot/export and Audit / Assurance meanings.
 3. **Information Governance & Lifecycles**:
    - **[Authority, Custody & Provenance](governance/authority-custody-provenance.md)**: Definitions of `Assertion`, granular authority at assertion/relationship level, custody, and provenance models.

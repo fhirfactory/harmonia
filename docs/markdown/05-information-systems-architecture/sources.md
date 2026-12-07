@@ -15,9 +15,13 @@ It establishes **B2.1 — PASS** for the L1 and six L2 relationships with Health
 Information Access and their supplied rationales. It explicitly excludes B2.2,
 other capability mappings and new architectural decisions.
 
-Canonical meaning is held in the [Domain02 Business Capability catalogue](../02-strategy/capabilities/business-capabilities.md#01-individual-care-delivery),
-the [Step B method](traceability/step-b-method.md#capability-enablement-semantics)
-and the [B2.1 trace](traceability/b2-1-individual-care-delivery-health-information-access.md).
+The [original Domain02 catalogue](../02-strategy/capabilities/business-capabilities.md#01-individual-care-delivery),
+[original Step B method](traceability/step-b-method.md#capability-enablement-semantics)
+and [B2.1 trace](traceability/b2-1-individual-care-delivery-health-information-access.md)
+record the adjudicated historical endpoints. The maintained
+[enablement rules](../../../enterprise-architecture/governance/architecture-authoring-praxis.md#capability-enablement-semantics) and
+[care-context rules](../../../enterprise-architecture/governance/capability-feature-profile.md#b2-r05) apply within their governed scope.
+The [accepted Capability replacement](../../../enterprise-architecture/design/register/1.1.20/hcrl-1.1.20-001.complete.md#dr-4) governs current identities.
 This input reconciles the earlier B2-not-started status; it does not separately
 declare B1 PASS, allocate clinical accountability to enablement, or establish
 runtime dependencies. Earlier review/source records retain their dated scope.
@@ -33,12 +37,11 @@ B1-R01–R12, graph and agreed six-Function Health Information Access example.
 It confirms **A4 — PASS**, accepting the current candidate as the Step-B baseline,
 and explicitly excludes B2 mapping and a B1 PASS declaration.
 
-Canonical incorporated meaning is held in the Domain04
-[Metabolē pattern](../04-information-architecture/patterns/metabole.md),
-Domain03 [Function/Service](../03-business-architecture/metamodel/business-architecture-metamodel.md#3-function-and-service-semantics)
-and [Process](../03-business-architecture/metamodel/business-architecture-metamodel.md#4-business-process-semantics)
-definitions, the [Step B method](traceability/step-b-method.md) and
-[worked example](traceability/health-information-access-worked-example.md).
+The [canonical Metabolē element](../../../enterprise-architecture/continuum/business/business-object/c34b4929f71946708d37dbe6c1da920a.md) and maintained
+[Step B method and cross-view definitions](../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-step-b-capability-and-information-traceability)
+hold the enduring meaning. The [original Step B method](traceability/step-b-method.md)
+and [worked example](traceability/health-information-access-worked-example.md)
+preserve the originating decision and derivation.
 Pragma, Diadromí, Context, provenance and candidate navigation/register references
 are reconciled without changing application-management boundaries.
 The [B1 reconciliation record](reviews/b1-method-reconciliation.md) identifies

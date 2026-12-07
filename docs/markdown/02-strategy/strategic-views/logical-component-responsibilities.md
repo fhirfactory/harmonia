@@ -1,3 +1,16 @@
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [Entity-Centred Operational Coordination](../../../../enterprise-architecture/continuum/strategy/course-of-action/f601fe1f39a3447f8e9fb2cc4ffe9dee.md#entity-specific-operational-coordination) for the strategic Twin construct and specific-entity rule.
+- [Iris](../../../../enterprise-architecture/continuum/application/application-component/e927c1af96c64fcd979be659bee2cbe3.md#contextual-human-interaction-boundary) for contextual interaction and authority.
+- [Collaborative Reusable Capability Realisation](../../../../enterprise-architecture/continuum/strategy/course-of-action/503939e1fa464b78b1d980ddedfeb3cf.md) and [Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#evaluate-strategic-logical-component-boundaries) for capability ownership and component boundary assessment.
+- [Provision dispositions](../../../../enterprise-architecture/design/evidence/1.1.32/001/after/provision-dispositions.md) for the remaining established authorities and historical boundaries.
+---------------------------------------------------------
+
+**Standing:** [Architecture 1.1.32/001, DR-1](../../../../enterprise-architecture/design/register/1.1.32/hcrl-1.1.32-001.complete.md#dr-1)
+retains this document solely as historical source and provenance.
+Prior decisions, diagrams, examples and unresolved allocations retain their
+original standing.
+
 # Strategic Logical Component Responsibility Model
 
 ## Overview & Purpose
@@ -567,3 +580,5 @@ The Strategic Logical Component Responsibility Model articulates a clean, robust
 7. **The Digital Twin** acts as an active management construct coordinating entity-centred state and activity across the Mneme/Ponos seam.
 
 This model provides unambiguous architectural boundaries that guide downstream Business (Domain 03), Information (Domain 04), Application (Domain 05), Integration (Domain 06), and Technology (Domain 07) architectures.
+
+------- Legacy Content - Superseded ------- Finish ----

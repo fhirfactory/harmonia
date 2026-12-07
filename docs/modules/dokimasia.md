@@ -46,7 +46,7 @@ Superseded by:
 
 ## Digital Twins and Execution
 
-Dokimasia is associated with Harmonia's assurance / Digital Twin design space. The [general Digital Twin definition](../markdown/02-strategy/strategic-views/logical-component-responsibilities.md#component-7-digital-twin-entity-centred-operational-coordination-construct) remains independent of AI, assurance, Dokimasia and any particular implementation mechanism. The [approved finding](../markdown/04-information-architecture/reviews/dokimasia-assurance-architectural-finding.md#27-relationship-to-digital-twin) explicitly does not establish Dokimasia as a Digital Twin or subtype. Detailed Dokimasia/Digital-Twin allocation remains to be derived.
+Dokimasia is associated with Harmonia's assurance / Digital Twin design space. The [general Digital Twin definition](../../enterprise-architecture/continuum/strategy/course-of-action/f601fe1f39a3447f8e9fb2cc4ffe9dee.md#entity-specific-operational-coordination) remains independent of AI, assurance, Dokimasia and any particular implementation mechanism. The [approved finding](../markdown/04-information-architecture/reviews/dokimasia-assurance-architectural-finding.md#27-relationship-to-digital-twin) explicitly does not establish Dokimasia as a Digital Twin or subtype. Detailed Dokimasia/Digital-Twin allocation remains to be derived.
 
 [Praxis](../concepts/praxis.md), [Ergon / Ergo](../concepts/ergon.md) and [Ponos](../concepts/ponos.md) document general execution concepts. The [Dokimasia / Assurance Praxis / Ponos execution relationship](../markdown/04-information-architecture/reviews/dokimasia-assurance-architectural-finding.md#28-execution-relationship-with-ponos) remains architecturally unresolved; these links supply no execution allocation.
 

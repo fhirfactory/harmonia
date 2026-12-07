@@ -19,10 +19,12 @@ Strategic views within Domain 02 adhere to strict architectural principles:
 
 ## 2. Directory Structure & Navigation
 
-The canonical strategic views in this section are:
+This section indexes the original Strategy views. See the maintained
+[entity-specific coordination rule](../../../../enterprise-architecture/continuum/strategy/course-of-action/f601fe1f39a3447f8e9fb2cc4ffe9dee.md#entity-specific-operational-coordination)
+and [component boundary assessment](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#evaluate-strategic-logical-component-boundaries).
 
 1. [Strategic Value Streams](strategic-value-streams.md): Normative R1.x/R2.x Strategic Value Stream model defining the four principal value transformations (VS-01 through VS-04), value transformation stages, Mermaid models, sufficiency boundaries, and representative traceability.
-2. [Strategic Logical Component Responsibility Model](logical-component-responsibilities.md): Comprehensive formulation of the 7 candidate logical responsibilities (Mneme, Mnemosyne, Ponos, Pylai, Calliope, Iris, and the Digital Twin construct), including 6-point boundary tests, 6 critical seam validations, representative Enterprise Capability compositions, and the canonical Strategic Responsibility View.
+2. [Historical Strategic Logical Component Responsibility Model](logical-component-responsibilities.md): Comprehensive formulation of the 7 candidate logical responsibilities (Mneme, Mnemosyne, Ponos, Pylai, Calliope, Iris, and the Digital Twin construct), including 6-point boundary tests, 6 critical seam validations, representative Enterprise Capability compositions, and the original Strategic Responsibility View.
 
 The [AX-05 state-responsibility reconciliation record](../reviews/ax05-state-responsibility-reconciliation.md) documents the bounded review, statement inventory, and correction of the existing Mneme/Mnemosyne responsibility inconsistency against unchanged AX-05.
 

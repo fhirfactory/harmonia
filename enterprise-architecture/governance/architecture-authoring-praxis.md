@@ -164,6 +164,367 @@ never expressed. Where the appropriate meaning is genuinely unknown, preserve
 and explain the uncertainty for review rather than invent an edge to make
 processing succeed.
 
+### Apply the Definition-to-Accountability pattern
+
+> **Accepted source succession:** [HCRL 1.1.33/001, DR-1](../design/register/1.1.33/hcrl-1.1.33-001.complete.md#dr-1).
+
+Use the five-stage progression as reusable guidance when deriving Information
+Concepts from the semantics of a domain.
+
+| Stage | Question for the model |
+| --- | --- |
+| Definition | What kind of service or work is permitted, and under which constraints? |
+| Contextualisation / Binding | How does the definition apply in a particular context? |
+| Fulfilment | What undertaking or delivery occurred? |
+| Outcome | What result, change or other consequence was established? |
+| Accountability | What evidence supports accounting for or assessing fulfilment or outcome, where that responsibility is established? |
+
+Where the domain establishes distinct concepts, model their independent
+identity, authority, lifecycle, cardinality and provenance. Preserve these
+distinctions when selecting a representation. A state field alone cannot
+express distinct Information Concepts. Combine or omit stages where the
+domain semantics warrant it. The progression requires no five-stage instance,
+universal multiplicity, lifecycle, provenance schema or accountability record.
+
+A definition describes the permitted semantic space. As applicable, it
+specifies participants and qualifications, allowed inputs and parameters,
+prerequisites, indications and contraindications, supported relationships
+and composition, expected outputs and completion criteria. Bind contextualised
+or fulfilment instances to the governing definition by reference, including
+its version and namespace, without replicating the whole specification.
+
+Apply the [Q-10 disposition](../design/review/1.1.5/hcrl-1.1.5-002.pending.md#applied-reconciliation-and-final-residual-boundary)
+as accepted through [Architecture 1.1.7, DR-1](../design/register/1.1.7/hcrl-1.1.7-001.complete.md#dr-1).
+A stage label does not establish a concept, instance correspondence, native
+relationship, provider contract or owner. Information responsibility follows
+the established Capability, Function or Process. Capturing a result or
+completing work does not, by itself, establish accountability or independent
+assurance. Universal Delivery and Outcome ownership and the Accountability
+intersection with `ReportedTask` remain unresolved.
+
+### Evaluate strategic logical component boundaries
+
+> **Accepted source succession:** [HCRL 1.1.32/001, DR-1](../design/register/1.1.32/hcrl-1.1.32-001.complete.md#dr-1).
+
+Assess a proposed strategic logical component boundary by its architectural
+responsibility. Consider its coherent purpose, cohesion of responsibilities,
+authority over information, state and decisions, use of reusable capabilities
+without duplicating ownership, explicit exclusions and ability to survive
+substitution of implementation technology. Representation, standards, framework,
+packaging and storage choices do not determine the boundary or transfer
+responsibility. A successful boundary assessment does not establish a runtime
+allocation, a native relationship or approval of an application realisation.
+
+### Apply Step B capability and information traceability
+
+> **Accepted source succession:** [HCRL 1.1.34/001, DR-1](../design/register/1.1.34/hcrl-1.1.34-001.complete.md#dr-1).
+
+This method governs authorised Step B derivation and assessment. It retains
+the bounded A4 decision: the reconstructed candidate was sufficiently faithful
+for traceability. A4 does not establish final Solution Architecture, upstream
+coverage or MVP. B2.1 records only the approved L1 and six L2 enablement
+relationships at their original endpoints. It supplies neither a separate
+B1 PASS nor authority to commence B2.2. The [B2.1 record](../../docs/markdown/05-information-systems-architecture/traceability/b2-1-individual-care-delivery-health-information-access.md)
+and [worked example](../../docs/markdown/05-information-systems-architecture/traceability/health-information-access-worked-example.md) retain their original scope.
+
+#### Harmonia Function, Service and Process definitions
+
+These are the cross-view definitions adjudicated for B1. Domain-specific
+responsibility and exposure rules continue to apply. Function size and external
+exposure do not determine its type. A Service may use Functions directly,
+Processes, or both. Existing owning Capability/Feature rules and [current
+Capability framing](capability-feature-profile.md#bec-composition-hierarchy) govern
+without establishing a mandatory Service → Process → Function hierarchy.
+
+<a id="step-b-function-definition"></a>
+
+> A **Function** is a mechanism that moves the state of information, or the state
+> of a capability concern as a whole, from one status to another. A Function may
+> operate over a small, medium or large concern. Its architectural meaning
+> derives from what it does to or within the capability, not from what it exposes
+> externally.
+
+A Function answers **what change is effected?** Function accountability concerns
+achievement of the defined state transition. Function size does not determine
+whether something is a Function.
+
+<a id="step-b-service-definition"></a>
+
+> A **Service** is a mechanism through which a client interacts with a capability
+> to request change, request information, or be informed of change. A Service
+> represents the interface between the capability and its client and operates
+> according to a Service Contract. A Service may use one or more Functions and/or
+> Processes to fulfil that contract.
+
+A Service answers **what can the client ask for, obtain, or be informed about?**
+Service accountability concerns fulfilment of the **Service Contract**. A Service
+may use Functions directly, Processes, or both; a Function need not be exposed
+through a Service.
+
+<a id="step-b-process-definition"></a>
+
+> A **Process** is an ordered chain of Functions used to realise a complex
+> change. A Process provides a convenient mechanism for decomposing, structuring
+> and managing change that would otherwise be difficult to understand or control
+> as a single Function. A Function may itself require one or more Processes where
+> the change for which that Function is responsible requires further decomposition.
+
+A Process answers **how is a complex change decomposed and coordinated?**
+Process accountability concerns progression and coordination of its constituent
+Functions. Function and Process may be recursively composed:
+
+```text
+Function
+   └── may require → Process
+                       ├── Function
+                       ├── Function
+                       └── Function
+                              └── may require → Process
+```
+
+A Business Process applies this meaning to progressing Business behaviour within
+an owning Capability or Feature responsibility boundary. There is no mandatory
+Service → Process → Function hierarchy.
+
+#### Governing concepts and rules
+
+[Metabolē](../continuum/business/business-object/c34b4929f71946708d37dbe6c1da920a.md) governs ActivityContext, additive
+progression, provenance and architectural Realisation. The rules below apply
+those existing semantics to traceability. They remain subject to the
+[Architectural Axioms](architectural-axioms.md).
+
+<a id="b1-r01"></a>
+
+#### B1-R01 — Dual Anchor
+
+Traceability SHALL begin from both **Business Capability**, representing why
+enterprise support is required, and **Business Enabling Capability**, representing
+what reusable enabling capability Harmonia provides. Their architectural purposes
+SHALL remain distinguishable. Existing upstream names/identities and unresolved
+ancestry SHALL be preserved; neither anchor may be manufactured to fill a view.
+
+<a id="b1-r02"></a>
+
+#### B1-R02 — No Layer Skipping
+
+Traceability SHALL preserve meaningful intermediate reasoning through enabling
+capability, Service/Function, Information and application responsibility. A direct
+Capability → Application Component mapping MAY be derived for reporting or
+navigation; it SHALL NOT replace that reasoning. This does not require every
+individual trace to visit every possible graph node.
+
+<a id="b1-r03"></a>
+
+#### B1-R03 — Information Relationship Semantics
+
+Function/Information traceability SHALL distinguish at least:
+
+| Relationship | Meaning |
+| :--- | :--- |
+| **Requires** | Information that must be available for a Function to perform its state transition correctly but upon which the Function is not necessarily acting as the subject of that transition. |
+| **Consumes** | Information upon which the Function **semantically acts** while performing its state transition. |
+| **Produces** | Information established by the Function as a consequence of that state transition. |
+
+`Consumes` denotes semantic action; it does not imply destructive removal from
+the progressing information. Information merely carried within a Metabolē does
+not thereby become `requires` or `consumes` information for every Function.
+
+<a id="b1-r04"></a>
+
+#### B1-R04 — Function Semantics
+
+Use the canonical [Function definition](#step-b-function-definition).
+Identify the defined state change and its bounded concern, irrespective of size
+or external exposure.
+
+<a id="b1-r05"></a>
+
+#### B1-R05 — Service Semantics
+
+Use the canonical [Service definition](#step-b-service-definition).
+Identify what the client can request, obtain or be informed about, and the
+governing Service Contract.
+
+<a id="b1-r06"></a>
+
+#### B1-R06 — Process Semantics
+
+Use the canonical [Process definition](#step-b-process-definition).
+Primary Information traceability SHALL remain with the Function responsible for
+the information interaction. Process-level views MAY aggregate Function
+relationships for navigation/analysis; they SHALL NOT replace Function-level
+traceability.
+
+<a id="b1-r07"></a>
+
+#### B1-R07 — Semantic Independence from Modelling Frameworks
+
+Harmonia architecture definitions govern Service, Function and Process meaning.
+External modelling frameworks may represent them where useful; framework
+semantics SHALL NOT redefine their Harmonia meaning. Use framework concepts where
+they accurately express Harmonia relationships, including architectural
+**Realisation** between Metabolē and Pragma/Pylai.Diadromí.
+
+<a id="b1-r08"></a>
+
+#### B1-R08 — Accountability
+
+Service, Function and Process definitions SHALL be sufficiently bounded to assign
+meaningful accountability:
+
+| Construct | Accountability |
+| :--- | :--- |
+| Service | Fulfilment of the Service Contract. |
+| Function | Achievement of the defined state change. |
+| Process | Progression and coordination of constituent Functions. |
+
+<a id="b1-r09"></a>
+
+#### B1-R09 — Additive Metabolē Progression
+
+Service fulfilment MAY progress through a Metabolē carrying governing Context and
+accumulated information associated with fulfilment of the Service Request.
+Functions operate upon information relevant to their state transition and add
+resulting information. Information established by preceding Functions remains
+available to subsequent Functions, subject to applicable information-management,
+security and lifecycle constraints.
+
+<a id="b1-r10"></a>
+
+#### B1-R10 — Function Information Accountability
+
+Presence within a Metabolē SHALL NOT imply that every Function consumes, requires
+or is accountable for that information. Traceability SHALL identify only
+information relationships material to the Function's defined state transition.
+
+<a id="b1-r11"></a>
+
+#### B1-R11 — Derivation Provenance
+
+A progressing Metabolē SHALL retain sufficient provenance/derivation to establish
+the derivation of accumulated information and its relationship to the originating
+activity/request. Provenance / derivation ≠ Audit Evidence ≠ Assurance Evidence.
+Kleio audit and Dokimasia assurance responsibilities SHALL NOT transfer into
+Metabolē.
+
+<a id="b1-r12"></a>
+
+#### B1-R12 — Metabolē Realisation
+
+Metabolē is the conceptual Information Architecture construct for bounded
+information progression through change/activity. Concrete constructs may realise
+it within their architectural domains. Explicit current realisations are
+**Pragma** and **Pylai.Diadromí**, as established in the
+[canonical Realisation relationship](../continuum/business/business-object/c34b4929f71946708d37dbe6c1da920a.md#metabole-architectural-realisation).
+Realisation does not imply a common runtime type, lifecycle, persistence or
+application-management responsibility.
+
+#### Traceability graph
+
+Step B uses a graph, not a rigid 1:1 hierarchy:
+
+```mermaid
+flowchart TD
+    BC["Business Capability"] -->|"enabled-by"| BEC["Business Enabling Capability"]
+    BEC -->|"provides"| S["Service"]
+    BEC -->|"performs"| F["Function"]
+    S -->|"fulfilled-by"| F
+    S -->|"may use"| P["Process"]
+    F -->|"may require"| P
+    P -->|"chains Functions"| F
+    F -->|"requires"| I["Information"]
+    F -->|"consumes"| I
+    F -->|"produces"| I
+    I -->|"managed / realised through"| AR["Application Responsibility"]
+    AR -->|"realised by"| AC["Application Component"]
+```
+
+The graph is a reasoning shape, not a claim that these are all the same
+relationship type. Information/application responsibility relationships must
+state the relevant responsibility; information use alone does not allocate
+ownership. Service/Function/Process identities and relationships remain bounded
+by their owning capability responsibility.
+
+Not every Function is exposed by a Service; not every Function needs a Process.
+A Service may use Functions and/or Processes. Capabilities may relate many to
+many; a Function may have multiple Information relationships; multiple
+application responsibilities/components may collaborate in realising a
+capability. No trace must pass through every node.
+
+For subsequent passes, retain source references, relationship type and rationale,
+the relevant bounded state change/contract/progression, and the standing of each
+relationship. Record unresolved relationships explicitly under AX-17. A derived
+component summary must remain navigable back to this reasoning. These recording
+requirements establish a method, not a B2 mapping or a new identifier scheme.
+
+<a id="capability-enablement-semantics"></a>
+
+#### Capability-enablement semantics
+
+`enabled-by` expresses a **material capability-enablement relationship**. It
+does not transfer Business Capability accountability to the Business Enabling
+Capability. It does not mean every runtime exercise of the Business Capability
+must invoke the Business Enabling Capability. Capability traceability SHALL NOT
+be treated as a mandatory runtime dependency model.
+
+For B2.1, Health Information Access enables governed access to relevant health
+and care information; it does not interpret, judge, plan, authorise or perform
+clinical care. Information access does not itself confer authority to act on
+that information. The [B2.1 record](../../docs/markdown/05-information-systems-architecture/traceability/b2-1-individual-care-delivery-health-information-access.md)
+holds the approved L1 and six L2 relationships and their rationales.
+
+The canonical Domain02 rules govern capability/context distinction:
+
+- [B2-R05 — Capability Is Independent of Care Delivery Context](capability-feature-profile.md#b2-r05).
+- [B2-R06 — Context Independence Test](capability-feature-profile.md#b2-r06).
+
+<a id="b2-r07"></a>
+
+#### B2-R07 — Health Information Access Scope
+
+Health Information Access enables governed access to information concerning an
+individual's health, clinical state, care intent, care delivery and health
+outcomes. It does not represent general-purpose access to operational,
+workforce, financial, corporate or service-resource information merely because
+such information may be relevant to healthcare activity.
+
+| Information concern | Capability boundary |
+| :--- | :--- |
+| Individual clinical / health / care information | Health Information Access |
+| Operational / workforce / financial / corporate / service-resource information | Appropriate other enabling capability |
+
+This scope rule preserves the conceptual distinction without resolving every
+edge case or assigning additional enabling-capability relationships.
+`Health Information Access` here denotes the enabling scope adjudicated for
+B2.1. The [historical capability identity](../continuum/strategy/capability/cc253aea3c5f489da0502df74dde1669.md) has
+[replacement-scope correspondence](../continuum/strategy/capability/43146a505617462f96c38459b465bcf1.md) to E02.01
+Governed Information Access under [Architecture 1.1.20, DR-4](../design/register/1.1.20/hcrl-1.1.20-001.complete.md#dr-4).
+That correspondence does not establish complete equivalence or transfer the B2.1
+relationship set to current catalogue endpoints. B2-R07 establishes no new
+constraint on the full scope of E02.01.
+
+#### Application responsibility restraint
+
+The [worked example](../../docs/markdown/05-information-systems-architecture/traceability/health-information-access-worked-example.md) validates
+Function-level information semantics without premature allocation. Later Step B
+passes establish application realisation traceability against the accepted
+candidate. Existing responsibilities remain:
+
+| Responsibility | Existing owner |
+| :--- | :--- |
+| Context and Pragma management | Mneme |
+| Authoritative persistence/search management | Mnemosyne |
+| Authorisation decisions and enforcement | Themis |
+| Definitions, models and nomenclature | Calliope |
+| Audit information | Kleio |
+| Assurance | Dokimasia |
+| External interoperability | Pylai |
+
+The six example Functions are not six components or six new Services.
+Metabolē establishes no common manager. Existing detailed deferrals remain.
+B2.1 records capability enablement only; it adds no application allocation and
+does not commence B2.2.
+
 ### Use Views for reasoning and review
 
 Archi Views are legitimate authoring artefacts. The architect MAY create Views,

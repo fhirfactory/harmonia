@@ -1,3 +1,14 @@
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-the-definition-to-accountability-pattern) for the reusable five-stage method.
+- [Provision dispositions](../../../../enterprise-architecture/design/evidence/1.1.33/001/after/provision-dispositions.md) for the existing Healthcare Service and Task / Work elements, example scope and unresolved matters.
+---------------------------------------------------------
+
+**Standing:** [Architecture 1.1.33/001, DR-1](../../../../enterprise-architecture/design/register/1.1.33/hcrl-1.1.33-001.complete.md#dr-1)
+retains this document solely as historical source and derivation evidence.
+Its original modelling examples, adjudications and unresolved questions retain
+their recorded standing.
+
 # The Definition-to-Accountability Semantic Pattern
 
 ## 1. The Five-Stage Reusable Semantic Pattern
@@ -170,3 +181,5 @@ Separate architectural adjudication is required under
 [AX-17](../../governance/architectural-axioms.md#ax-17); no ReportedTask
 relationship or lifecycle is settled here. Execution completion alone does
 not settle accountability or constitute an independent assurance evaluation.
+
+------- Legacy Content - Superseded ------- Finish ----

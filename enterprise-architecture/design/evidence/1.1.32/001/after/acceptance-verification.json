@@ -1,0 +1,72 @@
+{
+  "outcome": "PASS",
+  "review": "1.1.32/001",
+  "acceptedPredecessor": "1.1.31",
+  "reviewedHead": "f2e5173308fe14cb9859118e208df5d180ab0667",
+  "allocation": "Single working-tree allocation using architecture_release.py bump --expect 1.1.31",
+  "reviewedProjectionSha256": "3c7dd962e80292c8250650de1b6ccaf291fda03ef84d42644c225f9870b55edc",
+  "publishedExchangeSha256": "8120fa0b00bce259ddb2a5d63b9d1031814b01f220e490af1ea89da254626ad6",
+  "canonicalIdentities": 6563,
+  "relationships": 9427,
+  "authoredViews": 1304,
+  "exchangeCorrespondence": "Full transport comparison after excluding only model release and element Documentation matches reviewed input and frozen 1.1.29 structure. Exactly three element Documentation entries changed vs reviewed input, bounded to accepted standing and record links.",
+  "verification": "Isolated generation and deterministic publication checks, offline XSD, reference and containment checks, and browser DOM smoke check. Initial isolated link check lacked OpenSpec inputs; copying those existing inputs and rerunning the same checker passed. Focused release, provenance and current-EA tooling suite passed.",
+  "canonicalLinksChecked": 3102,
+  "readerStructure": "Manifest navigation bytes and narrative structure match 1.1.29 after excluding release and source/model digests.",
+  "toolingTests": 38,
+  "legacyBodySha256": "88679d22e32fe1883b2ef882dfe0ee897ce1c101a4b36ae1d5a2614ab035c944",
+  "scope": [
+    "docs/markdown/02-strategy/strategic-views/logical-component-responsibilities.md",
+    "enterprise-architecture/governance/architecture-authoring-praxis.md",
+    "enterprise-architecture/continuum/strategy/course-of-action/f601fe1f39a3447f8e9fb2cc4ffe9dee.md",
+    "enterprise-architecture/continuum/strategy/course-of-action/503939e1fa464b78b1d980ddedfeb3cf.md",
+    "enterprise-architecture/continuum/application/application-component/e927c1af96c64fcd979be659bee2cbe3.md",
+    "enterprise-architecture/continuum/MANIFEST.md",
+    "enterprise-architecture/design/register/1.1.32/hcrl-1.1.32-001.complete.md",
+    "enterprise-architecture/design/evidence/1.1.32/001/after/acceptance-verification.json",
+    "architecture-release.json"
+  ],
+  "manifestSha256": "b033cc35290965dd91b57af623cf0d273c5674d8f22847a1ab90fb7759429564",
+  "published": {
+    "enterprise-architecture/design/archimate/published/1.1.32/Harmonia-Architecture.xml": "8120fa0b00bce259ddb2a5d63b9d1031814b01f220e490af1ea89da254626ad6",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.32/Harmonia-Architecture.xml": "8120fa0b00bce259ddb2a5d63b9d1031814b01f220e490af1ea89da254626ad6",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.32/README.md": "3c9ef19d5e775740f7389a4f41dd6dd1c0710b8c3e19d70ee4124b7599127eeb",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.32/continuum-catalogue.tex": "36dcf8e89d14943d5fb2e89d0a0e00d35d9860d503a569cf551839ca1cd58b3c",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.32/continuum.html": "8934ef6d4d6de2f148b54575937b64f50e5f0951dc108e243bfedbb6d03ca38b",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.32/navigation.json": "065c241f119b9966f48c1f3f4860e62c9c5f79cf716fdcc59e3dee87a00c3cd7",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.32/publication.json": "f806cb8780814de5e94fe4610deb658792d1733316dffd8a1de8b19e2facf866",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/README.md": "8e86f26790829671a3d00dbc38fc3877267da1a9e17502b5ad5e8168b8766ff6",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/continuum-rad.tex": "127b73398be1c71cd2307a2b831581a6cd0a60cf2b6ff4dbd3d52d34a504ecd2",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/parts/application.tex": "554f904ddcacb63565c731bfd585d177f11930f51f93296933a6b6bde95da340",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/parts/architecture-governance.tex": "bb8b35a7b23d47c22c5d0ef8eaf7ac926f2f4f2ddc5c082cb7eaf4a350e13821",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/parts/business.tex": "bf229fc82af9628c129f904b735bd20a739d00f21cb2d0932bd0cf9fbabce3f3",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/parts/cross-cutting-references.tex": "75bf79e567c6609d96ccf3ea5965e1ee00739e4e26577e664181150142657248",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/parts/implementation-and-migration.tex": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/parts/motivation.tex": "9162c1645459c38533e6f021ab53c1ec297c00d27f0879f0d75b6630cd98fc56",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/parts/strategy.tex": "bcf71812157c47be5ca5b875e50fd60c862aeb785528126dfb97c79c3d22d552",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/parts/technology.tex": "a87c87047219e0a44ad3f04382c5ad534ae99da21a5bfd37595dc3bf0c09869d",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/publication.json": "131be08c5fd91ea98758b72c3ff9383c86e81ac79620618c2be807c0b7ea0c32",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.32/structure.json": "d23a4d5299889596eeee79d2f8e4262357a1cef08240a56325998fa701a819d6"
+  },
+  "priorPublicationFilesPreserved": 19,
+  "limits": "Markdown-led content succession. No actual Archi transport or visual inspection performed. No model structure, authored View or navigation change. LaTeX sources verified, PDF not generated. No Git mutation.",
+  "closureLinksChecked": 23,
+  "installedWorktreeChecks": {
+    "command": "make -C enterprise-architecture/tooling check browser-test",
+    "outcome": "PASS",
+    "otherPassingChecks": [
+      "HCRL 1.1.32/001 provenance layout and timestamps",
+      "git diff --check",
+      "git diff --cached --check"
+    ]
+  },
+  "broaderIsolatedCheck": {
+    "command": "timeout --signal=TERM --kill-after=5s 300s make -C <isolated working directory>/enterprise-architecture/tooling all browser-test",
+    "outcome": "TIMEOUT",
+    "elapsedLimitSeconds": 300,
+    "exitCode": 124,
+    "lastCompletedTest": "test_manifest_exclusion_is_exact_and_invalid_elements_still_fail",
+    "testInProgress": "test_manifest_is_deterministic_and_changes_no_sources_or_projection",
+    "scope": "Isolated test continuation stopped by timeout. No failing assertion was observed. The focused tooling suite and release-specific publication and browser checks completed separately."
+  }
+}

@@ -1,3 +1,16 @@
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [Architecture Authoring Praxis](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#apply-step-b-capability-and-information-traceability) for the bounded Step B method and cross-view definitions.
+- [Capability / Feature framing profile](../../../../enterprise-architecture/governance/capability-feature-profile.md#b2-r05) for B2-R05 and B2-R06.
+- [Metabolē](../../../../enterprise-architecture/continuum/business/business-object/c34b4929f71946708d37dbe6c1da920a.md#metabole-architectural-realisation) for conceptual information progression and its established Realisations.
+- [Provision dispositions](../../../../enterprise-architecture/design/evidence/1.1.34/001/after/provision-dispositions.md) for exact rules, source excerpts and retained qualifications.
+---------------------------------------------------------
+
+**Standing:** [Architecture 1.1.34/001, DR-1](../../../../enterprise-architecture/design/register/1.1.34/hcrl-1.1.34-001.complete.md#dr-1)
+retains this document solely as historical method, decision and derivation evidence.
+A4, the original B2.1 result, the worked example and all limitations retain
+their recorded scope.
+
 <!-- Copyright (c) 2026 Mark Hunter. Licensed under GPL-3.0-or-later. -->
 
 # Domain05 Step B — Capability + Information Traceability Method
@@ -24,9 +37,11 @@ establishes only Individual Care Delivery and its six agreed L2 capabilities
 example Function to software, invent Capability ancestry/identifiers or
 establish exhaustive coverage. B2.2 remains outside this reconciliation.
 
-The [Completion Plan](../../architecture-completion-plan.md#33-domain05-five-stage-completion-method),
-[Architectural Axioms](../../governance/architectural-axioms.md) and repository
-guardrails govern. Material axioms are AX-01/04 (information/capability meaning
+The [Architectural Axioms](../../../../enterprise-architecture/governance/architectural-axioms.md),
+repository guardrails and
+[Architecture Review Praxis](../../../../enterprise-architecture/governance/architecture-review-praxis.md#architecture-derivation-and-scoped-completion-assessments)
+govern current assessment. The [original Completion Plan](../../architecture-completion-plan.md#33-domain05-five-stage-completion-method)
+records the programme scope of the Step B decision. Material axioms are AX-01/04 (information/capability meaning
 independent of machinery), AX-05/07 (state authority and security),
 AX-08/09 (evidence and transient state), AX-13 (external boundary),
 AX-14/15 (distinctions and uncertainty), and AX-17/18 (authority and no inferred
@@ -274,3 +289,5 @@ The six example Functions are not six components or six new Services.
 Metabolē establishes no common manager. Existing detailed deferrals remain.
 B2.1 records capability enablement only; it adds no application allocation and
 does not commence B2.2.
+
+------- Legacy Content - Superseded ------- Finish ----

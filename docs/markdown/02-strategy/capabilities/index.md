@@ -127,7 +127,7 @@ Harmonia capabilities are composed according to the foundational relationship:
 
 $$\text{\bf Harmonia Capability} = \text{domain-specific enabling behaviour} + \text{reusable Enterprise Capabilities}$$
 
-When specific combinations of Enterprise Capabilities and domain-specific behaviours recur coherently across multiple features, they indicate candidate **Strategic Logical Component boundaries** (Mneme, Mnemosyne, Ponos, Pylai, Calliope, Iris, and the Digital Twin construct), as formally articulated in the [Strategic Logical Component Responsibility Model](../strategic-views/logical-component-responsibilities.md).
+When specific combinations of Enterprise Capabilities and domain-specific behaviours recur coherently across multiple features, they indicate candidate **Strategic Logical Component boundaries** (Mneme, Mnemosyne, Ponos, Pylai, Calliope, Iris, and the Digital Twin construct), as illustrated in the [historical responsibility model](../strategic-views/logical-component-responsibilities.md). See the maintained [boundary assessment](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#evaluate-strategic-logical-component-boundaries).
 
 Detailed derivation examples (Person Identifier Resolution, Order Closed Loop, Work Allocation & Dispatch) and tier interaction dynamics are documented in the [Capability Tier Model](../capability-maps/capability-tier-model.md).
 
