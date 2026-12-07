@@ -52,6 +52,11 @@ The following representative examples demonstrate how Domain 03 capabilities, fu
 
 ### 2.1 Representative Example 1: Health Service Administration (Mandatory Reference)
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#healthcare-service-trace-reference) for the bounded material below.
+---------------------------------------------------------
+
 ```text
 Health Service Administration (Capability / Feature: Service-Location-Provider Binding)
     ↓ delivers
@@ -92,6 +97,9 @@ graph TD
 ```
 
 Under the [Business ownership matrix](../../03-business-architecture/information-responsibility/information-responsibility.md#2-canonical-business-information-ownership-matrix), Health Service Administration owns the mapping associations; it does not own the mapped Provider, Location or Practitioner entities. The example references their participation without transferring their established information responsibility or originating authority. This clarification adds no Business relationship or replacement service-binding model.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ### 2.2 Representative Example 2: Person Identity Administration
 

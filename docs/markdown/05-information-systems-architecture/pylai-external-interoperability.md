@@ -255,6 +255,11 @@ queue/Parcel schema or exact atomic handover mechanism is selected.
 
 ### Protocol progress and authoritative Harmonia acceptance
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md#pylai-pathway-durable-acceptance) for the bounded material below.
+---------------------------------------------------------
+
 Where an acknowledgement represents **durable Harmonia acceptance**, it SHALL NOT
 be issued until the applicable Pragma/Task information has been authoritatively
 persisted through established Mneme/Mnemosyne responsibilities. Earlier
@@ -270,6 +275,9 @@ Protocol success, persistence-engine success and authoritative Harmonia persiste
 outcome remain distinct. Protocol-specific acknowledgement/handover contracts and
 uncertain outcomes remain [CDG-50](gaps.md#pylai-contracts); no two-phase transaction
 or universal ACK algorithm is invented.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 <a id="praxis-egress-horos"></a>
 
@@ -305,12 +313,20 @@ Ergo.ContextUnloader
 Ergo.Egress
 ```
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md#pylai-egress-handover) for the bounded material below.
+---------------------------------------------------------
+
 The resulting communication state/outcome must be available **before
 Ergo.ContextUnloader completes**. Result handling SHALL NOT be moved after
 Context unloading. An uncertain outcome remains uncertain; this ordering requires
 neither a successful external reply nor a particular blocking thread, class,
 transport or runtime handover mechanism. Mneme Context Save and Mnemosyne durable
 establishment retain their separate responsibilities.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 <a id="pylai-broker"></a>
 
@@ -322,6 +338,11 @@ Existing Ergon
 Ergo.BusinessLogic ↔ PylaiBroker ↔ Pylai.Diadromí ↔ Pylai.Terma ↔ External System
 ```
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md#pylai-broker-and-server) for the bounded material below.
+---------------------------------------------------------
+
 PylaiBroker supports external communication initiated by already executing
 Ergo.BusinessLogic. It SHALL NOT manufacture a new ActionableTask, fake Praxis,
 fake Ergon or new Pathway merely to communicate. Applicable Themis enforcement,
@@ -329,9 +350,17 @@ Kleio audit, Dokimasia assurance and Journey participation still apply. Operatin
 outside a Pathway does not remove governance. No Controller-mediated Broker
 architecture is required by the current candidate.
 
+
+------- Legacy Content - Superseded ------- Finish ----
+
 <a id="pylai-server-controller"></a>
 
 ## PylaiServer and Pylai.Diadromí-Controller
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md#pylai-broker-and-server) for the bounded material below.
+---------------------------------------------------------
 
 PylaiServer supports externally initiated server/API interaction. CREATE, UPDATE
 and DELETE use PylaiPathway and governed Praxis/Ergo work. READ and SEARCH use
@@ -375,6 +404,9 @@ Persistence Manager and supplies authoritative search/persistence as needed.
 an appropriate client retry creates a new Diadromí. Routing additional interaction
 forms through the Controller is a possible future implementation consideration,
 **not a current architectural requirement** or a generalisation to all Diadromí.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 <a id="pylai-governance"></a>
 

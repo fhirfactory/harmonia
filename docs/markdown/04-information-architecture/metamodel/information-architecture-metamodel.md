@@ -338,6 +338,11 @@ these concerns.
 
 ### 6.5 Context
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../../enterprise-architecture/continuum/business/business-object/10284034c8534b639284386b064f2c54.md#information-unit-management-concerns) for the bounded material below.
+---------------------------------------------------------
+
 > **Context contains the management context through which Harmonia governs, understands and safely manages the represented information over time.**
 
 The complementary [Metabolē pattern](../patterns/metabole.md) defines bounded
@@ -384,6 +389,9 @@ information content; [AX-08](../../governance/architectural-axioms.md#ax-08) and
 [AX-09](../../governance/architectural-axioms.md#ax-09) distinguish meaningful
 durable evidence from transient operational state. No retention or security
 representation mechanism is inferred here.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 #### 6.5.1 Version and Active Generation
 

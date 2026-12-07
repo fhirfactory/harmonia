@@ -895,6 +895,17 @@ Membership is expressed using the canonical Information Relationship pattern:
 - **Relationship Type**: `IncludesMember` (or inversely queried as `MemberOf`).
 - **Available Characteristics**: `Membership Role` (e.g. *Principal Subject*, *Control Subject*), `Effective Period`, `Inclusion Basis / Criterion`, and `Authority`.
 
+<a id="permitted-recursive-containment"></a>
+
+#### Permitted recursive containment
+
+The Organisation, Location and OfferedHealthcareService families may use
+recursive containment where their established meanings justify containment.
+Members of compatible subtypes may participate within the same semantic family.
+These permissions supply neither an exhaustive list nor a required parent,
+universal cardinality, cross-family binding or any instance. The Person and
+membership rules above still apply.
+
 <a id="business-to-information-traceability"></a>
 
 #### Trace Business responsibility into conceptual information
@@ -916,6 +927,90 @@ associations from responsibility and originating authority for the Providers,
 Locations and Practitioners referenced by them. That distinction survives any
 change to an example label or identifier. The established examples confer no
 additional ownership or unestablished Feature relationship.
+
+### Preserve Business accountability across contexts
+
+<a id="business-context-and-sufficiency"></a>
+
+#### Capacity, reusable composition and Healthcare Service context
+
+Business Architecture SHALL describe responsibility meaningful to the Business at its declared architectural layer. Shared downstream machinery does not establish a shared Business Function. In service-delivery operational contexts, **Capacity Management** concerns understanding and managing available, committed and utilised service capacity. Contexts may have materially different capacity semantics. A generalised operational-state capture mechanism is a downstream derivation concern and SHALL NOT replace those Business responsibilities. The [capacity boundary](../continuum/motivation/principle/architectural-axiom/b8cafe3cf5904d2bb9a9767260fddf78.md) distinguishes context-specific capacity from resource state and higher-order consumers.
+
+A domain-specific Business Enabling Feature MAY be realised through composition of established reusable capabilities and configured workflow/Praxis without a correspondingly specialised Business Function. The composition must sufficiently express the required responsibility; clinical purpose or setting alone does not establish another Harmonia information-management responsibility. Do not create a Feature-to-Function relationship where only a composition-level sufficiency decision is established.
+
+Interpret an element according to its declared architectural layer and Business meaning. Cache, index, routing, topic, session and similar terms do not prescribe a technology or product merely because those words also have technical uses. Preserve clear Business meanings; implementation structures or bindings require explicit downstream authority.
+
+Where Healthcare Service context is material to an activity's meaning, authority, coordination, progression or accountability, that context SHALL remain identifiable through relevant Business behaviour and information responsibility. Organisation, Location, Practitioner or Role association does not imply that context. The obligation is contextual, not universal, and defines no representation, identifier structure, persistence mechanism, FHIR representation or implementation binding.
+
+<a id="historical-operational-truth"></a>
+
+#### Historical operational truth
+
+Managing, preserving, governing access to, communicating, contextualising or maintaining the history of information SHALL NOT imply originating authority for the represented facts.
+
+Within Harmonia's operational boundaries, Harmonia may maintain durable, immutable, append-only historical truth concerning what it received, knew, asserted, managed, decided, communicated or did. Subsequent correction, supersession or changed knowledge SHALL NOT retrospectively alter that historical record. Current authoritative state and historical operational truth remain distinct. This does not make every transient observation durable evidence or weaken the active/durable-state separation.
+
+<a id="business-semantic-sufficiency"></a>
+
+#### Business semantic sufficiency
+
+The human architectural adjudication of 2026-10-09 establishes semantic sufficiency rather than graph density. Domain03 must express the Business behaviour required by Strategy without mirroring Strategy's structure. Complete identifier allocation is not a prerequisite for semantic completeness; deterministic corrections preserve established identities, while unresolved ancestry, tiers and code allocations remain explicit.
+
+Semantic completeness requires sufficient Business expression to derive Strategy's required behaviour. It requires neither one Function per Feature, one Service per Function, exhaustive Role/Function or Feature/Function mappings, identical decomposition nor structural symmetry. A composition/workflow realisation under the [bounded composition rule](#business-context-and-sufficiency) may suffice without a specialised Function; unestablished individual relationships remain unestablished. For historical decision provenance, the residual SD-03, SD-08 and SD-14 decisions are recorded in the [Service Delivery catalogue](../../docs/markdown/03-business-architecture/behaviours/03-service-delivery.md#residual-feature-sufficiency), while HSO-09 and HSO-16 are reconciled within their [operational responsibilities](../../docs/markdown/03-business-architecture/behaviours/04-health-service-operations.md).
+
+The current approved assurance authority boundary and the three assurance Process purposes/progression descriptions are sufficient for this baseline. Detailed approval allocation and lifecycle transitions remain unestablished and may be revisited if later architecture demonstrates a genuine Business requirement. Evidentiary use alone establishes no Service, Interaction or dependency. The approved assurance catalogue remains two Roles, five Functions, three Processes, three Services and three Interactions; financial governance exclusion and non-recursion remain intact.
+
+The approved G1 capability-scoped corrections and unresolved Feature/dependency relationships remain valid unless a separately authorised semantic decision establishes more. No exhaustive Value Stream derivation, participant/exposure matrix, Twin Business Actor or workflow, or organisational risk-management responsibility is required for structural completeness.
+
+<a id="healthcare-service-trace-reference"></a>
+
+#### Mandatory bounded Healthcare Service derivation reference
+
+Use this reference for the service/location/provider association boundary.
+Names in the diagram are the original decision locators. They supply no new
+Capability, Feature ownership, current identity correspondence or mandatory
+allocation. The maintained trace and Q-10 apply within their established scope.
+
+```text
+Health Service Administration (Capability / Feature: Service-Location-Provider Binding)
+    ↓ delivers
+Maintain Service / Location / Provider Map (Function)
+    ↓ establishes
+Service / Location / Provider Mapping Matrix (Information Responsibility)
+    ↓ realised as
+OfferedHealthcareService (Definition)
+DeliverableHealthcareService (Contextual Binding)
+Service-Provider-Location Relationships & Qualified Containment
+    ↓ references participating entities; does not own their meaning
+Service Provider / Healthcare Organisation (Entity; responsibility retained by its established owner)
+Healthcare Location (Entity; Location Administration responsibility retained)
+```
+
+```mermaid
+graph TD
+    subgraph D03 ["Domain 03: Business Architecture"]
+        HSA["Capability: Health Service Administration"]
+        FUNC_MAP["Function: Maintain Service / Location / Provider Map"]
+        RESP_MAP["Information Responsibility: Service / Location / Provider Mapping Matrix"]
+        HSA --> FUNC_MAP --> RESP_MAP
+    end
+
+    subgraph D04 ["Domain 04: Information Architecture"]
+        OFFERED["OfferedHealthcareService (Definition)"]
+        DELIV["DeliverableHealthcareService (Contextual Binding)"]
+        ORG["Healthcare Organisation (Entity)"]
+        LOC["Healthcare Location (Entity)"]
+        REL_MAP["Information Relationships:<br/>• Organisation.delivers(DeliverableHealthcareService)<br/>• DeliverableHealthcareService.locatedAt(HealthcareLocation)<br/>• OfferedHealthcareService.contains(OfferedHealthcareService)"]
+    end
+
+    RESP_MAP -.->|"realised as"| OFFERED
+    RESP_MAP -.->|"realised as"| DELIV
+    RESP_MAP -.->|"references mapped entity; responsibility retained"| ORG
+    RESP_MAP -.->|"references mapped entity; responsibility retained"| LOC
+    RESP_MAP -.->|"realised as"| REL_MAP
+```
+
+In the original scoped responsibility decision, Health Service Administration owns the mapping associations; it does not own the mapped Provider, Location or Practitioner entities. The example references their participation without transferring their established information responsibility or originating authority. This clarification adds no Business relationship or replacement service-binding model.
 
 ### Preserve bounded Application specialisation
 

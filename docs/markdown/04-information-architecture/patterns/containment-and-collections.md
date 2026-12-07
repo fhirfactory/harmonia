@@ -36,6 +36,11 @@ Recursive containment occurs when an entity contains entities of the same concep
 
 ### 2.1 Permitted Recursive Domains
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#permitted-recursive-containment) for the bounded material below.
+---------------------------------------------------------
+
 | Conceptual Family | Recursive Expression | Concrete Healthcare Examples |
 | :--- | :--- | :--- |
 | **Healthcare Organisation** | `Organisation.contains(Organisation)` | *Health Service District* $\to$ *Hospital Network* $\to$ *Hospital Facility* $\to$ *Clinical Directorate* $\to$ *Specialist Department* $\to$ *Clinical Sub-Unit*. |
@@ -43,6 +48,9 @@ Recursive containment occurs when an entity contains entities of the same concep
 | **Healthcare Service** | `OfferedHealthcareService.contains(OfferedHealthcareService)` | *Comprehensive Cardiology Service* $\to$ *Interventional Cardiology* $\to$ *Coronary Angiography Procedure*. |
 
 Containment does not require the source and target to be identical concrete subtypes, provided they belong to a semantically compatible information family (e.g. a `Location (Campus)` contains a `Location (Ward)`).
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ### 2.2 Person Containment Constraints
 ------- Legacy Content - Superseded ------- Start ------

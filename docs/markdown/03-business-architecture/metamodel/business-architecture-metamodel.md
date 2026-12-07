@@ -129,8 +129,16 @@ distinctions and all native relationships. This adds no requirement for every
 Business behaviour to have a Feature Home and changes no established
 Capability-scoped responsibility.
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../../enterprise-architecture/governance/canonical-identity-and-naming.md#capability-and-feature-scope-uniqueness) for the bounded material below.
+---------------------------------------------------------
+
 1. **Global Uniqueness**: Capability names across CT1, CT2 and CT3 are globally unique across the entire Harmonia architecture.
 2. **Feature Scoping**: Feature names must be unique within their owning CT1 Capability hierarchy. An unresolved CT1 ancestor SHALL be recorded as unresolved rather than assigned speculatively.
+
+------- Legacy Content - Superseded ------- Finish ----
+
 3. **No Disconnected Elements**: Business Functions, Business Services, and Business Processes must **never** be modelled as free-standing global catalogues disconnected from an owning Capability or Feature context.
 
 ---
@@ -254,9 +262,17 @@ Practitioner Role information may contextualise or contribute to a privilege det
 
 ### 3.6 Business Responsibility and Reusable Composition
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#business-context-and-sufficiency) for the bounded material below.
+---------------------------------------------------------
+
 Business Architecture SHALL describe responsibility meaningful to the Business at its declared architectural layer. Shared downstream machinery does not establish a shared Business Function. In service-delivery operational contexts, **Capacity Management** concerns understanding and managing available, committed and utilised service capacity. Contexts may have materially different capacity semantics. A generalised operational-state capture mechanism is a downstream derivation concern and SHALL NOT replace those Business responsibilities. The [HSO capacity responsibility boundary](../behaviours/04-health-service-operations.md#capacity-management-responsibility-boundary) distinguishes context-specific capacity from resource state and higher-order consumers.
 
 A domain-specific Business Enabling Feature MAY be realised through composition of established reusable capabilities and configured workflow/Praxis without a correspondingly specialised Business Function. The composition must sufficiently express the required responsibility; clinical purpose or setting alone does not establish another Harmonia information-management responsibility. Do not create a Feature-to-Function relationship where only a composition-level sufficiency decision is established.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ### 3.7 Clinical Work Integration Boundary
 
@@ -380,15 +396,31 @@ Domain04 formalises conceptual information meaning, semantic relationships and r
 
 ### 6.1 Management, Originating Authority and Historical Truth
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#historical-operational-truth) for the bounded material below.
+---------------------------------------------------------
+
 Managing, preserving, governing access to, communicating, contextualising or maintaining the history of information SHALL NOT imply originating authority for the represented facts.
 
 Within Harmonia's operational boundaries, Harmonia may maintain durable, immutable, append-only historical truth concerning what it received, knew, asserted, managed, decided, communicated or did. Subsequent correction, supersession or changed knowledge SHALL NOT retrospectively alter that historical record. Current authoritative state and historical operational truth remain distinct. This does not make every transient observation durable evidence or weaken the active/durable-state separation.
 
+
+------- Legacy Content - Superseded ------- Finish ----
+
 ### 6.2 Business Terminology and Context
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#business-context-and-sufficiency) for the bounded material below.
+---------------------------------------------------------
 
 Interpret an element according to its declared architectural layer and Business meaning. Cache, index, routing, topic, session and similar terms do not prescribe a technology or product merely because those words also have technical uses. Preserve clear Business meanings; implementation structures or bindings require explicit downstream authority.
 
 Where Healthcare Service context is material to an activity's meaning, authority, coordination, progression or accountability, that context SHALL remain identifiable through relevant Business behaviour and information responsibility. Organisation, Location, Practitioner or Role association does not imply that context. The obligation is contextual, not universal, and defines no representation, identifier structure, persistence mechanism, FHIR representation or implementation binding.
+
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ---
 
@@ -583,6 +615,11 @@ No Business identifier is allocated or migrated by this clarification.
 
 ## 9. R1.x/R2.x Semantic Sufficiency Boundary
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by (accepted Architecture 1.1.37/001):
+[Maintained successor](../../../../enterprise-architecture/governance/architecture-authoring-praxis.md#business-semantic-sufficiency) for the bounded material below.
+---------------------------------------------------------
+
 The human architectural adjudication of 2026-10-09 establishes semantic sufficiency rather than graph density. Domain03 must express the Business behaviour required by Strategy without mirroring Strategy's structure. Complete identifier allocation is not a prerequisite for semantic completeness; deterministic corrections preserve established identities, while unresolved ancestry, tiers and code allocations remain explicit.
 
 Semantic completeness requires sufficient Business expression to derive Strategy's required behaviour. It requires neither one Function per Feature, one Service per Function, exhaustive Role/Function or Feature/Function mappings, identical decomposition nor structural symmetry. A composition/workflow realisation under §3.6 may suffice without a specialised Function; unestablished individual relationships remain unestablished. The residual SD-03, SD-08 and SD-14 decisions are recorded in the [Service Delivery catalogue](../behaviours/03-service-delivery.md#residual-feature-sufficiency), while HSO-09 and HSO-16 are reconciled within their [operational responsibilities](../behaviours/04-health-service-operations.md).
@@ -590,3 +627,5 @@ Semantic completeness requires sufficient Business expression to derive Strategy
 The current approved assurance authority boundary and the three assurance Process purposes/progression descriptions are sufficient for this baseline. Detailed approval allocation and lifecycle transitions remain unestablished and may be revisited if later architecture demonstrates a genuine Business requirement. Evidentiary use alone establishes no Service, Interaction or dependency. The approved assurance catalogue remains two Roles, five Functions, three Processes, three Services and three Interactions; financial governance exclusion and non-recursion remain intact.
 
 The approved G1 capability-scoped corrections and unresolved Feature/dependency relationships remain valid unless a separately authorised semantic decision establishes more. No exhaustive Value Stream derivation, participant/exposure matrix, Twin Business Actor or workflow, or organisational risk-management responsibility is required for structural completeness.
+
+------- Legacy Content - Superseded ------- Finish ----
