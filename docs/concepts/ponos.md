@@ -5,8 +5,8 @@
 Superseded by:
 ```
 
-- [C04 — reusable Ponos execution framework/component pattern](../markdown/05-information-systems-architecture/component-register.md#c04)
-- [Domain05 — specialisation and reuse](../markdown/05-information-systems-architecture/candidate-system-map.md#specialisation-and-reuse)
+- [C04 — reusable Ponos execution framework/component pattern](../../enterprise-architecture/continuum/application/application-component/b521762c1ea444b48cd5f66be3752d30.md)
+- [Domain05 — specialisation and reuse](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/candidate-system-map.md#L206)
 
 ```text
 ---------------------------------------------------------
@@ -80,8 +80,8 @@ Ponos operates as an autonomous worker service (packaged as a Spring Boot micros
 Superseded by:
 ```
 
-- [C04 — Ponos](../markdown/05-information-systems-architecture/component-register.md#c04)
-- [Candidate features F04–F06/F28](../markdown/05-information-systems-architecture/candidate-feature-map.md)
+- [C04 — Ponos](../../enterprise-architecture/continuum/application/application-component/b521762c1ea444b48cd5f66be3752d30.md)
+- [Candidate features F04–F06/F28](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/candidate-feature-map.md)
 
 ```text
 ---------------------------------------------------------

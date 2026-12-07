@@ -6,7 +6,7 @@
 Superseded by:
 ```
 
-- [Agora and Omilia responsibility boundary](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations)
+- [Agora and Omilia responsibility boundary](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 
 ```text
 ---------------------------------------------------------
@@ -89,7 +89,7 @@ agora/
 Superseded by:
 ```
 
-- [Membership intent and roster SEP](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#membership-and-roster)
+- [Membership intent and roster SEP](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md)
 
 ```text
 ---------------------------------------------------------
@@ -129,7 +129,7 @@ Superseded by:
 Superseded by:
 ```
 
-- [Agora native ownership and deferred persistence](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#information-ownership)
+- [Agora native ownership and deferred persistence](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md)
 
 ```text
 ---------------------------------------------------------
@@ -188,7 +188,7 @@ Guarantees idempotent processing of incoming homeserver push transactions (AGORA
 Superseded by:
 ```
 
-- [Native record ownership and capture without transfer](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#managed-room-capture)
+- [Native record ownership and capture without transfer](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md)
 
 ```text
 ---------------------------------------------------------

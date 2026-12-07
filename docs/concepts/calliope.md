@@ -5,8 +5,8 @@
 Superseded by:
 ```
 
-- [Calliope Models / DataSets](../markdown/05-information-systems-architecture/calliope-models-and-datasets.md#calliope-responsibility)
-- [Deferred contracts and repository-rule reconciliation](../markdown/05-information-systems-architecture/gaps.md#calliope-contracts)
+- [Calliope Models / DataSets](../../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#architectural-content)
+- [Deferred contracts and repository-rule reconciliation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md#L454)
 
 ```text
 ---------------------------------------------------------
@@ -31,8 +31,8 @@ Calliope is Harmonia's foundational canonical data modeling, schema definition, 
 Superseded by:
 ```
 
-- [Calliope Models / DataSets](../markdown/05-information-systems-architecture/calliope-models-and-datasets.md#calliope-responsibility)
-- [Deferred contracts and repository-rule reconciliation](../markdown/05-information-systems-architecture/gaps.md#calliope-contracts)
+- [Calliope Models / DataSets](../../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#architectural-content)
+- [Deferred contracts and repository-rule reconciliation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md#L454)
 
 ```text
 ---------------------------------------------------------
@@ -52,8 +52,8 @@ Superseded by:
 Superseded by:
 ```
 
-- [Calliope Models / DataSets](../markdown/05-information-systems-architecture/calliope-models-and-datasets.md#calliope-responsibility)
-- [Deferred contracts and repository-rule reconciliation](../markdown/05-information-systems-architecture/gaps.md#calliope-contracts)
+- [Calliope Models / DataSets](../../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#architectural-content)
+- [Deferred contracts and repository-rule reconciliation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md#L454)
 
 ```text
 ---------------------------------------------------------
@@ -103,8 +103,8 @@ Calliope serves as the foundational data contract library at the base of the Har
 Superseded by:
 ```
 
-- [Calliope Models / DataSets](../markdown/05-information-systems-architecture/calliope-models-and-datasets.md#calliope-responsibility)
-- [Deferred contracts and repository-rule reconciliation](../markdown/05-information-systems-architecture/gaps.md#calliope-contracts)
+- [Calliope Models / DataSets](../../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#architectural-content)
+- [Deferred contracts and repository-rule reconciliation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md#L454)
 
 ```text
 ---------------------------------------------------------
@@ -128,8 +128,8 @@ Superseded by:
 Superseded by:
 ```
 
-- [Calliope nomenclature versus Themis semantics](../markdown/05-information-systems-architecture/component-register.md#authorisation-nomenclature)
-- [Externally provided authentication](../markdown/05-information-systems-architecture/component-register.md#identity-authentication)
+- [Calliope nomenclature versus Themis semantics](../../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#authorisation-nomenclature)
+- [Externally provided authentication](../../enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation)
 
 ```text
 ---------------------------------------------------------
@@ -152,8 +152,8 @@ Superseded by:
 Superseded by:
 ```
 
-- [Calliope Models / DataSets](../markdown/05-information-systems-architecture/calliope-models-and-datasets.md#calliope-responsibility)
-- [Deferred contracts and repository-rule reconciliation](../markdown/05-information-systems-architecture/gaps.md#calliope-contracts)
+- [Calliope Models / DataSets](../../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#architectural-content)
+- [Deferred contracts and repository-rule reconciliation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md#L454)
 
 ```text
 ---------------------------------------------------------

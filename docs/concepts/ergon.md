@@ -5,8 +5,8 @@
 Superseded by:
 ```
 
-- [C23 — Ergon](../markdown/05-information-systems-architecture/component-register.md#c23)
-- [C24 — Erga](../markdown/05-information-systems-architecture/component-register.md#c24)
+- [C23 — Ergon](../../enterprise-architecture/continuum/application/application-component/49c9eb2bef0c47b8b5328621d5fc5479.md)
+- [C24 — Erga](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L799)
 
 ```text
 ---------------------------------------------------------
@@ -66,9 +66,9 @@ An Ergon represents a pure functional activity step within a workflow pipeline. 
 Superseded by:
 ```
 
-- [C23 — Ergon](../markdown/05-information-systems-architecture/component-register.md#c23)
-- [C24 — Erga](../markdown/05-information-systems-architecture/component-register.md#c24)
-- [CDG-05 — retained behavioural-contract uncertainty](../markdown/05-information-systems-architecture/gaps.md)
+- [C23 — Ergon](../../enterprise-architecture/continuum/application/application-component/49c9eb2bef0c47b8b5328621d5fc5479.md)
+- [C24 — Erga](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L799)
+- [CDG-05 — retained behavioural-contract uncertainty](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md)
 
 ```text
 ---------------------------------------------------------
@@ -93,8 +93,8 @@ Superseded by:
 Superseded by:
 ```
 
-- [C05 — Ergo / Ergon / Erga](../markdown/05-information-systems-architecture/component-register.md#c05)
-- [Candidate features F07–F10](../markdown/05-information-systems-architecture/candidate-feature-map.md)
+- [C05 — Ergo / Ergon / Erga](../../enterprise-architecture/continuum/application/application-component/49c9eb2bef0c47b8b5328621d5fc5479.md)
+- [Candidate features F07–F10](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/candidate-feature-map.md)
 
 ```text
 ---------------------------------------------------------

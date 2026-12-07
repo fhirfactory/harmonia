@@ -14,6 +14,7 @@ from lxml import html
 import architecture_continuum as c
 import publish_continuum_rad as rad
 import continuum_navigation as nav
+from ea_references import HISTORY_INDEX
 
 
 def verify(root=c.ROOT):
@@ -28,8 +29,9 @@ def verify(root=c.ROOT):
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, dest)
         shutil.copyfile(root / nav.SOURCE, stage / nav.SOURCE)
-        for rel in (Path('enterprise-architecture/governance'), c.TOOLING, c.DESIGN, rad.SOURCE):
+        for rel in (Path('enterprise-architecture/governance'), c.TOOLING, c.DESIGN, rad.SOURCE, Path('openspec')):
             shutil.copytree(root / rel, stage / rel, ignore=shutil.ignore_patterns('__pycache__', '.venv', 'published'))
+        shutil.copyfile(root / HISTORY_INDEX, stage / HISTORY_INDEX)
         shutil.copyfile(root / 'architecture-release.json', stage / 'architecture-release.json')
         # Copy only concrete current EA design targets used by standing link
         # verification. Do not load/copy historical evidence trees or releases.
@@ -116,7 +118,7 @@ def verify(root=c.ROOT):
             'steps': steps, 'legacyRadPresent': False, 'scriptsPresent': False,
             'historicalConfigurationPresent': False, 'allocatedLiveIdentities': 0,
             'currentDesignLinkTargets': sorted(design_targets),
-            'inputs': 'EA continuum, governance, design presentation/declared retained evidence, tooling; root release and installed Python dependencies',
+            'inputs': 'EA continuum, governance, design presentation/declared retained evidence, tooling, OpenSpec and the history index; root release and installed Python dependencies',
             'limits': 'Synthetic creation/application and transport fixtures; no actual Archi execution, visual inspection or architectural acceptance asserted.'}
 
 

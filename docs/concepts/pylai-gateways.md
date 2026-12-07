@@ -5,7 +5,7 @@
 Superseded by:
 ```
 
-- [Pylai External Interoperability Service](../markdown/05-information-systems-architecture/pylai-external-interoperability.md#pylai-responsibility)
+- [Pylai External Interoperability Service](../../enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md#architectural-content)
 
 ```text
 ---------------------------------------------------------
@@ -27,8 +27,8 @@ Pylai represents the external boundary and protocol adaptation tier for the Harm
 Superseded by:
 ```
 
-- [Pylai External Interoperability Service](../markdown/05-information-systems-architecture/pylai-external-interoperability.md#pylai-responsibility)
-- [Server READ/SEARCH and governed change](../markdown/05-information-systems-architecture/pylai-external-interoperability.md#pylai-server-controller)
+- [Pylai External Interoperability Service](../../enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md#architectural-content)
+- [Server READ/SEARCH and governed change](../../enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md#pylai-broker-and-server)
 
 ```text
 ---------------------------------------------------------
@@ -62,8 +62,8 @@ Pylai translates external clinical messaging protocols (HL7 v2.x MLLP and FHIR R
 Superseded by:
 ```
 
-- [Ingress Context and semantic processing](../markdown/05-information-systems-architecture/pylai-external-interoperability.md#pylai-pathway-ingress)
-- [Protocol progress versus authoritative acceptance](../markdown/05-information-systems-architecture/pylai-external-interoperability.md#acceptance-and-acknowledgement)
+- [Ingress Context and semantic processing](../../enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md#pylai-pathway-durable-acceptance)
+- [Protocol progress versus authoritative acceptance](../../enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md#pylai-pathway-durable-acceptance)
 
 ```text
 ---------------------------------------------------------
@@ -99,9 +99,9 @@ graph TD
 Superseded by:
 ```
 
-- [EgressHoros return before Context unloading](../markdown/05-information-systems-architecture/pylai-external-interoperability.md#praxis-egress-horos)
-- [Deferred protocol and outcome contracts](../markdown/05-information-systems-architecture/gaps.md#pylai-contracts)
-- [Identity carriage, Themis enforcement and separate evidence responsibilities](../markdown/05-information-systems-architecture/pylai-external-interoperability.md#pylai-governance)
+- [EgressHoros return before Context unloading](../../enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md#pylai-egress-handover)
+- [Deferred protocol and outcome contracts](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md#L479)
+- [Identity carriage, Themis enforcement and separate evidence responsibilities](../../enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md#architectural-content)
 
 ```text
 ---------------------------------------------------------

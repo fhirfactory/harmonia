@@ -9,9 +9,11 @@ legacy documentation rules](../AGENTS.md#12-rads-and-legacy-documentation-govern
 preserve qualified and unresolved source material until separately reconciled.
 Implementation-status labels in this index record documentation claims.
 
+Find original RAD editions through the [Legacy RAD history index](../enterprise-architecture/design/legacy-rad-history.md).
+
 [Canonical Architectural Axioms](../enterprise-architecture/governance/architectural-axioms.md).
 
-The [R1.x/R2.x Architecture Completion Plan](markdown/architecture-completion-plan.md)
+The [R1.x/R2.x Architecture Completion Plan](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/architecture-completion-plan.md)
 records the legacy programme sequence and assessments. Current review guidance
 is maintained in the [Architecture Review Praxis](../enterprise-architecture/governance/architecture-review-praxis.md).
 
@@ -21,7 +23,7 @@ Harmonia is a modular, high-performance, healthcare-grade integration and intero
 
 ## 1. Documentation Information Architecture `[IMPLEMENTED]`
 
-The [Harmonia Candidate Information Systems Architecture](markdown/05-information-systems-architecture/README.md)
+The [Harmonia Candidate Information Systems Architecture](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/README.md)
 is the initial Domain05 solution reconstruction, with component, feature, data,
 middleware, persistence and documentation-gap views. It remains candidate;
 upstream coverage, MVP determination and implementation planning are future work.
@@ -176,7 +178,7 @@ docs/
 | **Energeia** | `energeia/` | 4 modules | Ponos WorkEngine, Erga task activities, Praxis task sequences | WildFly 31 (Jakarta EE 10), Apache Camel 4.4 | `[IMPLEMENTED]` |
 | **Pylai** | `pylai/` | 5 modules | External protocol gateways (Inbound/Outbound MLLP, FHIR REST) | Netty, Apache Camel 4.4, Jakarta EE 10 / Spring Boot | `[IMPLEMENTED]` |
 | **Iris** | `iris/` | 4 modules | Presentation tier (BEFE gateway, Clinical, Console, Admin SPAs) | WildFly 31, Vue 3, Vite, TypeScript, Pinia, Nginx | `[IMPLEMENTED]` |
-| **------- Legacy Content - Superseded ------- Start ------** | **Superseded by:** [Agora and Omilia architectural identity](markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations).  |  |  |  |  |
+| **------- Legacy Content - Superseded ------- Start ------** | **Superseded by:** [Agora and Omilia architectural identity](../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content).  |  |  |  |  |
 | **Agora** | `agora/` | 4 modules | Matrix Synapse collaboration gateway & Patient Spaces | Spring Boot 3.2.5, Matrix CS/AS REST, PostgreSQL 16 | `[IMPLEMENTED]` |
 | **------- Legacy Content - Superseded ------- Finish ----** |  |  |  |  |  |
 | **Paradeigma**| `paradeigma/`| 7 modules | Synthetic clinical simulation (EMR, LMS, PAS, RIS-PAC) | Java 21, Camel, Netty, HAPI HL7v2 / FHIR R5, ArchUnit | `[IMPLEMENTED]` |

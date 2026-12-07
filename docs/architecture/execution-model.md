@@ -3,7 +3,7 @@
 This is legacy architecture and implementation documentation under the
 repository [RADS / legacy-doco policy](../../AGENTS.md#12-rads-and-legacy-documentation-governance).
 The general runtime-AI position in §§6–6.1 is superseded by
-[Domain04's optional adjunct boundary](../markdown/04-information-architecture/guardrails/observable-information-and-domain-meaning.md#4-runtime-ai-as-an-optional-adjunct).
+[Domain04's optional adjunct boundary](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/04-information-architecture/guardrails/observable-information-and-domain-meaning.md#L138).
 The wrapper preserves that original content. The other sections, including
 §6.2's assurance-specific material, remain reconciliation input or supporting
 detail and do not independently establish current architecture.
@@ -13,10 +13,10 @@ detail and do not independently establish current architecture.
 Superseded by:
 ```
 
-- [Domain05 — corrected structural hierarchy](../markdown/05-information-systems-architecture/candidate-system-map.md#structural-hierarchy)
-- [Domain05 — specialisation and reuse](../markdown/05-information-systems-architecture/candidate-system-map.md#specialisation-and-reuse)
-- [C28 — Mneme Pragma Management](../markdown/05-information-systems-architecture/component-register.md#c28)
-- [C06 — retained Praxis uncertainty](../markdown/05-information-systems-architecture/component-register.md#c06)
+- [Domain05 — corrected structural hierarchy](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/candidate-system-map.md#L21)
+- [Domain05 — specialisation and reuse](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/candidate-system-map.md#L206)
+- [C28 — Mneme Pragma Management](../../enterprise-architecture/continuum/application/application-component/1af8a56358f7429fabfb57be66542a99.md)
+- [C06 — retained Praxis uncertainty](../../enterprise-architecture/continuum/application/data-object/0f961462340348b290fd844357d54d67.md#praxis-operational-context-and-assurance)
 
 ```text
 ---------------------------------------------------------
@@ -81,9 +81,9 @@ Ponos bridges messaging queues into Apache Camel route execution pipelines using
 Superseded by:
 ```
 
-- [Persistent handoff and governed resolution](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#persistent-handoff)
-- [State and recovery responsibility separation](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#state-and-recovery)
-- [Retained continuation and representation contracts](../markdown/05-information-systems-architecture/gaps.md)
+- [Persistent handoff and governed resolution](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md#persistent-handoff-without-information-ownership)
+- [State and recovery responsibility separation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#L383)
+- [Retained continuation and representation contracts](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md)
 
 ```text
 ---------------------------------------------------------
@@ -142,9 +142,9 @@ graph TD
 Superseded by:
 ```
 
-- [Persistent handoff and governed resolution](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#persistent-handoff)
-- [State and recovery responsibility separation](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#state-and-recovery)
-- [Retained continuation and representation contracts](../markdown/05-information-systems-architecture/gaps.md)
+- [Persistent handoff and governed resolution](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md#persistent-handoff-without-information-ownership)
+- [State and recovery responsibility separation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#L383)
+- [Retained continuation and representation contracts](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md)
 
 ```text
 ---------------------------------------------------------
@@ -211,8 +211,8 @@ Ponos WorkEngine manages background worker concurrency using configured worker p
 Superseded by:
 ```
 
-- [Domain04 — Runtime AI as an Optional Adjunct (§4)](../markdown/04-information-architecture/guardrails/observable-information-and-domain-meaning.md#4-runtime-ai-as-an-optional-adjunct)
-- [Domain04 — Runtime AI and AI-Assisted Development (§4.1)](../markdown/04-information-architecture/guardrails/observable-information-and-domain-meaning.md#41-runtime-ai-and-ai-assisted-development)
+- [Domain04 — Runtime AI as an Optional Adjunct (§4)](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/04-information-architecture/guardrails/observable-information-and-domain-meaning.md#L138)
+- [Domain04 — Runtime AI and AI-Assisted Development (§4.1)](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/04-information-architecture/guardrails/observable-information-and-domain-meaning.md#L162)
 
 ```text
 ---------------------------------------------------------
@@ -220,7 +220,7 @@ Superseded by:
 
 ## 6. Runtime AI as Adjunct Ergo Execution Capability
 
-This section records an architectural position, not an implemented AI capability or a runtime topology. It applies [AX-04](../markdown/governance/architectural-axioms.md#ax-04), AX-06, AX-07 and AX-08 to preserve Harmonia semantics, authority, governance and meaningful evidence; [AX-14](../markdown/governance/architectural-axioms.md#ax-14) and [AX-17](../markdown/governance/architectural-axioms.md#ax-17) preserve responsibility distinctions and explicit architectural uncertainty.
+This section records an architectural position, not an implemented AI capability or a runtime topology. It applies [AX-04](../../enterprise-architecture/governance/architectural-axioms.md#ax-04), AX-06, AX-07 and AX-08 to preserve Harmonia semantics, authority, governance and meaningful evidence; [AX-14](../../enterprise-architecture/governance/architectural-axioms.md#ax-14) and [AX-17](../../enterprise-architecture/governance/architectural-axioms.md#ax-17) preserve responsibility distinctions and explicit architectural uncertainty.
 
 > **Runtime AI is an adjunct execution capability available to Ergo business logic. Use of an AI agent or AI service does not alter the architectural responsibility, authority, governance or execution semantics of the Ergo, Praxis or Digital Twin invoking it.**
 
@@ -260,10 +260,10 @@ An AI agent/service may perform or assist with business logic on behalf of a gov
 Superseded by:
 ```
 
-- [C20 — Dokimasia](../markdown/05-information-systems-architecture/component-register.md#c20)
-- [C27 — AI Assurance Ergon](../markdown/05-information-systems-architecture/component-register.md#c27)
-- [Domain05 — Dokimasia terminal-boundary constraints](../markdown/05-information-systems-architecture/component-register.md#dokimasia-terminal-boundaries)
-- [CDG-35 — Dokimasia AI discovery](../markdown/05-information-systems-architecture/gaps.md#dokimasia-ai-discovery)
+- [C20 — Dokimasia](../../enterprise-architecture/continuum/application/application-component/d739c75dffe2453081735710b285f03b.md)
+- [C27 — AI Assurance Ergon](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L902)
+- [Domain05 — Dokimasia terminal-boundary constraints](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L1755)
+- [CDG-35 — Dokimasia AI discovery](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md#L81)
 
 ```text
 ---------------------------------------------------------
@@ -273,11 +273,11 @@ Superseded by:
 
 Health Service Assurance is expected to be a significant consumer of runtime AI because assurance involves criteria, patterns and expected behaviour, evidence, contextual interpretation, assessment and potentially complex reasoning. Evidence interpretation, pattern recognition, criteria evaluation and assistance with other governed assurance activities are possible examples, not mandatory implementation decisions.
 
-Assurance semantics remain derived through [Motivation](../markdown/01-motivation/requirements-constraints/foundational-requirements.md), [approved Strategy](../markdown/02-strategy/capability-maps/health-service-assurance-derivation.md) and the [approved Health Service Assurance Business Architecture](../markdown/03-business-architecture/behaviours/health-service-assurance.md). Neither runtime AI nor [Dokimasia](../modules/dokimasia.md) redefines those semantics.
+Assurance semantics remain derived through [Motivation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/01-motivation/requirements-constraints/foundational-requirements.md), [approved Strategy](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/02-strategy/capability-maps/health-service-assurance-derivation.md) and the [approved Health Service Assurance Business Architecture](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/03-business-architecture/behaviours/health-service-assurance.md). Neither runtime AI nor [Dokimasia](../modules/dokimasia.md) redefines those semantics.
 
-AI may assist with or execute assurance business logic, but its use transfers no assurance authority or responsibility from the governed assurance construct to the agent/service. AI does not become [Service Guardian](../markdown/03-business-architecture/actors-roles/roles.md#service-guardian) merely because it is used during Establish Assurance Context, Assess Assurance Evidence or Adjudicate Assurance Assessment. If future approved architecture permits AI-backed Ergo logic to perform assessment or adjudication, the authority remains that of the governed assurance process/construct under which the Ergo executes. This section neither approves nor prohibits that future allocation.
+AI may assist with or execute assurance business logic, but its use transfers no assurance authority or responsibility from the governed assurance construct to the agent/service. AI does not become [Service Guardian](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/03-business-architecture/actors-roles/roles.md#L503) merely because it is used during Establish Assurance Context, Assess Assurance Evidence or Adjudicate Assurance Assessment. If future approved architecture permits AI-backed Ergo logic to perform assessment or adjudication, the authority remains that of the governed assurance process/construct under which the Ergo executes. This section neither approves nor prohibits that future allocation.
 
-The approved [non-recursion boundary](../markdown/03-business-architecture/behaviours/health-service-assurance.md#assurance-non-recursion-boundary) remains intact:
+The approved [non-recursion boundary](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/03-business-architecture/behaviours/health-service-assurance.md#L284) remains intact:
 
 > **Governed Assurance does not recursively assure its own execution. Assurance activity execution integrity is provided by the established activity execution framework.**
 

@@ -45,8 +45,8 @@ The Provider Registry maintains relational links between core directory entities
 Superseded by:
 ```
 
-- [Candidate directory data D08](../markdown/05-information-systems-architecture/data-and-persistence.md)
-- [C13 — Provider Registry](../markdown/05-information-systems-architecture/component-register.md#c13)
+- [Candidate directory data D08](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/data-and-persistence.md)
+- [C13 — Provider Registry](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L1359)
 
 ```text
 ---------------------------------------------------------

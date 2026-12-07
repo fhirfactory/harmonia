@@ -5,9 +5,9 @@
 Superseded by:
 ```
 
-- [Mneme Context and Pragma Management / four services](../markdown/05-information-systems-architecture/context-and-persistence-management.md#mneme-responsibility)
-- [Context values and lifecycle](../markdown/05-information-systems-architecture/context-and-persistence-management.md#context-values)
-- [Internal Resource Harmonisation Manager](../markdown/05-information-systems-architecture/context-and-persistence-management.md#resource-harmonisation)
+- [Mneme Context and Pragma Management / four services](../../enterprise-architecture/continuum/application/application-component/1af8a56358f7429fabfb57be66542a99.md)
+- [Context values and lifecycle](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/context-and-persistence-management.md#L69)
+- [Internal Resource Harmonisation Manager](../../enterprise-architecture/continuum/application/application-function/a6580e0b9f0f40c9a33d731d20110057.md)
 
 ```text
 ---------------------------------------------------------
@@ -38,9 +38,9 @@ Mneme is Harmonia's high-speed, distributed in-memory data grid within the Hesti
 Superseded by:
 ```
 
-- [Mneme Context and Pragma Management / four services](../markdown/05-information-systems-architecture/context-and-persistence-management.md#mneme-responsibility)
-- [Context values and lifecycle](../markdown/05-information-systems-architecture/context-and-persistence-management.md#context-values)
-- [Internal Resource Harmonisation Manager](../markdown/05-information-systems-architecture/context-and-persistence-management.md#resource-harmonisation)
+- [Mneme Context and Pragma Management / four services](../../enterprise-architecture/continuum/application/application-component/1af8a56358f7429fabfb57be66542a99.md)
+- [Context values and lifecycle](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/context-and-persistence-management.md#L69)
+- [Internal Resource Harmonisation Manager](../../enterprise-architecture/continuum/application/application-function/a6580e0b9f0f40c9a33d731d20110057.md)
 
 ```text
 ---------------------------------------------------------
@@ -96,10 +96,10 @@ Mneme is powered by **Infinispan 15.0.3.Final**, deployed in a clustered, fault-
 Superseded by:
 ```
 
-- [Mneme Context and Pragma Management / four services](../markdown/05-information-systems-architecture/context-and-persistence-management.md#mneme-responsibility)
-- [Context values and lifecycle](../markdown/05-information-systems-architecture/context-and-persistence-management.md#context-values)
-- [Internal Resource Harmonisation Manager](../markdown/05-information-systems-architecture/context-and-persistence-management.md#resource-harmonisation)
-- [C09 — Mneme](../markdown/05-information-systems-architecture/component-register.md#c09)
+- [Mneme Context and Pragma Management / four services](../../enterprise-architecture/continuum/application/application-component/1af8a56358f7429fabfb57be66542a99.md)
+- [Context values and lifecycle](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/context-and-persistence-management.md#L69)
+- [Internal Resource Harmonisation Manager](../../enterprise-architecture/continuum/application/application-function/a6580e0b9f0f40c9a33d731d20110057.md)
+- [C09 — Mneme](../../enterprise-architecture/continuum/application/application-component/1af8a56358f7429fabfb57be66542a99.md)
 
 ```text
 ---------------------------------------------------------

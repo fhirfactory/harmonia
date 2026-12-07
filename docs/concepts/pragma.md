@@ -5,9 +5,9 @@
 Superseded by:
 ```
 
-- [Pragma payload and Topic semantics](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#pragma-and-topic)
-- [Separate information, handoff, undertaking and execution state](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#state-and-recovery)
-- [C07 — managed Pragma](../markdown/05-information-systems-architecture/component-register.md#c07)
+- [Pragma payload and Topic semantics](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#L256)
+- [Separate information, handoff, undertaking and execution state](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#L383)
+- [C07 — managed Pragma](../../enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md)
 
 ```text
 ---------------------------------------------------------
@@ -36,9 +36,9 @@ A Pragma is Harmonia's canonical task execution state envelope, encapsulating th
 Superseded by:
 ```
 
-- [Pragma payload and Topic semantics](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#pragma-and-topic)
-- [Separate information, handoff, undertaking and execution state](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#state-and-recovery)
-- [C07 — managed Pragma](../markdown/05-information-systems-architecture/component-register.md#c07)
+- [Pragma payload and Topic semantics](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#L256)
+- [Separate information, handoff, undertaking and execution state](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#L383)
+- [C07 — managed Pragma](../../enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md)
 
 ```text
 ---------------------------------------------------------
@@ -103,8 +103,8 @@ A Pragma is an immutable-friendly execution envelope that travels alongside the 
 Superseded by:
 ```
 
-- [C28 — Mneme Pragma Management](../markdown/05-information-systems-architecture/component-register.md#c28)
-- [C07 — managed Pragma Application Data Object](../markdown/05-information-systems-architecture/component-register.md#c07)
+- [C28 — Mneme Pragma Management](../../enterprise-architecture/continuum/application/application-component/1af8a56358f7429fabfb57be66542a99.md)
+- [C07 — managed Pragma Application Data Object](../../enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md)
 
 ```text
 ---------------------------------------------------------
@@ -127,7 +127,7 @@ Superseded by:
 Superseded by:
 ```
 
-- [C07 — Pragma exclusions](../markdown/05-information-systems-architecture/component-register.md#c07)
+- [C07 — Pragma exclusions](../../enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md)
 
 ```text
 ---------------------------------------------------------
@@ -162,9 +162,9 @@ Superseded by:
 Superseded by:
 ```
 
-- [Pragma payload and Topic semantics](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#pragma-and-topic)
-- [Separate information, handoff, undertaking and execution state](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#state-and-recovery)
-- [C07 — managed Pragma](../markdown/05-information-systems-architecture/component-register.md#c07)
+- [Pragma payload and Topic semantics](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#L256)
+- [Separate information, handoff, undertaking and execution state](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#L383)
+- [C07 — managed Pragma](../../enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md)
 
 ```text
 ---------------------------------------------------------

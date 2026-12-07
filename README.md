@@ -24,7 +24,7 @@ Harmonia adopts naming conventions rooted in Greek mythology and classical termi
 | **`Pragma`** | **Task Instance / State** | *Pragma* (πρᾶγμα) — That which has been done, an act, deed, concrete affair, or instance of action. | Concrete Task instance and runtime execution state wrapper used across workflow orchestration and pipeline tracking. |
 | **`Pylai`** | **Interface / Gateway Services** | *Pylai* (Πύλαι, pl. of *Pyle* / πύλη) — Greek word for "gates", "gateways", or portals of entry and exit. | The boundary through which Harmonia communicates with external systems (`pylai`), including MLLP inbound gateway (`pylai-mllp-in`), MLLP outbound gateway (`pylai-mllp-out`), FHIR Provider Registry gateway (`pylai-fhir-provider-registry`), shared utilities (`pylai-mllp-base`), and MLLP synthetic test CLI (`pylai-mllp-cli`). |
 | **`Iris`** | **User Interface / Presentation Services** | *Iris* (Ἶρις) — Goddess of the rainbow and divine messenger connecting heaven to humanity; symbol of visual representation and presentation. | Presentation tier (`iris`) comprising the WildFly Backend-For-Frontend gateway (`iris-befe`), Clinical UI (`iris-clinical`), Operations Console (`iris-console`), and Provider Registry Administration UI (`iris-administration`). |
-| **------- Legacy Content - Superseded ------- Start ------** | **Superseded by:** [Agora and Omilia responsibility boundary](docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations).  |  |  |
+| **------- Legacy Content - Superseded ------- Start ------** | **Superseded by:** [Agora and Omilia responsibility boundary](enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content).  |  |  |
 | **`Agora`** | **Collaboration & Matrix Gateway** | *Agora* (Ἀγορά) — The ancient Greek central public gathering space for assembly, civic discourse, and collaboration. | Real-time clinical collaboration projection subsystem (`agora`) interfacing with Matrix/Synapse via Application Service (AS) protocol, managing dynamic room and space lifecycles, and enforcing Themis default-deny security. |
 | **------- Legacy Content - Superseded ------- Finish ----** |  |  |  |
 | **`Paradeigma`** | **Synthetic Clinical Simulation Exemplar** | *Paradeigma* (Παράδειγμα) — The Greek term for pattern, archetype, exemplar, or illustrative model. | Comprehensive synthetic clinical simulation and testing subsystem (`paradeigma`) providing EMR, PAS, LMS, and RIS-PAC simulators, scenario generation engines, and automated multi-tier architecture verification. |
@@ -41,7 +41,7 @@ The system is organized into a cohesive 5-tier architecture across coordinated s
 Superseded by:
 ```
 
-- [Agora and Omilia collaboration boundary](docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations)
+- [Agora and Omilia collaboration boundary](enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 
 Supersession applies only to the Agora Collaboration Tier subgraph; the other diagram content is unchanged and is not adjudicated here.
 
@@ -194,7 +194,7 @@ The repository enforces strict separation of concerns across 9 core subprojects:
 Superseded by:
 ```
 
-- [Agora and Omilia logical responsibility](docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations)
+- [Agora and Omilia logical responsibility](enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 
 Legacy module/package details remain implementation information; this wrapper supersedes their use as the complete collaboration architecture.
 

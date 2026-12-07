@@ -90,7 +90,7 @@ Iris separates the presentation tier into a shared presentation foundation, a de
 Superseded by:
 ```
 
-- [C16 — Iris Administration and backend separation](../markdown/05-information-systems-architecture/component-register.md#c16)
+- [C16 — Iris Administration and backend separation](../../enterprise-architecture/continuum/application/application-component/e927c1af96c64fcd979be659bee2cbe3.md)
 
 ```text
 ---------------------------------------------------------

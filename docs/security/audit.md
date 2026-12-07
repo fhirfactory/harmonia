@@ -5,8 +5,8 @@
 Superseded by:
 ```
 
-- [Kleio authoritative Audit Capture](../markdown/05-information-systems-architecture/component-register.md#c03)
-- [Immutable history and longitudinal evidence](../markdown/05-information-systems-architecture/component-register.md#audit-history-and-evidence)
+- [Kleio authoritative Audit Capture](../../enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture)
+- [Immutable history and longitudinal evidence](../../enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md#audit-history-and-evidence)
 
 ```text
 ---------------------------------------------------------

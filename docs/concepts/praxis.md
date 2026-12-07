@@ -5,8 +5,8 @@
 Superseded by:
 ```
 
-- [C06 — Praxis retained uncertainty](../markdown/05-information-systems-architecture/component-register.md#c06)
-- [Pathway model and Praxis Pathway cardinality](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#pathway-model)
+- [C06 — Praxis retained uncertainty](../../enterprise-architecture/continuum/application/data-object/0f961462340348b290fd844357d54d67.md#praxis-operational-context-and-assurance)
+- [Pathway model and Praxis Pathway cardinality](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#L17)
 
 ```text
 ---------------------------------------------------------
@@ -34,8 +34,8 @@ Praxis is Harmonia's workflow orchestration and blueprint definition component w
 Superseded by:
 ```
 
-- [Praxis envelope, ownership and management services](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#praxis-operational-context)
-- [Detailed Praxis contracts remain unresolved](../markdown/05-information-systems-architecture/gaps.md)
+- [Praxis envelope, ownership and management services](../../enterprise-architecture/continuum/application/data-object/0f961462340348b290fd844357d54d67.md#praxis-operational-context-and-assurance)
+- [Detailed Praxis contracts remain unresolved](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md)
 
 ```text
 ---------------------------------------------------------
@@ -57,8 +57,8 @@ Superseded by:
 Superseded by:
 ```
 
-- [C06 — Praxis retained uncertainty](../markdown/05-information-systems-architecture/component-register.md#c06)
-- [Pathway model and Praxis Pathway cardinality](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#pathway-model)
+- [C06 — Praxis retained uncertainty](../../enterprise-architecture/continuum/application/data-object/0f961462340348b290fd844357d54d67.md#praxis-operational-context-and-assurance)
+- [Pathway model and Praxis Pathway cardinality](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#L17)
 
 ```text
 ---------------------------------------------------------
@@ -111,8 +111,8 @@ Praxis specifies the structural blueprint of a clinical workflow as a Directed A
 Superseded by:
 ```
 
-- [C06 — Praxis](../markdown/05-information-systems-architecture/component-register.md#c06)
-- [Candidate features F11–F12](../markdown/05-information-systems-architecture/candidate-feature-map.md)
+- [C06 — Praxis](../../enterprise-architecture/continuum/application/data-object/0f961462340348b290fd844357d54d67.md#praxis-operational-context-and-assurance)
+- [Candidate features F11–F12](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/candidate-feature-map.md)
 
 ```text
 ---------------------------------------------------------

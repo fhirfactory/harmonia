@@ -5,8 +5,8 @@
 Superseded by:
 ```
 
-- [Calliope Models / DataSets](../markdown/05-information-systems-architecture/calliope-models-and-datasets.md#calliope-responsibility)
-- [Deferred contracts and repository-rule reconciliation](../markdown/05-information-systems-architecture/gaps.md#calliope-contracts)
+- [Calliope Models / DataSets](../../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#architectural-content)
+- [Deferred contracts and repository-rule reconciliation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md#L454)
 
 ```text
 ---------------------------------------------------------
@@ -26,8 +26,8 @@ Calliope is Harmonia's foundation library for shared information models, canonic
 Superseded by:
 ```
 
-- [Calliope Models / DataSets](../markdown/05-information-systems-architecture/calliope-models-and-datasets.md#calliope-responsibility)
-- [Deferred contracts and repository-rule reconciliation](../markdown/05-information-systems-architecture/gaps.md#calliope-contracts)
+- [Calliope Models / DataSets](../../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#architectural-content)
+- [Deferred contracts and repository-rule reconciliation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md#L454)
 
 ```text
 ---------------------------------------------------------
@@ -63,8 +63,8 @@ Calliope sits at the foundation layer of Harmonia's module hierarchy:
 Superseded by:
 ```
 
-- [C01 — Calliope](../markdown/05-information-systems-architecture/component-register.md#c01)
-- [Candidate data D01–D02/D08](../markdown/05-information-systems-architecture/data-and-persistence.md)
+- [C01 — Calliope](../../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md)
+- [Candidate data D01–D02/D08](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/data-and-persistence.md)
 
 ```text
 ---------------------------------------------------------

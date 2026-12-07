@@ -108,7 +108,7 @@ Harmonia organizes its capabilities into five distinct architectural tiers, supp
 Superseded by:
 ```
 
-- [Agora control and native collaboration](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations)
+- [Agora control and native collaboration](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 
 ```text
 ---------------------------------------------------------

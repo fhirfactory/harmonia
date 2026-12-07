@@ -1,0 +1,2 @@
+PASS exact gzip and decompressed byte pins: 302320e731644e1011ac169a393d8b361e71cea66e88e14e1cec31d6a9df4e06 321cdfa5aee6b178403dc5508c2e6e7ae7c40138aecf18a6d6b791063af0343f
+PASS 178 UTF-8 source paths and one binary source path at aadcd55252fa7965be8a4321832ecc6d5b97c6e0 and 855 exact original section/whole-carrier hashes

@@ -5,9 +5,9 @@
 Superseded by:
 ```
 
-- [Themis Authorisation Model and distributed enforcement](../markdown/05-information-systems-architecture/component-register.md#c02)
-- [PEP-Context availability and delegation](../markdown/05-information-systems-architecture/component-register.md#themis-availability-and-delegation)
-- [Kleio authoritative Audit Capture](../markdown/05-information-systems-architecture/component-register.md#c03)
+- [Themis Authorisation Model and distributed enforcement](../../enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation)
+- [PEP-Context availability and delegation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L366)
+- [Kleio authoritative Audit Capture](../../enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture)
 
 ```text
 ---------------------------------------------------------
@@ -26,8 +26,8 @@ Themis is Harmonia's centralized security policy, authorization, and audit subsy
 Superseded by:
 ```
 
-- [Themis Authorisation Model and distributed enforcement](../markdown/05-information-systems-architecture/component-register.md#c02)
-- [PEP-Context availability and delegation](../markdown/05-information-systems-architecture/component-register.md#themis-availability-and-delegation)
+- [Themis Authorisation Model and distributed enforcement](../../enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation)
+- [PEP-Context availability and delegation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L366)
 
 ```text
 ---------------------------------------------------------
@@ -61,8 +61,8 @@ graph LR
 Superseded by:
 ```
 
-- [Calliope controlled nomenclature](../markdown/05-information-systems-architecture/component-register.md#authorisation-nomenclature)
-- [AuthorisationRole and Identity assignments](../markdown/05-information-systems-architecture/component-register.md#criteria-collections-and-authorisationroles)
+- [Calliope controlled nomenclature](../../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#authorisation-nomenclature)
+- [AuthorisationRole and Identity assignments](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L204)
 
 ```text
 ---------------------------------------------------------
@@ -95,7 +95,7 @@ Themis cleanly decouples human/service mnemonic roles from granular machine auth
 Superseded by:
 ```
 
-- [Operational PEP-Context and precomputed PEP-Criteria](../markdown/05-information-systems-architecture/component-register.md#pep-context)
+- [Operational PEP-Context and precomputed PEP-Criteria](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L297)
 
 ```text
 ---------------------------------------------------------
@@ -130,8 +130,8 @@ This context is serialized into FHIR R5 `Task.extension` structures, allowing as
 Superseded by:
 ```
 
-- [Kleio authoritative Audit Capture](../markdown/05-information-systems-architecture/component-register.md#c03)
-- [Meaningful evidence distinction](../markdown/05-information-systems-architecture/gaps.md#kleio-detailed-contracts)
+- [Kleio authoritative Audit Capture](../../enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture)
+- [Meaningful evidence distinction](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/gaps.md#L332)
 
 ```text
 ---------------------------------------------------------

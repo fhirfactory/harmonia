@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "maintainedCallers": 47,
+  "remediatedOccurrences": {
+    "Current authority": 222,
+    "Historical navigation": 106
+  },
+  "recoveredBrowseSources": 179,
+  "anchorsVerifiedAgainstRecoveredBytes": 5019,
+  "connectorSample": "https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/governance/architectural-axioms.md#L82",
+  "connectorLineMatchesRecoveredEdition": "## 2. Architectural Axioms",
+  "limit": "Authenticated GitHub connector samples and full offline path/section verification. Organisation-wide reader permissions are unverified.",
+  "htmlMaintainedSectionSamples": {
+    "canonical Calliope view": "../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#architectural-content",
+    "realisation boundary": "#calliope-realisation"
+  },
+  "htmlUniqueHistoricalUrls": 116,
+  "htmlRenderedRecords": 6563,
+  "latexUniqueHistoricalUrls": 76
+}

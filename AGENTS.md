@@ -111,13 +111,13 @@ Current EA governance/metamodel contracts and operational tooling are maintained
 Promoted legacy governance copies are historical; the current
 [operational entry point](enterprise-architecture/tooling/README.md) and
 [authority succession](enterprise-architecture/governance/authority-successors.json)
-identify their successors. `/docs/markdown` retains qualified unresolved source
-material and unchanged historical carriers with explicit section supersession;
-those locators supply historical/source provenance, not current EA operational
-behaviour, configuration, schemas or authority. Only incorporated sections lose their active architectural role;
-unretired authority and unresolved source assertions are not silently discarded.
-The [source succession evidence](enterprise-architecture/design/evidence/1.1.5/002/after/source-succession.json)
-defines that exact boundary. The adopted common
+identify their successors. The [Legacy RAD history index](enterprise-architecture/design/legacy-rad-history.md)
+locates original historical editions without requiring the legacy tree for current
+EA operations. The [source succession evidence](enterprise-architecture/design/evidence/1.1.5/002/after/source-succession.json)
+records the original reconciliation boundary. The
+[final residual authority disposition](enterprise-architecture/design/register/1.1.37/hcrl-1.1.37-001.complete.md)
+records the subsequent reconciliation and preserves candidate and deferred qualifications.
+The adopted common
 [Architecture Governance](enterprise-architecture/governance/architecture-governance.md)
 and [Architecture Change Provenance](enterprise-architecture/governance/architecture-change-provenance.md)
 contracts are authoritative at `enterprise-architecture/governance/`.
@@ -526,7 +526,7 @@ Mneme/Mnemosyne responsibilities. It does not change Models' library/dependency
 semantics or make Calliope a persistence manager. Build-time representation and
 runtime authority are complementary. This distinction establishes no new module,
 POM dependency, process or deployment boundary; physical allocation remains
-downstream. The canonical [Calliope boundary](docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md#calliope-realisation)
+downstream. The canonical [Calliope boundary](enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#calliope-realisation)
 records the adjudicated architecture.
 
 Agora's collaboration responsibility is broader than its historical Matrix
@@ -537,7 +537,7 @@ operations; Harmonia.Omilia.Client provides the collaboration client. Synapse
 and Element are upstream provenance. Roster Management is SEP; conveyed source
 information retains its owner, defined interaction capture derives new governed
 information/activity, and Kleio retains audit authority. The canonical
-[Agora/Omilia boundary](docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md)
+[Agora/Omilia boundary](enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 records the adjudication and deliberate deferrals. This establishes no new
 build/dependency or deployment boundary and does not relax Invariant 10.
 
@@ -662,7 +662,7 @@ It is neither an orchestrator nor a choreographer. Energeia owns/manages Praxis
 and Journey; Ponos owns governed execution. Energeia and Ponos are peer
 application components: Praxis supplies the semantic/operational execution
 envelope and does not structurally contain Ponos. The
-[Digital Twin Behaviour DesignNote](docs/markdown/05-information-systems-architecture/design-notes/DesignNote-Digital-Twin-Behaviour-and-Execution-Semantics.md)
+[Digital Twin Behaviour DesignNote](enterprise-architecture/continuum/application/application-component/3f64d339648246e99e8866c8089f8960.md#normal-ergon-and-digital-twin-processing)
 records the specialised one-Ergo Praxis pattern without changing module or
 dependency boundaries.
 

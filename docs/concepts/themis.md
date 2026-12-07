@@ -5,9 +5,9 @@
 Superseded by:
 ```
 
-- [Themis Authorisation Model and distributed enforcement](../markdown/05-information-systems-architecture/component-register.md#c02)
-- [PEP-Context availability and delegation](../markdown/05-information-systems-architecture/component-register.md#themis-availability-and-delegation)
-- [Kleio authoritative Audit Capture](../markdown/05-information-systems-architecture/component-register.md#c03)
+- [Themis Authorisation Model and distributed enforcement](../../enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation)
+- [PEP-Context availability and delegation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L366)
+- [Kleio authoritative Audit Capture](../../enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture)
 
 ```text
 ---------------------------------------------------------
@@ -35,8 +35,8 @@ Themis is Harmonia's centralized default-deny authorization engine, security pol
 Superseded by:
 ```
 
-- [Themis Authorisation Model and distributed enforcement](../markdown/05-information-systems-architecture/component-register.md#c02)
-- [PEP-Context availability and delegation](../markdown/05-information-systems-architecture/component-register.md#themis-availability-and-delegation)
+- [Themis Authorisation Model and distributed enforcement](../../enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation)
+- [PEP-Context availability and delegation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L366)
 
 ```text
 ---------------------------------------------------------
@@ -96,8 +96,8 @@ Themis enforces a 4-gate security model spanning every tier of the platform:
 Superseded by:
 ```
 
-- [C02 — Themis](../markdown/05-information-systems-architecture/component-register.md#c02)
-- [Candidate security data D03](../markdown/05-information-systems-architecture/data-and-persistence.md)
+- [C02 — Themis](../../enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation)
+- [Candidate security data D03](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/data-and-persistence.md)
 
 ```text
 ---------------------------------------------------------
@@ -148,8 +148,8 @@ Superseded by:
 Superseded by:
 ```
 
-- [Governed permitted combinations and default DENY](../markdown/05-information-systems-architecture/component-register.md#authorisation-criteria)
-- [Additive grants and governed assignments](../markdown/05-information-systems-architecture/component-register.md#criteria-collections-and-authorisationroles)
+- [Governed permitted combinations and default DENY](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L177)
+- [Additive grants and governed assignments](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L204)
 
 ```text
 ---------------------------------------------------------

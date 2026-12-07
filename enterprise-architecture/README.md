@@ -24,6 +24,8 @@ architectural baseline and the completed RAD → Continuum transition. Existing
 unresolved, pending, historical and superseded material retains its standing;
 individual elements/assertions gain no different semantic approval.
 
+The [Legacy RAD history index](design/legacy-rad-history.md) locates original source editions, provenance and recovery instructions.
+
 Documentation is a first-class concern at [documentation/](documentation/README.md).
 The [Continuum Manifest](documentation/continuum-manifest/README.md) publishes the
 structural catalogue; the [Continuum RAD](documentation/continuum-rad/README.md)
