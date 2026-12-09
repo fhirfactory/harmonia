@@ -15,7 +15,22 @@ public record RequestContextFacts(
         Topic targetIUConcept,
         Topic requestedFunction,
         Instant associatedInstant,
-        String associatedLocation) {
+        String associatedLocation,
+        boolean informationUnitRequired) {
+    /**
+     * Preserves legacy trusted-context sources as InformationUnit-required by default.
+     *
+     * @param status result of the trusted context lookup
+     * @param targetIUConcept authoritative target information concept when verified
+     * @param requestedFunction authoritative function represented by the host operation when verified
+     * @param associatedInstant trusted operation time when verified
+     * @param associatedLocation trusted non-blank location value when verified
+     */
+    public RequestContextFacts(FactsStatus status, Topic targetIUConcept, Topic requestedFunction,
+                               Instant associatedInstant, String associatedLocation) {
+        this(status, targetIUConcept, requestedFunction, associatedInstant, associatedLocation, true);
+    }
+
     /**
      * Requires all contextual facts when the source claims they were verified, while preserving incomplete
      * values for explicit unavailable/invalid results.
@@ -25,6 +40,7 @@ public record RequestContextFacts(
      * @param requestedFunction authoritative function represented by the host operation when verified
      * @param associatedInstant trusted operation time when verified
      * @param associatedLocation trusted non-blank location value when verified
+     * @param informationUnitRequired host-registration decision controlling whether IU facts are required
      * @throws NullPointerException if status is {@code null} or a verified tuple field is absent
      * @throws IllegalArgumentException if verified location is blank
      */

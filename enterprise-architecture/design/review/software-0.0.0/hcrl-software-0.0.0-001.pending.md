@@ -12,6 +12,7 @@
 | [DR-8](#dr-8) | Themis module ownership and dependency boundaries | Directed by Solution Architect; `AGENTS.md` application recorded | Record only; no module, POM or production code is created before BL-0010/BL-0011 acceptance. JGroups extended to `themis-satellite` under DR-9. |
 | [DR-9](#dr-9) | Module-boundary residual matters and provenance correction | 1 APPROVED; 2 NOT REQUIRED; 3 ACCEPTED | Satellite JGroups authorised and applied to `AGENTS.md`; no Architecture increment; corrected Task timestamp accepted with amendment provenance and the original Report preserved. |
 | [DR-10](#dr-10) | Themis Foundation implementation candidate | Corrected package organization and verification submitted for Solution Architect review | BL-0010/0011 are accepted work specifications; the integrated implementation and software release remain unaccepted. Live infrastructure results, fixture boundaries, remaining AC qualifications and package-refactor evidence are reported. |
+| [DR-11](#dr-11) | Maintained Test Plan execution against a fixed candidate baseline | Pending Solution Architect review | 59 PASS, 5 DEFERRED System Tests, 0 FAIL/BLOCKED; Q1–Q5 and listed qualifications open. |
 
 # HCRL software-0.0.0 / 001 — Themis Foundation authority and implementation readiness
 
@@ -194,6 +195,17 @@ None of these matters authorises implementation or changes BL-0010/BL-0011 scope
 
 No Architecture or software release was allocated or incremented. Architecture remains `1.1.29`; Maven remains `0.1.0-SNAPSHOT`. Junie performed no commit, push or merge; the existing `d09e9a03` commit is authorized only as specified above, and no new Git transition is authorized. This HCRL remains pending for Solution Architect review and acceptance of the exact integrated implementation candidate and its evidence. [Implementation commencement Task][implementation-task] · [Implementation Report][implementation-report] · [Accepted work specifications][bl0010-003] · [BL-0011][bl0011-003]
 
+<a id="dr-11"></a>
+## DR-11 — Maintained Test Plan execution against a fixed candidate baseline
+
+**Proposal / activity** · Implement and execute the maintained [Themis Test Plan][themis-test-plan] under the [Test Plan Task][test-plan-task], then fix a candidate baseline and report per scenario.
+
+**Recorded facts** · Baseline [manifest][candidate-baseline] (HEAD `321f7601` + 90 paths; aggregate SHA-256 `b1f7ecff…63bf`). [Test Report][test-report]: 59 PASS, 5 DEFERRED (FACT-0004, FLOW-0001, AUDIT-0003, RECOV-0004, INTEROP-0001), 0 FAIL, 0 BLOCKED. `mvn test -B` 1,196 tests PASS; Central `mvn verify` 6/6 live scenarios PASS. Production corrections are traced to acceptance criteria in Test Report §4. [Report][test-plan-report].
+
+**Qualifications carried** · Q1–Q5 unresolved; one UNRESOLVED live intermittency observation (not reproduced); RECOV-0002 restoration via Plan-permitted provided fixture; AUDIT-0001/0002 one operation each; PASS-0001/SATL-0009 display-label omission; Kleio, Kybernetes, Krites and consumer integration deferred; Architecture 1.1.29 DR-6 obligations retained.
+
+**Solution Architect disposition** · Pending. No acceptance, release allocation or Git transition is claimed.
+
 [assignment-task]: ../../evidence/software-0.0.0/001/before/ai-agent-tasks/20261205T233733Z-themis-foundation-implementation-assignment-task.md
 [module-task]: ../../evidence/software-0.0.0/001/before/ai-agent-tasks/20261206T000202Z-themis-module-ownership-direction-task.md
 [module-disposition-task]: ../../evidence/software-0.0.0/001/before/ai-agent-tasks/20261206T000543Z-themis-module-dependency-disposition-task.md
@@ -220,3 +232,8 @@ No Architecture or software release was allocated or incremented. Architecture r
 [educational-doc-task]: ../../evidence/software-0.0.0/001/before/ai-agent-tasks/20261206T204058Z-themis-foundation-educational-documentation-task.md
 [educational-doc-report]: ../../evidence/software-0.0.0/001/after/ai-agent-reports/20261206T215818Z-themis-foundation-educational-documentation-report.md
 [commit-authority-task]: ../../evidence/software-0.0.0/001/before/ai-agent-tasks/20261206T222217Z-themis-existing-commit-authority-disposition-task.md
+[themis-test-plan]: ../../../testing/plans/themis-test-plan.md
+[test-plan-task]: ../../evidence/software-0.0.0/001/before/ai-agent-tasks/20261207T000302Z-themis-maintained-test-plan-implementation-task.md
+[candidate-baseline]: ../../evidence/software-0.0.0/001/after/test-reports/themis-foundation-candidate-baseline.v000.001.md
+[test-report]: ../../evidence/software-0.0.0/001/after/test-reports/20261209T000319Z-themis-foundation-test-report.md
+[test-plan-report]: ../../evidence/software-0.0.0/001/after/ai-agent-reports/20261209T000424Z-themis-maintained-test-plan-report.md

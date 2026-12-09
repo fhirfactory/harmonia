@@ -72,6 +72,22 @@ public final class SatelliteAuthorityState implements PassportCurrency {
     }
 
     /**
+     * Removes the accepted registration and discards all cached authority after Central withdraws node eligibility.
+     */
+    public void markUnregistered() {
+        state.set(StateSnapshot.initial());
+    }
+
+    /**
+     * Reports whether this process currently has an accepted Central registration.
+     *
+     * @return {@code true} only after an accepted registration response and before explicit withdrawal
+     */
+    public boolean registered() {
+        return state.get().registered();
+    }
+
+    /**
      * Verifies the heartbeat signature/freshness and configured Central identity, then atomically applies only
      * monotonic revision, Passport epoch and revocation state. Any trust or rollback failure blocks local use.
      *
@@ -96,12 +112,21 @@ public final class SatelliteAuthorityState implements PassportCurrency {
                 return false;
             }
             if (current.heartbeat() != null && !monotonic(current.heartbeat(), heartbeat)) {
-                state.set(current.withState(AuthorityState.BLOCKED));
+                state.compareAndSet(current, current.requireReverification(AuthorityState.BLOCKED, false, false));
                 return false;
             }
-            AuthorityState nextState = matchesSnapshot(current.revision(), heartbeat.repositoryRevision())
-                    ? AuthorityState.OPERATIONAL : AuthorityState.BLOCKED;
-            StateSnapshot next = current.withHeartbeat(heartbeat, nextState);
+            boolean snapshotMatches = matchesSnapshot(current.revision(), heartbeat.repositoryRevision());
+            boolean operationalHeartbeatExpired = current.state() == AuthorityState.OPERATIONAL
+                    && !heartbeatFresh(current.heartbeat());
+            boolean requiresReverification = current.reverificationRequired()
+                    || operationalHeartbeatExpired || !snapshotMatches;
+            boolean verifiedSnapshotMatches = requiresReverification
+                    && current.reverificationSnapshotReceived() && snapshotMatches;
+            boolean canOperate = snapshotMatches && heartbeatFresh(heartbeat)
+                    && (!requiresReverification || verifiedSnapshotMatches);
+            StateSnapshot next = current.withHeartbeat(heartbeat,
+                    canOperate ? AuthorityState.OPERATIONAL : AuthorityState.BLOCKED,
+                    !canOperate, !canOperate, !canOperate && verifiedSnapshotMatches);
             if (state.compareAndSet(current, next)) {
                 return true;
             }
@@ -143,13 +168,19 @@ public final class SatelliteAuthorityState implements PassportCurrency {
             }
             if (current.heartbeat() != null
                     && !matchesSnapshot(snapshot.revision(), current.heartbeat().repositoryRevision())) {
-                state.set(current.withState(AuthorityState.BLOCKED));
+                state.compareAndSet(current, current.requireReverification(AuthorityState.BLOCKED,
+                        current.reverificationHeartbeatReceived(), false));
                 return false;
             }
-            AuthorityState nextState = current.heartbeat() != null && heartbeatFresh(current.heartbeat())
-                    && matchesSnapshot(snapshot.revision(), current.heartbeat().repositoryRevision())
-                    ? AuthorityState.OPERATIONAL : AuthorityState.BLOCKED;
-            StateSnapshot next = current.withSnapshot(content, snapshot.revision(), nextState);
+            boolean freshMatchingHeartbeat = current.heartbeat() != null
+                    && heartbeatFresh(current.heartbeat())
+                    && matchesSnapshot(snapshot.revision(), current.heartbeat().repositoryRevision());
+            boolean canOperate = freshMatchingHeartbeat
+                    && (!current.reverificationRequired() || current.reverificationHeartbeatReceived());
+            StateSnapshot next = current.withSnapshot(content, snapshot.revision(),
+                    canOperate ? AuthorityState.OPERATIONAL : AuthorityState.BLOCKED,
+                    !canOperate, !canOperate && current.reverificationRequired()
+                            && current.reverificationHeartbeatReceived(), !canOperate);
             if (state.compareAndSet(current, next)) {
                 return true;
             }
@@ -195,11 +226,14 @@ public final class SatelliteAuthorityState implements PassportCurrency {
      * @return a consistent active authority pair, or empty when any prerequisite is unavailable
      */
     public Optional<LocalPolicyAuthority> activeAuthority() {
+        if (state() != AuthorityState.OPERATIONAL) {
+            return Optional.empty();
+        }
         StateSnapshot current = state.get();
-        if (current.state() != AuthorityState.OPERATIONAL || current.content() == null
+        if (current.reverificationRequired() || current.state() != AuthorityState.OPERATIONAL || current.content() == null
                 || current.revision() == null || current.heartbeat() == null
                 || !heartbeatFresh(current.heartbeat())) {
-            state.set(current.withState(current.registered() ? AuthorityState.BLOCKED : AuthorityState.UNREGISTERED));
+            block();
             return Optional.empty();
         }
         return Optional.of(new LocalPolicyAuthority(current.content(), current.revision()));
@@ -216,12 +250,14 @@ public final class SatelliteAuthorityState implements PassportCurrency {
     }
 
     /**
-     * Returns the last activated revision and digest for conditional polling, even while decision use is blocked.
+     * Returns the last revision for conditional polling unless a blocked state requires a complete replacement.
      *
-     * @return last verified snapshot revision or {@code null} before initial activation
+     * @return last verified revision when still eligible for conditional polling, or {@code null} when Central must
+     *         send a complete snapshot for initial or post-failure verification
      */
     public RepositoryRevision lastKnownRevision() {
-        return state.get().revision();
+        StateSnapshot current = state.get();
+        return current.reverificationRequired() ? null : current.revision();
     }
 
     /**
@@ -251,8 +287,9 @@ public final class SatelliteAuthorityState implements PassportCurrency {
 
     /** Explicitly blocks active decisions after a transport, integrity or authority failure. */
     public void block() {
-        state.updateAndGet(current -> current.withState(current.registered()
-                ? AuthorityState.BLOCKED : AuthorityState.UNREGISTERED));
+        state.updateAndGet(current -> current.registered()
+                ? current.requireReverification(AuthorityState.BLOCKED, false, false)
+                : current.withState(AuthorityState.UNREGISTERED));
     }
 
     private boolean heartbeatFresh(CentralAuthorityHeartbeat heartbeat) {
@@ -296,34 +333,55 @@ public final class SatelliteAuthorityState implements PassportCurrency {
             CentralAuthorityHeartbeat heartbeat,
             long passportAuthorityEpoch,
             long revocationSequence,
-            Set<UUID> revokedPassportIds) {
+            Set<UUID> revokedPassportIds,
+            boolean reverificationRequired,
+            boolean reverificationHeartbeatReceived,
+            boolean reverificationSnapshotReceived) {
         private static StateSnapshot initial() {
             return new StateSnapshot(AuthorityState.UNREGISTERED, false, null, null,
-                    null, 0, 0, Set.of());
+                    null, 0, 0, Set.of(), false, false, false);
         }
 
         private StateSnapshot withRegistration(boolean isRegistered) {
             return isRegistered
-                    ? new StateSnapshot(AuthorityState.BLOCKED, true, null, null, null, 0, 0, Set.of())
+                    ? new StateSnapshot(AuthorityState.BLOCKED, true, null, null, null,
+                            0, 0, Set.of(), true, false, false)
                     : initial();
         }
 
         private StateSnapshot withState(AuthorityState newState) {
             return new StateSnapshot(newState, registered, content, revision, heartbeat,
-                    passportAuthorityEpoch, revocationSequence, revokedPassportIds);
+                    passportAuthorityEpoch, revocationSequence, revokedPassportIds,
+                    reverificationRequired, reverificationHeartbeatReceived, reverificationSnapshotReceived);
         }
 
-        private StateSnapshot withHeartbeat(CentralAuthorityHeartbeat newHeartbeat, AuthorityState newState) {
+        private StateSnapshot requireReverification(AuthorityState newState,
+                                                   boolean heartbeatReceived,
+                                                   boolean snapshotReceived) {
+            return new StateSnapshot(newState, registered, content, revision, heartbeat,
+                    passportAuthorityEpoch, revocationSequence, revokedPassportIds, true,
+                    heartbeatReceived, snapshotReceived);
+        }
+
+        private StateSnapshot withHeartbeat(CentralAuthorityHeartbeat newHeartbeat, AuthorityState newState,
+                                            boolean requireReverification,
+                                            boolean heartbeatReceived,
+                                            boolean snapshotReceived) {
             return new StateSnapshot(newState, registered, content, revision, newHeartbeat,
                     newHeartbeat.passportAuthorityEpoch(), newHeartbeat.revocationSequence(),
-                    newHeartbeat.revokedPassportIds());
+                    newHeartbeat.revokedPassportIds(), requireReverification,
+                    heartbeatReceived, snapshotReceived);
         }
 
         private StateSnapshot withSnapshot(PolicyRepositoryContent newContent,
                                            RepositoryRevision newRevision,
-                                           AuthorityState newState) {
+                                           AuthorityState newState,
+                                           boolean requireReverification,
+                                           boolean heartbeatReceived,
+                                           boolean snapshotReceived) {
             return new StateSnapshot(newState, registered, newContent, newRevision, heartbeat,
-                    passportAuthorityEpoch, revocationSequence, revokedPassportIds);
+                    passportAuthorityEpoch, revocationSequence, revokedPassportIds,
+                    requireReverification, heartbeatReceived, snapshotReceived);
         }
     }
 }

@@ -17,9 +17,11 @@ import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityVerificationException;
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
 import net.fhirfactory.harmonia.themis.central.distribution.CentralAuthoritySnapshotReader;
-import net.fhirfactory.harmonia.themis.central.distribution.SatelliteRegistrationAuthorizer;
 import net.fhirfactory.harmonia.themis.central.distribution.datatypes.AuthorityCurrencySnapshot;
 import net.fhirfactory.harmonia.themis.central.distribution.datatypes.CentralAuthorityStateSnapshot;
+import net.fhirfactory.harmonia.themis.central.distribution.valuesets.SatelliteControlOperation;
+import net.fhirfactory.harmonia.themis.central.management.CentralManagementEndpoint;
+import net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGate;
 import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
 import net.fhirfactory.harmonia.themis.core.distribution.JGroupsTransportConfiguration;
 import net.fhirfactory.harmonia.themis.core.distribution.SatelliteControlMessage;
@@ -27,6 +29,7 @@ import net.fhirfactory.harmonia.themis.core.distribution.factory.SatelliteContro
 import net.fhirfactory.harmonia.themis.core.heartbeat.CentralAuthorityHeartbeat;
 import net.fhirfactory.harmonia.themis.core.heartbeat.CentralHeartbeatSigner;
 import net.fhirfactory.harmonia.themis.core.heartbeat.SignedCentralHeartbeat;
+import net.fhirfactory.harmonia.themis.core.management.CentralManagementMessageCodec;
 import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
 import net.fhirfactory.harmonia.themis.core.snapshot.SnapshotSigner;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
@@ -50,12 +53,14 @@ public final class JGroupsCentralNode implements AutoCloseable {
     private final JGroupsTransportConfiguration configuration;
     private final SatelliteControlMessageCodec messageCodec;
     private final IdentityEvidenceVerifier identityVerifier;
-    private final SatelliteRegistrationAuthorizer registrationAuthorizer;
+    private final SatelliteControlAuthorizer controlAuthorizer;
     private final PolicyRepositoryCodec repositoryCodec;
     private final PolicyValidator policyValidator;
     private final CentralAuthoritySnapshotReader authoritySnapshotReader;
     private final SnapshotSigner snapshotSigner;
     private final CentralHeartbeatSigner heartbeatSigner;
+    private final CentralOperationalGate operationalGate;
+    private final CentralManagementEndpoint managementEndpoint;
     private final Clock clock;
     private final Duration heartbeatInterval;
     private final ConcurrentMap<Address, RegisteredSatellite> registeredSatellites = new ConcurrentHashMap<>();
@@ -70,7 +75,7 @@ public final class JGroupsCentralNode implements AutoCloseable {
      * @param configuration secret-backed authenticated/encrypted stack configuration
      * @param messageCodec bounded provider-independent message codec
      * @param identityVerifier external identity evidence verifier
-     * @param registrationAuthorizer current policy gate for Satellite enrollment
+     * @param controlAuthorizer current policy gate for each Satellite control operation
      * @param repositoryCodec canonical full repository codec
      * @param policyValidator complete policy validator
      * @param authoritySnapshotReader coherent PostgreSQL repository/currency reader
@@ -85,25 +90,67 @@ public final class JGroupsCentralNode implements AutoCloseable {
                               JGroupsTransportConfiguration configuration,
                               SatelliteControlMessageCodec messageCodec,
                               IdentityEvidenceVerifier identityVerifier,
-                              SatelliteRegistrationAuthorizer registrationAuthorizer,
+                              SatelliteControlAuthorizer controlAuthorizer,
                               PolicyRepositoryCodec repositoryCodec,
                               PolicyValidator policyValidator,
                               CentralAuthoritySnapshotReader authoritySnapshotReader,
                               SnapshotSigner snapshotSigner,
                               CentralHeartbeatSigner heartbeatSigner,
                               Clock clock,
-                              Duration heartbeatInterval) {
+                              Duration heartbeatInterval,
+                              CentralOperationalGate operationalGate) {
+        this(centralNodeId, clusterName, configuration, messageCodec, identityVerifier, controlAuthorizer,
+                repositoryCodec, policyValidator, authoritySnapshotReader, snapshotSigner, heartbeatSigner,
+                clock, heartbeatInterval, operationalGate, null);
+    }
+
+    /**
+     * Configures a Central endpoint with an optional unicast management dispatcher in addition to Satellite control.
+     *
+     * @param centralNodeId deployment identity of this Central node
+     * @param clusterName configured JGroups cluster name
+     * @param configuration secret-backed authenticated/encrypted stack configuration
+     * @param messageCodec bounded Satellite control codec
+     * @param identityVerifier external identity evidence verifier
+     * @param controlAuthorizer current policy gate for each Satellite control operation
+     * @param repositoryCodec canonical full repository codec
+     * @param policyValidator complete policy validator
+     * @param authoritySnapshotReader coherent PostgreSQL repository/currency reader
+     * @param snapshotSigner full snapshot signing service
+     * @param heartbeatSigner Central currency signing service
+     * @param clock trusted timestamp source
+     * @param heartbeatInterval signed heartbeat publication interval
+     * @param operationalGate readiness gate for every normal control operation
+     * @param managementEndpoint optional unicast management dispatcher; null disables management traffic
+     */
+    public JGroupsCentralNode(String centralNodeId,
+                              String clusterName,
+                              JGroupsTransportConfiguration configuration,
+                              SatelliteControlMessageCodec messageCodec,
+                              IdentityEvidenceVerifier identityVerifier,
+                              SatelliteControlAuthorizer controlAuthorizer,
+                              PolicyRepositoryCodec repositoryCodec,
+                              PolicyValidator policyValidator,
+                              CentralAuthoritySnapshotReader authoritySnapshotReader,
+                              SnapshotSigner snapshotSigner,
+                              CentralHeartbeatSigner heartbeatSigner,
+                              Clock clock,
+                              Duration heartbeatInterval,
+                              CentralOperationalGate operationalGate,
+                              CentralManagementEndpoint managementEndpoint) {
         this.centralNodeId = requireText(centralNodeId, "centralNodeId");
         this.clusterName = requireText(clusterName, "clusterName");
         this.configuration = Objects.requireNonNull(configuration, "configuration");
         this.messageCodec = Objects.requireNonNull(messageCodec, "messageCodec");
         this.identityVerifier = Objects.requireNonNull(identityVerifier, "identityVerifier");
-        this.registrationAuthorizer = Objects.requireNonNull(registrationAuthorizer, "registrationAuthorizer");
+        this.controlAuthorizer = Objects.requireNonNull(controlAuthorizer, "controlAuthorizer");
         this.repositoryCodec = Objects.requireNonNull(repositoryCodec, "repositoryCodec");
         this.policyValidator = Objects.requireNonNull(policyValidator, "policyValidator");
         this.authoritySnapshotReader = Objects.requireNonNull(authoritySnapshotReader, "authoritySnapshotReader");
         this.snapshotSigner = Objects.requireNonNull(snapshotSigner, "snapshotSigner");
         this.heartbeatSigner = Objects.requireNonNull(heartbeatSigner, "heartbeatSigner");
+        this.operationalGate = Objects.requireNonNull(operationalGate, "operationalGate");
+        this.managementEndpoint = managementEndpoint;
         this.clock = Objects.requireNonNull(clock, "clock");
         this.heartbeatInterval = positive(heartbeatInterval, "heartbeatInterval");
         publisher = Executors.newSingleThreadScheduledExecutor(runnable -> {
@@ -164,6 +211,7 @@ public final class JGroupsCentralNode implements AutoCloseable {
     @Override
     public synchronized void close() {
         publisher.shutdownNow();
+        operationalGate.stop();
         JChannel current = channel;
         channel = null;
         registeredSatellites.clear();
@@ -180,6 +228,12 @@ public final class JGroupsCentralNode implements AutoCloseable {
         try {
             byte[] payload = java.util.Arrays.copyOfRange(message.getArray(), message.getOffset(),
                     message.getOffset() + message.getLength());
+            if (CentralManagementMessageCodec.isManagementEnvelope(payload)) {
+                if (managementEndpoint != null) {
+                    managementEndpoint.handle(payload, response -> sendBytes(message.getSrc(), response));
+                }
+                return;
+            }
             SatelliteControlMessage control = messageCodec.decode(payload);
             if (control instanceof SatelliteControlMessage.Register register) {
                 register(message.getSrc(), register);
@@ -192,37 +246,43 @@ public final class JGroupsCentralNode implements AutoCloseable {
     }
 
     private void register(Address address, SatelliteControlMessage.Register request) {
+        if (!operationalGate.permitsNormalOperation()) {
+            reject(address, request.satelliteNodeId(), "CENTRAL_NOT_READY");
+            return;
+        }
         try {
             VerifiedIdentity identity = identityVerifier.verify(request.identityEvidence());
             if (identity == null) {
                 reject(address, request.satelliteNodeId(), "IDENTITY_UNVERIFIED");
                 return;
             }
-            AuthorityMaterial reviewed = currentAuthority(false);
-            if (!registrationAuthorizer.authorize(identity, request.satelliteNodeId(), reviewed.content())) {
-                reject(address, request.satelliteNodeId(), "SATELLITE_NOT_AUTHORISED");
-                return;
-            }
             AuthorityMaterial current = currentAuthority(true);
-            if (!reviewed.state().repository().revision().equals(current.state().repository().revision())) {
-                reject(address, request.satelliteNodeId(), "REPOSITORY_CHANGED_RETRY");
+            RegisteredSatellite candidate = new RegisteredSatellite(request.satelliteNodeId(), identity);
+            if (!authorize(candidate, SatelliteControlOperation.REGISTER, current)
+                    || !authorize(candidate, SatelliteControlOperation.HEARTBEAT, current)
+                    || !authorize(candidate, SatelliteControlOperation.RETRIEVE, current)) {
+                reject(address, request.satelliteNodeId(), "SATELLITE_NOT_AUTHORISED");
                 return;
             }
             RegisteredSatellite existing = registeredSatellites.get(address);
             if (existing != null && (!existing.nodeId().equals(request.satelliteNodeId())
-                    || !existing.identityId().equals(identity.identityId()))) {
+                    || !existing.identity().identityId().equals(identity.identityId()))) {
                 reject(address, request.satelliteNodeId(), "SATELLITE_IDENTITY_CONFLICT");
                 return;
             }
+            registeredSatellites.put(address, candidate);
             send(address, new SatelliteControlMessage.RegistrationResult(request.satelliteNodeId(), true,
                     current.heartbeat(), current.snapshot(), null));
-            registeredSatellites.put(address, new RegisteredSatellite(request.satelliteNodeId(), identity.identityId()));
         } catch (IdentityVerificationException | RuntimeException unavailable) {
             reject(address, request.satelliteNodeId(), "REGISTRATION_AUTHORITY_UNAVAILABLE");
         }
     }
 
     private void poll(Address address, SatelliteControlMessage.Poll request) {
+        if (!operationalGate.permitsNormalOperation()) {
+            send(address, new SatelliteControlMessage.Failure("CENTRAL_NOT_READY"));
+            return;
+        }
         RegisteredSatellite registered = registeredSatellites.get(address);
         if (registered == null || !registered.nodeId().equals(request.satelliteNodeId())) {
             send(address, new SatelliteControlMessage.Failure("SATELLITE_NOT_REGISTERED"));
@@ -230,12 +290,15 @@ public final class JGroupsCentralNode implements AutoCloseable {
         }
         try {
             AuthorityMaterial current = currentAuthority(false);
+            if (!authorize(registered, SatelliteControlOperation.POLL, current)) {
+                withdraw(address, registered);
+                return;
+            }
             if (request.knownRevision() != null
                     && request.knownRevision().number() > current.state().repository().revision().number()) {
                 send(address, new SatelliteControlMessage.Failure("SATELLITE_REVISION_AHEAD"));
                 return;
             }
-            send(address, new SatelliteControlMessage.Heartbeat(current.heartbeat()));
             if (request.knownRevision() == null
                     || !request.knownRevision().equals(current.state().repository().revision())) {
                 AuthorityMaterial withSnapshot = currentAuthority(true);
@@ -243,7 +306,19 @@ public final class JGroupsCentralNode implements AutoCloseable {
                     send(address, new SatelliteControlMessage.Failure("REPOSITORY_CHANGED_RETRY"));
                     return;
                 }
+                if (!authorize(registered, SatelliteControlOperation.HEARTBEAT, withSnapshot)
+                        || !authorize(registered, SatelliteControlOperation.RETRIEVE, withSnapshot)) {
+                    withdraw(address, registered);
+                    return;
+                }
+                send(address, new SatelliteControlMessage.Heartbeat(withSnapshot.heartbeat()));
                 send(address, new SatelliteControlMessage.Snapshot(withSnapshot.snapshot()));
+            } else {
+                if (!authorize(registered, SatelliteControlOperation.HEARTBEAT, current)) {
+                    withdraw(address, registered);
+                    return;
+                }
+                send(address, new SatelliteControlMessage.Heartbeat(current.heartbeat()));
             }
         } catch (RuntimeException unavailable) {
             send(address, new SatelliteControlMessage.Failure("REPOSITORY_UNAVAILABLE"));
@@ -252,9 +327,32 @@ public final class JGroupsCentralNode implements AutoCloseable {
 
     private void publishSafely() {
         try {
-            send(null, new SatelliteControlMessage.Heartbeat(currentAuthority(false).heartbeat()));
+            if (!operationalGate.permitsNormalOperation()) {
+                return;
+            }
+            AuthorityMaterial current = currentAuthority(false);
+            registeredSatellites.forEach((address, registered) -> {
+                if (!authorize(registered, SatelliteControlOperation.HEARTBEAT, current)) {
+                    withdraw(address, registered);
+                } else {
+                    send(address, new SatelliteControlMessage.Heartbeat(current.heartbeat()));
+                }
+            });
         } catch (RuntimeException unavailable) {
             // A missing heartbeat causes Satellites to block at their configured local bound.
+        }
+    }
+
+    private boolean authorize(RegisteredSatellite satellite, SatelliteControlOperation operation,
+                              AuthorityMaterial current) {
+        return controlAuthorizer.authorize(satellite.identity(), satellite.nodeId(), operation, current.content(),
+                current.state().repository().revision());
+    }
+
+    /** Removes current registration and sends a non-sensitive withdrawal so the agent must re-register. */
+    private void withdraw(Address address, RegisteredSatellite satellite) {
+        if (registeredSatellites.remove(address, satellite)) {
+            send(address, new SatelliteControlMessage.Failure("SATELLITE_NOT_AUTHORISED"));
         }
     }
 
@@ -300,6 +398,19 @@ public final class JGroupsCentralNode implements AutoCloseable {
         }
     }
 
+    private void sendBytes(Address destination, byte[] payload) {
+        JChannel current = channel;
+        if (current == null || current.isClosed() || payload == null || payload.length <= 0
+                || payload.length > MAX_MESSAGE_BYTES) {
+            return;
+        }
+        try {
+            current.send(new BytesMessage(destination, payload));
+        } catch (Exception unavailable) {
+            // Management callers use bounded request timeouts and cannot infer a mutation from a missing response.
+        }
+    }
+
     private void installMembershipToken(JChannel candidate) throws java.net.UnknownHostException {
         AUTH auth = candidate.getProtocolStack().findProtocol(AUTH.class);
         if (auth == null) {
@@ -327,7 +438,7 @@ public final class JGroupsCentralNode implements AutoCloseable {
         return value;
     }
 
-    private record RegisteredSatellite(String nodeId, String identityId) {
+    private record RegisteredSatellite(String nodeId, VerifiedIdentity identity) {
     }
 
     private record AuthorityMaterial(CentralAuthorityStateSnapshot state,

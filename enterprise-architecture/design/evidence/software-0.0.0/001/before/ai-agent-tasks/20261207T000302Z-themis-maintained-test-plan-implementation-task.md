@@ -264,3 +264,73 @@ Implement and execute every currently executable THEMIS-* case/vector of Themis 
 ````
 
 The plan's Solution Architect disposition summaries are treated as bounded execution authority because the user explicitly made the plan the source of truth; the original follow-up event timestamp and any fuller disposition wording are not available in the event record and remain a provenance qualification for review.
+
+## Solution Architect scope clarification (verbatim)
+
+Disposition-Issued-At: 2026-12-07T03:48:20.227Z
+
+Event source: current-session `UserAsyncResponseEvent`, `timestampMs` `1796615300227`.
+
+The Solution Architect clarified the restriction recorded in accepted Architecture `1.1.31/001`. The response applies that restriction to the Architecture Completion Plan reconciliation activity only and expressly authorizes this separately assigned Themis Foundation implementation to resume.
+
+````text
+**Solution Architect disposition — Scope of Architecture 1.1.31/001 restriction**
+
+The restriction recorded under Architecture `1.1.31/001` applies to the Architecture Completion Plan reconciliation activity.
+
+Its purpose was to prevent that activity from modifying files belonging to Junie's independently authorised, ongoing Themis Foundation implementation.
+
+It does **not** prohibit Junie from modifying those files under the separately authorised `software-0.0.0/001` implementation assignment.
+
+These instructions are complementary, not contradictory. No architectural disposition is superseded.
+
+**Junie is expressly authorised to resume the existing Themis Foundation implementation and testing assignment**, including its current uncommitted changes, under the accepted Architecture and maintained Test Plan.
+
+Preserve unrelated Architecture work, including the identified untracked `1.1.38` material.
+
+Complete the outstanding test execution, scenario-level Test Report and applicable software HCRL provenance.
+
+No commit, push, merge, branch change or software acceptance is authorised.
+
+Do not reopen this scope question unless new evidence establishes a genuine conflicting authority.
+````
+
+The clarification authorizes continuation within the original Task; it supplies no new software release, architecture change, branch transition or acceptance decision.
+
+## Provenance correction
+
+The initial draft stated `2026-12-07T03:48:20.227Z` without preserving its source. That unsupported assertion was withdrawn as unresolved during review. The current-session event record has now established the exact `UserAsyncResponseEvent` at timestamp `1796615300227`, corresponding to the value recorded above. The intermediate unresolved correction is preserved in this amendment history; the timestamp is no longer unresolved.
+
+## Solution Architect disposition on HCRL 1.1.40/001 (verbatim)
+
+Disposition-Issued-At: 2026-12-07T20:35:46.729Z
+
+Event source: current-session `UserAsyncResponseEvent`, `timestampMs` `1796675746729`.
+
+````text
+Solution Architect disposition — Themis implementation continuation
+
+The Solution Architect explicitly authorises continuation of the existing software-0.0.0/001 Themis Foundation implementation and testing assignment, notwithstanding the restriction recorded in accepted Architecture 1.1.40/001 DR-3.
+
+The restriction is preserved for all other activities: no unrelated Architecture task is authorised to modify Junie's Themis implementation.
+
+This disposition is limited to the existing Themis assignment and its authorised scope.
+
+Junie may resume work on the preserved uncommitted candidate, complete the maintained Test Plan verification, and produce the required Test Report and software provenance.
+
+Do not modify unrelated Architecture work, including the existing 1.1.38 and 1.1.40 artefacts.
+
+No commit, push, merge, branch change, release allocation or software acceptance is authorised.
+
+This expressly resolves the 1.1.40/001 DR-3 continuation question for the current Themis assignment.
+````
+
+## Additional open-ended configuration vectors (assigned before execution)
+
+The maintained `THEMIS-CENT-0001` procedure has an open-ended required-input dimension and requires a distinct vector number for each concrete configuration condition before execution. For the next formal test run, assign `THEMIS-CENT-0001.01` to a group-readable protected secret and `THEMIS-CENT-0001.02` to a missing `central.nodeId`. The earlier combined test invocation is exploratory evidence and is not retroactively represented as two independently executed vectors. This assignment changes no normative scenario or expected outcome.
+
+Before executing additional configuration variants, assign the remaining unused vectors as follows: `.03` missing `central.clusterName`; `.04` missing `database.jdbcUrl`; `.05` missing `database.username`; `.06` missing `transport.bindAddress`; `.07` missing `transport.bindPort`; `.08` missing `transport.initialHosts`; `.09` missing `transport.allowedMemberHosts`; `.10` missing `transport.keyStore`; `.11` missing `transport.keyStoreType`; `.12` missing `transport.passwordFile`; `.13` missing `transport.keyAlias`; `.14` missing `signing.keyStore`; `.15` missing `signing.keyStoreType`; `.16` missing `signing.passwordFile`; `.17` missing `signing.keyAlias`; `.18` missing `identity.issuer`; `.19` missing `identity.audience`; `.20` missing `identity.jwksUri`; `.21` missing `deploymentIdentity.keyId`; `.22` missing `deploymentIdentity.publicKeyFile`; `.23` missing `journal.file`; `.24` missing `journal.hmacKeyFile`; `.25` missing `bootstrap.policyFile`; `.26` missing `bootstrap.roleId`; `.27` missing `bootstrap.identityIds`; `.28` missing `satellite.identityBindings`; `.29` missing `central.heartbeatIntervalMillis`; `.30` missing `passport.maximumLifetimeSeconds`; `.31` omits `bootstrap.initialRepositoryFile` while Bootstrap identity evidence is configured; `.32` omits `bootstrap.identityEvidenceFile` while the initial repository is configured; `.33` omits `database.passwordFile`; `.34` attempts an empty-store Bootstrap with no initial Role assignments. The previous already-run tests are not retroactively attributed to these new vectors.
+
+## Additional open-ended audit vectors (assigned before final execution)
+
+The maintained `THEMIS-AUDIT-0001/0002` procedures require concrete operation variants to receive stable vector IDs before execution. Assign `THEMIS-AUDIT-0001.01` to mandatory capture refusal before a PostgreSQL repository-load mutation and `THEMIS-AUDIT-0002.01` to post-mutation capture failure after Passport issuance, with ledger revocation and no repository-head change. These bindings cover only the two stated operations; they do not represent all audit-dependent operation variants or actual Kleio integration.

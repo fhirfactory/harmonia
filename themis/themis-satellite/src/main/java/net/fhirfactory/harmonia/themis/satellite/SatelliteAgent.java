@@ -34,6 +34,7 @@ public final class SatelliteAgent implements SatelliteControlChannel.Listener, A
     private final Duration pollingInterval;
     private final ScheduledExecutorService poller;
     private final AtomicBoolean started = new AtomicBoolean();
+    private final AtomicBoolean registrationPending = new AtomicBoolean();
 
     /**
      * Configures node identity evidence, local authority validators and the periodic control-plane refresh interval.
@@ -54,10 +55,7 @@ public final class SatelliteAgent implements SatelliteControlChannel.Listener, A
                           CentralHeartbeatVerifier heartbeatVerifier, SnapshotVerifier snapshotVerifier,
                           SatelliteLocalAuthoriser localAuthoriser, Duration pollingInterval) {
         this.satelliteNodeId = requireText(satelliteNodeId, "satelliteNodeId");
-        this.identityEvidence = requireText(identityEvidence, "identityEvidence");
-        if (identityEvidence.length() > 65_536) {
-            throw new IllegalArgumentException("identityEvidence exceeds its configured bound");
-        }
+        this.identityEvidence = requireIdentityEvidence(identityEvidence);
         this.channel = Objects.requireNonNull(channel, "channel");
         this.authorityState = Objects.requireNonNull(authorityState, "authorityState");
         this.heartbeatVerifier = Objects.requireNonNull(heartbeatVerifier, "heartbeatVerifier");
@@ -87,7 +85,7 @@ public final class SatelliteAgent implements SatelliteControlChannel.Listener, A
         }
         try {
             channel.start(this);
-            channel.register(satelliteNodeId, identityEvidence);
+            requestRegistration();
             poller.scheduleWithFixedDelay(this::pollSafely, pollingInterval.toMillis(),
                     pollingInterval.toMillis(), TimeUnit.MILLISECONDS);
         } catch (Exception failure) {
@@ -109,8 +107,12 @@ public final class SatelliteAgent implements SatelliteControlChannel.Listener, A
     @Override
     public void registrationResult(String nodeId, boolean accepted,
                                    SignedCentralHeartbeat heartbeat, SignedSnapshot snapshot) {
-        if (!satelliteNodeId.equals(nodeId) || !accepted) {
-            authorityState.block();
+        if (!satelliteNodeId.equals(nodeId)) {
+            return;
+        }
+        registrationPending.set(false);
+        if (!accepted) {
+            authorityState.markUnregistered();
             return;
         }
         authorityState.markRegistered();
@@ -153,7 +155,12 @@ public final class SatelliteAgent implements SatelliteControlChannel.Listener, A
      */
     @Override
     public void transportFailure(String safeReasonCode) {
-        authorityState.block();
+        if (registrationWithdrawal(safeReasonCode)) {
+            registrationPending.set(false);
+            authorityState.markUnregistered();
+        } else {
+            authorityState.block();
+        }
     }
 
     /**
@@ -196,16 +203,50 @@ public final class SatelliteAgent implements SatelliteControlChannel.Listener, A
             return;
         }
         try {
+            if (!authorityState.registered()) {
+                requestRegistration();
+                return;
+            }
             channel.poll(satelliteNodeId, authorityState.lastKnownRevision());
         } catch (RuntimeException unavailable) {
             authorityState.block();
         }
     }
 
+    /** Sends one registration attempt while suppressing duplicate attempts before its response arrives. */
+    private void requestRegistration() {
+        if (!registrationPending.compareAndSet(false, true)) {
+            return;
+        }
+        try {
+            channel.register(satelliteNodeId, identityEvidence);
+        } catch (RuntimeException failure) {
+            registrationPending.set(false);
+            throw failure;
+        }
+    }
+
+    /** Classifies only explicit Central registration withdrawal as a reason to clear registration state. */
+    private static boolean registrationWithdrawal(String safeReasonCode) {
+        return "SATELLITE_NOT_REGISTERED".equals(safeReasonCode)
+                || "SATELLITE_NOT_AUTHORISED".equals(safeReasonCode)
+                || "IDENTITY_UNVERIFIED".equals(safeReasonCode)
+                || "SATELLITE_IDENTITY_CONFLICT".equals(safeReasonCode)
+                || "REGISTRATION_AUTHORITY_UNAVAILABLE".equals(safeReasonCode);
+    }
+
     private static String requireText(String value, String field) {
         Objects.requireNonNull(value, field);
         if (value.isBlank() || value.length() > 128) {
             throw new IllegalArgumentException(field + " must be non-blank and within the configured bound");
+        }
+        return value;
+    }
+
+    private static String requireIdentityEvidence(String value) {
+        Objects.requireNonNull(value, "identityEvidence");
+        if (value.isBlank() || value.length() > 65_536) {
+            throw new IllegalArgumentException("identityEvidence must be non-blank and within its bound");
         }
         return value;
     }

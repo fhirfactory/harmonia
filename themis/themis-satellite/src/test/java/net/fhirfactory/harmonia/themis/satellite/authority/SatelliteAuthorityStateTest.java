@@ -62,12 +62,13 @@ import net.fhirfactory.harmonia.themis.core.snapshot.SnapshotSigner;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
 import net.fhirfactory.harmonia.themis.satellite.SatelliteLocalAuthoriser;
 import net.fhirfactory.harmonia.themis.satellite.authority.valuesets.AuthorityState;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 /** Tests signed heartbeat gating, exact snapshot activation, local decisions and bounded disconnection. */
 class SatelliteAuthorityStateTest {
-    private static final Instant START = Instant.parse("2026-01-01T00:00:00Z");
+    static final Instant START = Instant.parse("2026-01-01T00:00:00Z");
     private static final Topic CONCEPT = Topic.fromCanonicalNameWithVersion("System:1=Harmonia.Resource:1=Patient");
-    private static final Topic FUNCTION = Topic.fromCanonicalName("Function=READ");
+    static final Topic FUNCTION = Topic.fromCanonicalName("Function=READ");
     private static final TopicMask FUNCTION_MASK = TopicMask.fromCanonicalExpression("Function=READ", false);
 
     @Test
@@ -118,40 +119,64 @@ class SatelliteAuthorityStateTest {
         assertEquals(PassportCurrencyStatus.UNAVAILABLE, context.state.check(context.passport().passport()));
     }
 
-    private static final class TestContext {
-        private final MutableClock clock = new MutableClock(START);
-        private final PolicyValidator validator = new PolicyValidator();
-        private final CanonicalJsonCodec json = new CanonicalJsonCodec();
-        private final PolicyRepositoryCodec repositoryCodec = new PolicyRepositoryCodec(json);
-        private final CentralHeartbeatCodec heartbeatCodec = new CentralHeartbeatCodec(json);
-        private final PassportCodec passportCodec = new PassportCodec(json);
-        private final Ed25519SignatureService signatures = new Ed25519SignatureService();
-        private final KeyPair keys = keyPair();
-        private final TrustAnchors trustAnchors = new TrustAnchors(Map.of("central-key", keys.getPublic()));
-        private final PolicyRepositoryContent content = content();
-        private final SnapshotSigner snapshotSigner = new SnapshotSigner(keys.getPrivate(), "central-key",
+    /** Reusable signing, repository and clock fixture for maintained Satellite authority plan tests. */
+    static final class TestContext {
+        final MutableClock clock = new MutableClock(START);
+        final PolicyValidator validator = new PolicyValidator();
+        final CanonicalJsonCodec json = new CanonicalJsonCodec();
+        final PolicyRepositoryCodec repositoryCodec = new PolicyRepositoryCodec(json);
+        final CentralHeartbeatCodec heartbeatCodec = new CentralHeartbeatCodec(json);
+        final PassportCodec passportCodec = new PassportCodec(json);
+        final Ed25519SignatureService signatures = new Ed25519SignatureService();
+        final KeyPair keys = keyPair();
+        final TrustAnchors trustAnchors = new TrustAnchors(Map.of("central-key", keys.getPublic()));
+        final PolicyRepositoryContent content = content();
+        final SnapshotSigner snapshotSigner = new SnapshotSigner(keys.getPrivate(), "central-key",
                 repositoryCodec, validator, signatures);
-        private final CryptographicSnapshotVerifier snapshotVerifier = new CryptographicSnapshotVerifier(
+        final CryptographicSnapshotVerifier snapshotVerifier = new CryptographicSnapshotVerifier(
                 () -> trustAnchors, repositoryCodec, validator, signatures);
-        private final CentralHeartbeatSigner heartbeatSigner = new CentralHeartbeatSigner(keys.getPrivate(),
+        final CentralHeartbeatSigner heartbeatSigner = new CentralHeartbeatSigner(keys.getPrivate(),
                 "central-key", heartbeatCodec, signatures);
-        private final CentralHeartbeatVerifier heartbeatVerifier = new CentralHeartbeatVerifier(
+        final CentralHeartbeatVerifier heartbeatVerifier = new CentralHeartbeatVerifier(
                 () -> trustAnchors, heartbeatCodec, signatures, clock, Duration.ofMinutes(1), Duration.ofSeconds(2));
-        private final SatelliteAuthorityState state = new SatelliteAuthorityState(Set.of("central-node-1"),
+        final SatelliteAuthorityState state = new SatelliteAuthorityState(Set.of("central-node-1"),
                 Duration.ofSeconds(30), clock);
-        private final SignedSnapshot snapshot = snapshotSigner.sign(content, 1);
+        final SignedSnapshot snapshot = snapshotSigner.sign(content, 1);
 
-        private void register() {
+        void register() {
             state.markRegistered();
             assertTrue(state.applyHeartbeat(heartbeatSigner.sign(heartbeat(0, Set.of(), START)), heartbeatVerifier));
         }
 
-        private CentralAuthorityHeartbeat heartbeat(long sequence, Set<UUID> revoked, Instant issuedAt) {
+        /** Proves the required full snapshot and heartbeat gates independently after a failed verification. */
+        void verifyInvalidRequiredSnapshotCannotBeClearedByHeartbeatAlone() {
+            register();
+            assertTrue(state.activateSnapshot(snapshot, snapshotVerifier));
+            assertEquals(AuthorityState.OPERATIONAL, state.state());
+
+            byte[] invalidSignature = snapshot.signature();
+            invalidSignature[0] ^= 0x01;
+            SignedSnapshot invalidSnapshot = new SignedSnapshot(snapshot.revision(), snapshot.keyId(),
+                    snapshot.canonicalContent(), invalidSignature);
+            assertFalse(state.activateSnapshot(invalidSnapshot, snapshotVerifier));
+            assertEquals(AuthorityState.BLOCKED, state.state());
+
+            var heartbeatOnly = heartbeatSigner.sign(heartbeat(0, Set.of(), START.plusSeconds(1)));
+
+            assertTrue(state.applyHeartbeat(heartbeatOnly, heartbeatVerifier));
+            assertEquals(AuthorityState.BLOCKED, state.state());
+            assertTrue(state.activeAuthority().isEmpty());
+
+            assertTrue(state.activateSnapshot(snapshot, snapshotVerifier));
+            assertEquals(AuthorityState.OPERATIONAL, state.state());
+        }
+
+        CentralAuthorityHeartbeat heartbeat(long sequence, Set<UUID> revoked, Instant issuedAt) {
             return heartbeat(sequence, revoked, issuedAt, 1, snapshot.revision().contentSha256());
         }
 
-        private CentralAuthorityHeartbeat heartbeat(long sequence, Set<UUID> revoked, Instant issuedAt,
-                                                    long revisionNumber, String digest) {
+        CentralAuthorityHeartbeat heartbeat(long sequence, Set<UUID> revoked, Instant issuedAt,
+                                            long revisionNumber, String digest) {
             return new CentralAuthorityHeartbeat("central-node-1",
                     new net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision(revisionNumber, digest),
                     0, sequence, revoked, issuedAt);
@@ -161,14 +186,14 @@ class SatelliteAuthorityStateTest {
             return new RepositoryRevisionLike(2, snapshot.revision().contentSha256());
         }
 
-        private SignedPassport passport() {
+        SignedPassport passport() {
             Instant expires = START.plusSeconds(300);
             Passport claims = new Passport(UUID.randomUUID(), "oidc:test-identity", "reader",
                     START.minusSeconds(1), expires, 0);
             return new PassportSigner(keys.getPrivate(), "central-key", passportCodec, signatures).sign(claims);
         }
 
-        private SatelliteLocalAuthoriser localAuthoriser() {
+        SatelliteLocalAuthoriser localAuthoriser() {
             RequestValidator requestValidator = new RequestValidator(reference ->
                     new InformationUnitFacts(FactsStatus.VERIFIED, reference, List.of()),
                     (contextId, request) -> new RequestContextFacts(FactsStatus.VERIFIED,
@@ -182,7 +207,7 @@ class SatelliteAuthorityStateTest {
             return new SatelliteLocalAuthoriser(state, passportVerifier, adjudicator, clock);
         }
 
-        private AuthorisationRequest request(Topic function) {
+        AuthorisationRequest request(Topic function) {
             InformationUnitReference reference = new InformationUnitReference(CONCEPT,
                     UUID.fromString("1f8fad5b-d9cb-469f-a165-70867728950e"), 4);
             AuthorisationRequestItem item = new AuthorisationRequestItem(CONCEPT, List.of(), reference,
@@ -217,14 +242,14 @@ class SatelliteAuthorityStateTest {
     private record RepositoryRevisionLike(long number, String digest) {
     }
 
-    private static final class MutableClock extends Clock {
+    static final class MutableClock extends Clock {
         private final AtomicReference<Instant> instant;
 
-        private MutableClock(Instant initial) {
+        MutableClock(Instant initial) {
             instant = new AtomicReference<>(initial);
         }
 
-        private void set(Instant value) {
+        void set(Instant value) {
             instant.set(value);
         }
 

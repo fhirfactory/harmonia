@@ -6,9 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Proxy;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
@@ -24,27 +23,17 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.sql.DataSource;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
-import net.fhirfactory.harmonia.model.core.naming.TopicMask;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
 import net.fhirfactory.harmonia.model.core.security.passport.SignedPassport;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationConcern;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivilege;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
-import net.fhirfactory.harmonia.model.core.security.policy.Role;
-import net.fhirfactory.harmonia.model.core.security.policy.datatypes.LocationBoundary;
-import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
-import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
-import net.fhirfactory.harmonia.model.core.security.repository.NamedPolicy;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
 import net.fhirfactory.harmonia.themis.api.context.AuthorisationContext;
-import net.fhirfactory.harmonia.themis.api.facts.AuthorisationContextFactsSource;
 import net.fhirfactory.harmonia.themis.api.facts.InformationUnitFacts;
 import net.fhirfactory.harmonia.themis.api.facts.RequestContextFacts;
 import net.fhirfactory.harmonia.themis.api.facts.TrustedInformationUnitFacts;
@@ -53,18 +42,21 @@ import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
 import net.fhirfactory.harmonia.themis.central.access.CentralAccessDeniedException;
 import net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthority;
+import net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapOutcomeUncertainException;
 import net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapRoleEligibilityProvisioner;
 import net.fhirfactory.harmonia.themis.central.bootstrap.ThemisBootstrapRepositoryLoader;
 import net.fhirfactory.harmonia.themis.central.bootstrap.valuesets.BootstrapState;
 import net.fhirfactory.harmonia.themis.central.eligibility.IdentityRoleAssignmentService;
 import net.fhirfactory.harmonia.themis.central.eligibility.JdbcIdentityRoleEligibility;
 import net.fhirfactory.harmonia.themis.central.journal.FileOccurrenceJournal;
+import net.fhirfactory.harmonia.themis.central.journal.JournalException;
+import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
+import net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal;
+import net.fhirfactory.harmonia.themis.central.operation.CentralOperationPolicy;
 import net.fhirfactory.harmonia.themis.central.passport.JdbcPassportLedger;
 import net.fhirfactory.harmonia.themis.central.passport.PassportService;
 import net.fhirfactory.harmonia.themis.central.repository.PolicyBasedRepositoryOperationAuthorizer;
 import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryManagementService;
-import net.fhirfactory.harmonia.themis.central.repository.factory.RepositoryOperationRequestFactory;
-import net.fhirfactory.harmonia.themis.central.repository.valuesets.RepositoryOperation;
 import net.fhirfactory.harmonia.themis.central.support.DriverManagerDataSource;
 import net.fhirfactory.harmonia.themis.core.adjudication.CompleteItemAdjudicator;
 import net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicator;
@@ -83,7 +75,10 @@ import net.fhirfactory.harmonia.themis.core.signature.TrustAnchors;
 import net.fhirfactory.harmonia.themis.core.snapshot.CryptographicSnapshotVerifier;
 import net.fhirfactory.harmonia.themis.core.snapshot.SnapshotSigner;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
+import net.fhirfactory.harmonia.themis.core.vocabulary.AuthorisationDictionaryGenerator;
+import net.fhirfactory.harmonia.themis.core.vocabulary.InfrastructureOperationCatalogue;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -98,12 +93,14 @@ class ThemisPostgresHaLiveIT {
     private static final Instant FIXED_NOW = Instant.parse("2026-01-01T00:00:00Z");
     private static final Topic REPOSITORY_CONCEPT = Topic.fromCanonicalNameWithVersion(
             "System:1=Harmonia.Resource:1=PolicyRepository");
-    private static final Topic LOAD_FUNCTION = Topic.fromCanonicalName("Function=POLICY_REPOSITORY_LOAD");
-    private static final Topic READ_FUNCTION = Topic.fromCanonicalName("Function=POLICY_REPOSITORY_READ");
     private static final InformationUnitReference REPOSITORY_IU = new InformationUnitReference(REPOSITORY_CONCEPT,
             UUID.fromString("cf48ca73-a6cc-45d2-8e61-30acb97c4179"), 1);
 
     @Test
+    @DisplayName("THEMIS-REPO-0001, THEMIS-REPO-0002.01-.06, THEMIS-REPO-0003.01-.03, "
+            + "THEMIS-REPO-0004/.0005/.0006.01/.02, THEMIS-AUDIT-0001.01/.0002.01, "
+            + "THEMIS-BOOT-0002/.0004, THEMIS-JOURNAL-0001.05/.0002.02, "
+            + "THEMIS-REPO-0007")
     void activeActiveCentralCommitsCoherentlyAndSurvivesSynchronousStandbyPromotion(
             @org.junit.jupiter.api.io.TempDir java.nio.file.Path evidenceDirectory) throws Exception {
         Network network = Network.newNetwork();
@@ -149,37 +146,78 @@ class ThemisPostgresHaLiveIT {
                     new InformationUnitFacts(FactsStatus.VERIFIED, REPOSITORY_IU, List.of());
             var bootstrapAdjudicator = new PolicyAdjudicator(validator, new RoleCompositionResolver(validator),
                     new RequestValidator(bootstrapIuFacts, bootstrapContextFacts), new CompleteItemAdjudicator(), time);
-            PolicyRepositoryContent bootstrapPolicy = bootstrapPolicy();
+            PolicyRepositoryContent bootstrapPolicy = PostgresHaTestSupport.bootstrapPolicy();
             FileOccurrenceJournal journal = new FileOccurrenceJournal(
                     evidenceDirectory.resolve("protected/themis-bootstrap-occurrences.jsonl"),
                     new byte[32], new CanonicalJsonCodec());
+            AtomicInteger bootstrapJournalAppendCount = new AtomicInteger();
+            OccurrenceJournal uncertainBootstrapJournal = new OccurrenceJournal() {
+                @Override
+                public void append(Occurrence occurrence) throws JournalException {
+                    boolean completion = occurrence.outcomeCode().startsWith("INITIAL_REPOSITORY_LOAD_COMMITTED_")
+                            || occurrence.outcomeCode().startsWith("INITIAL_REPOSITORY_LOAD_RECONCILED_");
+                    if (completion && bootstrapJournalAppendCount.incrementAndGet() == 1) {
+                        throw new JournalException("controlled post-commit bootstrap completion loss");
+                    }
+                    journal.append(occurrence);
+                }
+
+                @Override
+                public List<Occurrence> replay() throws JournalException {
+                    return journal.replay();
+                }
+            };
             BootstrapAuthority bootstrapAuthority = new BootstrapAuthority(identityVerifier,
                     Set.of(bootstrapIdentity.identityId()), bootstrapPolicy, "bootstrap-role", bootstrapAdjudicator,
-                    firstStore, repositoryCodec, validator, journal, (signal, reason) -> { }, () -> true, time);
+                    firstStore, repositoryCodec, validator, uncertainBootstrapJournal,
+                    (signal, reason) -> { }, () -> true, time);
             ThemisBootstrapRepositoryLoader bootstrapLoader = new ThemisBootstrapRepositoryLoader(
-                    bootstrapAuthority, firstStore, repositoryCodec, validator, journal,
+                    bootstrapAuthority, firstStore, repositoryCodec, validator, uncertainBootstrapJournal,
                     (signal, reason) -> { }, time);
             AuthorisationRequest bootstrapRequest = new AuthorisationRequest(UUID.randomUUID(),
                     "bootstrap.initial.load", List.of(new AuthorisationRequestItem(REPOSITORY_CONCEPT,
                     List.of(), REPOSITORY_IU, bootstrapFunction, time.instant(), "bootstrap-deployment-mount")));
-            RepositoryRevision initialRevision = bootstrapLoader.loadInitial(initial, UUID.randomUUID(),
-                    "live-bootstrap", bootstrapRequest);
+            UUID initialOperationId = UUID.randomUUID();
+            BootstrapOutcomeUncertainException uncertainBootstrap = assertThrows(
+                    BootstrapOutcomeUncertainException.class, () -> bootstrapLoader.loadInitial(initial,
+                            initialOperationId, "live-bootstrap", bootstrapRequest));
+            assertEquals(initialOperationId, uncertainBootstrap.operationId());
+            assertEquals(1, firstStore.current().orElseThrow().revision().number());
+            assertEquals(1, journal.replay().size());
+            AuthorisationRequest bootstrapRetryRequest = new AuthorisationRequest(UUID.randomUUID(),
+                    "bootstrap.initial.load", List.of(new AuthorisationRequestItem(REPOSITORY_CONCEPT,
+                    List.of(), REPOSITORY_IU, bootstrapFunction, time.instant(), "bootstrap-deployment-mount")));
+            RepositoryRevision initialRevision = bootstrapLoader.loadInitial(initial, initialOperationId,
+                    "live-bootstrap", bootstrapRetryRequest);
             assertEquals(1, initialRevision.number());
+            assertEquals(1, firstStore.current().orElseThrow().revision().number());
+            assertEquals(2, bootstrapJournalAppendCount.get());
+            try (Connection connection = primaryDataSource.getConnection();
+                 PreparedStatement statement = connection.prepareStatement(
+                         "SELECT count(*) FROM themis_policy_revision");
+                 var rows = statement.executeQuery()) {
+                assertTrue(rows.next());
+                assertEquals(1, rows.getLong(1));
+            }
             AuthorisationRequest bootstrapRoleRequest = new AuthorisationRequest(UUID.randomUUID(),
                     "bootstrap.role.grant", List.of(new AuthorisationRequestItem(REPOSITORY_CONCEPT,
                     List.of(), REPOSITORY_IU, bootstrapRoleGrant, time.instant(), "bootstrap-deployment-mount")));
             BootstrapRoleEligibilityProvisioner roleProvisioner = new BootstrapRoleEligibilityProvisioner(
                     identityVerifier, bootstrapAuthority, roleEligibility, firstStore, repositoryCodec,
-                    validator, journal, (signal, reason) -> { }, time);
+                    validator, uncertainBootstrapJournal, (signal, reason) -> { }, time);
             VerifiedIdentity managerIdentity = identityVerifier.verify("live-manager");
-            long bootstrapAssignedEpoch = roleProvisioner.provision("live-bootstrap", "live-manager", "manager",
-                    bootstrapRoleRequest);
-            assertEquals(passportLedger.currentAuthorityEpoch(), bootstrapAssignedEpoch);
+            VerifiedIdentity secondaryIdentity = identityVerifier.verify("live-secondary");
+            roleProvisioner.provision("live-bootstrap", "live-manager", "manager", bootstrapRoleRequest);
+            long operatorAssignedEpoch = roleProvisioner.provision("live-bootstrap", "live-operator", "operator",
+                    new AuthorisationRequest(UUID.randomUUID(), "bootstrap.role.grant",
+                            List.of(new AuthorisationRequestItem(REPOSITORY_CONCEPT, List.of(), REPOSITORY_IU,
+                                    bootstrapRoleGrant, time.instant(), "bootstrap-deployment-mount"))));
+            assertEquals(passportLedger.currentAuthorityEpoch(), operatorAssignedEpoch);
             bootstrapAuthority.completeBootstrap();
             assertEquals(BootstrapState.OPERATIONAL, bootstrapAuthority.state());
-            assertEquals(4, journal.replay().size());
+            assertEquals(7, journal.replay().size());
 
-            KeyMaterial keys = KeyMaterial.create();
+            PostgresHaTestSupport.KeyMaterial keys = PostgresHaTestSupport.createKeys();
             var signatureService = new Ed25519SignatureService();
             var passportCodec = new PassportCodec(new CanonicalJsonCodec());
             var passportSigner = new PassportSigner(keys.privateKey(), "central-live-key", passportCodec,
@@ -194,15 +232,35 @@ class ThemisPostgresHaLiveIT {
             SignedPassport signedManager = passportService.issue("live-manager", "manager", Duration.ofMinutes(45));
             var snapshotSigner = new SnapshotSigner(keys.privateKey(), "central-live-key", repositoryCodec,
                     validator, signatureService);
-            var requestFactory = repositoryRequestFactory(time);
+            var operationCatalogue = new InfrastructureOperationCatalogue(new AuthorisationDictionaryGenerator(
+                    new CanonicalJsonCodec(), repositoryCodec, validator));
+            var operationPolicy = new CentralOperationPolicy(operationCatalogue, validator, time,
+                    "central-ha", Set.of("satellite-ha"));
             var policyAuthorizer = new PolicyBasedRepositoryOperationAuthorizer(
-                    policyAdjudicator(validator, time), requestFactory);
+                    operationPolicy.adjudicator(), operationPolicy);
             var serviceA = new PolicyRepositoryManagementService(firstStore, repositoryCodec, validator,
                     passportVerifier, policyAuthorizer, snapshotSigner, occurrence -> true,
                     (signal, reason) -> { });
             var serviceB = new PolicyRepositoryManagementService(secondStore, repositoryCodec, validator,
                     passportVerifier, policyAuthorizer, snapshotSigner, occurrence -> true,
                     (signal, reason) -> { });
+            IdentityRoleAssignmentService roleAssignments = new IdentityRoleAssignmentService(roleEligibility,
+                    firstStore, repositoryCodec, validator, passportVerifier, policyAuthorizer,
+                    occurrence -> true, (signal, reason) -> { }, time);
+
+            PolicyRepositoryContent unassignedCandidate = repositoryContent("unassigned-role-load");
+            assertThrows(CentralAccessDeniedException.class, () -> serviceA.load(unassignedCandidate,
+                    UUID.randomUUID(), 1, null));
+            assertThrows(CentralAccessDeniedException.class, () -> serviceA.currentSnapshot(null));
+            SignedPassport operatorPassport = passportService.issue("live-operator", "operator", Duration.ofMinutes(30));
+            assertThrows(CentralAccessDeniedException.class, () -> serviceA.load(unassignedCandidate,
+                    UUID.randomUUID(), 1, operatorPassport));
+            assertThrows(CentralAccessDeniedException.class, () -> serviceA.currentSnapshot(operatorPassport));
+            roleAssignments.grant(signedManager, secondaryIdentity.identityId(), "operator");
+            assertThrows(CentralAccessDeniedException.class, () -> serviceA.load(unassignedCandidate,
+                    UUID.randomUUID(), 1, signedManager));
+            assertThrows(CentralAccessDeniedException.class, () -> serviceA.currentSnapshot(signedManager));
+            SignedPassport currentManager = passportService.issue("live-manager", "manager", Duration.ofMinutes(45));
 
             PolicyRepositoryContent candidateA = repositoryContent("manager-v2-a");
             PolicyRepositoryContent candidateB = repositoryContent("manager-v2-b");
@@ -214,9 +272,9 @@ class ThemisPostgresHaLiveIT {
             CountDownLatch ready = new CountDownLatch(2);
             CountDownLatch start = new CountDownLatch(1);
             Future<CommitAttempt> first = workers.submit(() -> tryCommit(serviceA, candidateA, operationA,
-                    signedManager, ready, start));
+                    currentManager, ready, start));
             Future<CommitAttempt> second = workers.submit(() -> tryCommit(serviceB, candidateB, operationB,
-                    signedManager, ready, start));
+                    currentManager, ready, start));
             assertTrue(ready.await(10, java.util.concurrent.TimeUnit.SECONDS));
             start.countDown();
             CommitAttempt firstAttempt = first.get(45, java.util.concurrent.TimeUnit.SECONDS);
@@ -231,16 +289,32 @@ class ThemisPostgresHaLiveIT {
             assertEquals(2, revisionTwo.number());
             assertEquals(revisionTwo, firstStore.commit(repositoryCodec.encode(winningCandidate),
                     repositoryCodec.sha256(winningCandidate), winningAttempt.operationId(),
-                    signedManager.passport().identityId(), 0));
+                    currentManager.passport().identityId(), 0));
+            assertEquals(revisionTwo, firstStore.commit(repositoryCodec.encode(winningCandidate),
+                    repositoryCodec.sha256(winningCandidate), winningAttempt.operationId(),
+                    currentManager.passport().identityId(), 0));
             assertThrows(OperationIdConflictException.class, () -> firstStore.commit(
                     repositoryCodec.encode(winningCandidate), repositoryCodec.sha256(winningCandidate),
                     winningAttempt.operationId(), "oidc:" + "f".repeat(64), 0));
+            PolicyRepositoryContent changedOperationContent = repositoryContent("replayed-operation-content-change");
+            assertThrows(OperationIdConflictException.class, () -> firstStore.commit(
+                    repositoryCodec.encode(changedOperationContent), repositoryCodec.sha256(changedOperationContent),
+                    winningAttempt.operationId(), currentManager.passport().identityId(), 0));
 
             RepositoryRevision revisionThree = serviceA.load(losingCandidate, losingAttempt.operationId(),
-                    revisionTwo.number(), signedManager);
+                    revisionTwo.number(), currentManager);
             assertEquals(3, revisionThree.number());
-            var signedSnapshot = serviceB.currentSnapshot(signedManager);
-            assertEquals(revisionThree, signedSnapshot.revision());
+            RepositoryRevision faultRecoveryHead = RepositoryCommitFailurePlan.execute(primaryDataSource,
+                    repositoryCodec, revisionThree.number(), repositoryContent("manager-v4-ack-lost"),
+                    repositoryContent("manager-v5-precommit-failure"),
+                    repositoryContent("manager-v5-committed-lookup-unknown"),
+                    repositoryContent("manager-v6-uncommitted-lookup-unknown"));
+            assertEquals(5, faultRecoveryHead.number());
+            PostgresHaTestSupport.verifyAuditBoundaries(primaryDataSource, firstStore, repositoryCodec, validator,
+                    passportVerifier, snapshotSigner, roleEligibility, passportLedger, passportSigner,
+                    identityVerifier, policyAuthorizer, currentManager, time);
+            var signedSnapshot = serviceB.currentSnapshot(currentManager);
+            assertEquals(faultRecoveryHead, signedSnapshot.revision());
             new CryptographicSnapshotVerifier(() -> trustAnchors, repositoryCodec, validator, signatureService)
                     .verify(signedSnapshot);
             assertSynchronousStandby(primaryDataSource);
@@ -252,7 +326,7 @@ class ThemisPostgresHaLiveIT {
             JdbcPolicyRepositoryStore promotedStore = new JdbcPolicyRepositoryStore(promotedDataSource);
             JdbcPassportLedger promotedLedger = new JdbcPassportLedger(promotedDataSource);
             RepositoryRevision recovered = promotedStore.current().orElseThrow().revision();
-            assertEquals(revisionThree, recovered);
+            assertEquals(faultRecoveryHead, recovered);
             var promotedPassportVerifier = new PassportVerifier(() -> trustAnchors, passportCodec,
                     signatureService, promotedLedger, time);
             JdbcIdentityRoleEligibility promotedRoleEligibility = new JdbcIdentityRoleEligibility(promotedDataSource);
@@ -260,12 +334,12 @@ class ThemisPostgresHaLiveIT {
             var promotedService = new PolicyRepositoryManagementService(promotedStore, repositoryCodec, validator,
                     promotedPassportVerifier, policyAuthorizer, snapshotSigner, occurrence -> true,
                     (signal, reason) -> { });
-            assertEquals(revisionThree, promotedService.currentSnapshot(signedManager).revision());
+            assertEquals(faultRecoveryHead, promotedService.currentSnapshot(currentManager).revision());
             IdentityRoleAssignmentService assignments = new IdentityRoleAssignmentService(promotedRoleEligibility,
                     promotedStore, repositoryCodec, validator, promotedPassportVerifier, policyAuthorizer,
                     occurrence -> true, (signal, reason) -> { }, time);
             VerifiedIdentity targetIdentity = identityVerifier.verify("live-target");
-            long assignedEpoch = assignments.grant(signedManager, targetIdentity.identityId(), "manager");
+            long assignedEpoch = assignments.grant(currentManager, targetIdentity.identityId(), "manager");
             assertEquals(promotedLedger.currentAuthorityEpoch(), assignedEpoch);
             PassportService promotedPassportService = new PassportService(identityVerifier,
                     promotedRoleEligibility, promotedStore, repositoryCodec, validator, promotedLedger,
@@ -414,109 +488,12 @@ class ThemisPostgresHaLiveIT {
         }
     }
 
-    private static PolicyAdjudicator policyAdjudicator(PolicyValidator validator, Clock clock) {
-        InMemoryAuthorisationContextRegistry registry = new InMemoryAuthorisationContextRegistry();
-        registry.register(new AuthorisationContext("policy.repository.load", REPOSITORY_CONCEPT, LOAD_FUNCTION));
-        registry.register(new AuthorisationContext("policy.repository.read", REPOSITORY_CONCEPT, READ_FUNCTION));
-        registry.register(new AuthorisationContext("policy.role.assign", REPOSITORY_CONCEPT,
-                Topic.fromCanonicalName("Function=ROLE_ASSIGN")));
-        registry.register(new AuthorisationContext("policy.role.revoke", REPOSITORY_CONCEPT,
-                Topic.fromCanonicalName("Function=ROLE_REVOKE")));
-        AuthorisationContextFactsSource factsSource = (contextId, request) -> {
-            Topic function = switch (contextId) {
-                case "policy.repository.load" -> LOAD_FUNCTION;
-                case "policy.repository.read" -> READ_FUNCTION;
-                case "policy.role.assign" -> Topic.fromCanonicalName("Function=ROLE_ASSIGN");
-                default -> Topic.fromCanonicalName("Function=ROLE_REVOKE");
-            };
-            return new RequestContextFacts(FactsStatus.VERIFIED, REPOSITORY_CONCEPT, function,
-                    request.associatedInstant(), request.associatedLocation());
-        };
-        var contextFacts = new RegisteredRequestContextFactsProvider(registry, factsSource);
-        var iuFacts = (net.fhirfactory.harmonia.themis.api.facts.TrustedInformationUnitFacts) reference ->
-                new InformationUnitFacts(FactsStatus.VERIFIED, REPOSITORY_IU, List.of());
-        return new PolicyAdjudicator(validator, new RoleCompositionResolver(validator),
-                new RequestValidator(iuFacts, contextFacts), new CompleteItemAdjudicator(), clock);
-    }
-
-    private static RepositoryOperationRequestFactory repositoryRequestFactory(Clock clock) {
-        return operation -> {
-            String contextId = switch (operation) {
-                case LOAD -> "policy.repository.load";
-                case READ -> "policy.repository.read";
-                case ROLE_ASSIGN -> "policy.role.assign";
-                case ROLE_REVOKE -> "policy.role.revoke";
-            };
-            Topic function = switch (operation) {
-                case LOAD -> LOAD_FUNCTION;
-                case READ -> READ_FUNCTION;
-                case ROLE_ASSIGN -> Topic.fromCanonicalName("Function=ROLE_ASSIGN");
-                case ROLE_REVOKE -> Topic.fromCanonicalName("Function=ROLE_REVOKE");
-            };
-            AuthorisationRequestItem item = new AuthorisationRequestItem(REPOSITORY_CONCEPT, List.of(),
-                    REPOSITORY_IU, function, clock.instant(), "central-control-boundary");
-            return new AuthorisationRequest(UUID.randomUUID(), contextId, List.of(item));
-        };
-    }
 
     private static PolicyRepositoryContent repositoryContent(String policyName) {
-        List<TopicMask> managementFunctions = List.of(
-                TopicMask.fromCanonicalExpression("Function=POLICY_REPOSITORY_LOAD", false),
-                TopicMask.fromCanonicalExpression("Function=POLICY_REPOSITORY_READ", false),
-                TopicMask.fromCanonicalExpression("Function=ROLE_ASSIGN", false),
-                TopicMask.fromCanonicalExpression("Function=ROLE_REVOKE", false));
-        AuthorisationConcern concern = new AuthorisationConcern(List.of(TopicMask.all()), managementFunctions,
-                TemporalBoundary.universal(), LocationBoundary.universal(), List.of(TopicMask.all()));
-        AuthorisationPrivilege privilege = new AuthorisationPrivilege(List.of(TopicMask.all()), managementFunctions,
-                TemporalBoundary.universal(), LocationBoundary.universal());
-        AuthorisationProfileItem item = new AuthorisationProfileItem("manager.item", "Repository management",
-                List.of(concern), List.of(privilege), AuthorisationProfileItemAdjudicationStrategy.ADDITIVE_PRIVILEGE_GRANTING);
-        return new PolicyRepositoryContent("software-0.0.0",
-                Map.of("manager.policy", new NamedPolicy("manager.policy", policyName)), Map.of(item.id(), item),
-                Map.of("manager.profile", new AuthorisationProfile("manager.profile", "Manager",
-                        List.of(item.id()), List.of())),
-                Map.of("manager", new Role("manager", "Manager Role", List.of(), List.of("manager.profile"))));
-    }
-
-    private static PolicyRepositoryContent bootstrapPolicy() {
-        List<TopicMask> bootstrapFunction = List.of(
-                TopicMask.fromCanonicalExpression("Function=BOOTSTRAP_LOAD", false),
-                TopicMask.fromCanonicalExpression("Function=BOOTSTRAP_ROLE_GRANT", false));
-        AuthorisationConcern concern = new AuthorisationConcern(List.of(TopicMask.all()), bootstrapFunction,
-                TemporalBoundary.universal(), LocationBoundary.universal(), List.of(TopicMask.all()));
-        AuthorisationPrivilege privilege = new AuthorisationPrivilege(List.of(TopicMask.all()), bootstrapFunction,
-                TemporalBoundary.universal(), LocationBoundary.universal());
-        AuthorisationProfileItem item = new AuthorisationProfileItem("bootstrap.item", "Initial repository load",
-                List.of(concern), List.of(privilege), AuthorisationProfileItemAdjudicationStrategy.ADDITIVE_PRIVILEGE_GRANTING);
-        return new PolicyRepositoryContent("software-0.0.0",
-                Map.of("bootstrap.policy", new NamedPolicy("bootstrap.policy", "Restricted bootstrap")),
-                Map.of(item.id(), item),
-                Map.of("bootstrap.profile", new AuthorisationProfile("bootstrap.profile", "Bootstrap",
-                        List.of(item.id()), List.of())),
-                Map.of("bootstrap-role", new Role("bootstrap-role", "Bootstrap Role",
-                        List.of(), List.of("bootstrap.profile"))));
+        return PostgresHaTestSupport.repositoryContent(policyName);
     }
 
     private record CommitAttempt(UUID operationId, boolean committed) {
     }
 
-    private static final class KeyMaterial {
-        private final java.security.KeyPair pair;
-
-        private KeyMaterial(java.security.KeyPair pair) {
-            this.pair = pair;
-        }
-
-        private static KeyMaterial create() throws Exception {
-            return new KeyMaterial(java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair());
-        }
-
-        private java.security.PrivateKey privateKey() {
-            return pair.getPrivate();
-        }
-
-        private java.security.PublicKey publicKey() {
-            return pair.getPublic();
-        }
-    }
 }

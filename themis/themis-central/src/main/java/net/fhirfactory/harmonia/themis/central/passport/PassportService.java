@@ -158,6 +158,50 @@ public final class PassportService implements PassportAuthority {
     }
 
     /**
+     * Reauthenticates one current holder, checks a distinct selected Role and atomically terminates only the supplied
+     * predecessor. The ledger replacement preserves any separately issued Passport records outside this transition.
+     *
+     * @param current signed Passport whose selected Role is changing
+     * @param identityEvidence fresh external evidence for the same identity
+     * @param selectedRoleId different eligible Role selected for the replacement
+     * @param lifetime requested positive duration no greater than the configured maximum
+     * @return signed replacement after durable predecessor termination and confirmed audit
+     * @throws CentralAccessDeniedException if predecessor, identity, repository or new Role eligibility is not current
+     * @throws IllegalArgumentException if the Role is absent, unchanged or lifetime is outside configured bounds
+     * @throws PassportAuditUnconfirmedException if post-change evidence fails and revocation/hold handling is invoked
+     */
+    @Override
+    public SignedPassport changeSelectedRole(SignedPassport current, String identityEvidence,
+                                             String selectedRoleId, Duration lifetime) {
+        if (selectedRoleId == null || selectedRoleId.isBlank()) {
+            throw new IllegalArgumentException("selectedRoleId must not be blank");
+        }
+        PassportVerificationResult verified = verifier.verify(Objects.requireNonNull(current, "current"));
+        if (!verified.valid()) {
+            throw new CentralAccessDeniedException("Role transition requires current valid authority: "
+                    + verified.status());
+        }
+        Passport predecessor = verified.verifiedPassport().orElseThrow();
+        VerifiedIdentity identity = authenticate(identityEvidence);
+        if (!predecessor.identityId().equals(identity.identityId())) {
+            throw new CentralAccessDeniedException("authenticated identity does not own the predecessor Passport");
+        }
+        if (predecessor.selectedRoleId().equals(selectedRoleId)) {
+            throw new IllegalArgumentException("selected Role transition must choose a different Role");
+        }
+        PolicyRepositoryContent content = currentContent();
+        requireEligible(identity, selectedRoleId, content);
+        Passport replacement = createPassport(identity, selectedRoleId, lifetime);
+        SignedPassport signedReplacement = signer.sign(replacement);
+        requireAudit(identity.identityId(), replacement.passportId(), "PASSPORT_SELECTED_ROLE_CHANGE_REQUESTED");
+        passportLedger.replace(predecessor, replacement);
+        if (!capture(identity.identityId(), replacement.passportId(), "PASSPORT_SELECTED_ROLE_CHANGED")) {
+            revokeAfterAuditFailure(replacement, "PASSPORT_SELECTED_ROLE_CHANGED");
+        }
+        return signedReplacement;
+    }
+
+    /**
      * Reauthenticates the Passport owner, validates a bounded reason, captures the requested revocation before the
      * durable transition and confirms completion afterward; the ledger advances revocation currency on commit.
      *

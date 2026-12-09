@@ -3,6 +3,7 @@ package net.fhirfactory.harmonia.themis.central.bootstrap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
@@ -14,6 +15,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.naming.TopicMask;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
@@ -36,6 +39,7 @@ import net.fhirfactory.harmonia.themis.api.facts.TrustedInformationUnitFacts;
 import net.fhirfactory.harmonia.themis.api.facts.TrustedRequestContextFactsProvider;
 import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
+import net.fhirfactory.harmonia.themis.api.identity.IdentityVerificationException;
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
 import net.fhirfactory.harmonia.themis.central.bootstrap.datatypes.BootstrapAuthorizationResult;
 import net.fhirfactory.harmonia.themis.central.bootstrap.valuesets.BootstrapState;
@@ -53,7 +57,10 @@ import net.fhirfactory.harmonia.themis.core.composition.RoleCompositionResolver;
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
 import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.io.TempDir;
 /** Proves bootstrap/recovery confinement and that journal failure prevents permission. */
 class BootstrapAuthorityTest {
@@ -67,7 +74,47 @@ class BootstrapAuthorityTest {
     private final PolicyRepositoryContent bootstrapPolicy = bootstrapPolicy();
     private final VerifiedIdentity eligibleIdentity = new VerifiedIdentity("issuer", "bootstrap-subject", NOW);
 
+    @TestFactory
+    Stream<DynamicTest> restrictedBootstrapIdentityVectors(@TempDir java.nio.file.Path directory) {
+        return Stream.of(
+                DynamicTest.dynamicTest("THEMIS-BOOT-0001.03 Wrong deployment identity is denied", () -> {
+                    BootstrapAuthority authority = authority(new FileOccurrenceJournal(
+                            directory.resolve("wrong-deployment-identity.jsonl"), new byte[32], new CanonicalJsonCodec()),
+                            new AtomicBoolean(false), (signal, reason) -> { });
+                    assertFalse(authority.authorizeBootstrap("wrong-deployment-identity", request()).permits());
+                }),
+                DynamicTest.dynamicTest("THEMIS-BOOT-0001.04 Ordinary operational identity is denied", () -> {
+                    BootstrapAuthority authority = authority(new FileOccurrenceJournal(
+                            directory.resolve("ordinary-identity.jsonl"), new byte[32], new CanonicalJsonCodec()),
+                            new AtomicBoolean(false), (signal, reason) -> { });
+                    assertFalse(authority.authorizeBootstrap("ordinary-identity", request()).permits());
+                }),
+                DynamicTest.dynamicTest("THEMIS-BOOT-0001.05 Scope outside the restricted privilege is denied", () -> {
+                    BootstrapAuthority authority = authority(new FileOccurrenceJournal(
+                            directory.resolve("out-of-scope.jsonl"), new byte[32], new CanonicalJsonCodec()),
+                            new AtomicBoolean(false), (signal, reason) -> { });
+                    AuthorisationRequest outOfScope = new AuthorisationRequest(UUID.randomUUID(),
+                            "restricted.bootstrap.load", List.of(new AuthorisationRequestItem(CONCEPT, List.of(), IU,
+                            Topic.fromCanonicalName("Function=CHANGE"), NOW, "bootstrap-mount")));
+                    assertFalse(authority.authorizeBootstrap("bootstrap-subject", outOfScope).permits());
+                }));
+    }
+
     @Test
+    @DisplayName("THEMIS-BOOT-0001.02 Unverifiable deployment identity is denied")
+    void unverifiableDeploymentIdentityIsDenied(@TempDir java.nio.file.Path directory) {
+        IdentityEvidenceVerifier unavailable = evidence -> {
+            throw new IdentityVerificationException("controlled verification failure");
+        };
+        BootstrapAuthority authority = authority(new FileOccurrenceJournal(directory.resolve("unverifiable.jsonl"),
+                new byte[32], new CanonicalJsonCodec()), new AtomicBoolean(false), (signal, reason) -> { },
+                new BootstrapStore(bootstrapPolicy, codec), unavailable);
+
+        assertFalse(authority.authorizeBootstrap("bootstrap-subject", request()).permits());
+    }
+
+    @Test
+    @DisplayName("THEMIS-BOOT-0001.01, THEMIS-BOOT-0003 and THEMIS-RECOV-0003")
     void bootstrapDisablesInOperationalModeAndRecoveryRequiresWithheldProcessing(@TempDir java.nio.file.Path directory)
             throws Exception {
         AtomicBoolean processingAllowed = new AtomicBoolean(false);
@@ -94,6 +141,7 @@ class BootstrapAuthorityTest {
     }
 
     @Test
+    @DisplayName("THEMIS-JOURNAL-0001.05 and THEMIS-JOURNAL-0002.01 Throwing append withholds and requests SYSTEM_HALT")
     void missingOccurrenceJournalWithholdsBootstrapAndRequestsSystemHalt() {
         AtomicBoolean processingAllowed = new AtomicBoolean(false);
         AtomicInteger haltRequests = new AtomicInteger();
@@ -119,9 +167,86 @@ class BootstrapAuthorityTest {
         assertEquals(1, haltRequests.get());
     }
 
+    @Test
+    @DisplayName("THEMIS-JOURNAL-0001.05, THEMIS-JOURNAL-0002.02 and THEMIS-BOOT-0004 Post-commit append failure")
+    void postCommitOccurrenceFailurePreservesCommitAndOperationCorrelation(@TempDir java.nio.file.Path directory)
+            throws Exception {
+        AtomicBoolean processingAllowed = new AtomicBoolean(false);
+        AtomicInteger appendCount = new AtomicInteger();
+        AtomicInteger haltRequests = new AtomicInteger();
+        AtomicReference<String> haltReason = new AtomicReference<>();
+        FileOccurrenceJournal durable = new FileOccurrenceJournal(directory.resolve("protected/post-commit.jsonl"),
+                new byte[32], new CanonicalJsonCodec());
+        OccurrenceJournal failSecondAppend = new OccurrenceJournal() {
+            @Override
+            public void append(Occurrence occurrence) throws JournalException {
+                if (appendCount.incrementAndGet() == 2) {
+                    throw new JournalException("controlled post-commit evidence failure");
+                }
+                durable.append(occurrence);
+            }
+
+            @Override
+            public List<Occurrence> replay() throws JournalException {
+                return durable.replay();
+            }
+        };
+        PostCommitBootstrapStore store = new PostCommitBootstrapStore();
+        BootstrapAuthority authority = authority(failSecondAppend, processingAllowed, (signal, reason) -> {
+            assertEquals(net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal.SYSTEM_HALT, signal);
+            haltReason.set(reason);
+            haltRequests.incrementAndGet();
+        }, store);
+        UUID operationId = UUID.randomUUID();
+        ThemisBootstrapRepositoryLoader loader = new ThemisBootstrapRepositoryLoader(authority, store, codec,
+                policyValidator, failSecondAppend, (signal, reason) -> {
+                    assertEquals(net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal.SYSTEM_HALT, signal);
+                    haltReason.set(reason);
+                    haltRequests.incrementAndGet();
+                }, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        BootstrapOutcomeUncertainException unresolved = assertThrows(BootstrapOutcomeUncertainException.class,
+                () -> loader.loadInitial(bootstrapPolicy, operationId, "bootstrap-subject", request()));
+
+        assertEquals(operationId, unresolved.operationId());
+        assertEquals(1, unresolved.committedRevision().number());
+        assertEquals(1, store.current().orElseThrow().revision().number());
+        assertEquals(2, appendCount.get());
+        assertEquals(1, durable.replay().size());
+        assertEquals(1, haltRequests.get());
+        assertEquals("THEMIS_BOOTSTRAP_COMPLETION_JOURNAL_UNAVAILABLE", haltReason.get());
+        assertEquals(BootstrapState.BOOTSTRAP, authority.state());
+
+        RepositoryRevision retryResult = loader.loadInitial(bootstrapPolicy, operationId,
+                "bootstrap-subject", request());
+        assertEquals(unresolved.committedRevision(), retryResult);
+        assertEquals(1, store.commitCount.get(), "retry must not create another repository revision");
+        assertEquals(4, appendCount.get());
+        assertEquals(3, durable.replay().size());
+        assertEquals(1, durable.replay().stream().filter(occurrence -> occurrence.occurrenceId().equals(operationId)
+                && occurrence.outcomeCode().equals("INITIAL_REPOSITORY_LOAD_RECONCILED_1")).count());
+        assertEquals(1, haltRequests.get(), "successfully reconciled retry must not repeat the halt request");
+        processingAllowed.set(true);
+        authority.completeBootstrap();
+        assertEquals(BootstrapState.OPERATIONAL, authority.state());
+    }
+
     private BootstrapAuthority authority(OccurrenceJournal journal, AtomicBoolean processingAllowed,
                                          net.fhirfactory.harmonia.themis.central.control.ControlSignalSink signalSink) {
-        PolicyRepositoryStore store = new BootstrapStore(bootstrapPolicy, codec);
+        return authority(journal, processingAllowed, signalSink, new BootstrapStore(bootstrapPolicy, codec));
+    }
+
+    private BootstrapAuthority authority(OccurrenceJournal journal, AtomicBoolean processingAllowed,
+                                         net.fhirfactory.harmonia.themis.central.control.ControlSignalSink signalSink,
+                                         PolicyRepositoryStore store) {
+        return authority(journal, processingAllowed, signalSink, store,
+                evidence -> new VerifiedIdentity("issuer", evidence, NOW));
+    }
+
+    private BootstrapAuthority authority(OccurrenceJournal journal, AtomicBoolean processingAllowed,
+                                         net.fhirfactory.harmonia.themis.central.control.ControlSignalSink signalSink,
+                                         PolicyRepositoryStore store,
+                                         IdentityEvidenceVerifier identityVerifier) {
         TrustedInformationUnitFacts iuFacts = reference ->
                 new InformationUnitFacts(FactsStatus.VERIFIED, IU, List.of());
         TrustedRequestContextFactsProvider requestFacts = (contextId, item) ->
@@ -131,7 +256,6 @@ class BootstrapAuthorityTest {
         PolicyAdjudicator adjudicator = new PolicyAdjudicator(policyValidator,
                 new RoleCompositionResolver(policyValidator), requestValidator,
                 new CompleteItemAdjudicator(), Clock.fixed(NOW, ZoneOffset.UTC));
-        IdentityEvidenceVerifier identityVerifier = evidence -> new VerifiedIdentity("issuer", evidence, NOW);
         return new BootstrapAuthority(identityVerifier, Set.of(eligibleIdentity.identityId()), bootstrapPolicy,
                 "bootstrap-role", adjudicator, store, codec, policyValidator, journal, signalSink,
                 processingAllowed::get, Clock.fixed(NOW, ZoneOffset.UTC));
@@ -179,6 +303,32 @@ class BootstrapAuthorityTest {
         public RepositoryRevision commit(byte[] canonicalContent, String contentSha256, UUID operationId,
                                          String actorIdentity, long expectedCurrentRevision) {
             throw new UnsupportedOperationException("bootstrap test store is read-only");
+        }
+    }
+
+    private final class PostCommitBootstrapStore implements PolicyRepositoryStore {
+        private final AtomicInteger commitCount = new AtomicInteger();
+        private StoredPolicyRevision stored;
+
+        @Override
+        public void initialize() {
+        }
+
+        @Override
+        public java.util.Optional<StoredPolicyRevision> current() {
+            return java.util.Optional.ofNullable(stored);
+        }
+
+        @Override
+        public RepositoryRevision commit(byte[] canonicalContent, String contentSha256, UUID operationId,
+                                         String actorIdentity, long expectedCurrentRevision) {
+            commitCount.incrementAndGet();
+            if (stored != null || expectedCurrentRevision != 0) {
+                throw new IllegalStateException("test bootstrap repository head changed unexpectedly");
+            }
+            RepositoryRevision revision = new RepositoryRevision(1, contentSha256);
+            stored = new StoredPolicyRevision(revision, operationId, actorIdentity, NOW, canonicalContent);
+            return revision;
         }
     }
 }

@@ -3,9 +3,12 @@ package net.fhirfactory.harmonia.themis.core.vocabulary;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.TreeMap;
 import net.fhirfactory.harmonia.model.core.information.entity.factory.InformationVocabulary;
 import net.fhirfactory.harmonia.model.core.information.entity.valuesets.FhirR4ResourceType;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
@@ -65,6 +68,24 @@ public final class AuthorisationDictionaryGenerator {
     }
 
     /**
+     * Loads the release-governed infrastructure operation inventory after the same strict schema and policy checks.
+     *
+     * @return immutable operation definitions keyed by their stable release identifiers
+     * @throws IllegalStateException if the vocabulary resource is missing or unreadable
+     * @throws IllegalArgumentException if the schema, operation mapping or embedded policy is invalid
+     */
+    public Map<String, InfrastructureOperationCatalogue.Definition> loadDefaultInfrastructureOperations() {
+        try (InputStream input = AuthorisationDictionaryGenerator.class.getResourceAsStream(DEFINITION_RESOURCE)) {
+            if (input == null) {
+                throw new IllegalStateException("governed vocabulary resource is missing");
+            }
+            return parse(readBounded(input)).infrastructureOperations();
+        } catch (IOException failure) {
+            throw new IllegalStateException("governed vocabulary resource could not be read", failure);
+        }
+    }
+
+    /**
      * Renders the deterministic dictionary source corresponding to the packaged release vocabulary without writing files.
      *
      * @return exact Java source text for the checked-in generated API helper
@@ -111,7 +132,8 @@ public final class AuthorisationDictionaryGenerator {
             throw new IllegalArgumentException("vocabulary definition is empty or exceeds its configured bound");
         }
         Map<String, Object> root = object(json.decode(bytes));
-        keys(root, "dictionary", "fhirPatientSchema", "policyRepository", "release", "topics");
+        keys(root, "dictionary", "fhirPatientSchema", "infrastructureOperations", "policyRepository", "release",
+                "topics");
         String release = text(root.get("release"));
         Map<String, Object> topicValues = object(root.get("topics"));
         Map<String, Topic> topics = new java.util.TreeMap<>();
@@ -124,9 +146,13 @@ public final class AuthorisationDictionaryGenerator {
             verifyTopicIdentity(topic, text(fields.get("code")), text(fields.get("version")));
             topics.put(id, topic);
         });
-        if (!topics.keySet().containsAll(List.of("patientRecord", "access", "change", "confidential"))) {
+        if (!topics.keySet().containsAll(List.of("patientRecord", "access", "change", "confidential",
+                "policyRepository", "roleEligibility", "satelliteRegistration", "authorityCurrency",
+                "repositorySnapshot", "centralStatus"))) {
             throw new IllegalArgumentException("vocabulary omits a required Topic identity");
         }
+        Map<String, InfrastructureOperationCatalogue.Definition> infrastructureOperations =
+                parseInfrastructureOperations(object(root.get("infrastructureOperations")), topics);
         Map<String, Object> fhirSchema = object(root.get("fhirPatientSchema"));
         keys(fhirSchema, "canonical", "code", "codeSystem", "display", "factory", "resourceType", "version");
         if (!"InformationVocabulary.fhirR4ResourceSchema".equals(text(fhirSchema.get("factory")))) {
@@ -176,7 +202,45 @@ public final class AuthorisationDictionaryGenerator {
                     + validation.issues().getFirst().code());
         }
         return new Definition(release, contextId, methodName, changeContextId, changeMethodName,
-                topics, resourceType, policyRepository);
+                topics, resourceType, policyRepository, infrastructureOperations);
+    }
+
+    /** Validates every operation-to-context mapping and refuses duplicate context identities. */
+    private static Map<String, InfrastructureOperationCatalogue.Definition> parseInfrastructureOperations(
+            Map<String, Object> operationValues, Map<String, Topic> topics) {
+        Map<String, InfrastructureOperationCatalogue.Definition> operations = new TreeMap<>();
+        Set<String> contexts = new HashSet<>();
+        operationValues.forEach((id, raw) -> {
+            validId(id);
+            Map<String, Object> fields = object(raw);
+            keys(fields, "conceptTopic", "contextId", "functionTopic", "informationUnitRequired", "source");
+            String contextId = text(fields.get("contextId"));
+            String conceptId = text(fields.get("conceptTopic"));
+            String functionId = text(fields.get("functionTopic"));
+            String source = text(fields.get("source"));
+            if (!contexts.add(contextId)) {
+                throw new IllegalArgumentException("infrastructure operation contexts must be unique");
+            }
+            operations.put(id, new InfrastructureOperationCatalogue.Definition(id, contextId,
+                    requiredTopic(topics, conceptId), requiredTopic(topics, functionId),
+                    booleanValue(fields.get("informationUnitRequired")), source));
+        });
+        if (!operations.keySet().containsAll(List.of("repositoryPolicyLoad", "repositorySnapshotRead",
+                "passportIssue", "passportRenew", "passportRevoke", "passportSelectedRoleChange",
+                "roleEligibilityGrant", "roleEligibilityRevoke",
+                "satelliteRegister", "satelliteHeartbeat", "satellitePoll", "satelliteSnapshotRetrieve",
+                "centralReadiness"))) {
+            throw new IllegalArgumentException("vocabulary omits required infrastructure operation definitions");
+        }
+        return Map.copyOf(operations);
+    }
+
+    private static Topic requiredTopic(Map<String, Topic> topics, String id) {
+        Topic topic = topics.get(id);
+        if (topic == null) {
+            throw new IllegalArgumentException("infrastructure operation refers to an unknown Topic identifier");
+        }
+        return topic;
     }
 
     private static void verifyTopicIdentity(Topic topic, String code, String version) {
@@ -348,6 +412,13 @@ public final class AuthorisationDictionaryGenerator {
         return text;
     }
 
+    private static boolean booleanValue(Object value) {
+        if (!(value instanceof Boolean result)) {
+            throw new IllegalArgumentException("vocabulary Boolean field is invalid");
+        }
+        return result;
+    }
+
     private static void keys(Map<String, Object> fields, String... required) {
         if (fields.size() != required.length || !fields.keySet().containsAll(List.of(required))) {
             throw new IllegalArgumentException("vocabulary object has missing or unknown fields");
@@ -357,6 +428,7 @@ public final class AuthorisationDictionaryGenerator {
     private record Definition(String release, String contextId, String methodName,
                               String changeContextId, String changeMethodName,
                               Map<String, Topic> topics, FhirR4ResourceType fhirResourceType,
-                              PolicyRepositoryContent policyRepository) {
+                              PolicyRepositoryContent policyRepository,
+                              Map<String, InfrastructureOperationCatalogue.Definition> infrastructureOperations) {
     }
 }

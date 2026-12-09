@@ -116,8 +116,11 @@ public final class PolicyAdjudicator {
                                                   Instant now) {
         RequestValidationResult facts = requestValidator.validate(registeredContextId, request);
         if (!facts.valid()) {
-            DecisionOutcome outcome = facts.reason() == ReasonCode.INVALID_REQUEST
-                    ? DecisionOutcome.INVALID_REQUEST : DecisionOutcome.INDETERMINATE;
+            DecisionOutcome outcome = switch (facts.reason()) {
+                case INVALID_REQUEST -> DecisionOutcome.INVALID_REQUEST;
+                case UNREGISTERED_CONTEXT -> DecisionOutcome.NOT_REGISTERED;
+                default -> DecisionOutcome.INDETERMINATE;
+            };
             return new AuthorisationDecision(outcome, facts.reason(), revision, roleId, now);
         }
         ReasonCode firstDeny = ReasonCode.NO_COMPLETE_GRANT;
@@ -147,6 +150,9 @@ public final class PolicyAdjudicator {
         }
         if (decisions.stream().anyMatch(decision -> decision.outcome() == DecisionOutcome.UNSUPPORTED_POLICY)) {
             return DecisionOutcome.UNSUPPORTED_POLICY;
+        }
+        if (decisions.stream().anyMatch(decision -> decision.outcome() == DecisionOutcome.NOT_REGISTERED)) {
+            return DecisionOutcome.NOT_REGISTERED;
         }
         if (decisions.stream().anyMatch(decision -> decision.outcome() == DecisionOutcome.INDETERMINATE)) {
             return DecisionOutcome.INDETERMINATE;

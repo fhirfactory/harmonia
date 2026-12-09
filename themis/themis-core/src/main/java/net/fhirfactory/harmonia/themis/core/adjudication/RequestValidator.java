@@ -17,8 +17,8 @@ import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
 import net.fhirfactory.harmonia.themis.core.adjudication.datatypes.RequestValidationResult;
 /**
  * Binds caller request values to host-established context and protected InformationUnit facts before policy
- * matching. It requires exact revision equality and exact requirement-set correspondence; runtime failures
- * from fact sources become explicit unavailable/non-permit results so a dependency outage cannot widen policy.
+ * matching. IU-less operations are valid only when their registered host context explicitly declares that no IU
+ * is required and the request carries no IU security labels. Runtime fact-source failures remain non-permitting.
  */
 public final class RequestValidator {
     private final TrustedInformationUnitFacts informationUnitFacts;
@@ -74,10 +74,6 @@ public final class RequestValidator {
                 || request.associatedLocation().isBlank()) {
             return RequestValidationResult.invalidFacts(ReasonCode.INVALID_REQUEST);
         }
-        if (request.targetIU() == null
-                || !sameTopic(request.targetIUConcept(), request.targetIU().concept())) {
-            return RequestValidationResult.invalidFacts(ReasonCode.UNTRUSTED_REQUEST_FACTS);
-        }
         RequestContextFacts context = safelyResolveContext(registeredContextId, request);
         if (context == null) {
             return RequestValidationResult.invalidFacts(ReasonCode.UNREGISTERED_CONTEXT);
@@ -91,7 +87,17 @@ public final class RequestValidator {
         if (!sameTopic(request.targetIUConcept(), context.targetIUConcept())
                 || !sameTopic(request.requestedFunction(), context.requestedFunction())
                 || !request.associatedInstant().equals(context.associatedInstant())
-                || !request.associatedLocation().equals(context.associatedLocation())) {
+                || !request.associatedLocation().equals(context.associatedLocation())
+                || context.informationUnitRequired() != (request.targetIU() != null)) {
+            return RequestValidationResult.invalidFacts(ReasonCode.UNTRUSTED_REQUEST_FACTS);
+        }
+        if (!context.informationUnitRequired()) {
+            if (!request.dataSecurityRequirements().isEmpty()) {
+                return RequestValidationResult.invalidFacts(ReasonCode.UNTRUSTED_REQUEST_FACTS);
+            }
+            return RequestValidationResult.validFacts();
+        }
+        if (request.targetIU() == null || !sameTopic(request.targetIUConcept(), request.targetIU().concept())) {
             return RequestValidationResult.invalidFacts(ReasonCode.UNTRUSTED_REQUEST_FACTS);
         }
         InformationUnitFacts facts = safelyResolveIU(request);

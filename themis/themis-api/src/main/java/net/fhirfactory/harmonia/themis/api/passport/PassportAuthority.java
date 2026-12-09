@@ -34,6 +34,19 @@ public interface PassportAuthority {
     SignedPassport renew(SignedPassport current, String identityEvidence, Duration lifetime);
 
     /**
+     * Reauthenticates the current holder and atomically replaces exactly the supplied predecessor with a different
+     * eligible Role selection. No other independently issued Passport is implicitly included in this transition.
+     *
+     * @param current signed Passport whose selected Role is being changed
+     * @param identityEvidence fresh identity evidence for the same verified identity
+     * @param selectedRoleId stable identifier of the newly selected, eligible Role
+     * @param lifetime requested positive validity duration, subject to deployment policy
+     * @return signed replacement after the predecessor is durably terminated
+     */
+    SignedPassport changeSelectedRole(SignedPassport current, String identityEvidence,
+                                      String selectedRoleId, Duration lifetime);
+
+    /**
      * Records revocation and advances the authoritative currency state so local verifiers can reject stale use.
      *
      * @param passport signed Passport to revoke

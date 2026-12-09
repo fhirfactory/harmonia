@@ -41,12 +41,12 @@ import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
 import org.junit.jupiter.api.Test;
 /** Tests complete-item rules, Role composition, trusted facts and fail-closed grouped decisions. */
 class ThemisPolicyCoreTest {
-    private static final Instant DECISION_TIME = Instant.parse("2026-01-01T00:00:00Z");
-    private static final Topic IU_CONCEPT = Topic.fromCanonicalNameWithVersion("System:1=Harmonia.Resource:1=Patient");
-    private static final Topic IU_REQUIREMENT = Topic.fromCanonicalNameWithVersion("Security:2=Confidential");
-    private static final Topic ACCESS = Topic.fromCanonicalName("Function=ACCESS");
-    private static final Topic CHANGE = Topic.fromCanonicalName("Function=CHANGE");
-    private static final TopicMask ACCESS_MASK = TopicMask.fromCanonicalExpression("Function=ACCESS", false);
+    static final Instant DECISION_TIME = Instant.parse("2026-01-01T00:00:00Z");
+    static final Topic IU_CONCEPT = Topic.fromCanonicalNameWithVersion("System:1=Harmonia.Resource:1=Patient");
+    static final Topic IU_REQUIREMENT = Topic.fromCanonicalNameWithVersion("Security:2=Confidential");
+    static final Topic ACCESS = Topic.fromCanonicalName("Function=ACCESS");
+    static final Topic CHANGE = Topic.fromCanonicalName("Function=CHANGE");
+    static final TopicMask ACCESS_MASK = TopicMask.fromCanonicalExpression("Function=ACCESS", false);
 
     @Test
     void validatorRejectsProfileCyclesAndMissingReferences() {
@@ -220,45 +220,45 @@ class ThemisPolicyCoreTest {
         assertEquals(DECISION_TIME, result.decidedAt());
     }
 
-    private static RequestValidator requestValidator(
+    static RequestValidator requestValidator(
             net.fhirfactory.harmonia.themis.api.facts.TrustedInformationUnitFacts iuFacts) {
         return new RequestValidator(iuFacts, (contextId, request) -> new RequestContextFacts(FactsStatus.VERIFIED,
                 request.targetIUConcept(), request.requestedFunction(), request.associatedInstant(),
                 request.associatedLocation()));
     }
 
-    private static AuthorisationRequestItem request(Topic function, List<Topic> requirements) {
+    static AuthorisationRequestItem request(Topic function, List<Topic> requirements) {
         return new AuthorisationRequestItem(IU_CONCEPT, requirements, reference(1), function,
                 DECISION_TIME, "fixture-location");
     }
 
-    private static InformationUnitReference reference(long revision) {
+    static InformationUnitReference reference(long revision) {
         return new InformationUnitReference(IU_CONCEPT, UUID.fromString("0f8fad5b-d9cb-469f-a165-70867728950e"),
                 revision);
     }
 
-    private static AuthorisationConcern concern(List<TopicMask> requirements) {
+    static AuthorisationConcern concern(List<TopicMask> requirements) {
         return new AuthorisationConcern(List.of(TopicMask.all()), List.of(TopicMask.all()),
                 TemporalBoundary.universal(), LocationBoundary.universal(), requirements);
     }
 
-    private static AuthorisationProfileItem validItem(List<AuthorisationConcern> concerns) {
+    static AuthorisationProfileItem validItem(List<AuthorisationConcern> concerns) {
         return validItem("grant", concerns, ACCESS_MASK,
                 AuthorisationProfileItemAdjudicationStrategy.ADDITIVE_PRIVILEGE_GRANTING);
     }
 
-    private static AuthorisationProfileItem validItem(
+    static AuthorisationProfileItem validItem(
             List<AuthorisationConcern> concerns, AuthorisationProfileItemAdjudicationStrategy strategy) {
         return validItem("grant", concerns, ACCESS_MASK, strategy);
     }
 
-    private static AuthorisationProfileItem validItem(String id, List<AuthorisationConcern> concerns,
+    static AuthorisationProfileItem validItem(String id, List<AuthorisationConcern> concerns,
                                                       TopicMask functionMask) {
         return validItem(id, concerns, functionMask,
                 AuthorisationProfileItemAdjudicationStrategy.ADDITIVE_PRIVILEGE_GRANTING);
     }
 
-    private static AuthorisationProfileItem validItem(String id, List<AuthorisationConcern> concerns,
+    static AuthorisationProfileItem validItem(String id, List<AuthorisationConcern> concerns,
                                                       TopicMask functionMask,
                                                       AuthorisationProfileItemAdjudicationStrategy strategy) {
         AuthorisationPrivilege privilege = new AuthorisationPrivilege(List.of(TopicMask.all()),
@@ -266,14 +266,14 @@ class ThemisPolicyCoreTest {
         return new AuthorisationProfileItem(id, id, concerns, List.of(privilege), strategy);
     }
 
-    private static PolicyRepositoryContent content(AuthorisationProfileItem item,
+    static PolicyRepositoryContent content(AuthorisationProfileItem item,
                                                    Map<String, AuthorisationProfile> profiles,
                                                    Role role) {
         return new PolicyRepositoryContent("software-0.0.0", Map.of("policy", new NamedPolicy("policy", "Policy")),
                 Map.of("grant", item), profiles, Map.of(role.id(), role));
     }
 
-    private static TopicMask mask(String expression) {
+    static TopicMask mask(String expression) {
         return TopicMask.fromCanonicalExpression(expression, false);
     }
 }

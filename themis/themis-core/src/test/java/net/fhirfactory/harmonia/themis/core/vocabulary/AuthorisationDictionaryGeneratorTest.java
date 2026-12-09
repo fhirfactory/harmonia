@@ -39,6 +39,7 @@ import net.fhirfactory.harmonia.themis.core.context.RegisteredRequestContextFact
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
 import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -51,6 +52,7 @@ class AuthorisationDictionaryGeneratorTest {
             new AuthorisationDictionaryGenerator(json, policyCodec, validator);
 
     @Test
+    @DisplayName("THEMIS-VOCAB-0003.01 Regeneration matches the governed definition")
     void generatedDictionaryExactlyMatchesTheGovernedDefinitionSource() throws Exception {
         String generated = generator.generateDefaultSource();
         Path apiClasses = Path.of(net.fhirfactory.harmonia.themis.api.vocabulary.AuthorisationDictionary.class
@@ -68,6 +70,7 @@ class AuthorisationDictionaryGeneratorTest {
     }
 
     @Test
+    @DisplayName("THEMIS-VOCAB-0003.03 Generated and direct requests share exact-fact adjudication")
     void generatedAndDirectRequestsShareTheSameTrustedFactAndAdjudicationPath() {
         var target = net.fhirfactory.harmonia.themis.api.vocabulary.AuthorisationDictionary.PATIENT_RECORD_CONCEPT;
         Topic requirement = net.fhirfactory.harmonia.themis.api.vocabulary.AuthorisationDictionary.CONFIDENTIAL_REQUIREMENT;
@@ -107,6 +110,7 @@ class AuthorisationDictionaryGeneratorTest {
     }
 
     @Test
+    @DisplayName("THEMIS-VOCAB-0003.02 Incompatible generated-helper types fail compilation")
     void generatedHelperRejectsIncompatibleJavaTypesAtCompileTime(@TempDir Path directory) throws IOException {
         var compiler = ToolProvider.getSystemJavaCompiler();
         assertTrue(compiler != null, "JDK compiler is required for generated API conformance testing");

@@ -15,6 +15,7 @@ import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
 import net.fhirfactory.harmonia.themis.central.control.ControlSignalSink;
 import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal;
 import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
+import net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGate;
 import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore;
 import net.fhirfactory.harmonia.themis.central.repository.RepositoryOperationAuthorizer;
 import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
@@ -39,6 +40,7 @@ public final class IdentityRoleAssignmentService {
     private final MandatoryAuditCapture auditCapture;
     private final ControlSignalSink controlSignals;
     private final Clock clock;
+    private final CentralOperationalGate operationalGate;
 
     /**
      * Configures current-role validation, Passport verification, policy authorization and mandatory audit/control
@@ -64,6 +66,34 @@ public final class IdentityRoleAssignmentService {
                                          MandatoryAuditCapture auditCapture,
                                          ControlSignalSink controlSignals,
                                          Clock clock) {
+        this(assignments, repositoryStore, repositoryCodec, policyValidator, passportVerifier, operationAuthorizer,
+                auditCapture, controlSignals, clock, null);
+    }
+
+    /**
+     * Configures the same Role lifecycle service with a production readiness guard.
+     *
+     * @param assignments Central JDBC eligibility and epoch ledger
+     * @param repositoryStore authoritative current policy repository
+     * @param repositoryCodec codec for stored canonical policy content
+     * @param policyValidator whole-repository policy validator
+     * @param passportVerifier trusted Passport and currency verifier
+     * @param operationAuthorizer shared policy gate for the selected management operation
+     * @param auditCapture authoritative Kleio capture boundary
+     * @param controlSignals hold request port used when audit is unresolved
+     * @param clock trusted timestamp source for submitted occurrence evidence
+     * @param operationalGate Central readiness prerequisite for production mutation
+     */
+    public IdentityRoleAssignmentService(JdbcIdentityRoleEligibility assignments,
+                                         PolicyRepositoryStore repositoryStore,
+                                         PolicyRepositoryCodec repositoryCodec,
+                                         PolicyValidator policyValidator,
+                                         PassportVerifier passportVerifier,
+                                         RepositoryOperationAuthorizer operationAuthorizer,
+                                         MandatoryAuditCapture auditCapture,
+                                         ControlSignalSink controlSignals,
+                                         Clock clock,
+                                         CentralOperationalGate operationalGate) {
         this.assignments = Objects.requireNonNull(assignments, "assignments");
         this.repositoryStore = Objects.requireNonNull(repositoryStore, "repositoryStore");
         this.repositoryCodec = Objects.requireNonNull(repositoryCodec, "repositoryCodec");
@@ -73,6 +103,7 @@ public final class IdentityRoleAssignmentService {
         this.auditCapture = Objects.requireNonNull(auditCapture, "auditCapture");
         this.controlSignals = Objects.requireNonNull(controlSignals, "controlSignals");
         this.clock = Objects.requireNonNull(clock, "clock");
+        this.operationalGate = operationalGate;
     }
 
     /**
@@ -113,6 +144,9 @@ public final class IdentityRoleAssignmentService {
 
     private long apply(SignedPassport signedAdministrator, String targetIdentityId, String roleId,
                        RepositoryOperation operation, String reasonCode) {
+        if (operationalGate != null && !operationalGate.permitsNormalOperation()) {
+            throw new CentralAccessDeniedException("Central readiness does not permit Role assignment operations");
+        }
         if (targetIdentityId == null || !targetIdentityId.matches("oidc:[0-9a-f]{64}")) {
             throw new IllegalArgumentException("targetIdentityId must be a provider-qualified SHA-256 identifier");
         }

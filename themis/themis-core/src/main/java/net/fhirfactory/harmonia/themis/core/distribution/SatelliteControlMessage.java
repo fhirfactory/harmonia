@@ -31,10 +31,7 @@ public sealed interface SatelliteControlMessage permits SatelliteControlMessage.
          */
         public Register {
             requireText(satelliteNodeId, "satelliteNodeId");
-            requireText(identityEvidence, "identityEvidence");
-            if (identityEvidence.length() > 65_536) {
-                throw new IllegalArgumentException("identityEvidence exceeds its configured bound");
-            }
+            requireIdentityEvidence(identityEvidence);
         }
 
         /**
@@ -150,6 +147,14 @@ public sealed interface SatelliteControlMessage permits SatelliteControlMessage.
         Objects.requireNonNull(value, field);
         if (value.isBlank() || value.length() > 128) {
             throw new IllegalArgumentException(field + " must be non-blank and within the configured bound");
+        }
+    }
+
+    /** External credentials allow JWT claim growth but remain bounded independently from short node names. */
+    private static void requireIdentityEvidence(String value) {
+        Objects.requireNonNull(value, "identityEvidence");
+        if (value.isBlank() || value.length() > 65_536) {
+            throw new IllegalArgumentException("identityEvidence must be non-blank and within its configured bound");
         }
     }
 }

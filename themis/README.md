@@ -92,6 +92,56 @@ changing them advances the Passport authority epoch; existing Passports then
 require renewal. First Role grants must come from the protected bootstrap
 provisioning boundary or an authorised assignment operation.
 
+### Production process assembly and management
+
+The production entry point is `net.fhirfactory.harmonia.themis.central.launch.ThemisCentralApplication`.
+Launch one JVM per Central with one explicit absolute properties-file argument. `CentralConfiguration`
+rejects relative protected paths, unsupported key stores, malformed identities and missing or
+group/world-readable secret files; its `toString()` redacts JDBC URLs and secrets. The required
+configuration keys are `central.nodeId`, `central.clusterName`, `database.jdbcUrl`,
+`database.username`, `database.passwordFile`, `transport.bindAddress`, `transport.bindPort`,
+`transport.initialHosts`, `transport.allowedMemberHosts`, `transport.keyStore`,
+`transport.keyStoreType`, `transport.passwordFile`, `transport.keyAlias`, `signing.keyStore`,
+`signing.keyStoreType`, `signing.passwordFile`, `signing.keyAlias`, `identity.issuer`,
+`identity.audience`, `identity.jwksUri`, `deploymentIdentity.keyId`,
+`deploymentIdentity.publicKeyFile`, `journal.file`, `journal.hmacKeyFile`,
+`bootstrap.policyFile`, `bootstrap.roleId`, `bootstrap.identityIds`,
+`bootstrap.initialRepositoryFile`, `bootstrap.identityEvidenceFile`,
+`bootstrap.initialRoleAssignments`,
+`satellite.identityBindings`, `central.heartbeatIntervalMillis` and
+`passport.maximumLifetimeSeconds`.
+
+`themis-central` discovers exactly one `MandatoryAuditCapture` and one
+`ProcessingPermissionSource` provider through `ServiceLoader`; the absence of
+either withholds normal authority. The optional `ControlSignalSink` fallback
+only records a safe local request and does not claim delivery to Kybernetes.
+Management uses the fixed-prefix Core protocol through
+`JGroupsCentralManagementClient` and unicast to a named Central. The manager's
+JGroups physical host/port must be present in the authenticated member allowlist.
+While a Central is locally operational, readiness requires a current Passport
+and the governed `CentralStatus` operation. While withheld, status is available
+only with a fresh Ed25519 `DeploymentIdentityAssertion` signed by the separate
+deployment identity key and naming an identity in `bootstrap.identityIds`.
+
+For a fresh empty store, also provide `bootstrap.initialRepositoryFile`,
+`bootstrap.identityEvidenceFile` and one or more `bootstrap.initialRoleAssignments`
+entries of the form `roleId=/absolute/path/to/identity-evidence`. The initial
+repository and identity-evidence files must be owner-readable only. Central
+uses the restricted `BootstrapOperationRequestFactory`, validates the complete
+repository and identity, journals the initial load and each Role grant, and
+completes Bootstrap only after all durable operations and processing permission
+are established. The Bootstrap identity must be distinct from every target
+identity. A retry of the same initial-load operation reconciles its exact
+operation ID, actor and repository bytes without a second commit. When the
+repository is already seeded, omit all three fresh-store properties; supplying
+initial Role assignments against an existing repository fails closed.
+
+This process assembly still requires positive `MandatoryAuditCapture` and
+`ProcessingPermissionSource` providers before normal operations. Missing audit
+capture or permission keeps local readiness held; an independent signed
+deployment identity can query only the withheld status and cannot exercise
+normal services.
+
 ### External identity
 
 Configure the exact OIDC issuer, intended audience and JWKS URI from trusted
@@ -160,6 +210,7 @@ The Central live tests run under Failsafe and require Docker:
 mvn verify -pl themis/themis-central -am -Dit.test=ThemisPostgresHaLiveIT
 mvn verify -pl themis/themis-central -am -Dit.test=KeycloakAuthenticationLiveIT
 mvn verify -pl themis/themis-central -am -Dit.test=ThemisCentralSatelliteLiveIT
+mvn verify -pl themis/themis-central -am -Dit.test=CentralProcessPlanLiveIT
 ```
 
 The first live scenario provisions a primary plus synchronous streaming standby,

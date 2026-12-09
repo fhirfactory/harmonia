@@ -52,7 +52,8 @@ public final class InMemoryAuthorisationContextRegistry implements Authorisation
     private static boolean sameExactContext(AuthorisationContext left, AuthorisationContext right) {
         return left.id().equals(right.id())
                 && sameTopic(left.expectedConcept(), right.expectedConcept())
-                && sameTopic(left.expectedFunction(), right.expectedFunction());
+                && sameTopic(left.expectedFunction(), right.expectedFunction())
+                && left.informationUnitRequired() == right.informationUnitRequired();
     }
 
     private static boolean sameTopic(Topic left, Topic right) {

@@ -41,6 +41,7 @@ import net.fhirfactory.harmonia.themis.core.signature.Ed25519SignatureService;
 import net.fhirfactory.harmonia.themis.core.signature.TrustAnchors;
 import net.fhirfactory.harmonia.themis.core.snapshot.SnapshotVerificationException;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 /** Proves cryptographic repository and Passport verification against actual JDK Ed25519 keys. */
 class CryptographicAuthorityTest {
@@ -50,6 +51,7 @@ class CryptographicAuthorityTest {
     private final PolicyRepositoryCodec repositoryCodec = new PolicyRepositoryCodec(json);
 
     @Test
+    @DisplayName("THEMIS-PASS-0008.04 Signed snapshot trust rotation retires the old key")
     void fullRepositorySnapshotVerifiesAndKeyRotationRetiresOldSigner() throws Exception {
         KeyPair signer = keyPair();
         KeyPair replacement = keyPair();
@@ -69,6 +71,7 @@ class CryptographicAuthorityTest {
     }
 
     @Test
+    @DisplayName("THEMIS-PASS-0008.01 and .02 Snapshot signature and revision binding")
     void snapshotSignatureBindsRevisionAndRejectsTampering() throws Exception {
         KeyPair pair = keyPair();
         SnapshotSigner signer = new SnapshotSigner(pair.getPrivate(), "central-key",
@@ -90,6 +93,7 @@ class CryptographicAuthorityTest {
     }
 
     @Test
+    @DisplayName("THEMIS-PASS-0008.05 and .06 Passport expiry and unavailable currency")
     void passportVerificationChecksSignatureTimeCurrencyAndRevocation() throws Exception {
         KeyPair signer = keyPair();
         AtomicReference<TrustAnchors> anchors = new AtomicReference<>(
@@ -114,6 +118,7 @@ class CryptographicAuthorityTest {
     }
 
     @Test
+    @DisplayName("THEMIS-PASS-0008.01, .03 and .04 Passport signature, claim and trust changes")
     void passportRejectsClaimSubstitutionInvalidSignaturesAndRetiredKeys() throws Exception {
         KeyPair signer = keyPair();
         KeyPair replacement = keyPair();
