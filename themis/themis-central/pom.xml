@@ -78,7 +78,7 @@
                     <includes>
                         <include>**/*LiveIT.java</include>
                     </includes>
-                    <!-- Six Testcontainers scenarios cover Keycloak, synchronous HA and process recovery; bounded below 10 min. -->
+                    <!-- Seven Testcontainers scenarios cover Keycloak, PostgreSQL probes, synchronous HA and process recovery. -->
                     <forkedProcessTimeoutInSeconds>540</forkedProcessTimeoutInSeconds>
                     <forkedProcessExitTimeoutInSeconds>30</forkedProcessExitTimeoutInSeconds>
                 </configuration>

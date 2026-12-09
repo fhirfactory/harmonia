@@ -8,6 +8,7 @@ import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationR
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
+import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
 import net.fhirfactory.harmonia.themis.central.bootstrap.datatypes.BootstrapAuthorizationResult;
 import net.fhirfactory.harmonia.themis.central.control.ControlSignalSink;
 import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal;
@@ -16,6 +17,7 @@ import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
 import net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal;
 import net.fhirfactory.harmonia.themis.central.repository.ConcurrentRevisionException;
 import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore;
+import net.fhirfactory.harmonia.themis.central.repository.EligibilityConfirmationResult;
 import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
 import net.fhirfactory.harmonia.themis.central.repository.RepositoryCommitUncertainException;
 import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
@@ -33,6 +35,7 @@ public final class ThemisBootstrapRepositoryLoader {
     private final PolicyRepositoryCodec repositoryCodec;
     private final PolicyValidator policyValidator;
     private final OccurrenceJournal journal;
+    private final MandatoryAuditCapture auditCapture;
     private final ControlSignalSink controlSignals;
     private final Clock clock;
 
@@ -44,6 +47,7 @@ public final class ThemisBootstrapRepositoryLoader {
      * @param repositoryCodec canonical content encoder and digest source
      * @param policyValidator complete content validator
      * @param journal protected occurrence journal
+     * @param auditCapture existing authoritative acknowledgement boundary for release evidence
      * @param controlSignals external hold/halt request port
      * @param clock trusted timestamp source
      * @throws NullPointerException if a required dependency is absent
@@ -53,6 +57,7 @@ public final class ThemisBootstrapRepositoryLoader {
                                            PolicyRepositoryCodec repositoryCodec,
                                            PolicyValidator policyValidator,
                                            OccurrenceJournal journal,
+                                           MandatoryAuditCapture auditCapture,
                                            ControlSignalSink controlSignals,
                                            Clock clock) {
         this.bootstrapAuthority = Objects.requireNonNull(bootstrapAuthority, "bootstrapAuthority");
@@ -60,14 +65,15 @@ public final class ThemisBootstrapRepositoryLoader {
         this.repositoryCodec = Objects.requireNonNull(repositoryCodec, "repositoryCodec");
         this.policyValidator = Objects.requireNonNull(policyValidator, "policyValidator");
         this.journal = Objects.requireNonNull(journal, "journal");
+        this.auditCapture = Objects.requireNonNull(auditCapture, "auditCapture");
         this.controlSignals = Objects.requireNonNull(controlSignals, "controlSignals");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
     /**
      * Establishes the first full repository through restricted Bootstrap authority, with a compare against revision
-     * zero and a journal append after commit. A retry of the exact operation ID, content and actor reuses the known
-     * committed revision and appends the missing completion occurrence without duplicating repository state.
+     * zero, preserves the completion occurrence, and requires authoritative audit acknowledgement before recording
+     * eligibility. A retry of the exact operation ID, content and actor reconciles the same committed revision.
      *
      * @param content full initial policy repository candidate
      * @param operationId stable idempotency identifier used to reconcile uncertain commit outcomes
@@ -83,6 +89,9 @@ public final class ThemisBootstrapRepositoryLoader {
                                           String bootstrapIdentityEvidence,
                                           net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest request) {
         Objects.requireNonNull(operationId, "operationId");
+        if (bootstrapAuthority.state() != net.fhirfactory.harmonia.themis.central.bootstrap.valuesets.BootstrapState.BOOTSTRAP) {
+            throw new IllegalStateException("initial repository loading is unavailable outside Bootstrap state");
+        }
         PolicyValidationResult validation = policyValidator.validate(content);
         if (!validation.valid()) {
             throw new IllegalArgumentException("initial repository candidate is invalid: "
@@ -90,14 +99,12 @@ public final class ThemisBootstrapRepositoryLoader {
         }
         byte[] canonicalContent = repositoryCodec.encode(content);
         String contentDigest = repositoryCodec.sha256(content);
-        StoredPolicyRevision existing = repositoryStore.current().orElse(null);
+        StoredPolicyRevision existing = repositoryStore.latestCommitted().orElse(null);
         if (existing != null && (!existing.operationId().equals(operationId)
+                || existing.revision().number() != 1
                 || !existing.revision().contentSha256().equals(contentDigest)
                 || !java.util.Arrays.equals(existing.canonicalContent(), canonicalContent))) {
             throw new IllegalStateException("Bootstrap API load is available only for its exact uncertain operation");
-        }
-        if (existing != null && hasCompletionOccurrence(operationId, existing)) {
-            return existing.revision();
         }
         BootstrapAuthorizationResult authorization = bootstrapAuthority.authorizeBootstrap(
                 bootstrapIdentityEvidence, request);
@@ -107,6 +114,16 @@ public final class ThemisBootstrapRepositoryLoader {
         }
         if (existing != null && !existing.actorIdentity().equals(authorization.authorizedIdentityId())) {
             throw new IllegalStateException("Bootstrap retry identity differs from the committed operation actor");
+        }
+        Occurrence completedOccurrence = existing == null ? null : completionOccurrence(operationId, existing);
+        boolean alreadyEligible = existing != null && repositoryStore.current()
+                .filter(current -> current.revision().equals(existing.revision())).isPresent();
+        if (alreadyEligible) {
+            if (completedOccurrence == null) {
+                throw new BootstrapOutcomeUncertainException(operationId, existing.revision(),
+                        new IllegalStateException("eligible Bootstrap revision has no protected completion occurrence"));
+            }
+            return existing.revision();
         }
         RepositoryRevision committed;
         if (existing != null) {
@@ -120,13 +137,35 @@ public final class ThemisBootstrapRepositoryLoader {
                 throw new BootstrapOutcomeUncertainException(operationId, null, unresolved);
             }
         }
-        try {
-            journal.append(new Occurrence(operationId, clock.instant(), authorization.authorizedIdentityId(),
+        if (completedOccurrence == null) {
+            completedOccurrence = new Occurrence(operationId, clock.instant(), authorization.authorizedIdentityId(),
                     request.authorisationContextId(), (existing == null ? "INITIAL_REPOSITORY_LOAD_COMMITTED_"
-                            : "INITIAL_REPOSITORY_LOAD_RECONCILED_") + committed.number()));
-        } catch (JournalException | RuntimeException unavailable) {
-            signalHalt("THEMIS_BOOTSTRAP_COMPLETION_JOURNAL_UNAVAILABLE");
-            throw new BootstrapOutcomeUncertainException(operationId, committed, unavailable);
+                            : "INITIAL_REPOSITORY_LOAD_RECONCILED_") + committed.number());
+            try {
+                journal.append(completedOccurrence);
+            } catch (JournalException | RuntimeException unavailable) {
+                signalHalt("THEMIS_BOOTSTRAP_COMPLETION_JOURNAL_UNAVAILABLE");
+                throw new BootstrapOutcomeUncertainException(operationId, committed, unavailable);
+            }
+        }
+        boolean auditConfirmed;
+        try {
+            auditConfirmed = auditCapture.captureConfirmed(completedOccurrence);
+        } catch (RuntimeException unavailable) {
+            auditConfirmed = false;
+        }
+        if (!auditConfirmed) {
+            throw new BootstrapOutcomeUncertainException(operationId, committed,
+                    new IllegalStateException("mandatory Bootstrap release evidence remains unconfirmed"));
+        }
+        try {
+            EligibilityConfirmationResult result = repositoryStore.confirmEligibility(operationId, committed,
+                    completedOccurrence.occurrenceId());
+            if (result == null) {
+                throw new IllegalStateException("repository store returned no eligibility result");
+            }
+        } catch (RuntimeException unresolved) {
+            throw new BootstrapOutcomeUncertainException(operationId, committed, unresolved);
         }
         return committed;
     }
@@ -139,13 +178,14 @@ public final class ThemisBootstrapRepositoryLoader {
         }
     }
 
-    private boolean hasCompletionOccurrence(UUID operationId, StoredPolicyRevision existing) {
+    private Occurrence completionOccurrence(UUID operationId, StoredPolicyRevision existing) {
         try {
             String committed = "INITIAL_REPOSITORY_LOAD_COMMITTED_" + existing.revision().number();
             String reconciled = "INITIAL_REPOSITORY_LOAD_RECONCILED_" + existing.revision().number();
-            return journal.replay().stream().anyMatch(occurrence -> occurrence.occurrenceId().equals(operationId)
+            return journal.replay().stream().filter(occurrence -> occurrence.occurrenceId().equals(operationId)
                     && occurrence.actorIdentity().equals(existing.actorIdentity())
-                    && (occurrence.outcomeCode().equals(committed) || occurrence.outcomeCode().equals(reconciled)));
+                    && (occurrence.outcomeCode().equals(committed) || occurrence.outcomeCode().equals(reconciled)))
+                    .findFirst().orElse(null);
         } catch (JournalException | RuntimeException unavailable) {
             signalHalt("THEMIS_BOOTSTRAP_COMPLETION_JOURNAL_UNAVAILABLE");
             throw new BootstrapOutcomeUncertainException(operationId, existing.revision(), unavailable);

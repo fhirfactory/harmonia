@@ -104,7 +104,7 @@ class BootstrapJournalReconciliationLiveIT {
                     "bootstrap-role", requests.adjudicator(validator), store, codec, validator, failFirstCompletion,
                     (signal, reason) -> { }, () -> true, clock);
             ThemisBootstrapRepositoryLoader loader = new ThemisBootstrapRepositoryLoader(authority, store, codec,
-                    validator, failFirstCompletion, (signal, reason) -> { }, clock);
+                    validator, failFirstCompletion, occurrence -> true, (signal, reason) -> { }, clock);
             UUID operationId = UUID.randomUUID();
 
             BootstrapOutcomeUncertainException unresolved = assertThrows(BootstrapOutcomeUncertainException.class,
@@ -113,7 +113,17 @@ class BootstrapJournalReconciliationLiveIT {
             assertEquals(operationId, unresolved.operationId());
             RepositoryRevision committed = unresolved.committedRevision();
             assertEquals(1, committed.number());
-            assertEquals(committed, store.current().orElseThrow().revision());
+            assertTrue(store.current().isEmpty(),
+                    "a committed Bootstrap revision without reconciled release evidence is not effective");
+            try (var connection = dataSource.getConnection();
+                 var statement = connection.prepareStatement(
+                         "SELECT count(*) FROM themis_policy_revision WHERE operation_id = ?")) {
+                statement.setObject(1, operationId);
+                try (var rows = statement.executeQuery()) {
+                    assertTrue(rows.next());
+                    assertEquals(1, rows.getLong(1), "the durable commit must remain available for reconciliation");
+                }
+            }
             assertEquals(1, durableJournal.replay().size(), "only the authorization occurrence is durable yet");
 
             RepositoryRevision retried = loader.loadInitial(initial, operationId, keycloak.bootstrapEvidence,

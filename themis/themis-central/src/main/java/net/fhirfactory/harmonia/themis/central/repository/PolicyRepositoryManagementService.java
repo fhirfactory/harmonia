@@ -115,11 +115,14 @@ public final class PolicyRepositoryManagementService implements PolicyRepository
             }
             throw failed;
         }
-        if (!capture(actor.passport().identityId(), "POLICY_REPOSITORY_LOAD_COMMITTED",
-                operationId + ":" + committed.number())) {
+        Occurrence completion = new Occurrence(UUID.randomUUID(), java.time.Instant.now(),
+                actor.passport().identityId(), operationId + ":" + committed.number(),
+                "POLICY_REPOSITORY_LOAD_COMMITTED");
+        if (!capture(completion)) {
             signalIntegrityFailure("THEMIS_REPOSITORY_AUDIT_UNCONFIRMED");
             throw new RepositoryAuditUnconfirmedException(operationId, committed);
         }
+        store.confirmEligibility(operationId, committed, completion.occurrenceId());
         return committed;
     }
 
@@ -190,9 +193,12 @@ public final class PolicyRepositoryManagementService implements PolicyRepository
 
     /** Converts downstream audit runtime failures to an explicit unconfirmed result for caller-controlled handling. */
     private boolean capture(String actorIdentity, String outcome, String context) {
+        return capture(new Occurrence(UUID.randomUUID(), java.time.Instant.now(), actorIdentity, context, outcome));
+    }
+
+    private boolean capture(Occurrence occurrence) {
         try {
-            return auditCapture.captureConfirmed(new Occurrence(UUID.randomUUID(), java.time.Instant.now(),
-                    actorIdentity, context, outcome));
+            return auditCapture.captureConfirmed(occurrence);
         } catch (RuntimeException unavailable) {
             return false;
         }

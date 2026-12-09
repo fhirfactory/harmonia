@@ -17,6 +17,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.ServiceLoader;
 import java.util.Set;
@@ -44,6 +45,8 @@ import net.fhirfactory.harmonia.themis.central.journal.FileOccurrenceJournal;
 import net.fhirfactory.harmonia.themis.central.management.CentralManagementEndpoint;
 import net.fhirfactory.harmonia.themis.central.operation.CentralOperationPolicy;
 import net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGate;
+import net.fhirfactory.harmonia.themis.central.operation.PostgresMemberProbe;
+import net.fhirfactory.harmonia.themis.central.operation.RepositoryAuthorityProbe;
 import net.fhirfactory.harmonia.themis.central.passport.JdbcPassportLedger;
 import net.fhirfactory.harmonia.themis.central.passport.PassportService;
 import net.fhirfactory.harmonia.themis.central.repository.JdbcPolicyRepositoryStore;
@@ -121,10 +124,23 @@ public final class CentralAssembly {
                 bootstrapRequests.adjudicator(policyValidator), repositoryStore, repositoryCodec, policyValidator,
                 journal, controlSignals,
                 processingPermission, Clock.systemUTC());
-        if (repositoryStore.current().isEmpty()) {
+        var committedRepository = repositoryStore.latestCommitted();
+        var effectiveRepository = repositoryStore.current();
+        if (committedRepository.isEmpty() || effectiveRepository.isEmpty()) {
+            boolean freshRepository = committedRepository.isEmpty();
+            if (!freshRepository && committedRepository.get().revision().number() != 1) {
+                throw new BootstrapEligibilityUnresolvedException(committedRepository.get().operationId(),
+                        committedRepository.get().revision().number(),
+                        "only the restricted initial Bootstrap revision can be reconciled at startup");
+            }
             if (configuration.initialRepositoryFile() == null
                     || configuration.bootstrapIdentityEvidenceFile() == null
-                    || configuration.initialRoleAssignments().isEmpty()) {
+                    || (freshRepository && configuration.initialRoleAssignments().isEmpty())) {
+                if (!freshRepository) {
+                    throw new BootstrapEligibilityUnresolvedException(committedRepository.get().operationId(),
+                            committedRepository.get().revision().number(),
+                            "protected repository and restricted actor evidence are required to reconcile it");
+                }
                 throw new IllegalStateException("empty Central store requires protected Bootstrap repository, actor "
                         + "evidence and initial Role assignments");
             }
@@ -133,15 +149,18 @@ public final class CentralAssembly {
             String bootstrapEvidence = CentralConfiguration.readIdentityEvidence(
                     configuration.bootstrapIdentityEvidenceFile());
             new ThemisBootstrapRepositoryLoader(bootstrapAuthority, repositoryStore, repositoryCodec,
-                    policyValidator, journal, controlSignals, Clock.systemUTC()).loadInitial(initialRepository,
-                    UUID.randomUUID(), bootstrapEvidence, bootstrapRequests.initialRepositoryLoadRequest());
-            BootstrapRoleEligibilityProvisioner roleProvisioner = new BootstrapRoleEligibilityProvisioner(
-                    identityVerifier, bootstrapAuthority, roleEligibility, repositoryStore, repositoryCodec,
-                    policyValidator, journal, controlSignals, Clock.systemUTC());
-            for (CentralConfiguration.BootstrapRoleAssignment assignment : configuration.initialRoleAssignments()) {
-                roleProvisioner.provision(bootstrapEvidence,
-                        CentralConfiguration.readIdentityEvidence(assignment.identityEvidenceFile()),
-                        assignment.roleId(), bootstrapRequests.roleEligibilityGrantRequest());
+                    policyValidator, journal, auditCapture, controlSignals, Clock.systemUTC()).loadInitial(
+                    initialRepository, freshRepository ? UUID.randomUUID() : committedRepository.get().operationId(),
+                    bootstrapEvidence, bootstrapRequests.initialRepositoryLoadRequest());
+            if (freshRepository || !configuration.initialRoleAssignments().isEmpty()) {
+                BootstrapRoleEligibilityProvisioner roleProvisioner = new BootstrapRoleEligibilityProvisioner(
+                        identityVerifier, bootstrapAuthority, roleEligibility, repositoryStore, repositoryCodec,
+                        policyValidator, journal, controlSignals, Clock.systemUTC());
+                for (CentralConfiguration.BootstrapRoleAssignment assignment : configuration.initialRoleAssignments()) {
+                    roleProvisioner.provision(bootstrapEvidence,
+                            CentralConfiguration.readIdentityEvidence(assignment.identityEvidenceFile()),
+                            assignment.roleId(), bootstrapRequests.roleEligibilityGrantRequest());
+                }
             }
         } else if (configuration.initialRepositoryFile() != null
                 || configuration.bootstrapIdentityEvidenceFile() != null
@@ -158,9 +177,10 @@ public final class CentralAssembly {
         }
         verifiedCurrentRepository(repositoryStore, repositoryCodec, policyValidator);
 
+        RepositoryAuthorityProbe repositoryProbe = new RepositoryAuthorityProbe(repositoryStore, repositoryCodec,
+                policyValidator, memberProbes(configuration));
         CentralOperationalGate operationalGate = new CentralOperationalGate(bootstrapAuthority, processingPermission,
-                auditProvider.isPresent(), () -> repositoryHealth(repositoryStore, repositoryCodec, policyValidator),
-                controlSignals);
+                auditProvider.isPresent(), repositoryProbe::health, controlSignals);
         operationalGate.completeStartup();
         Ed25519SignatureService signatures = new Ed25519SignatureService();
         PassportCodec passportCodec = new PassportCodec(json);
@@ -226,6 +246,23 @@ public final class CentralAssembly {
         return source;
     }
 
+    /** Builds bounded, member-specific read-only probes using the configured PostgreSQL credentials. */
+    private static List<PostgresMemberProbe> memberProbes(CentralConfiguration configuration) throws IOException {
+        if (configuration.memberJdbcUrls().isEmpty()) {
+            return List.of();
+        }
+        String password = CentralConfiguration.readSecret(configuration.jdbcPasswordFile());
+        return configuration.memberJdbcUrls().stream().map(url -> {
+            PGSimpleDataSource source = new PGSimpleDataSource();
+            source.setURL(url);
+            source.setUser(configuration.jdbcUser());
+            source.setPassword(password);
+            source.setConnectTimeout(3);
+            source.setSocketTimeout(3);
+            return new PostgresMemberProbe(source);
+        }).toList();
+    }
+
     private static PolicyRepositoryContent verifiedCurrentRepository(JdbcPolicyRepositoryStore store,
                                                                       PolicyRepositoryCodec codec,
                                                                       PolicyValidator validator) {
@@ -238,35 +275,6 @@ public final class CentralAssembly {
         return content;
     }
 
-    private static net.fhirfactory.harmonia.themis.central.operation.valuesets.CentralRepositoryHealth repositoryHealth(
-            JdbcPolicyRepositoryStore store, PolicyRepositoryCodec codec, PolicyValidator validator) {
-        try {
-            var stored = store.current();
-            if (stored.isEmpty()) {
-                return net.fhirfactory.harmonia.themis.central.operation.valuesets.CentralRepositoryHealth.UNAVAILABLE;
-            }
-            PolicyRepositoryContent content = codec.decode(stored.get().canonicalContent());
-            if (!validator.validate(content).valid()
-                    || !codec.sha256(content).equals(stored.get().revision().contentSha256())) {
-                return net.fhirfactory.harmonia.themis.central.operation.valuesets.CentralRepositoryHealth
-                        .INTEGRITY_FAILURE;
-            }
-            return net.fhirfactory.harmonia.themis.central.operation.valuesets.CentralRepositoryHealth.AVAILABLE;
-        } catch (RuntimeException failure) {
-            return causedBySqlException(failure)
-                    ? net.fhirfactory.harmonia.themis.central.operation.valuesets.CentralRepositoryHealth.UNAVAILABLE
-                    : net.fhirfactory.harmonia.themis.central.operation.valuesets.CentralRepositoryHealth.INTEGRITY_FAILURE;
-        }
-    }
-
-    private static boolean causedBySqlException(Throwable failure) {
-        for (Throwable cause = failure; cause != null && cause.getCause() != cause; cause = cause.getCause()) {
-            if (cause instanceof java.sql.SQLException) {
-                return true;
-            }
-        }
-        return false;
-    }
 
     private static SigningMaterial signingMaterial(CentralConfiguration configuration) throws Exception {
         String password = CentralConfiguration.readSecret(configuration.signingPasswordFile());

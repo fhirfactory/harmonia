@@ -12,6 +12,7 @@ import net.fhirfactory.harmonia.themis.central.access.CentralAccessDeniedExcepti
 import net.fhirfactory.harmonia.themis.central.eligibility.IdentityRoleAssignmentService;
 import net.fhirfactory.harmonia.themis.central.operation.CentralOperationPolicy;
 import net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGate;
+import net.fhirfactory.harmonia.themis.central.repository.RevisionEligibilityPendingException;
 import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore;
 import net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicator;
 import net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage;
@@ -100,6 +101,9 @@ public final class CentralManagementEndpoint {
         CentralManagementMessage result;
         try {
             result = dispatch(message);
+        } catch (RevisionEligibilityPendingException pending) {
+            result = new CentralManagementMessage.Failure(centralNodeId, message.requestId(),
+                    "REVISION_ELIGIBILITY_PENDING");
         } catch (CentralAccessDeniedException denied) {
             result = new CentralManagementMessage.Failure(centralNodeId, message.requestId(),
                     "OPERATION_NOT_PERMITTED");

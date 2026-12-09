@@ -8,6 +8,7 @@ import java.util.Set;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
 import net.fhirfactory.harmonia.themis.api.passport.PassportAuthority;
 import net.fhirfactory.harmonia.themis.api.repository.PolicyRepositoryManagement;
+import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
 import net.fhirfactory.harmonia.themis.central.distribution.datatypes.CentralAuthorityStateSnapshot;
 import net.fhirfactory.harmonia.themis.central.distribution.JdbcCentralAuthoritySnapshotReader;
 import net.fhirfactory.harmonia.themis.central.distribution.PolicyBasedSatelliteControlAuthorizer;
@@ -41,6 +42,13 @@ final class ThemisCentralManagementTestSupport {
     static Management create(ThemisCentralSatelliteSupport.DataSourceFixture fixture,
                              IdentityEvidenceVerifier identityVerifier,
                              CentralOperationalGate gateA, CentralOperationalGate gateB) {
+        return create(fixture, identityVerifier, gateA, gateB, occurrence -> true);
+    }
+
+    static Management create(ThemisCentralSatelliteSupport.DataSourceFixture fixture,
+                             IdentityEvidenceVerifier identityVerifier,
+                             CentralOperationalGate gateA, CentralOperationalGate gateB,
+                             MandatoryAuditCapture auditCapture) {
         Clock clock = Clock.systemUTC();
         PassportVerifier passportVerifier = new PassportVerifier(() -> fixture.trustAnchors,
                 fixture.passportCodec, fixture.signatures, fixture.ledger, clock);
@@ -60,11 +68,11 @@ final class ThemisCentralManagementTestSupport {
         PolicyRepositoryManagement managementA = new PolicyRepositoryManagementService(fixture.store,
                 fixture.repositoryCodec, fixture.validator, passportVerifier,
                 new PolicyBasedRepositoryOperationAuthorizer(operationsA.adjudicator(), operationsA),
-                fixture.snapshotSigner, occurrence -> true, (signal, reason) -> { });
+                fixture.snapshotSigner, auditCapture, (signal, reason) -> { });
         PolicyRepositoryManagement managementB = new PolicyRepositoryManagementService(fixture.store,
                 fixture.repositoryCodec, fixture.validator, passportVerifier,
                 new PolicyBasedRepositoryOperationAuthorizer(operationsB.adjudicator(), operationsB),
-                fixture.snapshotSigner, occurrence -> true, (signal, reason) -> { });
+                fixture.snapshotSigner, auditCapture, (signal, reason) -> { });
         IdentityRoleAssignmentService assignmentsA = new IdentityRoleAssignmentService(fixture.eligibility,
                 fixture.store, fixture.repositoryCodec, fixture.validator, passportVerifier,
                 new PolicyBasedRepositoryOperationAuthorizer(operationsA.adjudicator(), operationsA),

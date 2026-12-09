@@ -42,10 +42,12 @@ final class RepositoryCommitFailurePlan {
                                       PolicyRepositoryContent committedLookupUnavailableCandidate,
                                       PolicyRepositoryContent uncommittedLookupUnavailableCandidate) {
         JdbcPolicyRepositoryStore baseStore = new JdbcPolicyRepositoryStore(database);
+        UUID lostAcknowledgementId = UUID.randomUUID();
         RepositoryRevision afterAcknowledgementLoss = new JdbcPolicyRepositoryStore(
                 faulting(database, Fault.LOSE_ACKNOWLEDGEMENT)).commit(codec.encode(lostAcknowledgementCandidate),
-                codec.sha256(lostAcknowledgementCandidate), UUID.randomUUID(), "fault-test-actor", expectedHead);
+                codec.sha256(lostAcknowledgementCandidate), lostAcknowledgementId, "fault-test-actor", expectedHead);
         assertEquals(expectedHead + 1, afterAcknowledgementLoss.number());
+        baseStore.confirmEligibility(lostAcknowledgementId, afterAcknowledgementLoss, UUID.randomUUID());
 
         UUID preCommitId = UUID.randomUUID();
         JdbcPolicyRepositoryStore preCommitStore = new JdbcPolicyRepositoryStore(
@@ -64,10 +66,12 @@ final class RepositoryCommitFailurePlan {
                         codec.sha256(committedLookupUnavailableCandidate), committedButUnknownId,
                         "fault-test-actor", afterAcknowledgementLoss.number()));
         assertEquals(committedButUnknownId, committedUnknown.operationId());
-        StoredPolicyRevision committedRow = baseStore.current().orElseThrow();
+        StoredPolicyRevision committedRow = baseStore.latestCommitted().orElseThrow();
         assertEquals(afterAcknowledgementLoss.number() + 1, committedRow.revision().number());
         assertEquals(committedButUnknownId, committedRow.operationId());
         assertTrue(operationExists(database, committedButUnknownId));
+        baseStore.confirmEligibility(committedButUnknownId, committedRow.revision(), UUID.randomUUID());
+        assertEquals(committedRow.revision(), baseStore.current().orElseThrow().revision());
 
         UUID uncommittedButUnknownId = UUID.randomUUID();
         JdbcPolicyRepositoryStore uncommittedButUnknownStore = new JdbcPolicyRepositoryStore(

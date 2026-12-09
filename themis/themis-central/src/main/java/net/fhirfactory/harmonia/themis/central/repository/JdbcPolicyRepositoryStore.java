@@ -40,6 +40,14 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
                 content_sha256 CHAR(64)
             )
             """;
+    private static final String CREATE_ELIGIBILITY = """
+            CREATE TABLE IF NOT EXISTS themis_policy_revision_eligibility (
+                revision_number BIGINT PRIMARY KEY REFERENCES themis_policy_revision(revision_number),
+                operation_id UUID NOT NULL UNIQUE,
+                acknowledged_occurrence_id UUID NOT NULL UNIQUE,
+                confirmed_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """;
     private final DataSource dataSource;
 
     /**
@@ -53,8 +61,8 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
     }
 
     /**
-     * Creates revision/head tables and inserts the singleton revision-zero head if absent; repeated initialization
-     * leaves existing committed revision state unchanged.
+     * Creates revision, head and eligibility tables and inserts the singleton revision-zero head if absent; repeated
+     * initialization leaves existing committed and eligible revision state unchanged.
      *
      * @throws PolicyRepositoryStoreException if schema or initial-head setup fails
      */
@@ -63,6 +71,7 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute(CREATE_REVISION);
             statement.execute(CREATE_HEAD);
+            statement.execute(CREATE_ELIGIBILITY);
             statement.executeUpdate("INSERT INTO themis_policy_head(singleton, revision_number, content_sha256) "
                     + "VALUES (TRUE, 0, NULL) ON CONFLICT (singleton) DO NOTHING");
         } catch (SQLException failure) {
@@ -71,13 +80,35 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
     }
 
     /**
-     * Joins the singleton head to its revision row so callers never observe a head without matching canonical bytes.
+     * Selects the latest revision whose exact operation has a durable eligibility row; a pending newer head remains
+     * unavailable to operational consumers while the previous eligible revision remains visible.
      *
-     * @return current persisted revision, or empty while only the uninitialized revision-zero head exists
+     * @return latest eligible revision, or empty if no eligible revision exists
      * @throws PolicyRepositoryStoreException if the authoritative head cannot be read from PostgreSQL
      */
     @Override
     public Optional<StoredPolicyRevision> current() {
+        String query = """
+                SELECT r.revision_number, r.content_sha256, r.canonical_content,
+                       r.operation_id, r.actor_identity, r.committed_at
+                FROM themis_policy_revision r
+                JOIN themis_policy_revision_eligibility e
+                  ON e.revision_number = r.revision_number AND e.operation_id = r.operation_id
+                ORDER BY r.revision_number DESC
+                LIMIT 1
+                """;
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet rows = statement.executeQuery()) {
+            return rows.next() ? Optional.of(readRevision(rows)) : Optional.empty();
+        } catch (SQLException failure) {
+            throw new PolicyRepositoryStoreException("repository head read failed", failure);
+        }
+    }
+
+    /** Reads the durable head independently of its effective eligibility state for startup reconciliation. */
+    @Override
+    public Optional<StoredPolicyRevision> latestCommitted() {
         String query = """
                 SELECT r.revision_number, r.content_sha256, r.canonical_content,
                        r.operation_id, r.actor_identity, r.committed_at
@@ -90,7 +121,52 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
              ResultSet rows = statement.executeQuery()) {
             return rows.next() ? Optional.of(readRevision(rows)) : Optional.empty();
         } catch (SQLException failure) {
-            throw new PolicyRepositoryStoreException("repository head read failed", failure);
+            throw new PolicyRepositoryStoreException("latest committed revision read failed", failure);
+        }
+    }
+
+    /** Serializes competing acknowledgement retries on the committed revision row and persists one eligibility row. */
+    @Override
+    public EligibilityConfirmationResult confirmEligibility(UUID operationId, RepositoryRevision revision,
+                                                              UUID acknowledgedOccurrenceId) {
+        Objects.requireNonNull(operationId, "operationId");
+        Objects.requireNonNull(revision, "revision");
+        Objects.requireNonNull(acknowledgedOccurrenceId, "acknowledgedOccurrenceId");
+        boolean commitAttempted = false;
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            connection.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+            StoredPolicyRevision committed = lockRevision(connection, revision.number());
+            if (!committed.operationId().equals(operationId) || !committed.revision().equals(revision)) {
+                connection.rollback();
+                throw new EligibilityCorrelationException(operationId, revision);
+            }
+            if (revision.number() > 1 && !isEligible(connection, revision.number() - 1)) {
+                connection.rollback();
+                throw new RevisionEligibilityPendingException(revision.number() - 1);
+            }
+            EligibilityConfirmationResult existing = eligibilityFor(connection, revision.number(), operationId);
+            if (existing != null) {
+                connection.commit();
+                return existing;
+            }
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "INSERT INTO themis_policy_revision_eligibility "
+                            + "(revision_number, operation_id, acknowledged_occurrence_id) VALUES (?, ?, ?)")) {
+                statement.setLong(1, revision.number());
+                statement.setObject(2, operationId);
+                statement.setObject(3, acknowledgedOccurrenceId);
+                statement.executeUpdate();
+            }
+            commitAttempted = true;
+            connection.commit();
+            return EligibilityConfirmationResult.CONFIRMED;
+        } catch (SQLException failure) {
+            if (commitAttempted && isEligibilityDurable(operationId, revision)) {
+                return EligibilityConfirmationResult.ALREADY_CONFIRMED;
+            }
+            throw new PolicyRepositoryStoreException("revision eligibility transition could not be established",
+                    failure);
         }
     }
 
@@ -131,6 +207,10 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
                 return sameOperationResult(existing.get(), contentSha256, actorIdentity, operationId);
             }
             long actualRevision = lockCurrentRevision(connection);
+            if (actualRevision > 0 && !isEligible(connection, actualRevision)) {
+                connection.rollback();
+                throw new RevisionEligibilityPendingException(actualRevision);
+            }
             if (actualRevision != expectedCurrentRevision) {
                 connection.rollback();
                 throw new ConcurrentRevisionException(expectedCurrentRevision, actualRevision);
@@ -166,6 +246,61 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
                 throw new SQLException("repository head row is missing");
             }
             return rows.getLong(1);
+        }
+    }
+
+    private static StoredPolicyRevision lockRevision(Connection connection, long revisionNumber) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT revision_number, content_sha256, "
+                + "canonical_content, operation_id, actor_identity, committed_at "
+                + "FROM themis_policy_revision WHERE revision_number = ? FOR UPDATE")) {
+            statement.setLong(1, revisionNumber);
+            try (ResultSet rows = statement.executeQuery()) {
+                if (!rows.next()) {
+                    throw new EligibilityCorrelationException(null,
+                            new RepositoryRevision(revisionNumber, "0".repeat(64)));
+                }
+                return readRevision(rows);
+            }
+        }
+    }
+
+    private static boolean isEligible(Connection connection, long revisionNumber) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT EXISTS (SELECT 1 "
+                + "FROM themis_policy_revision r JOIN themis_policy_revision_eligibility e "
+                + "ON e.revision_number = r.revision_number AND e.operation_id = r.operation_id "
+                + "WHERE r.revision_number = ?)")) {
+            statement.setLong(1, revisionNumber);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next() && rows.getBoolean(1);
+            }
+        }
+    }
+
+    private static EligibilityConfirmationResult eligibilityFor(Connection connection, long revisionNumber,
+                                                                  UUID operationId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT operation_id "
+                + "FROM themis_policy_revision_eligibility WHERE revision_number = ?")) {
+            statement.setLong(1, revisionNumber);
+            try (ResultSet rows = statement.executeQuery()) {
+                if (!rows.next()) {
+                    return null;
+                }
+                if (!operationId.equals(rows.getObject("operation_id", UUID.class))) {
+                    throw new EligibilityCorrelationException(operationId,
+                            new RepositoryRevision(revisionNumber, "0".repeat(64)));
+                }
+                return EligibilityConfirmationResult.ALREADY_CONFIRMED;
+            }
+        }
+    }
+
+    private boolean isEligibilityDurable(UUID operationId, RepositoryRevision revision) {
+        try (Connection connection = dataSource.getConnection()) {
+            StoredPolicyRevision committed = byOperation(connection, operationId).orElse(null);
+            return committed != null && committed.revision().equals(revision)
+                    && isEligible(connection, revision.number());
+        } catch (SQLException unavailable) {
+            return false;
         }
     }
 

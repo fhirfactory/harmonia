@@ -148,8 +148,10 @@ class KeycloakAuthenticationLiveIT {
             PolicyRepositoryContent content = KeycloakLiveTestSupport.withPatientWriterRole(
                     new AuthorisationDictionaryGenerator(json,
                     repositoryCodec, policyValidator).loadDefaultPolicyRepository());
-            repositoryStore.commit(repositoryCodec.encode(content), repositoryCodec.sha256(content),
-                    UUID.randomUUID(), "restricted-bootstrap-fixture", 0);
+            UUID repositoryOperationId = UUID.randomUUID();
+            var initialRevision = repositoryStore.commit(repositoryCodec.encode(content), repositoryCodec.sha256(content),
+                    repositoryOperationId, "restricted-bootstrap-fixture", 0);
+            repositoryStore.confirmEligibility(repositoryOperationId, initialRevision, UUID.randomUUID());
             JdbcIdentityRoleEligibility eligibility = new JdbcIdentityRoleEligibility(dataSource);
             eligibility.initialize();
             try (Connection connection = dataSource.getConnection();

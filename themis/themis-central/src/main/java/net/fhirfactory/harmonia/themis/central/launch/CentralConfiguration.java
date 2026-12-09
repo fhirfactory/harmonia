@@ -24,6 +24,7 @@ import net.fhirfactory.harmonia.themis.core.distribution.JGroupsTransportConfigu
  * @param centralNodeId stable name used for control messages and readiness
  * @param clusterName configured JGroups cluster for this Central deployment
  * @param jdbcUrl PostgreSQL JDBC endpoint for the authoritative store
+ * @param memberJdbcUrls optional independent PostgreSQL HA member endpoints used to prove complete pair loss
  * @param jdbcUser database principal used by Central
  * @param jdbcPasswordFile owner-only database credential file
  * @param transport authenticated native control transport configuration
@@ -52,6 +53,7 @@ public record CentralConfiguration(
         String centralNodeId,
         String clusterName,
         String jdbcUrl,
+        List<String> memberJdbcUrls,
         String jdbcUser,
         Path jdbcPasswordFile,
         JGroupsTransportConfiguration transport,
@@ -76,6 +78,26 @@ public record CentralConfiguration(
         long heartbeatIntervalMillis,
         long maximumPassportLifetimeSeconds) {
 
+    /** Preserves the single-endpoint construction contract for callers without configured HA member probes. */
+    public CentralConfiguration(String centralNodeId, String clusterName, String jdbcUrl, String jdbcUser,
+                                Path jdbcPasswordFile, JGroupsTransportConfiguration transport,
+                                String signingKeyStoreType, Path signingKeyStore, Path signingPasswordFile,
+                                String signingAlias, String identityIssuer, String identityAudience,
+                                URI identityJwksUri, String deploymentIdentityKeyId,
+                                Path deploymentIdentityTrustFile, Path journalFile, Path journalKeyFile,
+                                Path bootstrapPolicyFile, String bootstrapRoleId, Set<String> bootstrapIdentityIds,
+                                Path initialRepositoryFile, Path bootstrapIdentityEvidenceFile,
+                                List<BootstrapRoleAssignment> initialRoleAssignments,
+                                Map<String, String> satelliteIdentityBindings, long heartbeatIntervalMillis,
+                                long maximumPassportLifetimeSeconds) {
+        this(centralNodeId, clusterName, jdbcUrl, List.of(), jdbcUser, jdbcPasswordFile, transport,
+                signingKeyStoreType, signingKeyStore, signingPasswordFile, signingAlias, identityIssuer,
+                identityAudience, identityJwksUri, deploymentIdentityKeyId, deploymentIdentityTrustFile,
+                journalFile, journalKeyFile, bootstrapPolicyFile, bootstrapRoleId, bootstrapIdentityIds,
+                initialRepositoryFile, bootstrapIdentityEvidenceFile, initialRoleAssignments,
+                satelliteIdentityBindings, heartbeatIntervalMillis, maximumPassportLifetimeSeconds);
+    }
+
     /**
      * Validates independently constructed instances as strictly as properties-file instances.
      *
@@ -86,6 +108,7 @@ public record CentralConfiguration(
         Objects.requireNonNull(centralNodeId, "centralNodeId");
         Objects.requireNonNull(clusterName, "clusterName");
         Objects.requireNonNull(jdbcUrl, "jdbcUrl");
+        memberJdbcUrls = List.copyOf(Objects.requireNonNull(memberJdbcUrls, "memberJdbcUrls"));
         Objects.requireNonNull(jdbcUser, "jdbcUser");
         Objects.requireNonNull(jdbcPasswordFile, "jdbcPasswordFile");
         Objects.requireNonNull(transport, "transport");
@@ -109,6 +132,9 @@ public record CentralConfiguration(
         if (!centralNodeId.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
                 || !clusterName.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
                 || !jdbcUrl.matches("jdbc:postgresql:.{1,2048}")
+                || (!memberJdbcUrls.isEmpty() && (memberJdbcUrls.size() != 2
+                || memberJdbcUrls.stream().anyMatch(url -> url == null || !url.matches("jdbc:postgresql:.{1,2048}"))
+                || memberJdbcUrls.stream().distinct().count() != 2))
                 || jdbcUser.isBlank()
                 || !Set.of("JKS", "JCEKS", "PKCS12").contains(signingKeyStoreType)
                 || signingAlias.isBlank()
@@ -162,6 +188,7 @@ public record CentralConfiguration(
         String nodeId = text(properties, "central.nodeId", "[A-Za-z0-9][A-Za-z0-9._-]{0,127}");
         String clusterName = text(properties, "central.clusterName", "[A-Za-z0-9][A-Za-z0-9._-]{0,127}");
         String jdbcUrl = text(properties, "database.jdbcUrl", "jdbc:postgresql:.{1,2048}");
+        List<String> memberJdbcUrls = optionalDatabaseMemberUrls(properties);
         String jdbcUser = text(properties, "database.username", "[^\\s]{1,256}");
         Path jdbcPasswordFile = protectedFile(properties, "database.passwordFile");
 
@@ -202,7 +229,7 @@ public record CentralConfiguration(
         Map<String, String> satelliteBindings = bindings(properties, "satellite.identityBindings");
         long heartbeatIntervalMillis = positiveLong(properties, "central.heartbeatIntervalMillis", 100, 300_000);
         long maximumPassportLifetimeSeconds = positiveLong(properties, "passport.maximumLifetimeSeconds", 1, 31_536_000);
-        return new CentralConfiguration(nodeId, clusterName, jdbcUrl, jdbcUser, jdbcPasswordFile, transport,
+        return new CentralConfiguration(nodeId, clusterName, jdbcUrl, memberJdbcUrls, jdbcUser, jdbcPasswordFile, transport,
                 signingType, signingKeyStore, signingPasswordFile, signingAlias, identityIssuer, identityAudience,
                 jwksUri, deploymentIdentityKeyId, deploymentIdentityTrustFile, journalFile, journalKeyFile,
                 bootstrapPolicyFile, bootstrapRoleId, bootstrapIdentityIds, initialRepositoryFile,
@@ -397,6 +424,22 @@ public record CentralConfiguration(
             throw new IllegalArgumentException("Central list configuration contains an empty entry: " + key);
         }
         return values;
+    }
+
+    private static List<String> optionalDatabaseMemberUrls(Properties properties) {
+        String value = properties.getProperty("database.memberJdbcUrls");
+        if (value == null) {
+            return List.of();
+        }
+        if (value.isBlank()) {
+            throw new IllegalArgumentException("database.memberJdbcUrls cannot be blank when configured");
+        }
+        List<String> urls = Arrays.stream(value.split(",", -1)).map(String::strip).toList();
+        if (urls.size() != 2 || urls.stream().anyMatch(url -> !url.matches("jdbc:postgresql:.{1,2048}"))
+                || urls.stream().distinct().count() != 2) {
+            throw new IllegalArgumentException("database.memberJdbcUrls must identify two distinct PostgreSQL members");
+        }
+        return urls;
     }
 
     private static Map<String, String> bindings(Properties properties, String key) {

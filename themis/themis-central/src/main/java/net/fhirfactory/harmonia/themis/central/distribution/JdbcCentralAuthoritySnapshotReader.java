@@ -64,9 +64,11 @@ public final class JdbcCentralAuthoritySnapshotReader implements CentralAuthorit
         String query = """
                 SELECT r.revision_number, r.content_sha256, r.canonical_content,
                        r.operation_id, r.actor_identity, r.committed_at
-                FROM themis_policy_head h
-                JOIN themis_policy_revision r ON r.revision_number = h.revision_number
-                WHERE h.singleton = TRUE
+                FROM themis_policy_revision r
+                JOIN themis_policy_revision_eligibility e
+                  ON e.revision_number = r.revision_number AND e.operation_id = r.operation_id
+                ORDER BY r.revision_number DESC
+                LIMIT 1
                 """;
         try (PreparedStatement statement = connection.prepareStatement(query);
              ResultSet rows = statement.executeQuery()) {

@@ -5,6 +5,7 @@ import static net.fhirfactory.harmonia.themis.central.distribution.ThemisCentral
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.ServerSocket;
@@ -20,7 +21,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.crypto.KeyGenerator;
 import javax.sql.DataSource;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
@@ -56,15 +59,18 @@ import net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthority;
 import net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapRoleEligibilityProvisioner;
 import net.fhirfactory.harmonia.themis.central.bootstrap.ThemisBootstrapRepositoryLoader;
 import net.fhirfactory.harmonia.themis.central.bootstrap.valuesets.BootstrapState;
+import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
 import net.fhirfactory.harmonia.themis.central.eligibility.IdentityRoleAssignmentService;
 import net.fhirfactory.harmonia.themis.central.distribution.JdbcCentralAuthoritySnapshotReader;
 import net.fhirfactory.harmonia.themis.central.distribution.PolicyBasedSatelliteControlAuthorizer;
 import net.fhirfactory.harmonia.themis.central.distribution.SatelliteControlAuthorizer;
 import net.fhirfactory.harmonia.themis.central.journal.FileOccurrenceJournal;
+import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
 import net.fhirfactory.harmonia.themis.central.eligibility.JdbcIdentityRoleEligibility;
 import net.fhirfactory.harmonia.themis.central.operation.CentralOperationPolicy;
 import net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGate;
 import net.fhirfactory.harmonia.themis.central.management.CentralManagementEndpoint;
+import net.fhirfactory.harmonia.themis.central.management.CentralManagementFailureException;
 import net.fhirfactory.harmonia.themis.central.management.JGroupsCentralManagementClient;
 import net.fhirfactory.harmonia.themis.central.passport.JdbcPassportLedger;
 import net.fhirfactory.harmonia.themis.core.passport.PassportSigner;
@@ -197,8 +203,25 @@ class ThemisCentralSatelliteLiveIT {
             SatelliteControlAuthorizer controlAuthorizer = satelliteControlAuthorizer(fixture,
                     deniedControlOperations, satelliteIdentity);
 
+            AtomicBoolean withholdNextReleaseAcknowledgement = new AtomicBoolean();
+            AtomicBoolean auditUnavailable = new AtomicBoolean();
+            AtomicReference<Occurrence> withheldReleaseOccurrence = new AtomicReference<>();
+            AtomicReference<Occurrence> acceptedReleaseOccurrence = new AtomicReference<>();
+            MandatoryAuditCapture releaseAudit = occurrence -> {
+                if (auditUnavailable.get()) {
+                    return false;
+                }
+                if (occurrence.outcomeCode().equals("POLICY_REPOSITORY_LOAD_COMMITTED")) {
+                    if (withholdNextReleaseAcknowledgement.compareAndSet(true, false)) {
+                        withheldReleaseOccurrence.set(occurrence);
+                        return false;
+                    }
+                    acceptedReleaseOccurrence.set(occurrence);
+                }
+                return true;
+            };
             ThemisCentralManagementTestSupport.Management managementServices =
-                    ThemisCentralManagementTestSupport.create(fixture, identityVerifier, gateA, gateB);
+                    ThemisCentralManagementTestSupport.create(fixture, identityVerifier, gateA, gateB, releaseAudit);
             CentralManagementMessageCodec managementCodec = managementServices.codec();
             CentralManagementEndpoint managementEndpointA = managementServices.first();
             CentralManagementEndpoint managementEndpointB = managementServices.second();
@@ -311,7 +334,39 @@ class ThemisCentralSatelliteLiveIT {
             assertEquals(DecisionOutcome.PERMIT,
                     activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
             PolicyRepositoryContent changed = withChangeGrant(loadFoundationPolicyRepository());
-            assertEquals(2, managementClient.load(changed, UUID.randomUUID(), 1, signedAdministratorPassport).number());
+            UUID pendingReleaseOperation = UUID.randomUUID();
+            withholdNextReleaseAcknowledgement.set(true);
+            JGroupsCentralManagementClient activeManagementClient = managementClient;
+            assertThrows(CentralManagementFailureException.class, () -> activeManagementClient.load(changed,
+                    pendingReleaseOperation, 1, signedAdministratorPassport));
+            Occurrence withheldOccurrence = withheldReleaseOccurrence.get();
+            assertTrue(withheldOccurrence != null);
+            assertEquals(pendingReleaseOperation + ":2", withheldOccurrence.context());
+            assertEquals(2, fixture.store.latestCommitted().orElseThrow().revision().number());
+            assertEquals(1, fixture.store.current().orElseThrow().revision().number(),
+                    "unconfirmed revision 2 must not become effective");
+            assertEquals(1, managementClient.currentSnapshot(signedAdministratorPassport).revision().number(),
+                    "Central snapshot publication must remain on revision 1 until audit reconciliation");
+            assertEquals(AuthorityState.OPERATIONAL, authorityState.state());
+            assertEquals(1, authorityState.activeRevision().number(),
+                    "Satellite currency and distribution must remain on revision 1");
+            assertEquals(DecisionOutcome.PERMIT,
+                    activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
+
+            assertEquals(2, managementClient.load(changed, pendingReleaseOperation, 1,
+                    signedAdministratorPassport).number());
+            Occurrence acceptedOccurrence = acceptedReleaseOccurrence.get();
+            assertTrue(acceptedOccurrence != null);
+            try (var connection = fixture.dataSource.getConnection();
+                 var statement = connection.prepareStatement(
+                         "SELECT operation_id, acknowledged_occurrence_id FROM themis_policy_revision_eligibility "
+                                 + "WHERE revision_number = 2");
+                 var rows = statement.executeQuery()) {
+                assertTrue(rows.next());
+                assertEquals(pendingReleaseOperation, rows.getObject("operation_id", UUID.class));
+                assertEquals(acceptedOccurrence.occurrenceId(),
+                        rows.getObject("acknowledged_occurrence_id", UUID.class));
+            }
             await(() -> authorityState.state() == net.fhirfactory.harmonia.themis.satellite.authority.valuesets.AuthorityState.OPERATIONAL
                             && authorityState.activeRevision() != null
                             && authorityState.activeRevision().number() == 2,
@@ -320,6 +375,17 @@ class ThemisCentralSatelliteLiveIT {
                     activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
             assertEquals(DecisionOutcome.PERMIT,
                     activeSatellite.authorise(signedPatientPassport, fixture.request(CHANGE)).outcome());
+            auditUnavailable.set(true);
+            assertThrows(CentralManagementFailureException.class,
+                    () -> activeManagementClient.currentSnapshot(signedAdministratorPassport));
+            assertEquals(2, fixture.store.current().orElseThrow().revision().number(),
+                    "loss of new audit capture must not invalidate previously eligible authority");
+            assertEquals(2, authorityState.activeRevision().number(),
+                    "Satellite currency must retain its already verified eligible revision");
+            assertEquals(DecisionOutcome.PERMIT,
+                    activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
+            auditUnavailable.set(false);
+            assertEquals(2, activeManagementClient.currentSnapshot(signedAdministratorPassport).revision().number());
             SignedSnapshot obsoleteSnapshot = fixture.snapshotSigner.sign(loadFoundationPolicyRepository(), 1);
             assertFalse(authorityState.activateSnapshot(obsoleteSnapshot, snapshotVerifier));
             assertEquals(AuthorityState.BLOCKED, authorityState.state());

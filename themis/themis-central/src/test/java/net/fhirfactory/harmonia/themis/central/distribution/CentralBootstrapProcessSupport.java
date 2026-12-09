@@ -99,6 +99,21 @@ final class CentralBootstrapProcessSupport {
                                                      KeycloakProviderFixture keycloak,
                                                      CentralProcessHaSupport.ProcessFixtures fixtures)
             throws Exception {
+        PreparedBootstrap prepared = prepareFreshBootstrap(directory, centralId, clusterName, centralPort,
+                managerPort, jdbcUrl, databasePassword, transportStore, transportPassword, signingStore,
+                signingPassword, deploymentPublicKey, journalKey, bootstrapPolicy, keycloak, fixtures);
+        return startPreparedBootstrap(prepared, keycloak, fixtures, null, null);
+    }
+
+    static PreparedBootstrap prepareFreshBootstrap(Path directory, String centralId, String clusterName,
+                                                   int centralPort, int managerPort, String jdbcUrl,
+                                                   Path databasePassword, Path transportStore,
+                                                   Path transportPassword, Path signingStore,
+                                                   Path signingPassword, Path deploymentPublicKey,
+                                                   Path journalKey, Path bootstrapPolicy,
+                                                   KeycloakProviderFixture keycloak,
+                                                   CentralProcessHaSupport.ProcessFixtures fixtures)
+            throws Exception {
         Path nodeDirectory = Files.createDirectories(directory.resolve(centralId));
         Path initialRepository = nodeDirectory.resolve("initial-repository.json");
         Files.write(initialRepository, fixtures.repositoryCodec().encode(fixtures.initialContent()));
@@ -125,33 +140,46 @@ final class CentralBootstrapProcessSupport {
                 deploymentPublicKey, journalKey, bootstrapPolicy, initialRepository, bootstrapEvidenceFile,
                 bootstrapIdentity.identityId(), assignments, userIdentity.identityId(), keycloak.issuer,
                 keycloak.jwksUri.toString());
-        Path log = directory.resolve(centralId + ".log");
-        Process central = CentralProcessHaSupport.startCentral(config, log);
+        return new PreparedBootstrap(directory, centralId, clusterName, centralPort, managerPort, config,
+                transportStore, transportPassword, databasePassword, bootstrapEvidence, administratorEvidence,
+                userEvidence, bootstrapIdentity.identityId(), userIdentity.identityId());
+    }
+
+    static FreshBootstrapProcess startPreparedBootstrap(PreparedBootstrap prepared,
+                                                        KeycloakProviderFixture keycloak,
+                                                        CentralProcessHaSupport.ProcessFixtures fixtures,
+                                                        Path auditWithholdFile, Path acknowledgementLog)
+            throws Exception {
+        Path log = prepared.directory().resolve(prepared.centralId() + ".log");
+        Process central = CentralProcessHaSupport.startCentral(prepared.configuration(), log, true, null,
+                auditWithholdFile, acknowledgementLog, null);
         try {
             CentralProcessHaSupport.awaitStatus(central, log, "THEMIS_CENTRAL_STATUS=OPERATIONAL", 90);
-            assertNoSecretMarkers(log, bootstrapEvidence, administratorEvidence, userEvidence,
-                    databasePassword.toString());
-            var transport = new JGroupsTransportConfiguration("127.0.0.1", managerPort,
-                    List.of("127.0.0.1[" + centralPort + "]"),
-                    List.of("127.0.0.1/" + centralPort, "127.0.0.1/" + managerPort),
-                    transportStore.toString(), "JCEKS", Files.readString(transportPassword).strip(), "themis-test");
+            assertNoSecretMarkers(log, prepared.bootstrapEvidence(), prepared.administratorEvidence(),
+                    prepared.userEvidence(), prepared.databasePassword().toString());
+            var transport = new JGroupsTransportConfiguration("127.0.0.1", prepared.managerPort(),
+                    List.of("127.0.0.1[" + prepared.centralPort() + "]"),
+                    List.of("127.0.0.1/" + prepared.centralPort(), "127.0.0.1/" + prepared.managerPort()),
+                    prepared.transportStore().toString(), "JCEKS",
+                    Files.readString(prepared.transportPassword()).strip(), "themis-test");
             var codec = new CentralManagementMessageCodec(fixtures.json(), fixtures.repositoryCodec(),
                     fixtures.passportCodec());
             JGroupsCentralManagementClient client = new JGroupsCentralManagementClient(
-                    "bootstrap-manager-" + centralId, centralId, clusterName, transport, codec,
+                    "bootstrap-manager-" + prepared.centralId(), prepared.centralId(), prepared.clusterName(),
+                    transport, codec,
                     Duration.ofSeconds(20));
             try {
                 client.start();
-                SignedPassport administrator = client.issue(administratorEvidence, "role.themis-administrator",
+                SignedPassport administrator = client.issue(prepared.administratorEvidence(), "role.themis-administrator",
                         Duration.ofMinutes(30));
-                SignedPassport operator = client.issue(userEvidence, "role.themis-operator", Duration.ofMinutes(30));
+                SignedPassport operator = client.issue(prepared.userEvidence(), "role.themis-operator", Duration.ofMinutes(30));
                 RepositoryRevision revision = client.currentSnapshot(administrator).revision();
                 if (!"OPERATIONAL".equals(client.readiness(operator).status().name())) {
                     throw new IllegalStateException("Bootstrap initial Roles do not grant current status readiness");
                 }
                 return new FreshBootstrapProcess(central, client, administrator, operator,
-                        bootstrapEvidence, administratorEvidence, userEvidence, bootstrapIdentity.identityId(),
-                        userIdentity.identityId(), revision);
+                        prepared.bootstrapEvidence(), prepared.administratorEvidence(), prepared.userEvidence(),
+                        prepared.bootstrapIdentityId(), prepared.userIdentityId(), revision);
             } catch (Exception failure) {
                 client.close();
                 throw failure;
@@ -160,6 +188,32 @@ final class CentralBootstrapProcessSupport {
             CentralProcessHaSupport.stop(central);
             throw failure;
         }
+    }
+
+    static Path alternateBootstrapConfiguration(PreparedBootstrap prepared, Path directory, String centralId,
+                                                int centralPort, int managerPort, String bootstrapIdentityId)
+            throws IOException {
+        Path nodeDirectory = Files.createDirectories(directory.resolve(centralId));
+        Path journalDirectory = Files.createDirectories(nodeDirectory.resolve("journal"));
+        Files.setPosixFilePermissions(journalDirectory, EnumSet.of(PosixFilePermission.OWNER_READ,
+                PosixFilePermission.OWNER_WRITE, PosixFilePermission.OWNER_EXECUTE));
+        java.util.Properties properties = new java.util.Properties();
+        try (var input = Files.newInputStream(prepared.configuration())) {
+            properties.load(input);
+        }
+        properties.setProperty("central.nodeId", centralId);
+        properties.setProperty("central.clusterName", prepared.clusterName());
+        properties.setProperty("transport.bindPort", Integer.toString(centralPort));
+        properties.setProperty("transport.initialHosts", "127.0.0.1[" + centralPort + "]");
+        properties.setProperty("transport.allowedMemberHosts", "127.0.0.1/" + centralPort
+                + ",127.0.0.1/" + managerPort);
+        properties.setProperty("journal.file", journalDirectory.resolve("occurrences.jsonl").toString());
+        properties.setProperty("bootstrap.identityIds", bootstrapIdentityId);
+        Path config = nodeDirectory.resolve("central.properties");
+        try (var output = Files.newOutputStream(config)) {
+            properties.store(output, null);
+        }
+        return config;
     }
 
 
@@ -224,6 +278,22 @@ final class CentralBootstrapProcessSupport {
         throw new IllegalStateException("bounded wait expired while awaiting " + description);
     }
 
+    static void awaitStartupFailure(Process process, Path log, Duration timeout, String description) throws Exception {
+        if (!process.waitFor(timeout.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS)) {
+            process.destroyForcibly();
+            process.waitFor(5, java.util.concurrent.TimeUnit.SECONDS);
+            throw new IllegalStateException("TIMEOUT waiting for " + description + ": "
+                    + (Files.exists(log) ? Files.readString(log) : "no startup output"));
+        }
+        if (process.exitValue() == 0) {
+            throw new IllegalStateException("expected startup failure for " + description + ": "
+                    + (Files.exists(log) ? Files.readString(log) : "no startup output"));
+        }
+        if (Files.exists(log) && Files.readString(log).contains("THEMIS_CENTRAL_STATUS=OPERATIONAL")) {
+            throw new IllegalStateException("withheld Bootstrap attempt advertised OPERATIONAL status");
+        }
+    }
+
     @FunctionalInterface
     interface Condition {
         boolean isMet() throws Exception;
@@ -234,5 +304,11 @@ final class CentralBootstrapProcessSupport {
                                  String bootstrapEvidence, String administratorEvidence, String userEvidence,
                                  String bootstrapIdentityId, String userIdentityId,
                                  RepositoryRevision initialRevision) {
+    }
+
+    record PreparedBootstrap(Path directory, String centralId, String clusterName, int centralPort, int managerPort,
+                             Path configuration, Path transportStore, Path transportPassword, Path databasePassword,
+                             String bootstrapEvidence, String administratorEvidence, String userEvidence,
+                             String bootstrapIdentityId, String userIdentityId) {
     }
 }

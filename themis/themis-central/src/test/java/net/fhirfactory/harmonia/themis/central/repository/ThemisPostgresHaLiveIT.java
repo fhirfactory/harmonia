@@ -24,6 +24,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.sql.DataSource;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
@@ -173,7 +174,7 @@ class ThemisPostgresHaLiveIT {
                     (signal, reason) -> { }, () -> true, time);
             ThemisBootstrapRepositoryLoader bootstrapLoader = new ThemisBootstrapRepositoryLoader(
                     bootstrapAuthority, firstStore, repositoryCodec, validator, uncertainBootstrapJournal,
-                    (signal, reason) -> { }, time);
+                    occurrence -> true, (signal, reason) -> { }, time);
             AuthorisationRequest bootstrapRequest = new AuthorisationRequest(UUID.randomUUID(),
                     "bootstrap.initial.load", List.of(new AuthorisationRequestItem(REPOSITORY_CONCEPT,
                     List.of(), REPOSITORY_IU, bootstrapFunction, time.instant(), "bootstrap-deployment-mount")));
@@ -182,7 +183,9 @@ class ThemisPostgresHaLiveIT {
                     BootstrapOutcomeUncertainException.class, () -> bootstrapLoader.loadInitial(initial,
                             initialOperationId, "live-bootstrap", bootstrapRequest));
             assertEquals(initialOperationId, uncertainBootstrap.operationId());
-            assertEquals(1, firstStore.current().orElseThrow().revision().number());
+            assertTrue(firstStore.current().isEmpty(),
+                    "committed Bootstrap authority must remain unpublished before eligibility confirmation");
+            assertEquals(initialOperationId, firstStore.latestCommitted().orElseThrow().operationId());
             assertEquals(1, journal.replay().size());
             AuthorisationRequest bootstrapRetryRequest = new AuthorisationRequest(UUID.randomUUID(),
                     "bootstrap.initial.load", List.of(new AuthorisationRequestItem(REPOSITORY_CONCEPT,
@@ -287,6 +290,58 @@ class ThemisPostgresHaLiveIT {
             PolicyRepositoryContent winningCandidate = firstAttempt.committed() ? candidateA : candidateB;
             RepositoryRevision revisionTwo = firstStore.current().orElseThrow().revision();
             assertEquals(2, revisionTwo.number());
+            UUID unconfirmedOperation = UUID.randomUUID();
+            AtomicInteger unconfirmedAuditCalls = new AtomicInteger();
+            PolicyRepositoryContent unconfirmedCandidate = repositoryContent("manager-v3-unconfirmed");
+            var unconfirmedService = new PolicyRepositoryManagementService(firstStore, repositoryCodec, validator,
+                    passportVerifier, policyAuthorizer, snapshotSigner,
+                    occurrence -> unconfirmedAuditCalls.incrementAndGet() == 1, (signal, reason) -> { });
+            RepositoryAuditUnconfirmedException unconfirmed = assertThrows(RepositoryAuditUnconfirmedException.class,
+                    () -> unconfirmedService.load(unconfirmedCandidate,
+                            unconfirmedOperation, revisionTwo.number(), currentManager));
+            assertEquals(3, unconfirmed.committedRevision().number());
+            assertEquals(3, firstStore.latestCommitted().orElseThrow().revision().number());
+            assertEquals(2, firstStore.current().orElseThrow().revision().number(),
+                    "the previous eligible revision must remain effective during reconciliation");
+            assertEquals(revisionTwo, serviceB.currentSnapshot(currentManager).revision(),
+                    "the peer Central must publish the same effective revision");
+            PolicyRepositoryContent blockedCandidate = repositoryContent("manager-v3-blocked-by-pending");
+            assertThrows(RevisionEligibilityPendingException.class, () -> firstStore.commit(
+                    repositoryCodec.encode(blockedCandidate), repositoryCodec.sha256(blockedCandidate),
+                    UUID.randomUUID(), currentManager.passport().identityId(), revisionTwo.number()));
+            AtomicReference<Occurrence> acknowledgedCompletion = new AtomicReference<>();
+            var reconciliationService = new PolicyRepositoryManagementService(firstStore, repositoryCodec, validator,
+                    passportVerifier, policyAuthorizer, snapshotSigner, occurrence -> {
+                        if (occurrence.outcomeCode().equals("POLICY_REPOSITORY_LOAD_COMMITTED")) {
+                            acknowledgedCompletion.set(occurrence);
+                        }
+                        return true;
+                    }, (signal, reason) -> { });
+            RepositoryRevision revisionThree = reconciliationService.load(unconfirmedCandidate, unconfirmedOperation,
+                    revisionTwo.number(), currentManager);
+            Occurrence acceptedOccurrence = acknowledgedCompletion.get();
+            assertTrue(acceptedOccurrence != null, "the controlled audit port must observe the exact replayed occurrence");
+            assertThrows(EligibilityCorrelationException.class, () -> firstStore.confirmEligibility(UUID.randomUUID(),
+                    revisionThree, UUID.randomUUID()));
+            assertThrows(EligibilityCorrelationException.class, () -> firstStore.confirmEligibility(unconfirmedOperation,
+                    new RepositoryRevision(revisionThree.number(), "f".repeat(64)), UUID.randomUUID()));
+            assertEquals(EligibilityConfirmationResult.ALREADY_CONFIRMED, firstStore.confirmEligibility(
+                    unconfirmedOperation, revisionThree, acceptedOccurrence.occurrenceId()));
+            try (Connection connection = primaryDataSource.getConnection();
+                 PreparedStatement statement = connection.prepareStatement(
+                         "SELECT operation_id, acknowledged_occurrence_id FROM themis_policy_revision_eligibility "
+                                 + "WHERE revision_number = ?")) {
+                statement.setLong(1, revisionThree.number());
+                try (var rows = statement.executeQuery()) {
+                    assertTrue(rows.next());
+                    assertEquals(unconfirmedOperation, rows.getObject("operation_id", UUID.class));
+                    assertEquals(acceptedOccurrence.occurrenceId(),
+                            rows.getObject("acknowledged_occurrence_id", UUID.class));
+                    assertFalse(rows.next(), "idempotent acknowledgement replay must not create another eligibility row");
+                }
+            }
+            assertEquals(revisionThree, serviceB.currentSnapshot(currentManager).revision(),
+                    "the peer Central must observe the atomic eligible transition");
             assertEquals(revisionTwo, firstStore.commit(repositoryCodec.encode(winningCandidate),
                     repositoryCodec.sha256(winningCandidate), winningAttempt.operationId(),
                     currentManager.passport().identityId(), 0));
@@ -301,15 +356,15 @@ class ThemisPostgresHaLiveIT {
                     repositoryCodec.encode(changedOperationContent), repositoryCodec.sha256(changedOperationContent),
                     winningAttempt.operationId(), currentManager.passport().identityId(), 0));
 
-            RepositoryRevision revisionThree = serviceA.load(losingCandidate, losingAttempt.operationId(),
-                    revisionTwo.number(), currentManager);
-            assertEquals(3, revisionThree.number());
+            RepositoryRevision revisionFour = serviceA.load(losingCandidate, losingAttempt.operationId(),
+                    revisionThree.number(), currentManager);
+            assertEquals(4, revisionFour.number());
             RepositoryRevision faultRecoveryHead = RepositoryCommitFailurePlan.execute(primaryDataSource,
-                    repositoryCodec, revisionThree.number(), repositoryContent("manager-v4-ack-lost"),
+                    repositoryCodec, revisionFour.number(), repositoryContent("manager-v4-ack-lost"),
                     repositoryContent("manager-v5-precommit-failure"),
                     repositoryContent("manager-v5-committed-lookup-unknown"),
                     repositoryContent("manager-v6-uncommitted-lookup-unknown"));
-            assertEquals(5, faultRecoveryHead.number());
+            assertEquals(6, faultRecoveryHead.number());
             PostgresHaTestSupport.verifyAuditBoundaries(primaryDataSource, firstStore, repositoryCodec, validator,
                     passportVerifier, snapshotSigner, roleEligibility, passportLedger, passportSigner,
                     identityVerifier, policyAuthorizer, currentManager, time);
@@ -484,6 +539,8 @@ class ThemisPostgresHaLiveIT {
             service.load(candidate, operationId, 1, passport);
             return new CommitAttempt(operationId, true);
         } catch (ConcurrentRevisionException conflict) {
+            return new CommitAttempt(operationId, false);
+        } catch (RevisionEligibilityPendingException pending) {
             return new CommitAttempt(operationId, false);
         }
     }

@@ -20,6 +20,15 @@ public final class CentralTestServices implements MandatoryAuditCapture, Process
     /** Test fixture confirms its controlled audit capture boundary. */
     @Override
     public boolean captureConfirmed(Occurrence occurrence) {
+        if (occurrence == null) {
+            return false;
+        }
+        String operationId = correlatedOperationId(occurrence);
+        String revision = correlatedRevision(occurrence);
+        if (operationId != null && isWithheld(operationId, occurrence)) {
+            recordAuditOutcome("WITHHELD", operationId, revision, occurrence);
+            return false;
+        }
         String blockedOperationId = System.getProperty("themis.test.post-commit-audit-operation-id");
         String operationIdFile = System.getProperty("themis.test.post-commit-audit-operation-file");
         if ((blockedOperationId == null || blockedOperationId.isBlank()) && operationIdFile != null
@@ -30,7 +39,7 @@ public final class CentralTestServices implements MandatoryAuditCapture, Process
                 return false;
             }
         }
-        if (occurrence != null && blockedOperationId != null
+        if (blockedOperationId != null
                 && occurrence.outcomeCode().equals("POLICY_REPOSITORY_LOAD_COMMITTED")
                 && occurrence.context().startsWith(blockedOperationId + ":")) {
             System.out.println("THEMIS_TEST_POST_COMMIT_AUDIT_BARRIER operationId=" + blockedOperationId);
@@ -41,13 +50,78 @@ public final class CentralTestServices implements MandatoryAuditCapture, Process
                 return false;
             }
         }
-        return occurrence != null;
+        return operationId == null || recordAuditOutcome("CONFIRMED", operationId, revision, occurrence);
     }
 
     /** Test fixture supplies explicit local permission or a controlled withheld-state scenario. */
     @Override
     public boolean mayProcess() {
+        String permissionFile = System.getProperty("themis.test.processing-permission-file");
+        if (permissionFile != null && !permissionFile.isBlank() && Files.isRegularFile(Path.of(permissionFile))) {
+            try {
+                return Boolean.parseBoolean(Files.readString(Path.of(permissionFile)).strip());
+            } catch (IOException unavailable) {
+                return false;
+            }
+        }
         return Boolean.parseBoolean(System.getProperty("themis.test.processing-permission", "true"));
+    }
+
+    private static String correlatedOperationId(Occurrence occurrence) {
+        if (occurrence.outcomeCode().startsWith("INITIAL_REPOSITORY_LOAD_COMMITTED_")
+                || occurrence.outcomeCode().startsWith("INITIAL_REPOSITORY_LOAD_RECONCILED_")) {
+            return occurrence.occurrenceId().toString();
+        }
+        if (occurrence.outcomeCode().equals("POLICY_REPOSITORY_LOAD_COMMITTED")) {
+            int separator = occurrence.context().lastIndexOf(':');
+            if (separator > 0) {
+                try {
+                    return java.util.UUID.fromString(occurrence.context().substring(0, separator)).toString();
+                } catch (IllegalArgumentException invalid) {
+                    return null;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String correlatedRevision(Occurrence occurrence) {
+        String value = occurrence.outcomeCode().startsWith("INITIAL_REPOSITORY_LOAD_")
+                ? occurrence.outcomeCode().substring(occurrence.outcomeCode().lastIndexOf('_') + 1)
+                : occurrence.context().substring(occurrence.context().lastIndexOf(':') + 1);
+        return value.matches("[1-9][0-9]{0,18}") ? value : "UNKNOWN";
+    }
+
+    private static boolean isWithheld(String operationId, Occurrence occurrence) {
+        String path = System.getProperty("themis.test.audit-withhold-operation-id-file");
+        if (path == null || path.isBlank() || !Files.exists(Path.of(path))) {
+            return false;
+        }
+        try {
+            return Files.readAllLines(Path.of(path)).stream().map(String::strip)
+                    .anyMatch(value -> value.equals(operationId)
+                            || (value.equals("BOOTSTRAP")
+                            && occurrence.outcomeCode().startsWith("INITIAL_REPOSITORY_LOAD_")));
+        } catch (IOException unavailable) {
+            return true;
+        }
+    }
+
+    private static boolean recordAuditOutcome(String outcome, String operationId, String revision,
+                                              Occurrence occurrence) {
+        String path = System.getProperty("themis.test.audit-acknowledgement-log-file");
+        if (path == null || path.isBlank()) {
+            return true;
+        }
+        String record = outcome + " operationId=" + operationId + " revision=" + revision
+                + " occurrenceId=" + occurrence.occurrenceId() + " outcomeCode=" + occurrence.outcomeCode()
+                + System.lineSeparator();
+        try {
+            Files.writeString(Path.of(path), record, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            return true;
+        } catch (IOException unavailable) {
+            return false;
+        }
     }
 
     /** Test fixture records no control action outside the process boundary. */

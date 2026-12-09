@@ -218,7 +218,7 @@ final class ThemisCentralSatelliteSupport {
                 Set.of(bootstrapIdentity.identityId()), bootstrapPolicyContent(), "bootstrap-role", bootstrapAdjudicator,
                 store, repositoryCodec, validator, journal, (signal, reason) -> { }, () -> true, clock);
         ThemisBootstrapRepositoryLoader bootstrapLoader = new ThemisBootstrapRepositoryLoader(bootstrapAuthority,
-                store, repositoryCodec, validator, journal, (signal, reason) -> { }, clock);
+                store, repositoryCodec, validator, journal, occurrence -> true, (signal, reason) -> { }, clock);
         AuthorisationRequest initialLoad = new AuthorisationRequest(UUID.randomUUID(), "bootstrap.initial.load",
                 List.of(new AuthorisationRequestItem(REPOSITORY_CONCEPT, List.of(), bootstrapIU,
                         BOOTSTRAP_LOAD, clock.instant(), "deployment-bootstrap")));

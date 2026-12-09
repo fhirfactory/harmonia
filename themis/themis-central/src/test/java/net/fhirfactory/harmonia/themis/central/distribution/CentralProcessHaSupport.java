@@ -146,7 +146,15 @@ final class CentralProcessHaSupport {
     }
 
     static DataSource dataSource(GenericContainer<?> container) {
-        return new DriverManagerDataSource(primaryDataSourceUrl(container, DB_NAME), DB_USER, DB_PASSWORD);
+        return dataSource(container, DB_NAME);
+    }
+
+    static DataSource dataSource(GenericContainer<?> container, String database) {
+        return dataSource(primaryDataSourceUrl(container, database));
+    }
+
+    static DataSource dataSource(String jdbcUrl) {
+        return new DriverManagerDataSource(jdbcUrl, DB_USER, DB_PASSWORD);
     }
 
     static String primaryDataSourceUrl(GenericContainer<?> container, String database) {
@@ -166,6 +174,41 @@ final class CentralProcessHaSupport {
                 return rows.getLong(1);
             }
         }
+    }
+
+    static long countEligibility(DataSource dataSource) throws Exception {
+        try (var connection = dataSource.getConnection();
+             var statement = connection.prepareStatement("SELECT count(*) FROM themis_policy_revision_eligibility");
+             var rows = statement.executeQuery()) {
+            if (!rows.next()) {
+                throw new IllegalStateException("eligibility count returned no result");
+            }
+            return rows.getLong(1);
+        }
+    }
+
+    static long countEligibility(DataSource dataSource, UUID operationId) throws Exception {
+        try (var connection = dataSource.getConnection();
+             var statement = connection.prepareStatement(
+                     "SELECT count(*) FROM themis_policy_revision_eligibility WHERE operation_id = ?")) {
+            statement.setObject(1, operationId);
+            try (var rows = statement.executeQuery()) {
+                if (!rows.next()) {
+                    throw new IllegalStateException("eligibility lookup returned no result");
+                }
+                return rows.getLong(1);
+            }
+        }
+    }
+
+    /** Marks a directly seeded repository row eligible through an explicitly controlled test acknowledgement. */
+    static net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision commitEligibleFixture(
+            JdbcPolicyRepositoryStore store, PolicyRepositoryCodec codec, PolicyRepositoryContent content,
+            UUID operationId, String actorIdentity, long expectedRevision) {
+        var revision = store.commit(codec.encode(content), codec.sha256(content), operationId, actorIdentity,
+                expectedRevision);
+        store.confirmEligibility(operationId, revision, UUID.randomUUID());
+        return revision;
     }
 
     static void awaitSynchronousStandby(DataSource dataSource) throws Exception {
@@ -250,8 +293,7 @@ final class CentralProcessHaSupport {
         store.initialize();
         ledger.initialize();
         eligibility.initialize();
-        store.commit(repositoryCodec.encode(content), repositoryCodec.sha256(content), UUID.randomUUID(),
-                "process-fixture-bootstrap", 0);
+        commitEligibleFixture(store, repositoryCodec, content, UUID.randomUUID(), "process-fixture-bootstrap", 0);
         try (var connection = dataSource.getConnection();
              var statement = connection.prepareStatement("INSERT INTO themis_identity_role_assignment "
                      + "(assignment_id, identity_id, role_id, granted_by) VALUES (?, ?, ?, ?)")) {
@@ -341,6 +383,16 @@ final class CentralProcessHaSupport {
                                    Path databaseSecret, Path jgroupsSecret, Path transportStore,
                                    Path signingStore, Path signingSecret, Path journalSecret,
                                    Path deploymentTrustFile, Path bootstrapPolicy) throws IOException {
+        return writeConfiguration(directory, clusterName, nodeId, bindPort, centralPorts, managerPorts, jdbcUrl,
+                List.of(), databaseSecret, jgroupsSecret, transportStore, signingStore, signingSecret, journalSecret,
+                deploymentTrustFile, bootstrapPolicy);
+    }
+
+    static Path writeConfiguration(Path directory, String clusterName, String nodeId, int bindPort,
+                                   List<Integer> centralPorts, List<Integer> managerPorts, String jdbcUrl,
+                                   List<String> memberJdbcUrls, Path databaseSecret, Path jgroupsSecret,
+                                   Path transportStore, Path signingStore, Path signingSecret, Path journalSecret,
+                                   Path deploymentTrustFile, Path bootstrapPolicy) throws IOException {
         Path nodeDirectory = Files.createDirectories(directory.resolve(nodeId));
         Path journalDirectory = Files.createDirectories(nodeDirectory.resolve("journal"));
         Files.setPosixFilePermissions(journalDirectory, EnumSet.of(PosixFilePermission.OWNER_READ,
@@ -351,11 +403,14 @@ final class CentralProcessHaSupport {
                 .collect(java.util.stream.Collectors.joining(","));
         String allowedMemberHosts = java.util.stream.Stream.concat(centralPorts.stream(), managerPorts.stream())
                 .map(port -> "127.0.0.1/" + port).collect(java.util.stream.Collectors.joining(","));
+        String memberJdbcUrlProperty = memberJdbcUrls.isEmpty() ? "" : "database.memberJdbcUrls="
+                + String.join(",", memberJdbcUrls) + "\n";
         Files.writeString(config, """
                 central.nodeId=%s
                 central.clusterName=%s
                 central.heartbeatIntervalMillis=500
                 database.jdbcUrl=%s
+                %s
                 database.username=%s
                 database.passwordFile=%s
                 transport.bindAddress=127.0.0.1
@@ -382,7 +437,8 @@ final class CentralProcessHaSupport {
                 bootstrap.identityIds=%s
                 satellite.identityBindings=satellite-test=%s
                 passport.maximumLifetimeSeconds=7200
-                """.formatted(nodeId, clusterName, jdbcUrl, DB_USER, databaseSecret, bindPort, initialHosts,
+                """.formatted(nodeId, clusterName, jdbcUrl, memberJdbcUrlProperty, DB_USER, databaseSecret, bindPort,
+                initialHosts,
                 allowedMemberHosts, transportStore, jgroupsSecret, signingStore, signingSecret,
                 "https://identity.example.invalid/realms/harmonia",
                 "https://identity.example.invalid/realms/harmonia/protocol/openid-connect/certs",
@@ -426,20 +482,45 @@ final class CentralProcessHaSupport {
 
     static Process startCentral(Path config, Path log, boolean processingPermission, String blockedAuditOperationId)
             throws Exception {
+        return startCentral(config, log, processingPermission, blockedAuditOperationId, null, null, null);
+    }
+
+    static Process startCentral(Path config, Path log, boolean processingPermission, String blockedAuditOperationId,
+                                Path auditWithholdFile, Path acknowledgementLog, Path processingPermissionFile)
+            throws Exception {
         String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
         Path java = Path.of(System.getProperty("java.home"), "bin", "java");
+        Path withholdPath = auditWithholdFile == null ? auditWithholdFile(log) : auditWithholdFile;
+        Path acknowledgementPath = acknowledgementLog == null ? auditAcknowledgementLog(log) : acknowledgementLog;
+        Path permissionPath = processingPermissionFile == null ? processingPermissionFile(log)
+                : processingPermissionFile;
         ProcessBuilder command = new ProcessBuilder(java.toString(),
                 "-Dthemis.test.processing-permission=" + processingPermission);
         command.command().add("-Dthemis.test.control-signal-file="
                 + log.getParent().resolve("central-control-signals.log"));
         command.command().add("-Dthemis.test.post-commit-audit-operation-file="
                 + log.resolveSibling(log.getFileName() + ".audit-operation-id"));
+        command.command().add("-Dthemis.test.audit-withhold-operation-id-file=" + withholdPath);
+        command.command().add("-Dthemis.test.audit-acknowledgement-log-file=" + acknowledgementPath);
+        command.command().add("-Dthemis.test.processing-permission-file=" + permissionPath);
         if (blockedAuditOperationId != null) {
             command.command().add("-Dthemis.test.post-commit-audit-operation-id=" + blockedAuditOperationId);
         }
         command.command().addAll(List.of("-cp", classpath,
                 "net.fhirfactory.harmonia.themis.central.launch.ThemisCentralApplication", config.toString()));
         return command.redirectErrorStream(true).redirectOutput(log.toFile()).start();
+    }
+
+    static Path auditWithholdFile(Path log) {
+        return log.resolveSibling(log.getFileName() + ".audit-withhold");
+    }
+
+    static Path auditAcknowledgementLog(Path log) {
+        return log.resolveSibling(log.getFileName() + ".audit-acknowledgements");
+    }
+
+    static Path processingPermissionFile(Path log) {
+        return log.resolveSibling(log.getFileName() + ".processing-permission");
     }
 
     static void awaitStatus(Process process, Path log, String status, int timeoutSeconds) throws Exception {

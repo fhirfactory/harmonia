@@ -29,6 +29,9 @@ import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevisio
 import net.fhirfactory.harmonia.themis.central.identity.KeycloakProviderFixture;
 import net.fhirfactory.harmonia.themis.central.management.CentralManagementFailureException;
 import net.fhirfactory.harmonia.themis.central.management.JGroupsCentralManagementClient;
+import net.fhirfactory.harmonia.themis.central.operation.PostgresMemberProbe;
+import net.fhirfactory.harmonia.themis.central.operation.RepositoryAuthorityProbe;
+import net.fhirfactory.harmonia.themis.central.operation.valuesets.CentralRepositoryHealth;
 import net.fhirfactory.harmonia.themis.central.repository.JdbcPolicyRepositoryStore;
 import net.fhirfactory.harmonia.themis.core.distribution.JGroupsTransportConfiguration;
 import net.fhirfactory.harmonia.themis.core.management.CentralManagementMessageCodec;
@@ -36,6 +39,7 @@ import net.fhirfactory.harmonia.themis.core.signature.DeploymentIdentityAssertio
 import net.fhirfactory.harmonia.themis.core.signature.DeploymentIdentityAssertionSigner;
 import net.fhirfactory.harmonia.themis.core.signature.Ed25519SignatureService;
 import net.fhirfactory.harmonia.themis.core.signature.SignedDeploymentIdentityAssertion;
+import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -100,12 +104,13 @@ class CentralProcessPlanLiveIT {
             Path journalSecret = writeProtected(directory.resolve("journal.key"),
                     Base64.getEncoder().encodeToString(randomBytes(32)));
             String primaryUrl = primaryDataSourceUrl(primary, DB_NAME);
+            List<String> memberJdbcUrls = List.of(primaryUrl, primaryDataSourceUrl(standby, DB_NAME));
             Path configA = writeConfiguration(directory, "themis-process-cluster", "central-a", centralPortA,
-                    centralMemberPorts, managementMemberPorts, primaryUrl, databaseSecret, sharedSecret,
+                    centralMemberPorts, managementMemberPorts, primaryUrl, memberJdbcUrls, databaseSecret, sharedSecret,
                     transportStore, signingStore, signingSecret, journalSecret, deploymentIdentityTrustFile,
                     bootstrapPolicy);
             Path configB = writeConfiguration(directory, "themis-process-cluster", "central-b", centralPortB,
-                    centralMemberPorts, managementMemberPorts, primaryUrl, databaseSecret, sharedSecret,
+                    centralMemberPorts, managementMemberPorts, primaryUrl, memberJdbcUrls, databaseSecret, sharedSecret,
                     transportStore, signingStore, signingSecret, journalSecret, deploymentIdentityTrustFile,
                     bootstrapPolicy);
             centralA = startCentral(configA, directory.resolve("central-a.log"));
@@ -135,7 +140,8 @@ class CentralProcessPlanLiveIT {
             PolicyRepositoryContent crashCandidate = withPolicyName(candidate, "post-commit-crash-candidate");
             UUID crashOperationId = UUID.randomUUID();
             Path crashConfig = writeConfiguration(directory, "themis-process-cluster", "central-crash",
-                    crashCentralPort, centralMemberPorts, managementMemberPorts, primaryUrl, databaseSecret,
+                    crashCentralPort, centralMemberPorts, managementMemberPorts, primaryUrl, memberJdbcUrls,
+                    databaseSecret,
                     sharedSecret, transportStore, signingStore, signingSecret, journalSecret,
                     deploymentIdentityTrustFile, bootstrapPolicy);
             Path crashLog = directory.resolve("central-crash.log");
@@ -151,7 +157,19 @@ class CentralProcessPlanLiveIT {
             awaitStatus(centralCrash, crashLog,
                     "THEMIS_TEST_POST_COMMIT_AUDIT_BARRIER operationId=" + crashOperationId, 30);
             assertEquals(crashOperationId, new JdbcPolicyRepositoryStore(primaryDataSource)
-                    .current().orElseThrow().operationId());
+                    .latestCommitted().orElseThrow().operationId());
+            assertEquals(2, clientA.currentSnapshot(fixtures.administratorPassport()).revision().number(),
+                    "Central A must keep the previous eligible revision effective");
+            assertEquals(2, clientB.currentSnapshot(fixtures.administratorPassport()).revision().number(),
+                    "Central B must derive the same effective revision from PostgreSQL");
+            PolicyRepositoryContent blockedCandidate = withPolicyName(candidate, "blocked-behind-unconfirmed-revision");
+            JGroupsCentralManagementClient activeClientB = clientB;
+            CentralManagementFailureException blockedCommit = assertThrows(CentralManagementFailureException.class,
+                    () -> activeClientB.load(blockedCandidate, UUID.randomUUID(), 2,
+                            fixtures.administratorPassport()));
+            assertEquals("REVISION_ELIGIBILITY_PENDING", blockedCommit.safeReasonCode());
+            assertEquals(2, new JdbcPolicyRepositoryStore(primaryDataSource).current().orElseThrow()
+                    .revision().number());
             centralCrash.destroyForcibly();
             assertTrue(centralCrash.waitFor(5, TimeUnit.SECONDS));
             centralCrash = null;
@@ -161,6 +179,11 @@ class CentralProcessPlanLiveIT {
             assertEquals(3, clientB.load(crashCandidate, crashOperationId, 2,
                     fixtures.administratorPassport()).number());
             assertEquals(1, countOperation(primaryDataSource, crashOperationId));
+            assertEquals(3, countEligibility(primaryDataSource));
+            assertTrue(Files.readString(auditAcknowledgementLog(directory.resolve("central-b.log")))
+                    .contains("CONFIRMED operationId=" + crashOperationId + " revision=3"));
+            assertEquals(3, clientA.currentSnapshot(fixtures.administratorPassport()).revision().number());
+            assertEquals(3, clientB.currentSnapshot(fixtures.administratorPassport()).revision().number());
 
             PolicyRepositoryContent gracefulCandidate = withPolicyName(candidate, "graceful-in-flight-candidate");
             UUID gracefulOperationId = UUID.randomUUID();
@@ -175,11 +198,54 @@ class CentralProcessPlanLiveIT {
             crashClient.close();
             crashClient = null;
 
+            PolicyRepositoryContent pendingCandidate = withPolicyName(candidate,
+                    "pending-restart-failover-candidate");
+            UUID pendingOperationId = UUID.randomUUID();
+            Path pendingAuditWithhold = auditWithholdFile(directory.resolve("central-a.log"));
+            Files.writeString(pendingAuditWithhold, pendingOperationId + System.lineSeparator());
+            JGroupsCentralManagementClient activeClientA = clientA;
+            CentralManagementFailureException pendingAudit = assertThrows(CentralManagementFailureException.class,
+                    () -> activeClientA.load(pendingCandidate, pendingOperationId, 4,
+                            fixtures.administratorPassport()));
+            assertEquals("AUTHORITY_UNAVAILABLE", pendingAudit.safeReasonCode());
+            assertEquals(5, new JdbcPolicyRepositoryStore(primaryDataSource).latestCommitted().orElseThrow()
+                    .revision().number());
+            assertEquals(pendingOperationId, new JdbcPolicyRepositoryStore(primaryDataSource)
+                    .latestCommitted().orElseThrow().operationId());
+            assertEquals(4, new JdbcPolicyRepositoryStore(primaryDataSource).current().orElseThrow()
+                    .revision().number());
+            assertEquals(4, countEligibility(primaryDataSource));
+            assertEquals(1, countOperation(primaryDataSource, pendingOperationId));
+            assertTrue(Files.readString(auditAcknowledgementLog(directory.resolve("central-a.log")))
+                    .contains("WITHHELD operationId=" + pendingOperationId + " revision=5"));
+            assertSynchronousStandby(primaryDataSource);
+
+            Path pendingRestartLog = directory.resolve("central-b-pending-restart.log");
+            centralB = startCentral(configB, pendingRestartLog, true, null, pendingAuditWithhold, null, null);
+            awaitStatus(centralB, pendingRestartLog, "THEMIS_CENTRAL_STATUS=OPERATIONAL", 90);
+            clientB = managementClient("process-manager-b-pending", "central-b", managerPortB,
+                    managementMemberPorts, centralMemberPorts, transportStore, sharedSecret, managementCodec);
+            clientB.start();
+            assertEquals(4, clientA.currentSnapshot(fixtures.administratorPassport()).revision().number());
+            assertEquals(4, clientB.currentSnapshot(fixtures.administratorPassport()).revision().number());
+            assertEquals(4, new JdbcCentralAuthoritySnapshotReader(primaryDataSource).current().orElseThrow()
+                    .repository().revision().number());
+            JGroupsCentralManagementClient pendingClientB = clientB;
+            CentralManagementFailureException commitBehindPending = assertThrows(
+                    CentralManagementFailureException.class,
+                    () -> pendingClientB.load(withPolicyName(candidate, "blocked-behind-pending-revision"),
+                            UUID.randomUUID(), 4, fixtures.administratorPassport()));
+            assertEquals("REVISION_ELIGIBILITY_PENDING", commitBehindPending.safeReasonCode());
+            assertEquals(5, new JdbcPolicyRepositoryStore(primaryDataSource).latestCommitted().orElseThrow()
+                    .revision().number());
+            assertEquals(4, new JdbcPolicyRepositoryStore(primaryDataSource).current().orElseThrow()
+                    .revision().number());
+
             int withheldCentralPort = CentralBootstrapProcessSupport.reservePort(reservedPorts);
             int withheldManagerPort = CentralBootstrapProcessSupport.reservePort(reservedPorts);
             Path withheldConfig = writeConfiguration(directory, "themis-withheld-cluster", "central-withheld",
                     withheldCentralPort, List.of(withheldCentralPort), List.of(withheldManagerPort), primaryUrl,
-                    databaseSecret, sharedSecret, transportStore, signingStore, signingSecret, journalSecret,
+                    memberJdbcUrls, databaseSecret, sharedSecret, transportStore, signingStore, signingSecret, journalSecret,
                     deploymentIdentityTrustFile, bootstrapPolicy);
             centralWithheld = startCentral(withheldConfig, directory.resolve("central-withheld.log"), false);
             awaitStatus(centralWithheld, directory.resolve("central-withheld.log"),
@@ -201,12 +267,25 @@ class CentralProcessPlanLiveIT {
                     () -> activeWithheldClient.currentSnapshot(fixtures.administratorPassport()));
             assertEquals("OPERATION_NOT_PERMITTED", withheldDenied.safeReasonCode());
 
+            long haltSignalsBeforeSingleMemberLoss = CentralBootstrapProcessSupport.countLogLines(controlSignalFile,
+                    "SYSTEM_HALT THEMIS_POSTGRES_HA_PAIR_LOST");
             primary.stop();
+            RepositoryAuthorityProbe singleMemberProbe = new RepositoryAuthorityProbe(
+                    new JdbcPolicyRepositoryStore(primaryDataSource), fixtures.repositoryCodec(),
+                    new PolicyValidator(), List.of(new PostgresMemberProbe(dataSource(memberJdbcUrls.get(0))),
+                    new PostgresMemberProbe(dataSource(memberJdbcUrls.get(1)))));
+            assertEquals(CentralRepositoryHealth.UNAVAILABLE, singleMemberProbe.health());
+            assertEquals(List.of(PostgresMemberProbe.Result.UNREACHABLE, PostgresMemberProbe.Result.REACHABLE),
+                    singleMemberProbe.lastMemberResults());
             SignedDeploymentIdentityAssertion primaryLossAssertion = deploymentAssertion(fixtures, "central-a",
                     "oidc:" + "a".repeat(64));
             var primaryLost = clientA.readiness(primaryLossAssertion);
             assertEquals("INDETERMINATE", primaryLost.status().name());
             assertTrue(primaryLost.localHold());
+            assertFalse(Boolean.TRUE.equals(primaryLost.readinessFacts().get("haPairLossEstablished")));
+            assertEquals(haltSignalsBeforeSingleMemberLoss, CentralBootstrapProcessSupport.countLogLines(
+                    controlSignalFile, "SYSTEM_HALT THEMIS_POSTGRES_HA_PAIR_LOST"),
+                    "one failed PostgreSQL endpoint must not request global halt while the peer is reachable");
             JGroupsCentralManagementClient activeClientBeforePromotion = clientA;
             CentralManagementFailureException primaryLostDenied = assertThrows(CentralManagementFailureException.class,
                     () -> activeClientBeforePromotion.currentSnapshot(fixtures.administratorPassport()));
@@ -215,6 +294,10 @@ class CentralProcessPlanLiveIT {
             withheldClient = null;
             stop(centralWithheld);
             centralWithheld = null;
+            clientB.close();
+            clientB = null;
+            stop(centralB);
+            centralB = null;
             clientA.close();
             clientA = null;
             stop(centralA);
@@ -225,18 +308,27 @@ class CentralProcessPlanLiveIT {
             awaitWritable(promotedDataSource);
             assertEquals(4, new JdbcPolicyRepositoryStore(promotedDataSource).current().orElseThrow()
                     .revision().number());
+            assertEquals(5, new JdbcPolicyRepositoryStore(promotedDataSource).latestCommitted().orElseThrow()
+                    .revision().number());
+            assertEquals(pendingOperationId, new JdbcPolicyRepositoryStore(promotedDataSource)
+                    .latestCommitted().orElseThrow().operationId());
+            assertEquals(4, countEligibility(promotedDataSource));
+            assertEquals(1, countOperation(promotedDataSource, pendingOperationId));
+            assertEquals(0, countEligibility(promotedDataSource, pendingOperationId));
             executeSql(promotedDataSource, "CREATE DATABASE themis_bootstrap");
             String promotedUrl = primaryDataSourceUrl(standby, DB_NAME);
             Path promotedConfigA = writeConfiguration(directory, "themis-process-cluster", "central-a",
-                    centralPortA, centralMemberPorts, managementMemberPorts, promotedUrl, databaseSecret,
+                    centralPortA, centralMemberPorts, managementMemberPorts, promotedUrl, memberJdbcUrls, databaseSecret,
                     sharedSecret, transportStore, signingStore, signingSecret, journalSecret,
                     deploymentIdentityTrustFile, bootstrapPolicy);
             Path promotedConfigB = writeConfiguration(directory, "themis-process-cluster", "central-b",
-                    centralPortB, centralMemberPorts, managementMemberPorts, promotedUrl, databaseSecret,
+                    centralPortB, centralMemberPorts, managementMemberPorts, promotedUrl, memberJdbcUrls, databaseSecret,
                     sharedSecret, transportStore, signingStore, signingSecret, journalSecret,
                     deploymentIdentityTrustFile, bootstrapPolicy);
-            centralA = startCentral(promotedConfigA, directory.resolve("central-a-promoted.log"));
-            centralB = startCentral(promotedConfigB, directory.resolve("central-b-promoted.log"));
+            centralA = startCentral(promotedConfigA, directory.resolve("central-a-promoted.log"), true, null,
+                    pendingAuditWithhold, null, null);
+            centralB = startCentral(promotedConfigB, directory.resolve("central-b-promoted.log"), true, null,
+                    pendingAuditWithhold, null, null);
             awaitStatus(centralA, directory.resolve("central-a-promoted.log"),
                     "THEMIS_CENTRAL_STATUS=OPERATIONAL", 90);
             awaitStatus(centralB, directory.resolve("central-b-promoted.log"),
@@ -249,30 +341,144 @@ class CentralProcessPlanLiveIT {
             clientB.start();
             assertEquals(4, clientA.currentSnapshot(fixtures.administratorPassport()).revision().number());
             assertEquals(4, clientB.currentSnapshot(fixtures.administratorPassport()).revision().number());
+            assertEquals(4, new JdbcCentralAuthoritySnapshotReader(promotedDataSource).current().orElseThrow()
+                    .repository().revision().number());
+            assertEquals(5, new JdbcPolicyRepositoryStore(promotedDataSource).latestCommitted().orElseThrow()
+                    .revision().number());
+            assertEquals(4, countEligibility(promotedDataSource));
+            assertEquals(0, countEligibility(promotedDataSource, pendingOperationId));
+            JGroupsCentralManagementClient promotedClientB = clientB;
+            CentralManagementFailureException commitAfterPromotion = assertThrows(
+                    CentralManagementFailureException.class,
+                    () -> promotedClientB.load(withPolicyName(candidate, "blocked-after-promotion"), UUID.randomUUID(), 4,
+                            fixtures.administratorPassport()));
+            assertEquals("REVISION_ELIGIBILITY_PENDING", commitAfterPromotion.safeReasonCode());
+
+            Files.writeString(pendingAuditWithhold, "");
+            assertEquals(5, clientA.load(pendingCandidate, pendingOperationId, 4,
+                    fixtures.administratorPassport()).number());
+            assertEquals(5, new JdbcPolicyRepositoryStore(promotedDataSource).current().orElseThrow()
+                    .revision().number());
+            assertEquals(5, countEligibility(promotedDataSource));
+            assertEquals(1, countEligibility(promotedDataSource, pendingOperationId));
+            assertEquals(1, countOperation(promotedDataSource, pendingOperationId));
+            assertEquals(5, clientA.currentSnapshot(fixtures.administratorPassport()).revision().number());
+            assertEquals(5, clientB.currentSnapshot(fixtures.administratorPassport()).revision().number());
+            assertEquals(5, new JdbcCentralAuthoritySnapshotReader(promotedDataSource).current().orElseThrow()
+                    .repository().revision().number());
+            assertEquals(1, Files.readAllLines(auditAcknowledgementLog(
+                            directory.resolve("central-a-promoted.log"))).stream()
+                    .filter(line -> line.startsWith("CONFIRMED operationId=" + pendingOperationId + " revision=5"))
+                    .count());
+            assertTrue(Boolean.TRUE.equals(clientA.readiness(fixtures.operatorPassport()).readinessFacts()
+                    .get("revisionEligibilityVerified")));
+            Path restoredPermissionFile = processingPermissionFile(directory.resolve("central-a-promoted.log"));
+            Files.writeString(restoredPermissionFile, "false\n");
+            var permissionWithheld = clientA.readiness(deploymentAssertion(fixtures, "central-a",
+                    "oidc:" + "a".repeat(64)));
+            assertEquals("INDETERMINATE", permissionWithheld.status().name());
+            assertFalse(Boolean.TRUE.equals(permissionWithheld.readinessFacts().get("processingPermissionConfirmed")));
+            Files.writeString(restoredPermissionFile, "true\n");
+            assertEquals("OPERATIONAL", clientA.readiness(fixtures.operatorPassport()).status().name());
+            assertEquals(5, clientA.currentSnapshot(fixtures.administratorPassport()).revision().number());
 
             int bootstrapCentralPort = CentralBootstrapProcessSupport.reservePort(reservedPorts);
             int bootstrapManagerPort = CentralBootstrapProcessSupport.reservePort(reservedPorts);
-            CentralBootstrapProcessSupport.FreshBootstrapProcess bootstrap =
-                    CentralBootstrapProcessSupport.startFreshBootstrap(directory, "central-fresh",
+            CentralBootstrapProcessSupport.PreparedBootstrap preparedBootstrap =
+                    CentralBootstrapProcessSupport.prepareFreshBootstrap(directory, "central-fresh",
                             "themis-fresh-bootstrap-cluster", bootstrapCentralPort, bootstrapManagerPort,
                             primaryDataSourceUrl(standby, "themis_bootstrap"), databaseSecret, transportStore,
                             sharedSecret, signingStore, signingSecret, deploymentIdentityTrustFile, journalSecret,
                             bootstrapPolicy, keycloak, fixtures);
+            Path bootstrapAuditWithhold = directory.resolve("bootstrap-audit-withhold.txt");
+            Path bootstrapAcknowledgements = directory.resolve("bootstrap-audit-acknowledgements.log");
+            Files.writeString(bootstrapAuditWithhold, "BOOTSTRAP\n");
+            Path initialBootstrapLog = directory.resolve("central-fresh-initial-attempt.log");
+            centralBootstrap = startCentral(preparedBootstrap.configuration(), initialBootstrapLog, true, null,
+                    bootstrapAuditWithhold, bootstrapAcknowledgements, null);
+            CentralBootstrapProcessSupport.awaitStartupFailure(centralBootstrap, initialBootstrapLog,
+                    Duration.ofSeconds(30), "initial Bootstrap with mandatory audit withheld");
+            centralBootstrap = null;
+            DataSource bootstrapDataSource = dataSource(standby, "themis_bootstrap");
+            JdbcPolicyRepositoryStore bootstrapStore = new JdbcPolicyRepositoryStore(bootstrapDataSource);
+            var committedBootstrap = bootstrapStore.latestCommitted().orElseThrow();
+            UUID bootstrapOperationId = committedBootstrap.operationId();
+            assertEquals(1, committedBootstrap.revision().number());
+            assertTrue(bootstrapStore.current().isEmpty());
+            assertEquals(0, countEligibility(bootstrapDataSource));
+            assertTrue(Files.readString(bootstrapAcknowledgements).contains("WITHHELD operationId="
+                    + bootstrapOperationId + " revision=1"));
+
+            Path restartLog = directory.resolve("central-fresh-restart-attempt.log");
+            centralBootstrap = startCentral(preparedBootstrap.configuration(), restartLog, true, null,
+                    bootstrapAuditWithhold, bootstrapAcknowledgements, null);
+            CentralBootstrapProcessSupport.awaitStartupFailure(centralBootstrap, restartLog,
+                    Duration.ofSeconds(30), "Central restart while Bootstrap evidence remains withheld");
+            centralBootstrap = null;
+            assertEquals(bootstrapOperationId, bootstrapStore.latestCommitted().orElseThrow().operationId());
+            assertTrue(bootstrapStore.current().isEmpty());
+
+            int peerCentralPort = CentralBootstrapProcessSupport.reservePort(reservedPorts);
+            int peerManagerPort = CentralBootstrapProcessSupport.reservePort(reservedPorts);
+            Path peerConfig = CentralBootstrapProcessSupport.alternateBootstrapConfiguration(preparedBootstrap,
+                    directory, "central-bootstrap-peer", peerCentralPort, peerManagerPort,
+                    preparedBootstrap.bootstrapIdentityId());
+            Path peerLog = directory.resolve("central-bootstrap-peer.log");
+            centralBootstrap = startCentral(peerConfig, peerLog, true, null,
+                    bootstrapAuditWithhold, bootstrapAcknowledgements, null);
+            CentralBootstrapProcessSupport.awaitStartupFailure(centralBootstrap, peerLog,
+                    Duration.ofSeconds(30), "peer Central startup while Bootstrap evidence remains withheld");
+            centralBootstrap = null;
+            assertEquals(bootstrapOperationId, bootstrapStore.latestCommitted().orElseThrow().operationId());
+            assertTrue(bootstrapStore.current().isEmpty());
+
+            int deniedCentralPort = CentralBootstrapProcessSupport.reservePort(reservedPorts);
+            int deniedManagerPort = CentralBootstrapProcessSupport.reservePort(reservedPorts);
+            Path deniedConfig = CentralBootstrapProcessSupport.alternateBootstrapConfiguration(preparedBootstrap,
+                    directory, "central-bootstrap-ineligible", deniedCentralPort, deniedManagerPort,
+                    "oidc:" + "b".repeat(64));
+            Path deniedLog = directory.resolve("central-bootstrap-ineligible.log");
+            centralBootstrap = startCentral(deniedConfig, deniedLog, true, null,
+                    bootstrapAuditWithhold, bootstrapAcknowledgements, null);
+            CentralBootstrapProcessSupport.awaitStartupFailure(centralBootstrap, deniedLog,
+                    Duration.ofSeconds(30), "Bootstrap attempt with an ineligible deployment identity");
+            centralBootstrap = null;
+            assertEquals(bootstrapOperationId, bootstrapStore.latestCommitted().orElseThrow().operationId());
+            assertTrue(bootstrapStore.current().isEmpty());
+            assertEquals(0, countEligibility(bootstrapDataSource));
+
+            Files.writeString(bootstrapAuditWithhold, "");
+            CentralBootstrapProcessSupport.FreshBootstrapProcess bootstrap =
+                    CentralBootstrapProcessSupport.startPreparedBootstrap(preparedBootstrap, keycloak, fixtures,
+                            bootstrapAuditWithhold, bootstrapAcknowledgements);
             centralBootstrap = bootstrap.process();
             bootstrapClient = bootstrap.client();
             assertEquals(1, bootstrap.initialRevision().number());
+            assertEquals(bootstrapOperationId, bootstrapStore.current().orElseThrow().operationId());
+            assertEquals(1, countEligibility(bootstrapDataSource));
+            assertTrue(Files.readString(bootstrapAcknowledgements).contains("CONFIRMED operationId="
+                    + bootstrapOperationId + " revision=1"));
             assertEquals(2, bootstrapClient.load(ThemisCentralSatelliteSupport.withChangeGrant(
                     fixtures.initialContent()), UUID.randomUUID(), 1, bootstrap.administrator()).number());
 
             long haltSignalsBefore = CentralBootstrapProcessSupport.countLogLines(controlSignalFile,
-                    "SYSTEM_HALT THEMIS_AUTHORITATIVE_STORE_UNAVAILABLE");
+                    "SYSTEM_HALT THEMIS_POSTGRES_HA_PAIR_LOST");
             long recoveryStarted = System.nanoTime();
             primary.stop();
             standby.stop();
+            RepositoryAuthorityProbe pairLossProbe = new RepositoryAuthorityProbe(
+                    new JdbcPolicyRepositoryStore(dataSource(memberJdbcUrls.get(0))), fixtures.repositoryCodec(),
+                    new PolicyValidator(), List.of(new PostgresMemberProbe(dataSource(memberJdbcUrls.get(0))),
+                    new PostgresMemberProbe(dataSource(memberJdbcUrls.get(1)))));
+            assertEquals(CentralRepositoryHealth.HA_PAIR_LOST, pairLossProbe.health());
+            assertEquals(List.of(PostgresMemberProbe.Result.UNREACHABLE, PostgresMemberProbe.Result.UNREACHABLE),
+                    pairLossProbe.lastMemberResults());
             var unavailablePrimaryReport = clientA.readiness(deploymentAssertion(fixtures, "central-a",
                     "oidc:" + "a".repeat(64)));
             assertEquals("INDETERMINATE", unavailablePrimaryReport.status().name());
             assertTrue(unavailablePrimaryReport.localHold());
+            assertTrue(Boolean.TRUE.equals(
+                    unavailablePrimaryReport.readinessFacts().get("haPairLossEstablished")));
             assertFalse(Boolean.TRUE.equals(
                     unavailablePrimaryReport.readinessFacts().get("authoritativeRepositoryAvailable")));
             JGroupsCentralManagementClient activeClientDuringOutage = clientA;
@@ -280,7 +486,7 @@ class CentralProcessPlanLiveIT {
                     () -> activeClientDuringOutage.currentSnapshot(fixtures.administratorPassport()));
             assertEquals("OPERATION_NOT_PERMITTED", bothStoresDown.safeReasonCode());
             CentralBootstrapProcessSupport.await(() -> CentralBootstrapProcessSupport.countLogLines(
-                            controlSignalFile, "SYSTEM_HALT THEMIS_AUTHORITATIVE_STORE_UNAVAILABLE") > haltSignalsBefore,
+                            controlSignalFile, "SYSTEM_HALT THEMIS_POSTGRES_HA_PAIR_LOST") > haltSignalsBefore,
                     Duration.ofSeconds(30), "SYSTEM_HALT handoff after both HA members are unavailable");
 
             clientA.close();
@@ -308,15 +514,18 @@ class CentralProcessPlanLiveIT {
                     fixtures.deploymentIdentityPrivateKey());
             JdbcPolicyRepositoryStore recoveredStore = new JdbcPolicyRepositoryStore(recoveredDataSource);
             String recoveryActor = recoveredFixtures.administratorPassport().passport().identityId();
-            recoveredStore.commit(fixtures.repositoryCodec().encode(candidate),
-                    fixtures.repositoryCodec().sha256(candidate), UUID.randomUUID(), recoveryActor, 1);
-            recoveredStore.commit(fixtures.repositoryCodec().encode(crashCandidate),
-                    fixtures.repositoryCodec().sha256(crashCandidate), crashOperationId, recoveryActor, 2);
-            recoveredStore.commit(fixtures.repositoryCodec().encode(gracefulCandidate),
-                    fixtures.repositoryCodec().sha256(gracefulCandidate), gracefulOperationId, recoveryActor, 3);
-            assertEquals(4, recoveredStore.current().orElseThrow().revision().number());
+            commitEligibleFixture(recoveredStore, fixtures.repositoryCodec(), candidate, UUID.randomUUID(),
+                    recoveryActor, 1);
+            commitEligibleFixture(recoveredStore, fixtures.repositoryCodec(), crashCandidate, crashOperationId,
+                    recoveryActor, 2);
+            commitEligibleFixture(recoveredStore, fixtures.repositoryCodec(), gracefulCandidate, gracefulOperationId,
+                    recoveryActor, 3);
+            commitEligibleFixture(recoveredStore, fixtures.repositoryCodec(), pendingCandidate, pendingOperationId,
+                    recoveryActor, 4);
+            assertEquals(5, recoveredStore.current().orElseThrow().revision().number());
             assertEquals(1, countOperation(recoveredDataSource, crashOperationId));
             assertEquals(1, countOperation(recoveredDataSource, gracefulOperationId));
+            assertEquals(1, countOperation(recoveredDataSource, pendingOperationId));
 
             String recoveredUrl = primaryDataSourceUrl(recoveredDatabase, DB_NAME);
             List<Integer> recoveredCentralPorts = List.of(centralPortA, centralPortB);
@@ -343,8 +552,8 @@ class CentralProcessPlanLiveIT {
             clientB.start();
             RepositoryRevision recoveredHead = clientA.currentSnapshot(recoveredFixtures.administratorPassport())
                     .revision();
-            assertEquals(4, recoveredHead.number());
-            assertEquals(fixtures.repositoryCodec().sha256(gracefulCandidate), recoveredHead.contentSha256());
+            assertEquals(5, recoveredHead.number());
+            assertEquals(fixtures.repositoryCodec().sha256(pendingCandidate), recoveredHead.contentSha256());
             assertEquals(recoveredHead,
                     clientB.currentSnapshot(recoveredFixtures.administratorPassport()).revision());
             assertEquals("OPERATIONAL", clientA.readiness(recoveredFixtures.operatorPassport()).status().name());
@@ -362,8 +571,31 @@ class CentralProcessPlanLiveIT {
             assertEquals("OPERATIONAL", bootstrapClient.readiness(restoredBootstrap.operator()).status().name());
             assertEquals(2, bootstrapClient.load(ThemisCentralSatelliteSupport.withChangeGrant(
                     fixtures.initialContent()), UUID.randomUUID(), 1, restoredBootstrap.administrator()).number());
-            System.out.println("THEMIS_RECOVERY_FIXTURE revision=4 operationIds=" + crashOperationId + ","
-                    + gracefulOperationId + " durationMs="
+
+            long holdSignalsBeforeCorruption = CentralBootstrapProcessSupport.countLogLines(controlSignalFile,
+                    "HOLD_GLOBAL");
+            try (var connection = recoveredDataSource.getConnection();
+                 var statement = connection.prepareStatement(
+                         "UPDATE themis_policy_revision SET canonical_content = ? WHERE revision_number = ?")) {
+                statement.setBytes(1, new byte[]{(byte) 0xff});
+                statement.setLong(2, recoveredHead.number());
+                assertEquals(1, statement.executeUpdate());
+            }
+            var corruptionReport = clientA.readiness(deploymentAssertion(fixtures, "central-a",
+                    "oidc:" + "a".repeat(64)));
+            assertEquals("INDETERMINATE", corruptionReport.status().name());
+            assertTrue(corruptionReport.localHold());
+            assertFalse(Boolean.TRUE.equals(corruptionReport.readinessFacts().get("repositoryIntegrityVerified")));
+            assertFalse(Boolean.TRUE.equals(corruptionReport.readinessFacts().get("haPairLossEstablished")));
+            CentralBootstrapProcessSupport.await(() -> CentralBootstrapProcessSupport.countLogLines(
+                            controlSignalFile, "HOLD_GLOBAL") > holdSignalsBeforeCorruption,
+                    Duration.ofSeconds(30), "HOLD_GLOBAL handoff after confirmed persisted-content corruption");
+            JGroupsCentralManagementClient recoveredClientA = clientA;
+            CentralManagementFailureException corruptAuthority = assertThrows(CentralManagementFailureException.class,
+                    () -> recoveredClientA.currentSnapshot(recoveredFixtures.administratorPassport()));
+            assertEquals("OPERATION_NOT_PERMITTED", corruptAuthority.safeReasonCode());
+            System.out.println("THEMIS_RECOVERY_FIXTURE revision=5 operationIds=" + crashOperationId + ","
+                    + gracefulOperationId + "," + pendingOperationId + " durationMs="
                     + TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - recoveryStarted));
         } finally {
             for (JGroupsCentralManagementClient client : java.util.Arrays.asList(bootstrapClient, withheldClient,

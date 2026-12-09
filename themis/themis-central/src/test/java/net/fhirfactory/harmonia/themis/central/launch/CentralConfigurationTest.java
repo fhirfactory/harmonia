@@ -2,6 +2,7 @@
 package net.fhirfactory.harmonia.themis.central.launch;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -10,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Properties;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
@@ -34,6 +36,34 @@ class CentralConfigurationTest {
         assertFalse(rendered.contains("signing-secret"));
         assertFalse(rendered.contains("dsn-secret"));
 
+    }
+
+    @Test
+    @DisplayName("Central HA configuration preserves two independently addressable PostgreSQL members")
+    void acceptsTwoDistinctPostgresMembers(@TempDir Path directory) throws Exception {
+        Path config = validConfiguration(directory);
+        Properties values = readProperties(config);
+        List<String> members = List.of("jdbc:postgresql://primary.example.invalid/themis",
+                "jdbc:postgresql://standby.example.invalid/themis");
+        values.setProperty("database.memberJdbcUrls", String.join(",", members));
+        writeProperties(config, values);
+
+        assertEquals(members, CentralConfiguration.load(config).memberJdbcUrls());
+    }
+
+    @TestFactory
+    Stream<DynamicTest> rejectsIncompleteOrAmbiguousPostgresMemberSets(@TempDir Path directory) {
+        return Stream.of("", "jdbc:postgresql://primary.example.invalid/themis",
+                "jdbc:postgresql://primary.example.invalid/themis,jdbc:postgresql://primary.example.invalid/themis",
+                "jdbc:postgresql://primary.example.invalid/themis,https://standby.example.invalid/themis")
+                .map(value -> DynamicTest.dynamicTest("rejects member set " + value, () -> {
+                    Path vectorDirectory = Files.createDirectory(directory.resolve("members-" + Math.abs(value.hashCode())));
+                    Path config = validConfiguration(vectorDirectory);
+                    Properties values = readProperties(config);
+                    values.setProperty("database.memberJdbcUrls", value);
+                    writeProperties(config, values);
+                    assertThrows(IllegalArgumentException.class, () -> CentralConfiguration.load(config));
+                }));
     }
 
     @Test
@@ -135,6 +165,20 @@ class CentralConfigurationTest {
         Path bootstrapPolicy = secret(directory.resolve("bootstrap.json"), "{}");
         return properties(directory.resolve("central.properties"), password, transportPassword,
                 signingPassword, journalKey, keyStore, deploymentKey, bootstrapPolicy);
+    }
+
+    private static Properties readProperties(Path config) throws IOException {
+        Properties values = new Properties();
+        try (var input = Files.newInputStream(config)) {
+            values.load(input);
+        }
+        return values;
+    }
+
+    private static void writeProperties(Path config, Properties values) throws IOException {
+        try (var output = Files.newOutputStream(config)) {
+            values.store(output, null);
+        }
     }
 
     private static Path properties(Path config, Path databasePassword, Path transportPassword,

@@ -172,6 +172,8 @@ public final class CentralOperationalGate {
         return new CentralStatusReport(current, current != CentralServiceStatus.OPERATIONAL,
                 Map.of("authoritativeRepositoryAvailable", repositoryReady,
                         "repositoryIntegrityVerified", repositoryState == CentralRepositoryHealth.AVAILABLE,
+                        "revisionEligibilityVerified", repositoryState == CentralRepositoryHealth.AVAILABLE,
+                        "haPairLossEstablished", repositoryState == CentralRepositoryHealth.HA_PAIR_LOST,
                         "processingPermissionConfirmed", permissionReady,
                         "mandatoryAuditCaptureAvailable", auditReady));
     }
@@ -188,6 +190,7 @@ public final class CentralOperationalGate {
         return repositoryHealth() == CentralRepositoryHealth.AVAILABLE;
     }
 
+    /** Rechecks durable eligible authority and requests global action only for confirmed corruption or pair loss. */
     private CentralRepositoryHealth repositoryHealth() {
         CentralRepositoryHealth health;
         try {
@@ -211,10 +214,10 @@ public final class CentralOperationalGate {
                 // A failed handoff remains visible through localHold and does not restore normal authority.
             }
         }
-        if (health == CentralRepositoryHealth.UNAVAILABLE
+        if (health == CentralRepositoryHealth.HA_PAIR_LOST
                 && repositoryHaltRequested.compareAndSet(false, true)) {
             try {
-                controlSignals.request(ControlSignal.SYSTEM_HALT, "THEMIS_AUTHORITATIVE_STORE_UNAVAILABLE");
+                controlSignals.request(ControlSignal.SYSTEM_HALT, "THEMIS_POSTGRES_HA_PAIR_LOST");
             } catch (RuntimeException ignored) {
                 // Kybernetes owns global distribution and clearance; this remains a request, not a local success.
             }

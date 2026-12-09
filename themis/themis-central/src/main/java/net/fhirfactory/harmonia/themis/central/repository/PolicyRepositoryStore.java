@@ -19,12 +19,37 @@ public interface PolicyRepositoryStore {
     void initialize();
 
     /**
-     * Reads the current complete committed revision and its canonical content atomically, if a head exists.
+     * Reads the latest durably eligible revision and its canonical content; a newer committed-but-ineligible head is
+     * deliberately not exposed through this operational view.
      *
-     * @return current persisted revision, or empty until restricted Bootstrap establishes one
+     * @return latest eligible revision, or empty while no revision has completed mandatory evidence reconciliation
      * @throws PolicyRepositoryStoreException if the authoritative head cannot be read or verified
      */
     Optional<StoredPolicyRevision> current();
+
+    /**
+     * Reads the latest durably committed revision, whether or not its mandatory release evidence is eligible.
+     * Bootstrap and reconciliation use this view; operational consumers must use {@link #current()}.
+     *
+     * @return latest committed revision, or empty before the first load
+     * @throws PolicyRepositoryStoreException if the authoritative head cannot be read or verified
+     */
+    Optional<StoredPolicyRevision> latestCommitted();
+
+    /**
+     * Atomically records authoritative acknowledgement of the exact committed operation and revision.
+     *
+     * @param operationId operation whose mandatory release evidence was acknowledged
+     * @param revision exact persisted revision covered by the acknowledgement
+     * @param acknowledgedOccurrenceId occurrence accepted by the authoritative audit boundary
+     * @return {@link EligibilityConfirmationResult#CONFIRMED} for the first transition or
+     *         {@link EligibilityConfirmationResult#ALREADY_CONFIRMED} for an idempotent replay
+     * @throws EligibilityCorrelationException if the acknowledgement does not match the durable operation/revision
+     * @throws RevisionEligibilityPendingException if an earlier committed revision remains ineligible
+     * @throws PolicyRepositoryStoreException if the durable transition cannot be established
+     */
+    EligibilityConfirmationResult confirmEligibility(UUID operationId, RepositoryRevision revision,
+                                                      UUID acknowledgedOccurrenceId);
 
     /**
      * Commits exact canonical bytes only when the current head equals the expected sequence, while binding the
@@ -40,6 +65,7 @@ public interface PolicyRepositoryStore {
      * @return committed revision bound to candidate digest
      * @throws IllegalArgumentException if candidate bytes or operation identity are invalid
      * @throws ConcurrentRevisionException if the repository head differs from the expected sequence
+     * @throws RevisionEligibilityPendingException if the current committed head has unresolved mandatory evidence
      * @throws OperationIdConflictException if the operation ID is already bound to different facts
      * @throws RepositoryCommitUncertainException if commit status cannot be established; reconcile with the same ID
      */

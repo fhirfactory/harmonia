@@ -199,7 +199,7 @@ class BootstrapAuthorityTest {
         }, store);
         UUID operationId = UUID.randomUUID();
         ThemisBootstrapRepositoryLoader loader = new ThemisBootstrapRepositoryLoader(authority, store, codec,
-                policyValidator, failSecondAppend, (signal, reason) -> {
+                policyValidator, failSecondAppend, occurrence -> true, (signal, reason) -> {
                     assertEquals(net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal.SYSTEM_HALT, signal);
                     haltReason.set(reason);
                     haltRequests.incrementAndGet();
@@ -210,7 +210,8 @@ class BootstrapAuthorityTest {
 
         assertEquals(operationId, unresolved.operationId());
         assertEquals(1, unresolved.committedRevision().number());
-        assertEquals(1, store.current().orElseThrow().revision().number());
+        assertTrue(store.current().isEmpty());
+        assertEquals(1, store.latestCommitted().orElseThrow().revision().number());
         assertEquals(2, appendCount.get());
         assertEquals(1, durable.replay().size());
         assertEquals(1, haltRequests.get());
@@ -220,6 +221,7 @@ class BootstrapAuthorityTest {
         RepositoryRevision retryResult = loader.loadInitial(bootstrapPolicy, operationId,
                 "bootstrap-subject", request());
         assertEquals(unresolved.committedRevision(), retryResult);
+        assertEquals(retryResult, store.current().orElseThrow().revision());
         assertEquals(1, store.commitCount.get(), "retry must not create another repository revision");
         assertEquals(4, appendCount.get());
         assertEquals(3, durable.replay().size());
@@ -300,6 +302,17 @@ class BootstrapAuthorityTest {
         }
 
         @Override
+        public java.util.Optional<StoredPolicyRevision> latestCommitted() {
+            return java.util.Optional.of(stored);
+        }
+
+        @Override
+        public net.fhirfactory.harmonia.themis.central.repository.EligibilityConfirmationResult confirmEligibility(
+                UUID operationId, RepositoryRevision revision, UUID acknowledgedOccurrenceId) {
+            return net.fhirfactory.harmonia.themis.central.repository.EligibilityConfirmationResult.ALREADY_CONFIRMED;
+        }
+
+        @Override
         public RepositoryRevision commit(byte[] canonicalContent, String contentSha256, UUID operationId,
                                          String actorIdentity, long expectedCurrentRevision) {
             throw new UnsupportedOperationException("bootstrap test store is read-only");
@@ -309,6 +322,7 @@ class BootstrapAuthorityTest {
     private final class PostCommitBootstrapStore implements PolicyRepositoryStore {
         private final AtomicInteger commitCount = new AtomicInteger();
         private StoredPolicyRevision stored;
+        private boolean eligible;
 
         @Override
         public void initialize() {
@@ -316,14 +330,40 @@ class BootstrapAuthorityTest {
 
         @Override
         public java.util.Optional<StoredPolicyRevision> current() {
+            return eligible ? java.util.Optional.ofNullable(stored) : java.util.Optional.empty();
+        }
+
+        @Override
+        public java.util.Optional<StoredPolicyRevision> latestCommitted() {
             return java.util.Optional.ofNullable(stored);
+        }
+
+        @Override
+        public net.fhirfactory.harmonia.themis.central.repository.EligibilityConfirmationResult confirmEligibility(
+                UUID operationId, RepositoryRevision revision, UUID acknowledgedOccurrenceId) {
+            if (stored == null || !stored.operationId().equals(operationId) || !stored.revision().equals(revision)) {
+                throw new net.fhirfactory.harmonia.themis.central.repository.EligibilityCorrelationException(
+                        operationId, revision);
+            }
+            if (eligible) {
+                return net.fhirfactory.harmonia.themis.central.repository.EligibilityConfirmationResult.ALREADY_CONFIRMED;
+            }
+            eligible = true;
+            return net.fhirfactory.harmonia.themis.central.repository.EligibilityConfirmationResult.CONFIRMED;
         }
 
         @Override
         public RepositoryRevision commit(byte[] canonicalContent, String contentSha256, UUID operationId,
                                          String actorIdentity, long expectedCurrentRevision) {
             commitCount.incrementAndGet();
-            if (stored != null || expectedCurrentRevision != 0) {
+            if (stored != null) {
+                if (stored.operationId().equals(operationId) && stored.actorIdentity().equals(actorIdentity)
+                        && stored.revision().contentSha256().equals(contentSha256)) {
+                    return stored.revision();
+                }
+                throw new IllegalStateException("test Bootstrap operation does not match the committed revision");
+            }
+            if (expectedCurrentRevision != 0) {
                 throw new IllegalStateException("test bootstrap repository head changed unexpectedly");
             }
             RepositoryRevision revision = new RepositoryRevision(1, contentSha256);
