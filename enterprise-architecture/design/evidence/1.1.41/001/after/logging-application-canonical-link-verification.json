@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "renderedLocalLinksChecked": 3171,
+  "promotedAuthorityLinks": 15,
+  "historicalProvenanceLinks": 0,
+  "indexedHistoricalLinks": 283,
+  "repositoryInstructionSourceCitations": 2,
+  "missingTargetFiles": [],
+  "unresolvedAnchors": [],
+  "unresolvedHistoryLinks": [],
+  "limit": "Maintained targets and indexed archive locators are checked offline. Network access and recovery of historical bytes are verified separately."
+}

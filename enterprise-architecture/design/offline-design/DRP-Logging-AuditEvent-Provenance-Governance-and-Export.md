@@ -20,7 +20,19 @@ This DRP is a candidate for review, not an instruction to execute changes or to 
 - Mneme mediates governed access to persisted information; persistence details must not leak through its façade.
 - Themis authorisation and local PEP enforcement remain applicable. Passport propagation carries security context, not credentials.
 - InformationUnit identity, versioning, immutability and temporal governance must be respected where relevant.
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [LoggingPrivacyConformance](../../continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
+- [governed Logging retrieval](../../continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md#governed-logging-retrieval)
+
+The PHI allowance is superseded only for non-clinical operational LogEvents. Clinical, AuditEvent and Provenance policy remains with the owning contracts.
+---------------------------------------------------------
+
 - Logs, AuditEvents and Provenance may each contain sensitive PHI. No category is inherently exempt from governed handling.
+
+------- Legacy Content - Superseded ------- Finish ----
+
 - Sophisticated external log/forensic analytics are an SEP responsibility, not an implicit requirement for Harmonia's native persistence/search implementation.
 
 ## 3. Agreed information semantics
@@ -102,7 +114,19 @@ Kleio shall expose an API/tool to request a **set of AuditEvent entries** and co
 
 Export is a consumer of the existing Themis security architecture, not a new authority or privileged bypass. The request is authorised; individual dereferenced retrievals use Mneme's governed interfaces and applicable local PEP enforcement. Passport propagation and existing security constraints remain operative.
 
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [LoggingPrivacyConformance](../../continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
+- [governed Logging retrieval](../../continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md#governed-logging-retrieval)
+
+The PHI allowance is superseded only for non-clinical operational LogEvents. Other record domains and their export policy remain with the owning contracts.
+---------------------------------------------------------
+
 All three record domains may contain PHI; bulk and dereferenced exports must be governed accordingly.
+
+------- Legacy Content - Superseded ------- Finish ----
+
 
 ### 5.2 Privileged caller and failure behaviour
 
