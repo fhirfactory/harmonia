@@ -1,0 +1,255 @@
+diff --git a/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md b/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
+new file mode 100644
+index 00000000..b8b85b04
+--- /dev/null
++++ b/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
+@@ -0,0 +1,249 @@
++<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
++
++| Decision Review | Subject | Solution Architect Disposition | Comment |
++| --- | --- | --- | --- |
++| [DR-1](#dr-1) | Logging allocation and correspondence to accepted Architecture | Scope directed in the operative instruction; canonical treatment and exact draft review pending | Include PostgreSQL/JDBC recovery and basic Grafana in software-0.0.1. Full Kybernetes control integration remains in software-0.0.2. |
++| [DR-2](#dr-2) | Logging Retrieval API as the Grafana PEP | Not recorded | Review the candidate incorporating the directed API boundary. Trusted operator-context and database grants require a conforming implementation binding. |
++| [DR-3](#dr-3) | Blocked-call lifecycle and exhausted persistence recovery | Not recorded | Preserve the outstanding terminal dispositions. |
++| [DR-4](#dr-4) | Verification specification and downstream evidence | Not recorded | Review the maintained plan and its live/System evidence boundaries. |
++| [DR-5](#dr-5) | Bounded Minutiae | Not recorded | Source correspondence, candidate-document checks and unresolved original instruction times. |
++| [DR-6](#dr-6) | Zero-PHI enforcement and source conflicts | Not recorded | Review enforcement at ingress, independent diagnostics and disclosure. Disposition of older conflicting text and helper guidance remains open. |
++
++# HCRL — Logging delivery preparation
++
++**Target** · `software-0.0.1/001`. Originating work specification
++[BL-0012 revision 000.002][prior-bl]. Current review candidates are
++[BL-0012 revision 000.004][bl], [Draft 000.007][draft] and
++[Test Plan revision 000.002][plan]. Their direct predecessors are
++[BL-0012 revision 000.003][previous-bl], [Draft 000.006][previous-draft] and
++[exact Test Plan revision 000.001 source][previous-plan]. The
++[previous pending HCRL text][previous-review] is preserved within this
++iteration. [PHI and retrieval instruction][phi-task] · [Revision Report][phi-report]
++
++**Review basis** · Accepted Architecture [RAD 1.1.40][rad] and its
++[1.1.29 Logging dispositions][logging]. The accepted software predecessor
++is [software-0.0.0][foundation], local tag `software/v0.0.0` peeling to
++`d323b610416e2218f30c72c403d62b2490c2fa51`. Originating branch
++`feature/BL-0012-Logging-Initial-Implementation`, HEAD
++`131240d49d6782917bb6b639db694c255d66b1d9`, tree
++`e3d4ceb14dfcb6acf499a8fb8be93b2d4afef30e`, with the separately recorded
++BL-0012 index and working-copy states. This iteration submits documents
++for review. Integrated implementation candidate, component and solution-wide
++runtime results, release authority and final confirmation await the
++applicable later governed activity. [Operative instructions][task]
++
++<a id="dr-1"></a>
++## DR-1 — Logging allocation and correspondence to accepted Architecture
++
++The Solution Architect's decision conveyed in the [initial instruction][task]
++places end-to-end Logging in `software-0.0.1`, including transactions and
++recovery on the existing Harmonia-core PostgreSQL HA pair and basic
++governed Grafana retrieval. It keeps full Kybernetes operational control
++in `software-0.0.2`. These allocations are incorporated in the draft
++work specification and offline design. The instruction authorises
++preparation and review.
++
++[Accepted Foundational Logging][foundational] already establishes the
++logging stack, including JDBC and governed Grafana, for the alpha. The
++same text explicitly places both outside the bounded initial BL-0012 scope.
++[DR-5][logging] preserves that scope and the [Roadmap][roadmap] retains the
++same exclusion for revision 000.001. The scope conflict concerns the
++allocation of established capabilities to BL-0012, with runtime
++responsibilities and delivery semantics preserved. **Requested disposition**
++· Confirm the governing treatment of the older scope assertion and any
++bounded update to canonical and roadmap wording. If that treatment
++requires an accepted Architecture change, establish its separate
++Architecture-target review and release correspondence before dependent
++application. This software iteration records the conflict and the actual
++drafts.
++
++Review correspondence applies AX-04, AX-05/06, AX-07, AX-08, AX-10,
++AX-14/15, AX-17 and AX-18. The selected engines provide machinery while
++Harmonia retains acceptance, persistence, information and policy authority.
++The existing HA pair retains distinct governed stores. Transport,
++acceptance, commit, observation and control retain separate semantics.
++Qualified loss and uncertainty remain visible. Logging evidence informs
++later supervision without conveying control or Kleio capture authority.
++[Shared HA allocation][ha] · [Themis DesignNote][themis-design] ·
++[Kleio DesignNote][kleio-design] · [Controlled Service Recovery][control] ·
++[Axioms][axioms]
++
++<a id="dr-2"></a>
++## DR-2 — Logging Retrieval API as the Grafana PEP
++
++Draft 000.006 left enforcement placement open. The [operative
++instruction][phi-task] directs an explicit boundary: Grafana obtains
++LogEvents only through the Logging Retrieval API, which acts as PEP.
++Grafana has no direct access to authoritative Logging PostgreSQL tables.
++The API establishes trusted operator context, enforces the applicable
++Themis Foundation decision and authorised scope, and separately validates
++PHI exclusion before release. It fails closed when applicable authority or
++disclosure validation is unavailable. Database grants, Grafana permissions
++and dashboard restrictions supplement those checks. Application acceptance,
++commit and authorised release each retain their own evidence.
++
++[Draft §5.1][grafana] and [BL-0012 AC-11][bl-retrieval] incorporate the
++direction for review. The API is a logical boundary. Its deployment,
++operator-context binding, data-source integration and least-privilege
++PostgreSQL grants remain implementation dependencies. Themis's current
++authority and IU-less trusted-fact obligations apply. Escalate any
++unestablished authority, delegation, governed vocabulary or architectural
++dependency. The established Logging Feature requires governed Grafana
++retrieval and supplies no conflicting direct-database requirement.
++**Requested disposition** · Review the exact candidate and confirm any
++needed Architecture-target incorporation for the new explicit PEP boundary
++under Software Development Praxis §5. This pending software review does not
++incorporate a canonical change.
++[Foundational Logging][foundational] · [Themis DesignNote][themis-design] ·
++[RAD 1.1.29 DR-6][qualifications] · [Foundation acceptance][foundation]
++
++<a id="dr-3"></a>
++## DR-3 — Blocked-call lifecycle and exhausted persistence recovery
++
++Two existing Draft 000.005 boundary questions remain. An already-blocked
++ordinary synchronous call must never acquire successful completion without
++correlated acceptance. The terminal disposition for interruption or shutdown
++is open. Log-Central owns already-accepted work and retains it through
++recoverable write failures within bounded capacity. The terminal disposition
++for an irrecoverable already-accepted event is open. A transaction with
++an indeterminate result stays distinct from confirmed rollback and can
++only be safely replayed under the established duplicate-tolerant contract.
++
++**Requested disposition** · Determine any required terminal lifecycle or
++write outcome before dependent implementation assigns it. Use bounded
++test observation and continue testing authorised recovery, backpressure
++and observable failure semantics within the established contracts.
++[Draft §9][boundaries] · [Test Plan adjudication][test-issues]
++
++<a id="dr-4"></a>
++## DR-4 — Verification specification and downstream evidence
++
++The [candidate plan][plan] maps all BL-0012 criteria to stable case IDs
++and preserves its predecessor’s cases and vector bindings. It adds
++independent privacy coverage for ingress and disclosure, a synthetic-only
++contamination and failure setup, and verification of direct database
++isolation under the deployed Grafana identity. It requires live JGroups, PostgreSQL HA, applicable Themis and Grafana for the claims
++at their actual boundaries. Controlled fixtures verify only their named
++behaviour. The plan distinguishes the complete Harmonia System scenarios
++from independent Logging integration. Logging must expose source, scope,
++freshness, delivery and commit/recovery evidence now. Authority for
++integrated readiness, processing permission, halt and clearance stays
++with the later Kybernetes increment. The separate Kleio Audit obligations
++retain their existing allocation. Missing fault witnesses or unavailable
++System dependencies are subject to the applicable verification disposition
++at candidate submission. No runtime acceptance result is asserted.
++
++**Requested disposition** · Review the plan with the exact work
++specification and offline design. Confirm the parent System Test Plan
++reference when the Logging plan's standing is established.
++[System Test Plan][system] · [Software Development Praxis][praxis]
++
++<a id="dr-5"></a>
++## DR-5 — Bounded Minutiae
++
++Supporting matters include the [Task record][task], [preparation
++Report][report], [worktree predecessor reconstruction][patch], the
++[revision Task][phi-task] and [revision Report][phi-report], and the
++bounded verification of source, links and test mapping. The original
++interaction entry timestamps and corresponding Task filename prefixes
++remain unresolved and require Solution Architect treatment before closure.
++
++```text
++Minutiae-Accepted: [awaiting Solution Architect entry: Yes | No]
++Comment: [awaiting Solution Architect / ARB comment]
++```
++
++<a id="dr-6"></a>
++## DR-6 — Zero-PHI enforcement and source conflicts
++
++The [operative instruction][phi-task] directs privilege-independent PHI
++exclusion throughout non-clinical Logging. Draft §5.2 embeds enforcement
++before console emission and distributed admission, including the
++Log-Central receive check before application acceptance. Failure to
++sanitise or validate suppresses unsafe or unchecked content. DR-2
++establishes independent disclosure validation. Those controls implement
++the [LoggingPrivacyConformance Feature][privacy] under adverse conditions
++and agree with the accepted [Foundational Logging][foundational] zero-PHI
++rule. AX-04 and AX-07 support engine reuse with governed enforcement.
++AX-06 and AX-18 preserve clinical, Audit and Logging authority. AX-14/15
++preserve the distinctions between privacy failure, policy denial or
++unavailability, acceptance, commit and release. AX-17 governs the
++conflicts below. No PHI-bearing stream is allocated to this increment.
++[Kleio DesignNote][kleio-design] · [Axioms][axioms]
++
++- [Invariant 7][invariant-7] prohibits PHI in non-clinical logs but its
++  first enforcement example lists MRN. Patient-identifying MRN conflicts
++  with the operative decision. Only independently safe identifiers are
++  eligible. Its second enforcement bullet names `FhirSanitizer` or
++  `PhiLogRouting`. [Operational guidance][legacy-ops] describes those as
++  a clinical-payload sanitizer and a Logback suppression filter. A
++  targeted Git inventory established descriptions and historical test
++  references but supplied no tracked implementation by either exact name.
++  Check applicability and adequacy under the bounded implementation
++  assignment. If the named mechanism is unavailable or insufficient,
++  return its required treatment for disposition under §1.5.
++- [The rsyslog strategy §2.3][legacy-rsyslog] says LogEvents may contain
++  PHI. The governance/export proposal says all three record domains may contain
++  PHI in both [§2][legacy-export] and [§5.1][legacy-export-release]. Those statements conflict where
++  applied to non-clinical operational LogEvents. Neither historical
++  statement establishes a PHI exception for Logging. This review
++  leaves the privacy governance of clinical information, AuditEvents and
++  Provenance with their owning contracts.
++- [The earlier PHI-aware Logging plan][legacy-phi] proposed a
++  runtime-enabled DEBUG/TRACE path through a dedicated console appender.
++  Its level/configuration exception conflicts with the all-severity
++  non-clinical console decision. The historical plan and report are
++  navigation/implementation evidence and confer no current allocation.
++  Verify the exact candidate’s effective configurations and failure
++  outputs. Presence of the historical route in a current deployment
++  remains unverified.
++- The [older operational guidance][legacy-ops] assigns audit emission to
++  `ThemisAuditService`. Current [Kleio authority][kleio-design] governs
++  authoritative AuditEvent capture. The old statement supplies no
++  authority to direct capture into Logging or replace Kleio.
++
++**Requested disposition** · Confirm treatment of the conflicting MRN
++example and named-helper obligation in Invariant 7, and the historical
++scope of the PHI and audit language. The current drafts adopt the directed
++operational exclusion while the source wording is preserved for review.
++No implementation, source supersession or canonical/governance change
++is applied by this iteration.
++
++[prior-bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.002.md
++[bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.004.md
++[prior-draft]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.005.md
++[draft]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.007.md
++[grafana]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.007.md#51-governed-grafana-retrieval
++[boundaries]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.007.md#9-boundary-points-for-subsequent-definition
++[plan]: ../../../testing/plans/logging-test-plan.md
++[test-issues]: ../../../testing/plans/logging-test-plan.md#adjudication-and-testability
++[system]: ../../../testing/plans/system-test-plan.md
++[praxis]: ../../../governance/software-development-praxis.md
++[rad]: ../../register/1.1.40/hcrl-1.1.40-001.complete.md
++[logging]: ../../register/1.1.29/hcrl-1.1.29-001.complete.md#dr-5
++[qualifications]: ../../register/1.1.29/hcrl-1.1.29-001.complete.md#dr-6
++[foundation]: ../../register/software-0.0.0/hcrl-software-0.0.0-001.complete.md
++[roadmap]: ../../../implementation/harmonia-software-delivery-roadmap.md#roadmap
++[foundational]: ../../../continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md#foundational-logging
++[ha]: ../../../continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md#harmonia-core-postgresql-ha-pair
++[control]: ../../../continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-halt-and-recovery
++[themis-design]: ../../../continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation
++[kleio-design]: ../../../continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture
++[axioms]: ../../../governance/architectural-axioms.md
++[task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-logging-design-and-verification-preparation-task.md
++[report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261209T054607Z-logging-design-and-verification-preparation-report.md
++[patch]: ../../evidence/software-0.0.1/001/before/bl-0012-000.002-worktree-source.patch
++[previous-bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.003.md
++[previous-draft]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.006.md
++[previous-plan]: ../../evidence/software-0.0.1/001/before/logging-test-plan-000.001-reviewed-source.patch
++[previous-review]: ../../evidence/software-0.0.1/001/before/hcrl-software-0.0.1-001-before-phi-direction.patch
++[bl-retrieval]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.004.md#ac-11--governed-grafana-retrieval
++[phi-task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-logging-phi-and-retrieval-revision-task.md
++[phi-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261209T055338Z-logging-phi-and-retrieval-revision-report.md
++[privacy]: ../../../continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md
++[invariant-7]: ../../../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging
++[legacy-ops]: ../../../../docs/operations/phi-sanitized-logging.md
++[legacy-rsyslog]: ../../offline-design/DRP-Harmonia-Logging-Middleware-Strategy-rsyslog.md#23-architectural-and-deployment-boundaries
++[legacy-export]: ../../offline-design/DRP-Logging-AuditEvent-Provenance-Governance-and-Export.md#2-existing-architectural-context-and-constraints
++[legacy-phi]: ../../../../.junie/plans/harmonia-phi-aware-logging.md
++[legacy-export-release]: ../../offline-design/DRP-Logging-AuditEvent-Provenance-Governance-and-Export.md#51-existing-themis-model-applies

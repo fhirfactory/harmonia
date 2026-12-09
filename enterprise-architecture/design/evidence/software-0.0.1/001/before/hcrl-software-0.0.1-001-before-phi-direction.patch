@@ -1,0 +1,171 @@
+diff --git a/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md b/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
+new file mode 100644
+index 00000000..ca085a67
+--- /dev/null
++++ b/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
+@@ -0,0 +1,165 @@
++<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
++
++| Decision Review | Subject | Solution Architect Disposition | Comment |
++| --- | --- | --- | --- |
++| [DR-1](#dr-1) | Logging allocation and correspondence to accepted Architecture | Scope directed in the operative instruction; canonical treatment and exact draft review pending | Include PostgreSQL/JDBC recovery and basic Grafana in software-0.0.1. Full Kybernetes control integration remains in software-0.0.2. |
++| [DR-2](#dr-2) | Governed Grafana retrieval | Not recorded | Review the access contract. The exact conforming operator-context and enforcement binding remains open. |
++| [DR-3](#dr-3) | Blocked-call lifecycle and exhausted persistence recovery | Not recorded | Preserve the outstanding terminal dispositions. |
++| [DR-4](#dr-4) | Verification specification and downstream evidence | Not recorded | Review the maintained plan and its live/System evidence boundaries. |
++| [DR-5](#dr-5) | Bounded Minutiae | Not recorded | Source correspondence, candidate-document checks and unresolved original instruction times. |
++
++# HCRL — Logging delivery preparation
++
++**Target** · `software-0.0.1/001`. Originating work specification
++[BL-0012 revision 000.002][prior-bl]; candidate [revision 000.003][bl].
++[Draft 000.006][draft] succeeds [Draft 000.005][prior-draft].
++[Test Plan revision 000.001][plan] accompanies the candidates.
++
++**Review basis** · Accepted Architecture [RAD 1.1.40][rad] and its
++[1.1.29 Logging dispositions][logging]. The accepted software predecessor
++is [software-0.0.0][foundation], local tag `software/v0.0.0` peeling to
++`d323b610416e2218f30c72c403d62b2490c2fa51`. Originating branch
++`feature/BL-0012-Logging-Initial-Implementation`, HEAD
++`131240d49d6782917bb6b639db694c255d66b1d9`, tree
++`e3d4ceb14dfcb6acf499a8fb8be93b2d4afef30e`, with the separately recorded
++BL-0012 index and working-copy states. This iteration submits documents
++for review. Integrated implementation candidate, component and solution-wide
++runtime results, release authority and final confirmation await the
++applicable later governed activity. [Operative instructions][task]
++
++<a id="dr-1"></a>
++## DR-1 — Logging allocation and correspondence to accepted Architecture
++
++The Solution Architect's decision conveyed in the [initial instruction][task]
++places end-to-end Logging in `software-0.0.1`, including transactions and
++recovery on the existing Harmonia-core PostgreSQL HA pair and basic
++governed Grafana retrieval. It keeps full Kybernetes operational control
++in `software-0.0.2`. These allocations are incorporated in the draft
++work specification and offline design. The instruction authorises
++preparation and review.
++
++[Accepted Foundational Logging][foundational] already establishes the
++logging stack, including JDBC and governed Grafana, for the alpha. The
++same text explicitly places both outside the bounded initial BL-0012 scope.
++[DR-5][logging] preserves that scope and the [Roadmap][roadmap] retains the
++same exclusion for revision 000.001. The scope conflict concerns the
++allocation of established capabilities to BL-0012, with runtime
++responsibilities and delivery semantics preserved. **Requested disposition**
++· Confirm the governing treatment of the older scope assertion and any
++bounded update to canonical and roadmap wording. If that treatment
++requires an accepted Architecture change, establish its separate
++Architecture-target review and release correspondence before dependent
++application. This software iteration records the conflict and the actual
++drafts.
++
++Review correspondence applies AX-04, AX-05/06, AX-07, AX-08, AX-10,
++AX-14/15, AX-17 and AX-18. The selected engines provide machinery while
++Harmonia retains acceptance, persistence, information and policy authority.
++The existing HA pair retains distinct governed stores. Transport,
++acceptance, commit, observation and control retain separate semantics.
++Qualified loss and uncertainty remain visible. Logging evidence informs
++later supervision without conveying control or Kleio capture authority.
++[Shared HA allocation][ha] · [Themis DesignNote][themis-design] ·
++[Kleio DesignNote][kleio-design] · [Controlled Service Recovery][control] ·
++[Axioms][axioms]
++
++<a id="dr-2"></a>
++## DR-2 — Governed Grafana retrieval
++
++[Draft §5.1][grafana] makes Logging the owner of the governed read boundary.
++Grafana presents committed LogEvents, and Themis governs the disclosure
++decision under trusted operator context and operation scope. PostgreSQL
++permissions limit the effective data-source access to its read-only
++authorised Logging representation. Missing applicable authority fails
++closed. Database roles and dashboard restrictions cannot supply the
++Themis decision. Node and time are log query dimensions. They do not
++establish policy facts or introduce richer contextual policy evaluation.
++
++The exact identity/context binding, enforcement placement and privilege
++arrangement are open for conforming design. Preserve Themis's existing use
++of trusted facts and current authority, including the IU-less boundary
++owner's duties and prior Foundation qualifications. **Requested
++disposition** · Review this responsibility boundary. If the eventual design
++needs new trust/delegation, governed vocabulary or architectural dependency,
++return that exact matter for adjudication before applying it. The test
++plan requires independent observations of effective policy and disclosure.
++[Themis DesignNote][themis-design] · [RAD 1.1.29 DR-6][qualifications] ·
++[Foundation acceptance][foundation]
++
++<a id="dr-3"></a>
++## DR-3 — Blocked-call lifecycle and exhausted persistence recovery
++
++Two existing Draft 000.005 boundary questions remain. An already-blocked
++ordinary synchronous call must never acquire successful completion without
++correlated acceptance. The terminal disposition for interruption or shutdown
++is open. Log-Central owns already-accepted work and retains it through
++recoverable write failures within bounded capacity. The terminal disposition
++for an irrecoverable already-accepted event is open. A transaction with
++an indeterminate result stays distinct from confirmed rollback and can
++only be safely replayed under the established duplicate-tolerant contract.
++
++**Requested disposition** · Determine any required terminal lifecycle or
++write outcome before dependent implementation assigns it. Use bounded
++test observation and continue testing authorised recovery, backpressure
++and observable failure semantics within the established contracts.
++[Draft §9][boundaries] · [Test Plan adjudication][test-issues]
++
++<a id="dr-4"></a>
++## DR-4 — Verification specification and downstream evidence
++
++The [candidate plan][plan] maps all BL-0012 criteria to stable case IDs
++and establishes permanent vector bindings where parameterised. It requires
++live JGroups, PostgreSQL HA, applicable Themis and Grafana for the claims
++at their actual boundaries. Controlled fixtures verify only their named
++behaviour. The plan distinguishes the complete Harmonia System scenarios
++from independent Logging integration. Logging must expose source, scope,
++freshness, delivery and commit/recovery evidence now. Authority for
++integrated readiness, processing permission, halt and clearance stays
++with the later Kybernetes increment. The separate Kleio Audit obligations
++retain their existing allocation. Missing fault witnesses or unavailable
++System dependencies are subject to the applicable verification disposition
++at candidate submission. No runtime acceptance result is asserted.
++
++**Requested disposition** · Review the plan with the exact work
++specification and offline design. Confirm the parent System Test Plan
++reference when the Logging plan's standing is established.
++[System Test Plan][system] · [Software Development Praxis][praxis]
++
++<a id="dr-5"></a>
++## DR-5 — Bounded Minutiae
++
++Supporting matters include the [Task record][task], [preparation
++Report][report], [worktree predecessor reconstruction][patch] and the
++bounded verification of source, links and test mapping. Original
++interaction entry times and the Task filename prefix remain unresolved
++and require Solution Architect treatment before closure.
++
++```text
++Minutiae-Accepted: [awaiting Solution Architect entry: Yes | No]
++Comment: [awaiting Solution Architect / ARB comment]
++```
++
++[prior-bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.002.md
++[bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.003.md
++[prior-draft]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.005.md
++[draft]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.006.md
++[grafana]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.006.md#51-governed-grafana-retrieval
++[boundaries]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.006.md#9-boundary-points-for-subsequent-definition
++[plan]: ../../../testing/plans/logging-test-plan.md
++[test-issues]: ../../../testing/plans/logging-test-plan.md#adjudication-and-testability
++[system]: ../../../testing/plans/system-test-plan.md
++[praxis]: ../../../governance/software-development-praxis.md
++[rad]: ../../register/1.1.40/hcrl-1.1.40-001.complete.md
++[logging]: ../../register/1.1.29/hcrl-1.1.29-001.complete.md#dr-5
++[qualifications]: ../../register/1.1.29/hcrl-1.1.29-001.complete.md#dr-6
++[foundation]: ../../register/software-0.0.0/hcrl-software-0.0.0-001.complete.md
++[roadmap]: ../../../implementation/harmonia-software-delivery-roadmap.md#roadmap
++[foundational]: ../../../continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md#foundational-logging
++[ha]: ../../../continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md#harmonia-core-postgresql-ha-pair
++[control]: ../../../continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-halt-and-recovery
++[themis-design]: ../../../continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation
++[kleio-design]: ../../../continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture
++[axioms]: ../../../governance/architectural-axioms.md
++[task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-logging-design-and-verification-preparation-task.md
++[report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261209T054607Z-logging-design-and-verification-preparation-report.md
++[patch]: ../../evidence/software-0.0.1/001/before/bl-0012-000.002-worktree-source.patch
