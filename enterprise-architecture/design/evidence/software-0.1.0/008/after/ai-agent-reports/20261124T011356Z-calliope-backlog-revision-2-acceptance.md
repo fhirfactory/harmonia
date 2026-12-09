@@ -125,12 +125,12 @@ then reverse this patch against those bytes to recover the reviewed proposal.
 
 [task]: ../../before/ai-agent-tasks/unresolved-calliope-backlog-revision-2-acceptance.md
 [dr3]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-008.pending.md#dr-3-backlog-compatibility-and-historical-migration
-[rev2]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
-[criteria]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md#acceptance-criteria
-[rev1]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[rev2]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
+[criteria]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md#acceptance-criteria
+[rev1]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [preparation]: 20261124T010622Z-calliope-backlog-revision-2-preparation.md
-[backlog]: ../../../../../../../docs/backlog/README.md
-[template]: ../../../../../../../docs/backlog/backlog-item-template.md
+[backlog]: ../../../../../../backlog/README.md
+[template]: ../../../../../../backlog/backlog-item-template.md
 [software]: ../../../../../../governance/software-development-praxis.md#3-backlog-items-assignments-and-traceability
 [provenance]: ../../../../../../governance/architecture-change-provenance.md
 [identity-correction]: 20261124T011844Z-calliope-backlog-identity-correction.md

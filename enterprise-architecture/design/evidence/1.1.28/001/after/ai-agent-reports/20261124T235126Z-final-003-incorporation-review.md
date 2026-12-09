@@ -156,5 +156,5 @@ branch, HEAD, tree, index and pre-existing changes retain their entry state.
 [praxis]: ../../../../../../governance/software-development-praxis.md
 [review]: ../../../../../../governance/architecture-review-praxis.md
 [policy]: ../../../../../../governance/architecture-release-policy.md
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md
+[backlog]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md
 [software]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-010.pending.md

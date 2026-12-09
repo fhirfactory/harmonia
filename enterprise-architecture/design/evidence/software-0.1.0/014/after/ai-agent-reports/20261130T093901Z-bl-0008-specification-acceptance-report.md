@@ -32,7 +32,7 @@ including applicable component, solution-wide integration and architectural
 checks. Candidate 001 retains its historical, unaccepted standing and its
 recorded verification limitations. [Historical DR-5][dr5]
 
-[spec]: ../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
+[spec]: ../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
 [task]: ../../before/ai-agent-tasks/20261130T093713Z-bl-0008-specification-acceptance-task.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md#specification-acceptance
 [dr5]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md#dr-5

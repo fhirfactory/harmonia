@@ -36,7 +36,7 @@ JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
 ```
 
 [task]: ../../before/ai-agent-tasks/unresolved-calliope-g02-identity-and-classification-framework-acceptance-task.md
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [draft]: ../../../../../offline-design/DRP-Calliope-Identity-and-Classification-Framework.draft.000.002.md
 [accepted]: ../../../../../offline-design/DRP-Calliope-Identity-and-Classification-Framework.Final.001.000.md
 [obligations]: ../../../../../offline-design/DRP-Calliope-Identity-and-Classification-Framework.Final.001.000.md#4-reconciliation-with-architecture-continuum-1126

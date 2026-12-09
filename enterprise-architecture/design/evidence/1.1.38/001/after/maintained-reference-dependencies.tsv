@@ -1,0 +1,499 @@
+Maintained caller	Exact logical target	Fragment	Class	Maintained mapping if applied	Rendered occurrences
+AGENTS.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md		Maintained navigation		1
+AGENTS.md	docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md	calliope-realisation	Maintained navigation		1
+AGENTS.md	docs/markdown/05-information-systems-architecture/design-notes/DesignNote-Digital-Twin-Behaviour-and-Execution-Semantics.md		Maintained navigation		1
+README.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	control-and-operations	Maintained navigation		3
+docs/README.md	docs/markdown/05-information-systems-architecture/README.md		Maintained navigation		1
+docs/README.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	control-and-operations	Maintained navigation		1
+docs/README.md	docs/markdown/architecture-completion-plan.md		Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md		Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	1-purpose	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	2-architectural-axioms	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	3-subsystem-responsibilities-derived-from-the-axioms	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	4-fhir-and-harmonia	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	5-architectural-enforcement	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	6-relationship-to-architecture-decisions	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	7-architectural-review-rule	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-01	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-02	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-03	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-04	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-05	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-06	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-07	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-08	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-09	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-10	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-11	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-12	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-13	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-14	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-15	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-16	Maintained navigation		1
+docs/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md	ax-17	Maintained navigation		1
+docs/architecture-decisions.md	docs/markdown/05-information-systems-architecture/candidate-feature-map.md		Historical provenance		2
+docs/architecture-decisions.md	docs/markdown/05-information-systems-architecture/component-register.md	audit-history-and-evidence	Historical provenance		1
+docs/architecture-decisions.md	docs/markdown/05-information-systems-architecture/component-register.md	auditability-and-availability	Historical provenance		1
+docs/architecture-decisions.md	docs/markdown/05-information-systems-architecture/component-register.md	c03	Historical provenance		3
+docs/architecture-decisions.md	docs/markdown/05-information-systems-architecture/component-register.md	c10	Historical provenance		3
+docs/architecture-decisions.md	docs/markdown/05-information-systems-architecture/middleware.md		Historical provenance		3
+docs/architecture.md	docs/markdown/05-information-systems-architecture/component-register.md	c10	Maintained navigation		2
+docs/architecture.md	docs/markdown/05-information-systems-architecture/component-register.md	petasos-parcel	Maintained navigation		2
+docs/architecture/execution-model.md	docs/markdown/01-motivation/requirements-constraints/foundational-requirements.md		Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/02-strategy/capability-maps/health-service-assurance-derivation.md		Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/03-business-architecture/actors-roles/roles.md	service-guardian	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md		Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	assurance-non-recursion-boundary	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/04-information-architecture/guardrails/observable-information-and-domain-meaning.md	4-runtime-ai-as-an-optional-adjunct	Maintained navigation		2
+docs/architecture/execution-model.md	docs/markdown/04-information-architecture/guardrails/observable-information-and-domain-meaning.md	41-runtime-ai-and-ai-assisted-development	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/05-information-systems-architecture/candidate-system-map.md	specialisation-and-reuse	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/05-information-systems-architecture/candidate-system-map.md	structural-hierarchy	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/05-information-systems-architecture/component-register.md	c06	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/05-information-systems-architecture/component-register.md	c20	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/05-information-systems-architecture/component-register.md	c27	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/05-information-systems-architecture/component-register.md	c28	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/05-information-systems-architecture/component-register.md	dokimasia-terminal-boundaries	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/05-information-systems-architecture/gaps.md		Maintained navigation		2
+docs/architecture/execution-model.md	docs/markdown/05-information-systems-architecture/gaps.md	dokimasia-ai-discovery	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md	persistent-handoff	Maintained navigation		2
+docs/architecture/execution-model.md	docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md	state-and-recovery	Maintained navigation		2
+docs/architecture/execution-model.md	docs/markdown/governance/architectural-axioms.md	ax-04	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/governance/architectural-axioms.md	ax-14	Maintained navigation		1
+docs/architecture/execution-model.md	docs/markdown/governance/architectural-axioms.md	ax-17	Maintained navigation		1
+docs/architecture/iris-design-system.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	control-and-operations	Maintained navigation		1
+docs/architecture/system-inventory.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	control-and-operations	Maintained navigation		1
+docs/concepts/agora.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	application-services-api	Maintained navigation		2
+docs/concepts/agora.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	control-and-operations	Maintained navigation		3
+docs/concepts/agora.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	deferred-collaboration-design	Maintained navigation		2
+docs/concepts/agora.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	dialogue-logging-and-audit	Maintained navigation		1
+docs/concepts/agora.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	information-ownership	Maintained navigation		1
+docs/concepts/agora.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	membership-and-roster	Maintained navigation		1
+docs/concepts/agora.md	docs/markdown/05-information-systems-architecture/candidate-feature-map.md		Maintained navigation		1
+docs/concepts/agora.md	docs/markdown/05-information-systems-architecture/component-register.md	c18	Maintained navigation		2
+docs/concepts/calliope-canonical.md	docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md	calliope-responsibility	Maintained navigation		2
+docs/concepts/calliope-canonical.md	docs/markdown/05-information-systems-architecture/component-register.md	c01	Maintained navigation		1
+docs/concepts/calliope-canonical.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md		Maintained navigation		1
+docs/concepts/calliope-canonical.md	docs/markdown/05-information-systems-architecture/gaps.md	calliope-contracts	Maintained navigation		2
+docs/concepts/calliope.md	docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md	calliope-responsibility	Maintained navigation		5
+docs/concepts/calliope.md	docs/markdown/05-information-systems-architecture/component-register.md	authorisation-nomenclature	Maintained navigation		1
+docs/concepts/calliope.md	docs/markdown/05-information-systems-architecture/component-register.md	identity-authentication	Maintained navigation		1
+docs/concepts/calliope.md	docs/markdown/05-information-systems-architecture/gaps.md	calliope-contracts	Maintained navigation		5
+docs/concepts/ergon.md	docs/markdown/05-information-systems-architecture/candidate-feature-map.md		Maintained navigation		1
+docs/concepts/ergon.md	docs/markdown/05-information-systems-architecture/component-register.md	c05	Maintained navigation		1
+docs/concepts/ergon.md	docs/markdown/05-information-systems-architecture/component-register.md	c23	Maintained navigation		2
+docs/concepts/ergon.md	docs/markdown/05-information-systems-architecture/component-register.md	c24	Maintained navigation		2
+docs/concepts/ergon.md	docs/markdown/05-information-systems-architecture/gaps.md		Maintained navigation		1
+docs/concepts/hestia-persistence.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md	cg-governance-space	Maintained navigation		1
+docs/concepts/hestia-persistence.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md	oa-partitionability	Maintained navigation		1
+docs/concepts/hestia-persistence.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md	persistence-responsibility-domains	Maintained navigation		1
+docs/concepts/hestia.md	docs/markdown/05-information-systems-architecture/context-and-persistence-management.md	ergon-information-access	Maintained navigation		2
+docs/concepts/hestia.md	docs/markdown/05-information-systems-architecture/context-and-persistence-management.md	mnemosyne-responsibility	Maintained navigation		2
+docs/concepts/hestia.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md		Maintained navigation		1
+docs/concepts/iris.md	docs/markdown/05-information-systems-architecture/component-register.md	c16	Maintained navigation		1
+docs/concepts/mneme.md	docs/markdown/05-information-systems-architecture/component-register.md	c09	Maintained navigation		1
+docs/concepts/mneme.md	docs/markdown/05-information-systems-architecture/context-and-persistence-management.md	context-values	Maintained navigation		3
+docs/concepts/mneme.md	docs/markdown/05-information-systems-architecture/context-and-persistence-management.md	mneme-responsibility	Maintained navigation		3
+docs/concepts/mneme.md	docs/markdown/05-information-systems-architecture/context-and-persistence-management.md	resource-harmonisation	Maintained navigation		3
+docs/concepts/mnemosyne.md	docs/markdown/05-information-systems-architecture/component-register.md	c12	Maintained navigation		1
+docs/concepts/mnemosyne.md	docs/markdown/05-information-systems-architecture/context-and-persistence-management.md	mnemosyne-responsibility	Maintained navigation		1
+docs/concepts/mnemosyne.md	docs/markdown/05-information-systems-architecture/context-and-persistence-management.md	search-management	Maintained navigation		1
+docs/concepts/mnemosyne.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md	cg-governance-space	Maintained navigation		2
+docs/concepts/mnemosyne.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md	oa-partitionability	Maintained navigation		2
+docs/concepts/mnemosyne.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md	persistence-responsibility-domains	Maintained navigation		2
+docs/concepts/paradeigma.md	docs/markdown/05-information-systems-architecture/component-register.md	c21	Maintained navigation		1
+docs/concepts/petasos-messaging.md	docs/markdown/05-information-systems-architecture/component-register.md	c10	Maintained navigation		3
+docs/concepts/petasos-messaging.md	docs/markdown/05-information-systems-architecture/component-register.md	petasos-parcel	Maintained navigation		2
+docs/concepts/petasos-messaging.md	docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md	persistent-handoff	Maintained navigation		1
+docs/concepts/petasos.md	docs/markdown/05-information-systems-architecture/component-register.md	c10	Maintained navigation		3
+docs/concepts/petasos.md	docs/markdown/05-information-systems-architecture/middleware.md		Maintained navigation		1
+docs/concepts/petasos.md	docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md	persistent-handoff	Maintained navigation		2
+docs/concepts/ponos.md	docs/markdown/05-information-systems-architecture/candidate-feature-map.md		Maintained navigation		1
+docs/concepts/ponos.md	docs/markdown/05-information-systems-architecture/candidate-system-map.md	specialisation-and-reuse	Maintained navigation		1
+docs/concepts/ponos.md	docs/markdown/05-information-systems-architecture/component-register.md	c04	Maintained navigation		2
+docs/concepts/pragma.md	docs/markdown/05-information-systems-architecture/component-register.md	c07	Maintained navigation		5
+docs/concepts/pragma.md	docs/markdown/05-information-systems-architecture/component-register.md	c28	Maintained navigation		1
+docs/concepts/pragma.md	docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md	pragma-and-topic	Maintained navigation		3
+docs/concepts/pragma.md	docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md	state-and-recovery	Maintained navigation		3
+docs/concepts/praxis.md	docs/markdown/05-information-systems-architecture/candidate-feature-map.md		Maintained navigation		1
+docs/concepts/praxis.md	docs/markdown/05-information-systems-architecture/component-register.md	c06	Maintained navigation		3
+docs/concepts/praxis.md	docs/markdown/05-information-systems-architecture/gaps.md		Maintained navigation		1
+docs/concepts/praxis.md	docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md	pathway-model	Maintained navigation		2
+docs/concepts/praxis.md	docs/markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md	praxis-operational-context	Maintained navigation		1
+docs/concepts/pylai-gateways.md	docs/markdown/05-information-systems-architecture/gaps.md	pylai-contracts	Maintained navigation		1
+docs/concepts/pylai-gateways.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	acceptance-and-acknowledgement	Maintained navigation		1
+docs/concepts/pylai-gateways.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	praxis-egress-horos	Maintained navigation		1
+docs/concepts/pylai-gateways.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-governance	Maintained navigation		1
+docs/concepts/pylai-gateways.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-pathway-ingress	Maintained navigation		1
+docs/concepts/pylai-gateways.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-responsibility	Maintained navigation		2
+docs/concepts/pylai-gateways.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-server-controller	Maintained navigation		1
+docs/concepts/pylai.md	docs/markdown/05-information-systems-architecture/gaps.md	pylai-contracts	Maintained navigation		1
+docs/concepts/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	acceptance-and-acknowledgement	Maintained navigation		3
+docs/concepts/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	praxis-egress-horos	Maintained navigation		1
+docs/concepts/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-governance	Maintained navigation		2
+docs/concepts/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-pathway-ingress	Maintained navigation		3
+docs/concepts/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-responsibility	Maintained navigation		4
+docs/concepts/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-server-controller	Maintained navigation		1
+docs/concepts/themis-security.md	docs/markdown/05-information-systems-architecture/component-register.md	authorisation-nomenclature	Maintained navigation		1
+docs/concepts/themis-security.md	docs/markdown/05-information-systems-architecture/component-register.md	c02	Maintained navigation		2
+docs/concepts/themis-security.md	docs/markdown/05-information-systems-architecture/component-register.md	c03	Maintained navigation		2
+docs/concepts/themis-security.md	docs/markdown/05-information-systems-architecture/component-register.md	criteria-collections-and-authorisationroles	Maintained navigation		1
+docs/concepts/themis-security.md	docs/markdown/05-information-systems-architecture/component-register.md	pep-context	Maintained navigation		1
+docs/concepts/themis-security.md	docs/markdown/05-information-systems-architecture/component-register.md	themis-availability-and-delegation	Maintained navigation		2
+docs/concepts/themis-security.md	docs/markdown/05-information-systems-architecture/gaps.md	kleio-detailed-contracts	Maintained navigation		1
+docs/concepts/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	authorisation-criteria	Maintained navigation		1
+docs/concepts/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	c02	Maintained navigation		3
+docs/concepts/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	c03	Maintained navigation		1
+docs/concepts/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	criteria-collections-and-authorisationroles	Maintained navigation		1
+docs/concepts/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	themis-availability-and-delegation	Maintained navigation		2
+docs/concepts/themis.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md		Maintained navigation		1
+docs/deferred-document-register.md	docs/markdown/02-strategy/capabilities/business-capabilities.md	capability-modeling-quality-rules	Historical provenance		1
+docs/deferred-document-register.md	docs/markdown/02-strategy/capability-maps/health-service-assurance-derivation.md		Historical provenance		1
+docs/deferred-document-register.md	docs/markdown/governance/architectural-axioms.md	ax-17	Historical provenance		1
+docs/design/governed-write-concurrency-contract.md	docs/markdown/05-information-systems-architecture/component-register.md	c11	Maintained navigation		2
+docs/design/governed-write-concurrency-contract.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md		Maintained navigation		1
+docs/design/governed-write-concurrency-contract.md	docs/markdown/05-information-systems-architecture/middleware.md		Maintained navigation		1
+docs/getting-started/architecture-at-a-glance.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	control-and-operations	Maintained navigation		2
+docs/getting-started/introduction.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	control-and-operations	Maintained navigation		1
+docs/getting-started/terminology.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	application-services-api	Maintained navigation		1
+docs/getting-started/terminology.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	control-and-operations	Maintained navigation		1
+docs/getting-started/terminology.md	docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md	calliope-responsibility	Maintained navigation		1
+docs/getting-started/terminology.md	docs/markdown/05-information-systems-architecture/component-register.md	c02	Maintained navigation		1
+docs/getting-started/terminology.md	docs/markdown/05-information-systems-architecture/component-register.md	c03	Maintained navigation		1
+docs/getting-started/terminology.md	docs/markdown/05-information-systems-architecture/component-register.md	identity-terminology	Maintained navigation		1
+docs/getting-started/terminology.md	docs/markdown/05-information-systems-architecture/gaps.md	calliope-contracts	Maintained navigation		1
+docs/getting-started/terminology.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	acceptance-and-acknowledgement	Maintained navigation		1
+docs/getting-started/terminology.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-pathway-ingress	Maintained navigation		1
+docs/getting-started/terminology.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-responsibility	Maintained navigation		1
+docs/integration/pylai.md	docs/markdown/05-information-systems-architecture/gaps.md	pylai-contracts	Maintained navigation		1
+docs/integration/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	acceptance-and-acknowledgement	Maintained navigation		2
+docs/integration/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	praxis-egress-horos	Maintained navigation		1
+docs/integration/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-governance	Maintained navigation		2
+docs/integration/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-pathway-ingress	Maintained navigation		2
+docs/integration/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-responsibility	Maintained navigation		2
+docs/integration/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-server-controller	Maintained navigation		2
+docs/middleware/matrix-synapse.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	application-services-api	Maintained navigation		2
+docs/middleware/matrix-synapse.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	control-and-operations	Maintained navigation		1
+docs/middleware/matrix-synapse.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	deferred-collaboration-design	Maintained navigation		1
+docs/middleware/matrix-synapse.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	information-ownership	Maintained navigation		1
+docs/modules/agora.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	control-and-operations	Maintained navigation		1
+docs/modules/agora.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	information-ownership	Maintained navigation		1
+docs/modules/agora.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	managed-room-capture	Maintained navigation		1
+docs/modules/agora.md	docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md	membership-and-roster	Maintained navigation		1
+docs/modules/calliope.md	docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md	calliope-responsibility	Maintained navigation		3
+docs/modules/calliope.md	docs/markdown/05-information-systems-architecture/gaps.md	calliope-contracts	Maintained navigation		3
+docs/modules/dokimasia.md	docs/markdown/02-strategy/capability-maps/health-service-assurance-derivation.md		Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/03-business-architecture/actors-roles/roles.md	service-assurance-modeller	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/03-business-architecture/actors-roles/roles.md	service-guardian	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md		Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	3-direct-capability-scoped-responsibility-consequences	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	5-approved-governed-assurance-business-services	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	assurance-non-recursion-boundary	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/03-business-architecture/collaborations-interactions/interactions.md	5-approved-service-assurance-interactions	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/03-business-architecture/processes/business-processes.md	6-health-service-assurance-processes	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/04-information-architecture/reviews/dokimasia-assurance-architectural-finding.md		Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/04-information-architecture/reviews/dokimasia-assurance-architectural-finding.md	27-relationship-to-digital-twin	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/04-information-architecture/reviews/dokimasia-assurance-architectural-finding.md	28-execution-relationship-with-ponos	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/05-information-systems-architecture/candidate-system-map.md	specialisation-and-reuse	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/05-information-systems-architecture/component-register.md	c19	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/05-information-systems-architecture/component-register.md	c20	Maintained navigation		3
+docs/modules/dokimasia.md	docs/markdown/05-information-systems-architecture/component-register.md	c27	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/05-information-systems-architecture/component-register.md	c28	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/05-information-systems-architecture/component-register.md	dokimasia-terminal-boundaries	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md	pragma-management-and-candidate-specialisations	Maintained navigation		1
+docs/modules/dokimasia.md	docs/markdown/05-information-systems-architecture/gaps.md	dokimasia-ai-discovery	Maintained navigation		2
+docs/modules/dokimasia.md	docs/markdown/governance/architectural-axioms.md	ax-17	Maintained navigation		1
+docs/modules/energeia.md	docs/markdown/05-information-systems-architecture/candidate-system-map.md	structural-hierarchy	Maintained navigation		1
+docs/modules/energeia.md	docs/markdown/05-information-systems-architecture/component-register.md	activity-and-execution-responsibilities-within-energeia	Maintained navigation		2
+docs/modules/energeia.md	docs/markdown/05-information-systems-architecture/component-register.md	c06	Maintained navigation		1
+docs/modules/energeia.md	docs/markdown/05-information-systems-architecture/component-register.md	c28	Maintained navigation		2
+docs/modules/hestia.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md	cg-governance-space	Maintained navigation		1
+docs/modules/hestia.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md	oa-partitionability	Maintained navigation		1
+docs/modules/hestia.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md	persistence-responsibility-domains	Maintained navigation		1
+docs/modules/petasos.md	docs/markdown/05-information-systems-architecture/component-register.md	c10	Maintained navigation		2
+docs/modules/petasos.md	docs/markdown/05-information-systems-architecture/component-register.md	petasos-parcel	Maintained navigation		2
+docs/modules/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	acceptance-and-acknowledgement	Maintained navigation		2
+docs/modules/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-governance	Maintained navigation		1
+docs/modules/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-pathway-ingress	Maintained navigation		2
+docs/modules/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-responsibility	Maintained navigation		3
+docs/modules/pylai.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-server-controller	Maintained navigation		2
+docs/modules/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	authorisation-criteria	Maintained navigation		1
+docs/modules/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	c02	Maintained navigation		2
+docs/modules/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	c03	Maintained navigation		2
+docs/modules/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	criteria-collections-and-authorisationroles	Maintained navigation		1
+docs/modules/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	themis-availability-and-delegation	Maintained navigation		2
+docs/provider-registry/resource-model.md	docs/markdown/05-information-systems-architecture/component-register.md	c13	Maintained navigation		1
+docs/provider-registry/resource-model.md	docs/markdown/05-information-systems-architecture/data-and-persistence.md		Maintained navigation		1
+docs/security/audit.md	docs/markdown/05-information-systems-architecture/component-register.md	audit-history-and-evidence	Maintained navigation		1
+docs/security/audit.md	docs/markdown/05-information-systems-architecture/component-register.md	c03	Maintained navigation		1
+docs/security/pylai-security.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	acceptance-and-acknowledgement	Maintained navigation		1
+docs/security/pylai-security.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-governance	Maintained navigation		3
+docs/security/pylai-security.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-pathway-ingress	Maintained navigation		1
+docs/security/pylai-security.md	docs/markdown/05-information-systems-architecture/pylai-external-interoperability.md	pylai-server-controller	Maintained navigation		1
+docs/security/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	authorisation-criteria	Maintained navigation		1
+docs/security/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	c02	Maintained navigation		1
+docs/security/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	c03	Maintained navigation		1
+docs/security/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	identity-authentication	Maintained navigation		1
+docs/security/themis.md	docs/markdown/05-information-systems-architecture/component-register.md	pep-context	Maintained navigation		1
+enterprise-architecture/continuum/application/application-collaboration/9305dc8d55b34b70950190e28b5464cf.md	docs/markdown/05-information-systems-architecture/sources.md	l15	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md	docs/markdown/05-information-systems-architecture/gaps.md	petasos-detailed-contracts	Historical provenance		2
+enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md	docs/markdown/05-information-systems-architecture/gaps.md	pubsub-fanout	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md	docs/markdown/05-information-systems-architecture/sources.md	u09	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md	docs/markdown/05-information-systems-architecture/sources.md	u19	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/1af8a56358f7429fabfb57be66542a99.md	docs/markdown/05-information-systems-architecture/README.md		Historical provenance		1
+enterprise-architecture/continuum/application/application-component/1af8a56358f7429fabfb57be66542a99.md	docs/markdown/05-information-systems-architecture/gaps.md	context-and-pragma-contracts	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/1af8a56358f7429fabfb57be66542a99.md	docs/markdown/05-information-systems-architecture/sources.md	u10	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/33b8421ffc444b78b2d059201a58a688.md	docs/markdown/05-information-systems-architecture/sources.md	u19	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/34d7c844da3344a09e96ad821ff9fcea.md	docs/markdown/05-information-systems-architecture/sources.md	u02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/369907025d06492bb414a72cea834a77.md	docs/markdown/05-information-systems-architecture/gaps.md	administrative-function-finding	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/369907025d06492bb414a72cea834a77.md	docs/markdown/05-information-systems-architecture/sources.md	u19	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/37b82d161c5640298e951acc361b338a.md	docs/markdown/05-information-systems-architecture/sources.md	l11	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/3f64d339648246e99e8866c8089f8960.md	docs/markdown/05-information-systems-architecture/candidate-system-map.md	specialisation-and-reuse	Historical provenance		2
+enterprise-architecture/continuum/application/application-component/3f64d339648246e99e8866c8089f8960.md	docs/markdown/05-information-systems-architecture/design-notes/DesignNote-Digital-Twin-Behaviour-and-Execution-Semantics.md		Historical provenance		3
+enterprise-architecture/continuum/application/application-component/3f64d339648246e99e8866c8089f8960.md	docs/markdown/05-information-systems-architecture/design-notes/DesignNote-Digital-Twin-Behaviour-and-Execution-Semantics.md	10-behaviour-failure-dispositions	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/3f64d339648246e99e8866c8089f8960.md	docs/markdown/05-information-systems-architecture/gaps.md	administrative-function-finding	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/3f64d339648246e99e8866c8089f8960.md	docs/markdown/05-information-systems-architecture/gaps.md	digital-twin-execution-contracts	Historical provenance		2
+enterprise-architecture/continuum/application/application-component/3f64d339648246e99e8866c8089f8960.md	docs/markdown/05-information-systems-architecture/sources.md	a02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/3f64d339648246e99e8866c8089f8960.md	docs/markdown/05-information-systems-architecture/sources.md	u02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/3f64d339648246e99e8866c8089f8960.md	docs/markdown/05-information-systems-architecture/sources.md	u19	Historical provenance		2
+enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md	docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md		Maintained navigation		1
+enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md	docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md	calliope-realisation	Maintained navigation		2
+enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md	docs/markdown/05-information-systems-architecture/gaps.md	calliope-contracts	Historical provenance		2
+enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md	docs/markdown/05-information-systems-architecture/gaps.md	identity-deferred-design	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md	docs/markdown/05-information-systems-architecture/sources.md	u12	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md	docs/markdown/05-information-systems-architecture/sources.md	u13	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/49c9eb2bef0c47b8b5328621d5fc5479.md	docs/markdown/05-information-systems-architecture/sources.md	l03	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/49c9eb2bef0c47b8b5328621d5fc5479.md	docs/markdown/05-information-systems-architecture/sources.md	u02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/49c9eb2bef0c47b8b5328621d5fc5479.md	docs/markdown/05-information-systems-architecture/sources.md	u18	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/75e77d8dfd1d4870aa6151485d28d1dd.md	docs/markdown/05-information-systems-architecture/sources.md	u02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md	docs/markdown/05-information-systems-architecture/sources.md	u11	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md	docs/markdown/03-business-architecture/actors-roles/roles.md		Historical provenance		1
+enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md	docs/markdown/04-information-architecture/information-families/practitioner.md	31-practitioner	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md	docs/markdown/04-information-architecture/information-families/practitioner.md	36-practitioner-role-binding	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md	docs/markdown/05-information-systems-architecture/component-register.md	authorisation-administration	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md	docs/markdown/05-information-systems-architecture/component-register.md	identity-authentication	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md	docs/markdown/05-information-systems-architecture/gaps.md	identity-deferred-design	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md	docs/markdown/05-information-systems-architecture/gaps.md	themis-detailed-contracts	Historical provenance		2
+enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md	docs/markdown/05-information-systems-architecture/sources.md	u08	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md	docs/markdown/05-information-systems-architecture/sources.md	u12	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/8fe50975372b4d399a4bcb9f3d9348f7.md	docs/markdown/05-information-systems-architecture/gaps.md	dokimasia-ai-discovery	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/8fe50975372b4d399a4bcb9f3d9348f7.md	docs/markdown/05-information-systems-architecture/sources.md	u02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/a26f06d66bec4981b266e202c46a9afb.md	docs/markdown/05-information-systems-architecture/design-notes/DesignNote-Digital-Twin-Behaviour-and-Execution-Semantics.md		Historical provenance		1
+enterprise-architecture/continuum/application/application-component/a26f06d66bec4981b266e202c46a9afb.md	docs/markdown/05-information-systems-architecture/sources.md	u02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/b521762c1ea444b48cd5f66be3752d30.md	docs/markdown/05-information-systems-architecture/sources.md	a02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/b521762c1ea444b48cd5f66be3752d30.md	docs/markdown/05-information-systems-architecture/sources.md	l02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/b521762c1ea444b48cd5f66be3752d30.md	docs/markdown/05-information-systems-architecture/sources.md	u02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/b521762c1ea444b48cd5f66be3752d30.md	docs/markdown/05-information-systems-architecture/sources.md	u18	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md	docs/markdown/05-information-systems-architecture/gaps.md	agora-omilia-contracts	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md	docs/markdown/05-information-systems-architecture/gaps.md	binary-custody-question	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md	docs/markdown/05-information-systems-architecture/sources.md	u17	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/d739c75dffe2453081735710b285f03b.md	docs/markdown/05-information-systems-architecture/sources.md	a04	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/d739c75dffe2453081735710b285f03b.md	docs/markdown/05-information-systems-architecture/sources.md	l31	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/d739c75dffe2453081735710b285f03b.md	docs/markdown/05-information-systems-architecture/sources.md	u02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md	docs/markdown/04-information-architecture/patterns/metabole.md	2-architectural-realisation	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md	docs/markdown/05-information-systems-architecture/component-register.md	identity-authentication	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md	docs/markdown/05-information-systems-architecture/gaps.md	pylai-contracts	Historical provenance		2
+enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md	docs/markdown/05-information-systems-architecture/gaps.md	pylai-strategy-conflict	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md	docs/markdown/05-information-systems-architecture/sources.md	u14	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/e927c1af96c64fcd979be659bee2cbe3.md	docs/markdown/05-information-systems-architecture/component-register.md	c16	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/e927c1af96c64fcd979be659bee2cbe3.md	docs/markdown/05-information-systems-architecture/sources.md	a02	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/e927c1af96c64fcd979be659bee2cbe3.md	docs/markdown/05-information-systems-architecture/sources.md	l11	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/fb3f37a6ac614415ac486a6de9d35994.md	docs/markdown/05-information-systems-architecture/README.md		Historical provenance		1
+enterprise-architecture/continuum/application/application-component/feea742463b84021b66853d287d8916f.md	docs/markdown/05-information-systems-architecture/gaps.md	binary-custody-question	Historical provenance		3
+enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md	docs/markdown/05-information-systems-architecture/gaps.md	kleio-detailed-contracts	Historical provenance		2
+enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md	docs/markdown/05-information-systems-architecture/sources.md	u07	Historical provenance		1
+enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md	docs/markdown/governance/architectural-axioms.md	kleio-mandatory-capture-authority	Current operational mapping	enterprise-architecture/governance/architectural-axioms.md	1
+enterprise-architecture/continuum/application/application-function/a6580e0b9f0f40c9a33d731d20110057.md	docs/markdown/05-information-systems-architecture/sources.md	u10	Historical provenance		1
+enterprise-architecture/continuum/application/application-function/ab0cdaa7ed4149ee856216efa5a265c4.md	docs/markdown/05-information-systems-architecture/component-register.md	c07	Historical provenance		1
+enterprise-architecture/continuum/application/application-function/ab0cdaa7ed4149ee856216efa5a265c4.md	docs/markdown/05-information-systems-architecture/sources.md	u05	Historical provenance		1
+enterprise-architecture/continuum/application/application-interface/49c52c0466bc4760a11e0ca6fe8142c0.md	docs/markdown/05-information-systems-architecture/gaps.md	administrative-function-finding	Historical provenance		1
+enterprise-architecture/continuum/application/application-interface/49c52c0466bc4760a11e0ca6fe8142c0.md	docs/markdown/05-information-systems-architecture/sources.md	u19	Historical provenance		1
+enterprise-architecture/continuum/application/application-service/43b79574792443faa57daa76b9a47a19.md	docs/markdown/05-information-systems-architecture/gaps.md	pylai-strategy-conflict	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/0f961462340348b290fd844357d54d67.md	docs/markdown/05-information-systems-architecture/component-register.md	c46	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/0f961462340348b290fd844357d54d67.md	docs/markdown/05-information-systems-architecture/design-notes/DesignNote-Digital-Twin-Behaviour-and-Execution-Semantics.md		Historical provenance		1
+enterprise-architecture/continuum/application/data-object/0f961462340348b290fd844357d54d67.md	docs/markdown/05-information-systems-architecture/gaps.md		Historical provenance		1
+enterprise-architecture/continuum/application/data-object/0f961462340348b290fd844357d54d67.md	docs/markdown/05-information-systems-architecture/sources.md	u06	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/0f961462340348b290fd844357d54d67.md	docs/markdown/05-information-systems-architecture/sources.md	u19	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md	docs/markdown/04-information-architecture/metamodel/information-architecture-metamodel.md	61-conceptual-partition	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md	docs/markdown/05-information-systems-architecture/design-notes/DesignNote-Pragma-Outputs-and-Pathway-Continuation.md		Historical provenance		3
+enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md	docs/markdown/05-information-systems-architecture/gaps.md	continuation-representation	Historical provenance		4
+enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md	docs/markdown/05-information-systems-architecture/sources.md	l05	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md	docs/markdown/05-information-systems-architecture/sources.md	u02	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md	docs/markdown/05-information-systems-architecture/sources.md	u18	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/27ad143e7c784e378556af8a57c438f7.md	docs/markdown/05-information-systems-architecture/sources.md	u19	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/359b901df27f4b43b5a2ff14a8484e34.md	docs/markdown/05-information-systems-architecture/gaps.md	journey-contracts	Historical provenance		2
+enterprise-architecture/continuum/application/data-object/76ded4866bf443dabc0849d68b215690.md	docs/markdown/05-information-systems-architecture/context-and-persistence-management.md	ergon-information-access	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/f0a88f05a0cb438cb42572ec07fb8513.md	docs/markdown/05-information-systems-architecture/gaps.md	petasos-detailed-contracts	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/topic/9badf0d360b64215bc60e74eec954018.md	docs/markdown/03-business-architecture/behaviours/02-service-administration.md	4-scheduling-administration	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/topic/9badf0d360b64215bc60e74eec954018.md	docs/markdown/04-information-architecture/reviews/package2-g2-block1-review.md	g2-q02	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/topic/fb464349f13b41c4ae9920a743fc6c12.md	docs/markdown/03-business-architecture/behaviours/04-health-service-operations.md	215-discharge-management	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/topic/fb464349f13b41c4ae9920a743fc6c12.md	docs/markdown/03-business-architecture/processes/business-processes.md	413-discharge-progression-process	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/topic/fb464349f13b41c4ae9920a743fc6c12.md	docs/markdown/04-information-architecture/reviews/package2-g2-block1-review.md	7-non-authoritative-suggestions	Historical provenance		1
+enterprise-architecture/continuum/application/data-object/topic/fb464349f13b41c4ae9920a743fc6c12.md	docs/markdown/04-information-architecture/reviews/package2-g2-block1-review.md	g2-q03	Historical provenance		1
+enterprise-architecture/continuum/business/business-interaction/6bad04918445465cb350c3252af73377.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	assurance-non-recursion-boundary	Historical provenance		1
+enterprise-architecture/continuum/business/business-interaction/6bad04918445465cb350c3252af73377.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	request-service-assurance-status	Historical provenance		1
+enterprise-architecture/continuum/business/business-interaction/73b6d1ab8ecc48c4bdea98f013288c9c.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	communicate-service-assurance-outcome	Historical provenance		1
+enterprise-architecture/continuum/business/business-interaction/73b6d1ab8ecc48c4bdea98f013288c9c.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	financial-governance-exclusion	Historical provenance		1
+enterprise-architecture/continuum/business/business-interaction/dd80af764f88480ea8b8b5898bb15ce7.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	request-service-assurance	Historical provenance		1
+enterprise-architecture/continuum/business/business-object/10284034c8534b639284386b064f2c54.md	docs/markdown/04-information-architecture/governance/information-lifecycle.md		Historical provenance		1
+enterprise-architecture/continuum/business/business-object/10284034c8534b639284386b064f2c54.md	docs/markdown/04-information-architecture/information-families/task-work.md		Historical provenance		3
+enterprise-architecture/continuum/business/business-object/10284034c8534b639284386b064f2c54.md	docs/markdown/04-information-architecture/patterns/search-results.md		Historical provenance		2
+enterprise-architecture/continuum/business/business-object/b683ae87c72a4c16aba948a4b8cb0998.md	docs/markdown/02-strategy/capabilities/business-enabling-capabilities.md	detailed-capability--feature-catalogue-intrinsic--shared-enablement	Historical provenance		1
+enterprise-architecture/continuum/business/business-object/b683ae87c72a4c16aba948a4b8cb0998.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-05-search--discovery	Historical provenance		1
+enterprise-architecture/continuum/business/business-object/b683ae87c72a4c16aba948a4b8cb0998.md	docs/markdown/03-business-architecture/behaviours/05-intrinsic-enablement.md	22-health-information-exchange-hie	Historical provenance		1
+enterprise-architecture/continuum/business/business-object/b683ae87c72a4c16aba948a4b8cb0998.md	docs/markdown/03-business-architecture/behaviours/05-intrinsic-enablement.md	23-health-information-access	Historical provenance		1
+enterprise-architecture/continuum/business/business-object/b683ae87c72a4c16aba948a4b8cb0998.md	docs/markdown/03-business-architecture/information-responsibility/information-responsibility.md	2-canonical-business-information-ownership-matrix	Historical provenance		1
+enterprise-architecture/continuum/business/business-object/c34b4929f71946708d37dbe6c1da920a.md	docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md		Maintained navigation		1
+enterprise-architecture/continuum/business/business-object/c34b4929f71946708d37dbe6c1da920a.md	docs/markdown/governance/architectural-axioms.md		Current operational mapping	enterprise-architecture/governance/architectural-axioms.md	1
+enterprise-architecture/continuum/business/business-process/2fc0b626577b43feb050bcd91ac2b0a9.md	docs/markdown/02-strategy/capabilities/business-enabling-capabilities.md	governed-assurance	Historical provenance		2
+enterprise-architecture/continuum/business/business-process/2fc0b626577b43feb050bcd91ac2b0a9.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	communicate-service-assurance-outcome	Historical provenance		1
+enterprise-architecture/continuum/business/business-process/2fc0b626577b43feb050bcd91ac2b0a9.md	docs/markdown/03-business-architecture/collaborations-interactions/interactions.md	service-assurance-outcome-communication	Historical provenance		1
+enterprise-architecture/continuum/business/business-process/3c67e57403b041bb8ccdaf3980b6ff94.md	docs/markdown/02-strategy/capabilities/business-enabling-capabilities.md	governed-assurance	Historical provenance		2
+enterprise-architecture/continuum/business/business-process/3c67e57403b041bb8ccdaf3980b6ff94.md	docs/markdown/03-business-architecture/actors-roles/roles.md	service-guardian	Historical provenance		1
+enterprise-architecture/continuum/business/business-process/3c67e57403b041bb8ccdaf3980b6ff94.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	adjudicate-assurance-assessment	Historical provenance		2
+enterprise-architecture/continuum/business/business-process/3c67e57403b041bb8ccdaf3980b6ff94.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	assess-assurance-evidence	Historical provenance		2
+enterprise-architecture/continuum/business/business-process/3c67e57403b041bb8ccdaf3980b6ff94.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	establish-assurance-context	Historical provenance		2
+enterprise-architecture/continuum/business/business-process/aec3177dcdd84961814f2ba4f688ad33.md	docs/markdown/02-strategy/capabilities/business-enabling-capabilities.md	assurance-design	Historical provenance		2
+enterprise-architecture/continuum/business/business-process/aec3177dcdd84961814f2ba4f688ad33.md	docs/markdown/03-business-architecture/actors-roles/roles.md	service-assurance-modeller	Historical provenance		1
+enterprise-architecture/continuum/business/business-process/aec3177dcdd84961814f2ba4f688ad33.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	42-assurance-definition--conceptual-modelling-output	Historical provenance		1
+enterprise-architecture/continuum/business/business-process/aec3177dcdd84961814f2ba4f688ad33.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	design-service-assurance	Historical provenance		2
+enterprise-architecture/continuum/business/business-process/aec3177dcdd84961814f2ba4f688ad33.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	manage-assurance-criteria	Historical provenance		2
+enterprise-architecture/continuum/business/business-role/3ed945eeff23404d8dae43382ea746d1.md	docs/markdown/02-strategy/capabilities/business-capabilities.md	18-health-service-assurance	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/3ed945eeff23404d8dae43382ea746d1.md	docs/markdown/02-strategy/capabilities/business-enabling-capabilities.md	governed-assurance	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/3ed945eeff23404d8dae43382ea746d1.md	docs/markdown/03-business-architecture/actors-roles/roles.md	36-assurance-role-naming--resolved	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/3ed945eeff23404d8dae43382ea746d1.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md		Historical provenance		1
+enterprise-architecture/continuum/business/business-role/3ed945eeff23404d8dae43382ea746d1.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	adjudicate-assurance-assessment	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/3ed945eeff23404d8dae43382ea746d1.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	assess-assurance-evidence	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/3ed945eeff23404d8dae43382ea746d1.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	establish-assurance-context	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/3ed945eeff23404d8dae43382ea746d1.md	docs/markdown/03-business-architecture/collaborations-interactions/interactions.md	5-approved-service-assurance-interactions	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/3ed945eeff23404d8dae43382ea746d1.md	docs/markdown/03-business-architecture/processes/business-processes.md	assurance-process-execution	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/3ed945eeff23404d8dae43382ea746d1.md	docs/markdown/03-business-architecture/processes/business-processes.md	assurance-process-reporting-communication	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/962735ea17a840e5a772f813d3ad7d45.md	docs/markdown/02-strategy/capabilities/business-enabling-capabilities.md	assurance-criteria-management	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/962735ea17a840e5a772f813d3ad7d45.md	docs/markdown/02-strategy/capabilities/business-enabling-capabilities.md	assurance-design	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/962735ea17a840e5a772f813d3ad7d45.md	docs/markdown/03-business-architecture/actors-roles/roles.md	37-governance-authority-and-assurance-modelling	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/962735ea17a840e5a772f813d3ad7d45.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	design-service-assurance	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/962735ea17a840e5a772f813d3ad7d45.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md	manage-assurance-criteria	Historical provenance		1
+enterprise-architecture/continuum/business/business-role/962735ea17a840e5a772f813d3ad7d45.md	docs/markdown/03-business-architecture/processes/business-processes.md	assurance-process-design	Historical provenance		1
+enterprise-architecture/continuum/business/business-service/371b04d6bbf84b53a3c5667ae6df2809.md	docs/markdown/03-business-architecture/processes/business-processes.md	assurance-process-reporting-communication	Historical provenance		1
+enterprise-architecture/continuum/business/business-service/a76c0be369744fcfb5eb91b90c9b59e7.md	docs/markdown/03-business-architecture/processes/business-processes.md	assurance-process-execution	Historical provenance		1
+enterprise-architecture/continuum/motivation/assessment/3357fcd2f7ce457386e33a2f06ae2182.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/assessment/3357fcd2f7ce457386e33a2f06ae2182.md	docs/markdown/01-motivation/goals-outcomes/strategic-goals.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/assessment/3357fcd2f7ce457386e33a2f06ae2182.md	docs/markdown/01-motivation/requirements-constraints/foundational-requirements.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/assessment/4f7b18cecb08415bad2b4247068a511e.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/assessment/4f7b18cecb08415bad2b4247068a511e.md	docs/markdown/01-motivation/goals-outcomes/strategic-goals.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/assessment/6d8848b700df4f6eacc0347993ac541a.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/assessment/9f185cd26a0f4118a0b28bb08134f472.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/assessment/9f185cd26a0f4118a0b28bb08134f472.md	docs/markdown/01-motivation/goals-outcomes/strategic-goals.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/assessment/9f185cd26a0f4118a0b28bb08134f472.md	docs/markdown/01-motivation/requirements-constraints/foundational-requirements.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/assessment/f1b3b73329ae46b9b5105fb8ff236be5.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/constraint/0ed6fb9fcc9547659ce76b917881274e.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/constraint/0ed6fb9fcc9547659ce76b917881274e.md	docs/markdown/01-motivation/requirements-constraints/master-requirements-catalogue.md		Historical provenance		3
+enterprise-architecture/continuum/motivation/constraint/cad6d41364ef4bb1ae0a2a519db11da4.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/constraint/edb1db6b18d84487ab48b9416f26e980.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/constraint/edb1db6b18d84487ab48b9416f26e980.md	docs/markdown/01-motivation/requirements-constraints/foundational-requirements.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/driver/1dbf34b452b6497f914c704e037aec24.md	docs/markdown/01-motivation/drivers-assessments/assessments.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/driver/1dbf34b452b6497f914c704e037aec24.md	docs/markdown/01-motivation/requirements-constraints/external-constraints.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/driver/1dbf34b452b6497f914c704e037aec24.md	docs/markdown/01-motivation/stakeholders/enterprise-stakeholders.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/driver/3d81912dd8c94603ba0e10c98b7a62d8.md	docs/markdown/01-motivation/goals-outcomes/strategic-goals.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/driver/3d81912dd8c94603ba0e10c98b7a62d8.md	docs/markdown/01-motivation/stakeholders/enterprise-stakeholders.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/driver/5ea7e57dcde04ef88c19a88ade9af6ca.md	docs/markdown/01-motivation/goals-outcomes/strategic-goals.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/driver/5ea7e57dcde04ef88c19a88ade9af6ca.md	docs/markdown/01-motivation/stakeholders/enterprise-stakeholders.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/driver/5ea7e57dcde04ef88c19a88ade9af6ca.md	docs/markdown/01-motivation/stakeholders/external-authorities.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/driver/80e2d5f142da4dae8b7bb70e9ddcab06.md	docs/markdown/01-motivation/drivers-assessments/assessments.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/driver/80e2d5f142da4dae8b7bb70e9ddcab06.md	docs/markdown/01-motivation/goals-outcomes/strategic-goals.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/driver/80e2d5f142da4dae8b7bb70e9ddcab06.md	docs/markdown/01-motivation/stakeholders/enterprise-stakeholders.md		Historical provenance		3
+enterprise-architecture/continuum/motivation/driver/921d7cf84d2b4abca0deb0d300fa75ea.md	docs/markdown/01-motivation/goals-outcomes/strategic-goals.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/driver/921d7cf84d2b4abca0deb0d300fa75ea.md	docs/markdown/01-motivation/requirements-constraints/external-constraints.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/driver/921d7cf84d2b4abca0deb0d300fa75ea.md	docs/markdown/01-motivation/stakeholders/enterprise-stakeholders.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/driver/b3fb294d95024e4382b2c251c389fa66.md	docs/markdown/01-motivation/drivers-assessments/assessments.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/driver/b3fb294d95024e4382b2c251c389fa66.md	docs/markdown/01-motivation/goals-outcomes/strategic-goals.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/driver/b3fb294d95024e4382b2c251c389fa66.md	docs/markdown/01-motivation/stakeholders/enterprise-stakeholders.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/driver/b835c7b1055e4dbc9e1cd3a0c545c1c8.md	docs/markdown/01-motivation/goals-outcomes/strategic-goals.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/driver/b835c7b1055e4dbc9e1cd3a0c545c1c8.md	docs/markdown/01-motivation/requirements-constraints/external-constraints.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/driver/b835c7b1055e4dbc9e1cd3a0c545c1c8.md	docs/markdown/01-motivation/stakeholders/enterprise-stakeholders.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/goal/221eaf405d454c749112ece28ac595f1.md	docs/markdown/01-motivation/drivers-assessments/assessments.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/goal/221eaf405d454c749112ece28ac595f1.md	docs/markdown/01-motivation/requirements-constraints/foundational-requirements.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/goal/26e84fb0acfc49f1ac501b64a6e4bbf7.md	docs/markdown/01-motivation/goals-outcomes/business-outcomes.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/goal/44daa77317aa44b7967b62b295d7288d.md	docs/markdown/01-motivation/drivers-assessments/assessments.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/goal/44daa77317aa44b7967b62b295d7288d.md	docs/markdown/01-motivation/requirements-constraints/foundational-requirements.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/goal/905aca03c85748d79c3c065f6f16fc0a.md	docs/markdown/01-motivation/goals-outcomes/business-outcomes.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/goal/c7b8639a922f4d1cb2fcc68933cf7a90.md	docs/markdown/01-motivation/drivers-assessments/assessments.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/goal/e2f8b62e2cbd486282d68b6009c06de6.md	docs/markdown/01-motivation/requirements-constraints/foundational-requirements.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/outcome/0582153fb1f1402b83e5358b61fd60af.md	docs/markdown/01-motivation/goals-outcomes/strategic-goals.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/outcome/75519ed8f7de4a619cc9065f525d703a.md	docs/markdown/01-motivation/orientation-view.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/outcome/aed90b4a88f24b78adfeadbf0bca8980.md	docs/markdown/01-motivation/goals-outcomes/strategic-goals.md		Historical provenance		4
+enterprise-architecture/continuum/motivation/principle/architectural-axiom/8882573df7ce43c6bc0f66da0a676139.md	docs/markdown/governance/architectural-axioms.md	1-purpose	Current operational mapping	enterprise-architecture/governance/architectural-axioms.md	1
+enterprise-architecture/continuum/motivation/principle/architectural-axiom/8882573df7ce43c6bc0f66da0a676139.md	docs/markdown/governance/architectural-axioms.md	6-relationship-to-architecture-decisions	Current operational mapping	enterprise-architecture/governance/architectural-axioms.md	1
+enterprise-architecture/continuum/motivation/principle/architectural-axiom/8882573df7ce43c6bc0f66da0a676139.md	docs/markdown/governance/architectural-axioms.md	7-architectural-review-rule	Current operational mapping	enterprise-architecture/governance/architectural-axioms.md	1
+enterprise-architecture/continuum/motivation/principle/architectural-axiom/b8cafe3cf5904d2bb9a9767260fddf78.md	docs/markdown/02-strategy/capability-maps/health-service-assurance-derivation.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/principle/architectural-axiom/b8cafe3cf5904d2bb9a9767260fddf78.md	docs/markdown/03-business-architecture/behaviours/04-health-service-operations.md	capacity-management-responsibility-boundary	Historical provenance		1
+enterprise-architecture/continuum/motivation/principle/architectural-axiom/b8cafe3cf5904d2bb9a9767260fddf78.md	docs/markdown/03-business-architecture/behaviours/health-service-assurance.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/requirement/01c834537a1e41dfb523d48f287d93e9.md	docs/markdown/01-motivation/drivers-assessments/assessments.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/requirement/01c834537a1e41dfb523d48f287d93e9.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/requirement/43ecbfe8f9b14fcbbc59ee0c03c8774b.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/requirement/43ecbfe8f9b14fcbbc59ee0c03c8774b.md	docs/markdown/01-motivation/requirements-constraints/external-constraints.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/requirement/eaabcdb96aad4f32a050c94f9ecec049.md	docs/markdown/01-motivation/drivers-assessments/assessments.md		Historical provenance		2
+enterprise-architecture/continuum/motivation/requirement/eaabcdb96aad4f32a050c94f9ecec049.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/requirement/fc732b64fc564127b73174e28d9ccce8.md	docs/markdown/01-motivation/drivers-assessments/assessments.md		Historical provenance		1
+enterprise-architecture/continuum/motivation/requirement/fc732b64fc564127b73174e28d9ccce8.md	docs/markdown/01-motivation/drivers-assessments/drivers.md		Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/1bfd71f24321428c8871b587d413f47e.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-02-context-management	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/1bfd71f24321428c8871b587d413f47e.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-03-managed-state--lifecycle	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/1bfd71f24321428c8871b587d413f47e.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-04-information-management	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/1bfd71f24321428c8871b587d413f47e.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-05-search--discovery	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/1bfd71f24321428c8871b587d413f47e.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-06-policy--control	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/1bfd71f24321428c8871b587d413f47e.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-07-provenance--traceability	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/1bfd71f24321428c8871b587d413f47e.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-08-interoperability--exchange	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/1bfd71f24321428c8871b587d413f47e.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-11-interaction--experience	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/1bfd71f24321428c8871b587d413f47e.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-12-operational-assurance	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/1bfd71f24321428c8871b587d413f47e.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-13-semantic-governance--conformance	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/1bfd71f24321428c8871b587d413f47e.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-14-service-guardian	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-01-managed-entity--relationship	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-02-context-management	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-03-managed-state--lifecycle	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-04-information-management	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-05-search--discovery	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-06-policy--control	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-07-provenance--traceability	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-09-event--subscription	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-10-activity--execution	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-11-interaction--experience	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-12-operational-assurance	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-13-semantic-governance--conformance	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/71c8a612b88f4ecba049e94d506bd0c2.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-14-service-guardian	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/938cd44380ab431fa8dae13c702d83c1.md	docs/markdown/02-strategy/capability-maps/health-service-assurance-derivation.md	collaborative-enterprise-capability-contribution-matrix	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/d767f12f9b1c495883216ace464ee1c2.md	docs/markdown/02-strategy/capabilities/business-enabling-capabilities.md	health-service-assurance-approved-business-enabling-capabilities	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/d767f12f9b1c495883216ace464ee1c2.md	docs/markdown/02-strategy/capability-maps/health-service-assurance-derivation.md	collaborative-enterprise-capability-contribution-matrix	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-01-managed-entity--relationship	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-02-context-management	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-03-managed-state--lifecycle	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-04-information-management	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-05-search--discovery	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-06-policy--control	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-07-provenance--traceability	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-08-interoperability--exchange	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-09-event--subscription	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-10-activity--execution	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-11-interaction--experience	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-12-operational-assurance	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-13-semantic-governance--conformance	Historical provenance		1
+enterprise-architecture/continuum/strategy/capability/da1a983d4dcf4d5bb772b8f69bc08426.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-14-service-guardian	Historical provenance		1
+enterprise-architecture/continuum/strategy/value-stream/01f655eae3d8485699449c3dcf4f9b56.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-02-context-management	Historical provenance		1
+enterprise-architecture/continuum/strategy/value-stream/01f655eae3d8485699449c3dcf4f9b56.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-07-provenance--traceability	Historical provenance		1
+enterprise-architecture/continuum/strategy/value-stream/02e036f18bab400bac261007e39457ee.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-02-context-management	Historical provenance		1
+enterprise-architecture/continuum/strategy/value-stream/02e036f18bab400bac261007e39457ee.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-06-policy--control	Historical provenance		1
+enterprise-architecture/continuum/strategy/value-stream/02e036f18bab400bac261007e39457ee.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-07-provenance--traceability	Historical provenance		1
+enterprise-architecture/continuum/strategy/value-stream/3ba98c0c1170458f8c02fa76694fee67.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-02-context-management	Historical provenance		1
+enterprise-architecture/continuum/strategy/value-stream/3ba98c0c1170458f8c02fa76694fee67.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-06-policy--control	Historical provenance		1
+enterprise-architecture/continuum/strategy/value-stream/beea615ca7b34bbcbd0ad3a2a6ab2cff.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-02-context-management	Historical provenance		1
+enterprise-architecture/continuum/strategy/value-stream/beea615ca7b34bbcbd0ad3a2a6ab2cff.md	docs/markdown/02-strategy/capabilities/enterprise-capabilities.md	ec-12-operational-assurance	Historical provenance		1
+enterprise-architecture/governance/archi-navigation-and-view-convention.md	docs/markdown/governance/architecture-identity/adoption-1.0.3.md		Historical provenance		1
+enterprise-architecture/governance/archi-navigation-and-view-convention.md	docs/markdown/governance/baseline/documentation-classification.json		Historical provenance		1
+enterprise-architecture/governance/architectural-axioms.md	docs/markdown/governance/architectural-axioms.md		Historical provenance		1
+enterprise-architecture/governance/architecture-authoring-praxis.md	docs/markdown/03-business-architecture/behaviours/03-service-delivery.md	residual-feature-sufficiency	Historical provenance		1
+enterprise-architecture/governance/architecture-authoring-praxis.md	docs/markdown/03-business-architecture/behaviours/04-health-service-operations.md		Historical provenance		1
+enterprise-architecture/governance/architecture-authoring-praxis.md	docs/markdown/05-information-systems-architecture/traceability/b2-1-individual-care-delivery-health-information-access.md		Historical provenance		2
+enterprise-architecture/governance/architecture-authoring-praxis.md	docs/markdown/05-information-systems-architecture/traceability/health-information-access-worked-example.md		Historical provenance		2
+enterprise-architecture/governance/architecture-change-provenance.md	docs/markdown/governance/architecture-change-provenance.md		Historical provenance		1
+enterprise-architecture/governance/architecture-modelling-strategy.md	docs/markdown/governance/baseline/business-homes.json		Historical provenance		1
+enterprise-architecture/governance/architecture-modelling-strategy.md	docs/markdown/governance/baseline/home-derived-metadata.json		Historical provenance		1
+enterprise-architecture/governance/canonical-identity-and-naming.md	docs/markdown/03-business-architecture/metamodel/business-architecture-metamodel.md	12-hierarchy-naming--uniqueness-rules	Historical provenance		1
+enterprise-architecture/governance/canonical-identity-and-naming.md	docs/markdown/governance/baseline/home-derived-metadata.json		Historical provenance		1

@@ -8,7 +8,7 @@ Event source: architecture_review_evidence.emit_record system UTC clock immediat
 
 **Task** · [Implementation Task](../../before/ai-agent-tasks/20261130T094101Z-bl-0008-digest-implementation-task.md), issued at `2026-11-30T09:41:01.788Z` as recorded from the Junie session index `lastPromptAt` for the operative instruction.
 
-**Accepted specification** · [BL-0008 revision 000.004](../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md), SHA-256 `49f16e98485127c1fb145b26994dfff4a9416bcde546fbbdf7c8aa78f106ba37`. The accepted source bytes were not changed.
+**Accepted specification** · [BL-0008 revision 000.004](../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md), SHA-256 `49f16e98485127c1fb145b26994dfff4a9416bcde546fbbdf7c8aa78f106ba37`. The accepted source bytes were not changed.
 
 **Governance** · [Pending software HCRL 014](../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md). Candidate 001 remains historical and unaccepted; its recorded patch and checksum were preserved.
 

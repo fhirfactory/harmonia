@@ -1,0 +1,156 @@
+{
+  "status": "PASS — retained bytes and candidate-only locator correction",
+  "source": {
+    "gitCommit": "46a08484e5c824b870fecda59b943ba37a241e2b",
+    "gitPath": "enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.003.md",
+    "retainedPath": "enterprise-architecture/design/evidence/1.1.28/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.003.md",
+    "retainedBytes": 51561,
+    "expectedSha256": "3902908dbffec9b35c15f3d31bf05b9b3a3e885dabecc71780c51fe4d9886043",
+    "verifiedSha256": "3902908dbffec9b35c15f3d31bf05b9b3a3e885dabecc71780c51fe4d9886043",
+    "liveDesignSha256": "d53dcfdc2cc13671dc4d349087d51d4f268f1a0770fbbacc28bb958de766c276",
+    "liveAddendumPreserved": true
+  },
+  "correction": {
+    "path": "enterprise-architecture/design/evidence/1.1.28/001/after/retained-source-disposition/dr8-retained-source-locator.patch",
+    "sha256": "acc2ef0482a2ec11acf09b1ba568868f60f144dc70cc8efce118d9d85dd52f81",
+    "baseline": "enterprise-architecture/design/evidence/1.1.28/001/after/final-003-incorporation.proposed.patch",
+    "baselineSha256": "e92f13ff2a2945350f376a5854e9b225534ebe40b78e3ce21ccbd6d186034cc7",
+    "target": "Seven exact DR-8 candidate postimages",
+    "referencesChanged": 7,
+    "before": "enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.003.md",
+    "after": "enterprise-architecture/design/evidence/1.1.28/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.003.md",
+    "files": {
+      "enterprise-architecture/continuum/application/application-component/307b3440a507403f8bc214d290bffb6a.md": {
+        "canonicalId": "307b3440a507403f8bc214d290bffb6a",
+        "displayName": "Calliope-Models",
+        "selector": "§§6–8 — Calliope Naming library surface, diagnostics and coherence of affected consumers",
+        "reviewedDr8PostimageSha256": "5e655d7c93f14ce8245b58ffd122583eb3babbd618d98d3552daa07c53f8fc1d",
+        "correctedCandidatePostimageSha256": "0f9aaa5c57635e1b235b07e2c470e78be4d6f4c3b8d765cc9ab2b3a14cca40c9"
+      },
+      "enterprise-architecture/continuum/application/application-function/9c680d56a6b943da8ff22f3264e19bc7.md": {
+        "canonicalId": "9c680d56a6b943da8ff22f3264e19bc7",
+        "displayName": "Mnemosyne Adapter (Store)",
+        "selector": "§§4, 7 — shared TopicMask semantics at the Store discovery boundary",
+        "reviewedDr8PostimageSha256": "a417653537c7f5516e1c864c916d5c5c2d17a0dd43a90d999d599bb3c0231f1e",
+        "correctedCandidatePostimageSha256": "73fd3963bdad924153872fa4a915c32323d28ff55fce43abadc92bb96d2e7dd6"
+      },
+      "enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md": {
+        "canonicalId": "9e2ffa9b4a1d4422a33c2a4bbcfc86ef",
+        "displayName": "Topic",
+        "selector": "§§1–3, 5, 7–8 — Topic identity, construction, opaque versions, names and supported contracts",
+        "reviewedDr8PostimageSha256": "b99f3c3c842b1afad0d579821557b5c0a7c1d70e51d986cd6dd6af95b22bfeaf",
+        "correctedCandidatePostimageSha256": "abcb5f6a10a8d800a9fcdf50ff6f80d63dad05d17d31dbdc097680d8dcadc9b5"
+      },
+      "enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md": {
+        "canonicalId": "bb489157a6bf48be926c5a601bb0a6c3",
+        "displayName": "TopicMask",
+        "selector": "§§4–8 — TopicMask kinds, bounded matching, strict interchange, supported surface and consumer boundary",
+        "reviewedDr8PostimageSha256": "9a99c8cde1a496825d9bf8d8ff57dc2e7abd8919c0218281d5b74e8ae2337304",
+        "correctedCandidatePostimageSha256": "420f56a70511db5969b930fb0eca49408bb37b63ad895b64df954b131a2f42c7"
+      },
+      "enterprise-architecture/continuum/application/data-object/class/74ec609de1ae498fbf9d13e4ef8c6cbe.md": {
+        "canonicalId": "74ec609de1ae498fbf9d13e4ef8c6cbe",
+        "displayName": "[Class] InformationUnit",
+        "selector": "§§1, 7 — logical InformationUnit designation and relationship to its Topic",
+        "reviewedDr8PostimageSha256": "6939976b9a9af96ce2ad3200ad3581d7283ac9704dcb9516d78ff821e8f8532f",
+        "correctedCandidatePostimageSha256": "94393834591df3f4115d55c790f85e102c97603eee8d18d95fbfa826d3f29f22"
+      },
+      "enterprise-architecture/continuum/business/business-object/10284034c8534b639284386b064f2c54.md": {
+        "canonicalId": "10284034c8534b639284386b064f2c54",
+        "displayName": "[BusinessObject] Information Unit",
+        "selector": "§§1, 7 — conceptual Information Unit identity and Topic designation",
+        "reviewedDr8PostimageSha256": "61498a169fd386ec82f581dce6ab3714d4ef3c1c7ce345d89f82b5dcc741b1ca",
+        "correctedCandidatePostimageSha256": "dfec05613a7e02baa3bd5f81f3d567ee34cdd4e99c3cc9d3a1331cf4b37b467f"
+      },
+      "enterprise-architecture/continuum/strategy/capability/feature/9210349f026b4ff1aca1092c309b4139.md": {
+        "canonicalId": "9210349f026b4ff1aca1092c309b4139",
+        "displayName": "[Feature] TopicIdentityStable",
+        "selector": "§§1, 7 — identity continuity of governed Topic elements and runtime path identity",
+        "reviewedDr8PostimageSha256": "066c2e9cb13cc9720e91050ea525dbe5f54fa6bc73ee1fd4d3d8d662c391849c",
+        "correctedCandidatePostimageSha256": "faf1e1067d10c1d7ec6ad48ca2ce9570fa1af38be84574ba6a8d9be926ea470d"
+      }
+    },
+    "scopeCheck": "Each candidate differs by one retainedAt line. Restoring it reproduces the exact approved postimage. DR-8 and DR-9 live preimages were preserved."
+  },
+  "liveBoundary": {
+    "status": "PASS",
+    "protectedFilesMatchedEntrySha256": 6648,
+    "canonicalSource": {
+      "status": "PASS",
+      "elements": 6563,
+      "relationships": 9427,
+      "canonicalIdentities": 6563,
+      "sourceBindings": 8459,
+      "navigation": "PASS"
+    },
+    "release": {
+      "version": "1.1.27",
+      "previous_version": "1.1.26"
+    },
+    "targetRegistrationAndPublicationPathsAbsent": true,
+    "recordedHcrl": "enterprise-architecture/design/review/1.1.28/hcrl-1.1.28-001.pending.md",
+    "standing": "Pending Solution Architect review. DR-8 and DR-9 application remains pending."
+  },
+  "historicalTaskSupplement": {
+    "path": "enterprise-architecture/design/evidence/1.1.28/001/after/retained-source-disposition/historical-task-timestamps.md",
+    "sha256": "117a9258ade107834fe6aa91a38056257f71ca3143ef6aa3df7f61f3be755289",
+    "originalRecordsPreserved": true,
+    "events": [
+      {
+        "record": "unresolved-topic-topicmask-continuum-reconciliation.md",
+        "taskIssuedAt": "2026-11-24T05:33:51.976Z",
+        "filenamePrefixDerivedFromEvent": "20261124T053351Z-",
+        "systemRollout": "01a20bf6-73d7-7022-ba10-d4d6196249d1",
+        "originalRecordSha256": "730928a48da82e64edde12297d965f56f970320b5a5c1ca18a644fcc84bfcf71"
+      },
+      {
+        "record": "unresolved-revised-dr-6-disposition.md",
+        "taskIssuedAt": "2026-11-24T05:49:29.029Z",
+        "filenamePrefixDerivedFromEvent": "20261124T054929Z-",
+        "systemRollout": "01a20bf6-73d7-7022-ba10-d4d6196249d1",
+        "originalRecordSha256": "3edca50b8541900bfb3a6b984a4c9784c64a82598d16560749ba5eedf0f58135"
+      },
+      {
+        "record": "unresolved-complete-disposition-record.md",
+        "taskIssuedAt": "2026-11-24T06:24:10.800Z",
+        "filenamePrefixDerivedFromEvent": "20261124T062410Z-",
+        "systemRollout": "01a20bf6-73d7-7022-ba10-d4d6196249d1",
+        "originalRecordSha256": "4376861f51a5356eab963939fa493f547258d949aef6413bd2af6aa1e3256f1f"
+      },
+      {
+        "record": "unresolved-final-governance-readiness.md",
+        "taskIssuedAt": "2026-11-24T06:28:12.007Z",
+        "filenamePrefixDerivedFromEvent": "20261124T062812Z-",
+        "systemRollout": "01a20bf6-73d7-7022-ba10-d4d6196249d1",
+        "originalRecordSha256": "f1106ebb251ff60e8b58af2a4d6304566c0b5a4f6ec0bbd4cb2fc26e69bdfa02"
+      },
+      {
+        "record": "unresolved-architecture-predecessor-reconciliation.md",
+        "taskIssuedAt": "2026-12-03T23:36:04.791Z",
+        "filenamePrefixDerivedFromEvent": "20261203T233604Z-",
+        "systemRollout": "01a23e1f-413e-7330-9bff-b61f64e01db4",
+        "originalRecordSha256": "67983375ab2139ab963c3759a38e440d61bc786c09a7f4280eaa2bf9c12e8951"
+      }
+    ]
+  },
+  "acceptedVerificationQualifications": {
+    "basis": "enterprise-architecture/design/evidence/1.1.28/001/after/committed-predecessor-reconstruction/validation-results.json",
+    "strictArchiTransport": {
+      "status": "FAIL",
+      "previouslyUncharacterisedDifferences": 0
+    },
+    "broaderToolingSuite": {
+      "status": "TIMEOUT",
+      "elapsedSeconds": 260
+    },
+    "inheritedIdentityDiagnostic": "FAIL on both candidate and committed predecessor control",
+    "archUnit": "Historical UNRESOLVED (zero tests), explicitly qualified and retired in 1.1.27/002 DR-1/DR-2. Current architecture-only replay uses the maintained EA checks.",
+    "scope": "Accepted results of the earlier review candidate. Incorporated-result verification remains pending."
+  },
+  "commands": [
+    "git show 46a08484e5c824b870fecda59b943ba37a241e2b:enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.003.md",
+    "sha256sum -c - (approved SHA-256)",
+    "timeout 90s python3 -B enterprise-architecture/tooling/architecture_continuum.py validate --report <scratch>/live-canonical.json",
+    "python3 -B enterprise-architecture/tooling/architecture_release.py check"
+  ]
+}

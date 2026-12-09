@@ -8,7 +8,7 @@ Event source: User's operative BL-0008 Candidate 002 bounded-corrections instruc
 
 **Working branch** · `feature/BL-0008-Calliope-InformationUnit-Digest`
 
-**Accepted specification** · [BL-0008 revision 000.004](../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md), SHA-256 `49f16e98485127c1fb145b26994dfff4a9416bcde546fbbdf7c8aa78f106ba37`.
+**Accepted specification** · [BL-0008 revision 000.004](../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md), SHA-256 `49f16e98485127c1fb145b26994dfff4a9416bcde546fbbdf7c8aa78f106ba37`.
 
 **Governance** · [Pending software HCRL 014](../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md).
 

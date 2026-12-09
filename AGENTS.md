@@ -78,8 +78,11 @@ If sufficient authority cannot be established, or authority is ambiguous or
 contradictory, agents MUST preserve and raise the uncertainty under AX-17
 rather than resolve it through memory, convention or inference.
 
-The [Architecture Completion Plan's context-loading guardrail](docs/markdown/architecture-completion-plan.md#81-ai-context-independence-and-progressive-authority-loading)
-provides the programme guidance. The existing authority rules remain in force.
+Begin with the applicable repository instructions and governance. Consult the
+bounded subject and its governing upstream authority, then follow references,
+dependencies and traceability as needed to establish sufficient authority. See
+the [Architecture Review Praxis](enterprise-architecture/governance/architecture-review-praxis.md#1-establish-the-task-and-originating-state)
+for the review entry requirements.
 
 ### 1.2 RADS and Legacy Documentation Governance
 
@@ -108,13 +111,13 @@ Current EA governance/metamodel contracts and operational tooling are maintained
 Promoted legacy governance copies are historical; the current
 [operational entry point](enterprise-architecture/tooling/README.md) and
 [authority succession](enterprise-architecture/governance/authority-successors.json)
-identify their successors. `/docs/markdown` retains qualified unresolved source
-material and unchanged historical carriers with explicit section supersession;
-those locators supply historical/source provenance, not current EA operational
-behaviour, configuration, schemas or authority. Only incorporated sections lose their active architectural role;
-unretired authority and unresolved source assertions are not silently discarded.
-The [source succession evidence](enterprise-architecture/design/evidence/1.1.5/002/after/source-succession.json)
-defines that exact boundary. The adopted common
+identify their successors. The [Legacy RAD history index](enterprise-architecture/design/legacy-rad-history.md)
+locates original historical editions without requiring the legacy tree for current
+EA operations. The [source succession evidence](enterprise-architecture/design/evidence/1.1.5/002/after/source-succession.json)
+records the original reconciliation boundary. The
+[final residual authority disposition](enterprise-architecture/design/register/1.1.37/hcrl-1.1.37-001.complete.md)
+records the subsequent reconciliation and preserves candidate and deferred qualifications.
+The adopted common
 [Architecture Governance](enterprise-architecture/governance/architecture-governance.md)
 and [Architecture Change Provenance](enterprise-architecture/governance/architecture-change-provenance.md)
 contracts are authoritative at `enterprise-architecture/governance/`.
@@ -523,7 +526,7 @@ Mneme/Mnemosyne responsibilities. It does not change Models' library/dependency
 semantics or make Calliope a persistence manager. Build-time representation and
 runtime authority are complementary. This distinction establishes no new module,
 POM dependency, process or deployment boundary; physical allocation remains
-downstream. The canonical [Calliope boundary](docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md#calliope-realisation)
+downstream. The canonical [Calliope boundary](enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#calliope-realisation)
 records the adjudicated architecture.
 
 Agora's collaboration responsibility is broader than its historical Matrix
@@ -534,9 +537,34 @@ operations; Harmonia.Omilia.Client provides the collaboration client. Synapse
 and Element are upstream provenance. Roster Management is SEP; conveyed source
 information retains its owner, defined interaction capture derives new governed
 information/activity, and Kleio retains audit authority. The canonical
-[Agora/Omilia boundary](docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md)
+[Agora/Omilia boundary](enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 records the adjudication and deliberate deferrals. This establishes no new
 build/dependency or deployment boundary and does not relax Invariant 10.
+
+Themis module ownership follows the Solution Architect direction recorded in
+[HCRL software-0.0.0/001 DR-8](enterprise-architecture/design/review/software-0.0.0/hcrl-software-0.0.0-001.pending.md#dr-8).
+Calliope holds reusable Themis information and domain models. `themis-api`
+exposes the Themis integration contracts. Both remain infrastructure-independent.
+`themis-core` is the shared Themis implementation library for common policy
+validation, Role composition, adjudication and snapshot verification; it is
+independent of Central persistence and Satellite operational responsibilities.
+`themis-central` and `themis-satellite` are distinct implementation modules with
+the responsibilities defined by Architecture 1.1.29; neither duplicates the
+shared policy or adjudication logic. Maven dependencies remain acyclic, in the
+direction Calliope, `themis-api`, `themis-core`, then `themis-central` or
+`themis-satellite`. Only `themis-central` may use the PostgreSQL JDBC driver.
+Both `themis-central` and `themis-satellite` may use the accepted JGroups
+infrastructure of
+[HCRL 1.1.29/001 DR-2](enterprise-architecture/design/register/1.1.29/hcrl-1.1.29-001.complete.md#dr-2),
+as approved in
+[HCRL software-0.0.0/001 DR-9](enterprise-architecture/design/review/software-0.0.0/hcrl-software-0.0.0-001.pending.md#dr-9);
+`themis-satellite` has no PostgreSQL persistence responsibility. Keycloak is an
+external OIDC/OAuth identity provider reached through provider-independent
+contracts; a direct Keycloak Java dependency is not authorised. Integration
+tests may use Testcontainers, including PostgreSQL HA and Keycloak. Junie
+retains internal package, class and algorithm design. Any departure from these
+module boundaries requires Solution Architect review. This direction does not
+accept BL-0010 or BL-0011 or authorise implementation.
 
   -------------------------------------------------------------------------------
   Subproject        Domain /              Allowed           Invariants &
@@ -551,11 +579,13 @@ build/dependency or deployment boundary and does not relax Invariant 10.
                                                             Paradeigma, Agora).
 
   **Themis**        Policy evaluation,    JDK, Calliope,    Default-deny security
-  (`themis/`)       RBAC/ABAC             HAPI FHIR         engine; `themis-api`
-                    authorization,                          contains pure
-                    non-PHI security                        contracts without
-                    auditing                                engine or storage
-                                                            dependencies.
+  (`themis/`)       RBAC/ABAC             HAPI FHIR;        engine; `themis-api`
+                    authorization,        `themis-central`: contains pure
+                    non-PHI security      PostgreSQL JDBC,  contracts without
+                    auditing              JGroups;          engine or storage
+                                          themis-satellite: dependencies. See
+                                          JGroups; tests:   Themis module
+                                          Testcontainers    ownership above.
 
   **Hestia**        Mneme:                Calliope, Themis, Mneme state is active
   (`hestia/`)       application-facing    Infinispan, HAPI  and reconstructable,
@@ -632,7 +662,7 @@ It is neither an orchestrator nor a choreographer. Energeia owns/manages Praxis
 and Journey; Ponos owns governed execution. Energeia and Ponos are peer
 application components: Praxis supplies the semantic/operational execution
 envelope and does not structurally contain Ponos. The
-[Digital Twin Behaviour DesignNote](docs/markdown/05-information-systems-architecture/design-notes/DesignNote-Digital-Twin-Behaviour-and-Execution-Semantics.md)
+[Digital Twin Behaviour DesignNote](enterprise-architecture/continuum/application/application-component/3f64d339648246e99e8866c8089f8960.md#normal-ergon-and-digital-twin-processing)
 records the specialised one-Ergo Praxis pattern without changing module or
 dependency boundaries.
 
@@ -655,7 +685,6 @@ architecture is derived.
     3.  No production class may include simulation flags
         (e.g. `paradeigmaMode`, `simulationMode`, `syntheticRequest`,
         `isParadeigmaGenerated`).
-    4.  Verified continuously by `ParadeigmaIsolationArchitectureTest`.
 
 ### Invariant 2: Petasos API Abstraction & Encapsulation
 
@@ -668,7 +697,6 @@ architecture is derived.
     2.  Message payloads in Petasos are treated as opaque binary/text
         streams (`byte[]` / `String`). Petasos never parses HL7 or FHIR
         business content.
-    3.  Verified continuously by `PetasosApiIsolationArchitectureTest`.
 
 ### Invariant 3: Iris Presentation Decoupling
 
@@ -684,8 +712,6 @@ architecture is derived.
         state machines, or referential integrity rules.
     3.  Server-side Provider Registry governance is owned exclusively by
         `mnemosyne-clinical`, `energeia-erga`, and `themis-core`.
-    4.  Verified continuously by `IrisDecouplingArchitectureTest` and
-        `ProviderRegistryArchitectureTest`.
 
 ### Invariant 4: Ingress Dual-Write Safety (REC-001)
 
@@ -798,30 +824,14 @@ architecture is derived.
 
 ------------------------------------------------------------------------
 
-## 4. Automated Architecture Test Suite
+## 4. Architecture Verification
 
-All agents making modifications to the Harmonia repository must verify
-changes against the ArchUnit architecture suite located in
-`paradeigma/paradeigma-test/src/test/java/net/fhirfactory/harmonia/paradeigma/test/arch/`:
+Apply the [Architecture Review Praxis](enterprise-architecture/governance/architecture-review-praxis.md)
+and the applicable [Software Development Praxis](enterprise-architecture/governance/software-development-praxis.md).
+Use verification appropriate to the change and its governing contracts. Record
+missing required verification for Solution Architect disposition. Establish new
+structural tests through authorised backlog items.
 
--   `ParadeigmaIsolationArchitectureTest`: Asserts zero production
-    dependencies, imports, or simulation flags for Paradeigma across all
-    modules (including `agora`).
--   `AgoraIsolationArchitectureTest`: Asserts Ponos decoupling, Matrix
-    DTO encapsulation, and Paradeigma isolation for Agora.
--   `PetasosApiIsolationArchitectureTest`: Asserts zero JMS or ActiveMQ
-    Artemis API leakage into `petasos-api`.
--   `IrisDecouplingArchitectureTest`: Asserts zero direct JPA,
-    Hibernate, or PostgreSQL database dependencies in Iris.
--   `ProviderRegistryArchitectureTest`: Asserts `iris-administration`
-    separation from server-side Provider Registry governance.
--   `PackageLayeringArchitectureTest`: Asserts strict unidirectional
-    dependency layering across all subproject packages.
--   `SecurityEnforcementArchitectureTest`: Asserts Themis policy
-    contracts and security context structures.
--   `PylaiPublicationBoundaryArchitectureTest`: Asserts Pylai external
-    publication encapsulation, non-destructive projection, and AX-13
-    egress publication boundary rules.
 -   Architecture and integration tests SHOULD enforce Mneme/Mnemosyne
     separation and the Pylai external-publication boundary as concrete
     testable consequences of AX-05 and AX-13. New test classes should be
@@ -831,12 +841,6 @@ changes against the ArchUnit architecture suite located in
 ------------------------------------------------------------------------
 
 ## 5. Execution & Build Commands
-
--   **Run Architecture Tests**:
-
-    ``` bash
-    mvn test -pl paradeigma/paradeigma-test -am -Dtest="*ArchitectureTest" -Dsurefire.failIfNoSpecifiedTests=false
-    ```
 
 -   **Run Agora Subsystem Tests**:
 
@@ -915,7 +919,7 @@ A Junie plan MUST be interpreted against, in order of authority:
 2. this `AGENTS.md`
 3. applicable accepted Architecture Decision Records
 4. applicable requirements and design contracts
-5. `docs/implementation/harmonia-convergence-runtime-integration-plan.md` for
+5. `enterprise-architecture/implementation/harmonia-convergence-runtime-integration-plan.md` for
    convergence/runtime implementation sequencing
 6. the task-specific Junie plan
 
@@ -940,7 +944,7 @@ work, the existing implementation, and those axioms.
 The repository-wide master implementation sequence for the current Harmonia
 convergence and runtime-integration programme is:
 
-    docs/implementation/harmonia-convergence-runtime-integration-plan.md
+    enterprise-architecture/implementation/harmonia-convergence-runtime-integration-plan.md
 
 Junie MUST consult that document before planning or implementing work that
 falls within the convergence/runtime programme.
@@ -1024,7 +1028,7 @@ followed the plan.
 ## Software Development Assignments
 
 Load and follow the [Software Development Praxis](enterprise-architecture/governance/software-development-praxis.md)
-for implementation assignments and implementation review. `docs/backlog/` is the
+for implementation assignments and implementation review. `enterprise-architecture/backlog/` is the
 single location for human- and agent-authored Backlog Items; use the governed
 minimum structure/template, not the historical sample. Items specify work and
 may propose architecture changes subject to established governance, ADD and HCRL;
@@ -1050,12 +1054,22 @@ but cannot accept their own implementation. Retain the common Task/Report model
 at the explicitly established Architecture or software target/iteration; no
 additional per-command, per-test or provenance-maintenance task loop is required.
 
+## Maintained engineering specifications
+
+The [Software Development Praxis](enterprise-architecture/governance/software-development-praxis.md#engineering-artefact-locations)
+defines the authoritative Backlog, implementation and maintained Test Plan locations.
+Use the [System Test Plan](enterprise-architecture/testing/plans/system-test-plan.md)
+to navigate verification obligations. Retain candidate Test Reports and execution
+evidence in their HCRL iteration. The intended publication destination is
+`docs/`. Existing publications, design evidence and the canonical
+Architecture Continuum follow their established locations.
+
 ## Harmonia Implementation Standards
 
 The normative implementation standard for Harmonia is:
 
 [Harmonia Implementation Guide]
-(docs/implementation/Harmonia-Implementation-Guide-Philosophy.md)
+(enterprise-architecture/implementation/Harmonia-Implementation-Guide-Philosophy.md)
 
 All software implementation and implementation-review
 activities MUST comply with this guide.
@@ -1091,9 +1105,9 @@ They do not authorise architectural changes.
 
 ## Backlog Item Preparation
 
-Preparation or maintenance of a Backlog Item under docs/backlog/ is a work-planning activity, not inherently an Architecture Continuum change or software implementation activity.
+Preparation or maintenance of a Backlog Item under enterprise-architecture/backlog/ is a work-planning activity, not inherently an Architecture Continuum change or software implementation activity.
 
-All AI agents, including Codex, Junie and Claude, SHALL follow the Backlog Item preparation instructions in docs/AGENTS.md and the accepted structure in docs/backlog/backlog-item-template.md.
+All AI agents, including Codex, Junie and Claude, SHALL follow the Backlog Item preparation instructions in enterprise-architecture/backlog/AGENTS.md and the accepted structure in enterprise-architecture/backlog/backlog-item-template.md.
 
 When specifically assigned to prepare a Backlog Item, agents SHALL:
 

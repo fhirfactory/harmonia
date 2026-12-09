@@ -6,7 +6,7 @@
 Superseded by:
 ```
 
-- [Agora control and Omilia operations](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations)
+- [Agora control and Omilia operations](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 
 ```text
 ---------------------------------------------------------
@@ -32,7 +32,7 @@ Agora is Harmonia's first-class collaboration integration framework, establishin
 Superseded by:
 ```
 
-- [Harmonia native collaboration and control](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations)
+- [Harmonia native collaboration and control](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 
 ```text
 ---------------------------------------------------------
@@ -53,7 +53,7 @@ Superseded by:
 Superseded by:
 ```
 
-- [Native collaboration ownership and conduit behaviour](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#information-ownership)
+- [Native collaboration ownership and conduit behaviour](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md)
 
 ```text
 ---------------------------------------------------------
@@ -96,7 +96,7 @@ $$\text{agora-core} \longrightarrow \text{agora-api} \longleftarrow \text{callio
 Superseded by:
 ```
 
-- [C18 — Agora isolation and collaboration boundaries](../markdown/05-information-systems-architecture/component-register.md#c18)
+- [C18 — Agora isolation and collaboration boundaries](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md)
 
 ```text
 ---------------------------------------------------------
@@ -118,7 +118,7 @@ Superseded by:
 Superseded by:
 ```
 
-- [Adjudicated responsibilities and deferred detailed decisions](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#deferred-collaboration-design)
+- [Adjudicated responsibilities and deferred detailed decisions](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md#L310)
 
 ```text
 ---------------------------------------------------------
@@ -152,7 +152,7 @@ The architecture of Agora is governed by eight formal platform Architecture Deci
 Superseded by:
 ```
 
-- [Omilia user operations and deferred API contract](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#application-services-api)
+- [Omilia user operations and deferred API contract](../../enterprise-architecture/continuum/application/application-component/369907025d06492bb414a72cea834a77.md)
 
 ```text
 ---------------------------------------------------------
@@ -191,7 +191,7 @@ Agora provisions deterministic, opaque Matrix identities via `AgoraIdentityServi
 Superseded by:
 ```
 
-- [Managed Room intent and deferred taxonomy](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations)
+- [Managed Room intent and deferred taxonomy](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 
 ```text
 ---------------------------------------------------------
@@ -249,8 +249,8 @@ When a patient encounter is initiated or requested via `AgoraSpaceRequest`:
 Superseded by:
 ```
 
-- [C18 — Agora](../markdown/05-information-systems-architecture/component-register.md#c18)
-- [Candidate collaboration feature F22](../markdown/05-information-systems-architecture/candidate-feature-map.md)
+- [C18 — Agora](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md)
+- [Candidate collaboration feature F22](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/candidate-feature-map.md)
 
 ```text
 ---------------------------------------------------------
@@ -270,7 +270,7 @@ Superseded by:
 Superseded by:
 ```
 
-- [Deferred managed Room lifecycle and retention](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#deferred-collaboration-design)
+- [Deferred managed Room lifecycle and retention](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md#L310)
 
 ```text
 ---------------------------------------------------------
@@ -296,7 +296,7 @@ Upon patient discharge or encounter completion:
 Superseded by:
 ```
 
-- [Governed collaboration and Kleio audit boundary](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#dialogue-logging-and-audit)
+- [Governed collaboration and Kleio audit boundary](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md)
 
 ```text
 ---------------------------------------------------------
@@ -330,7 +330,7 @@ Collaboration actions are strictly governed by **Themis** default-deny policy ev
 Superseded by:
 ```
 
-- [Agora membership intent and roster SEP](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#membership-and-roster)
+- [Agora membership intent and roster SEP](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md)
 
 ```text
 ---------------------------------------------------------
@@ -361,7 +361,7 @@ Care team membership is authoritatively governed by Harmonia's Provider Registry
 Superseded by:
 ```
 
-- [Bidirectional Application Services API and defined capture](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#application-services-api)
+- [Bidirectional Application Services API and defined capture](../../enterprise-architecture/continuum/application/application-component/369907025d06492bb414a72cea834a77.md)
 
 ```text
 ---------------------------------------------------------

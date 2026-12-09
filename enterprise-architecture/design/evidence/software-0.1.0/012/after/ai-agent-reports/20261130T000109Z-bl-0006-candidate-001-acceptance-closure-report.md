@@ -60,7 +60,7 @@ Release allocation, tagging and mainline merge are outside this transition.
 [task]: ../../before/ai-agent-tasks/20261129T235838Z-bl-0006-candidate-001-acceptance-closure-task.md
 [register]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-012.complete.md
 [dr-2]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-012.complete.md#dr-2
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md
+[backlog]: ../../../../../../backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md
 [predecessor]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-011.complete.md
 [candidate]: ../candidate-001/bl-0006-candidate-001.patch
 [reviewed-pending]: ../../before/acceptance-review/hcrl-software-0.1.0-012.pending.md.gz

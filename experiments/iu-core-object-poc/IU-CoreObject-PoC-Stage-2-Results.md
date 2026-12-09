@@ -201,7 +201,7 @@ Stage 1 measured 16.8 µs to replay 100 already materialised binary facts. In St
 
 Stage 2 uses known references and local receipts. The evidence leaves authoritative-current IU selection, guarded publication and coordination across IU boundaries open. Stage 3 requires a separate assignment and review. [Stage 1 results][stage1] · [Experimental design][design]
 
-[backlog]: ../../docs/backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.002.md
+[backlog]: ../../enterprise-architecture/backlog/BL-EXPERIMENT-IU-CoreObject-PoC.Draft.002.md
 [design]: ../../enterprise-architecture/design/offline-design/DRP-Harmonia-IU-CoreObject-PoC-Experimental-Design.Draft.002.md
 [stage1]: IU-CoreObject-PoC-Stage-1-Results.md
 [jdbc]: src/stage2/java/net/fhirfactory/harmonia/experiment/iu/Stage2Database.java

@@ -1,0 +1,395 @@
+{
+  "status": "PASS",
+  "hcrl": "1.1.29/001",
+  "stage": 1,
+  "head": "ab90d7699ccb6169b4b6010681cd989335a7532c",
+  "index": "unchanged",
+  "releaseAuthority": {
+    "version": "1.1.28",
+    "previous_version": "1.1.27"
+  },
+  "entriesOnTaskEntry": 19,
+  "entryEvidenceFilesPreserved": 18,
+  "trackedFilesModifiedDuringStage1": 30,
+  "canonicalDefinitionsModified": 28,
+  "rootManifestRegenerated": 1,
+  "pendingHcrlUpdated": 1,
+  "untrackedFilesAddedDuringStage1": 9,
+  "totalWorkingTreePathsRelativeToHead": 57,
+  "workingTreeRelativeToHead": [
+    {
+      "path": "enterprise-architecture/continuum/MANIFEST.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "8c7d858edc5c32e8f5b733433d6179717c5f01d0a6db6564a12b4a32e2d08c4e",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "58d90a89c00d127418cfeeb4c452318f268913efe37b0f8d2824e7895dae94a1"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "8dbcfc459f682362365d1d4a9c088749c9f71f95f3f1202dec58a702c6c1e001",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "8a8290798af1fd4ced4be4a239c22b37a47bde15e4722ecc3b88a1c0987b8b7e"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "505d1f2d1777b2247df3ff4b42256d96f2edbf683268e073edf0150eb6745f6f",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "34c35e29fd0583c82f107777a21cee6e11ff32980a2c9268f5a0bef3586ba788"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "0455ff2fe2e78eb62c6d5820d050e5dcc20cf0c112c4402045642a3898abcbec",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "cfd3f1581b692f99741e392530fdc25d9e3e879636a1ccc0fc3a0fca2c3423d6"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "5f5c9355dec5adc0c8c0b958a73871e1cbe65b54549d1cc3bcfa6720479bf6df",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "6a8adb4aad0ae5cf0eabb96983f9caff799ec95f6f4454b25a510d7d5047a6a5"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "6c6201986378bbbec164c6a54071d1140a58668372bbd6b6f5362140d130de34",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "2e30b25c813539030a2e6ae894478e89f8ffb8b88cefb1f34b3c1582b54db6de"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/data-object/008f622bf9ce4d40b8a85024748bd485.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "ce32ee10f3cdce7c46aab5de1e8c66e7ebf97d5930852dc47ea9bc0ae6906d0b",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "ae608e9c1e667d4593a600ff6e2adefa5456dcd71df397f8fdf0d34a2eae4ce0"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/data-object/359b901df27f4b43b5a2ff14a8484e34.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "8b97f1d29a18a3a3148c56f62b1ee7e65c29bf0975acae1045122c409536f482",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "ad71121fe026beaca80b5cbabac55632a0b83cf7bd30836c30954edba31b7a85"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/data-object/7e10287b7e634bce8aa2481eb481bb76.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "82969f4a3a59fde5e0fbeab58c5e3da6f527bbca550e16243002a64f12551af6",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "fbf765ddcb0eb0602204f3a977983e354d22ddfce98de3ea374d076241547c14"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/data-object/90c3f7e03448452baec5c425c34fd77a.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "549df7f5054690854c02d6fe132313dbdc0daa985b8d5e386ec04f8f64a21da5",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "b96a008d0a8f7942bffa921c13e96acd93216b9aef3ae531dcb6b22aabf34137"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/data-object/b5be4886ec77466e860209443a03771b.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "12e26a3c449f1a9a67111a15a3f937f07ba4adf9baf40c01fdddbc02150f60ec",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "773ba207443bf31e929aa2b6b72c54350734e64181893f19753b0f9129b98a2e"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/data-object/bad6431f87bd4bf59645c0962cc219a7.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "9034b9cf8ce8418cf2f6ff790621cc72ee4e1ee6b8266320477ccfc82bdf3470",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "f45f24f7dcc5e3a4889565ec79c5ad15916e26f2ca4cc08391d591f17ffad2f4"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/data-object/c05b7e37278141488ecc90b9a9ef96eb.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "23c94d1a9b913d7141eddb7a9d4df230fe32e03de651985441b78b71dab13c7d",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "f677bd5950e4ec8daca1c9a55600541199058559413efbb43d0bb507e98aac28"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/data-object/f0a88f05a0cb438cb42572ec07fb8513.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "ab0e21a26f4e94fe6f3bc88cf3714b1c200b71d9bce1cfde9f8dd2092f5e605d",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "e4ee18e58a97518a5f40560fb82ba77cc398e695934cef5d2555500b494249fb"
+    },
+    {
+      "path": "enterprise-architecture/continuum/motivation/constraint/5a6285eb1a1646e1badd693b8c175f01.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "f7e41370fc2f4367e585ca7c863a553c9b8fc86eb412510347fa27a5f3f27577",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "56e1375a33f697920e574c3ebff63864898766b52aa4fa757e503223757746c6"
+    },
+    {
+      "path": "enterprise-architecture/continuum/motivation/constraint/6c5d5f1d872642f2b7770248d4e1e1f4.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "53c74902692066b819fc447db0d3a12532cf3659f31dd692eba758a7aac202eb",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "690bac76179b4c7467c1dc3af5029c0a103f22c70c55572c7542ac97bd6122fb"
+    },
+    {
+      "path": "enterprise-architecture/continuum/motivation/constraint/80629d4c229e4b7095d011bf77d704aa.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "9febc219b46b19414c71412170128c53853fb75fe145b0b172b69272a8bb20c9",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "745a6f9745a9eb882ee8b3644aeb309d7bc665b88b28d1269d251195d4c721c1"
+    },
+    {
+      "path": "enterprise-architecture/continuum/motivation/constraint/d5cfaf6f8c224d1b9769b1edd7c27591.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "a74faf4a4b8493d57251b6c546086dad7190bc1c203d90005286cbf8b01fdc3b",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "1a7030b56e15a25d1711396fb60b1395126d56efcfacf67b392bda40274aa976"
+    },
+    {
+      "path": "enterprise-architecture/continuum/motivation/constraint/e84fc7e020474eda99a0e32def0a6371.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "417a8a818d797bf971f53ce911fe08d7035b7a0d378ef4ee3a63e44addfbe5e0",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "9034925bc8f2c08bed393b6dced5e38610bd0eed8991a3167bdf0e0aed5f5f28"
+    },
+    {
+      "path": "enterprise-architecture/continuum/motivation/principle/architectural-axiom/284b53f4a3c54acdba9e707124e997b8.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "02568e957fe268046a649bf4215a88bcd91c18f63f7d893ed795712b82ba4797",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "1144ce2f1474e9b8a4495fc16e311fc0c236dfd803c1ee4a11fa801c0368f833"
+    },
+    {
+      "path": "enterprise-architecture/continuum/motivation/principle/architectural-axiom/5de2ae2c3b794c2d9f3a14efd51d564f.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "cca665da467bebc2cc74f173c42a124becc432a30d1965393e7e93b7111ec4e4",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "fa5b3e42197eba43545466833532ce5471a1e28d20bfb51bc14f6ad589bc89be"
+    },
+    {
+      "path": "enterprise-architecture/continuum/motivation/requirement/f027de050273400eaac0de083b820238.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "d5e915065e905dabfbcbd85bf9da9f681182c0d76179bb21e40220d7f9110b70",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "34b461618aa7463d965de294705c02a3c32d16a5c17b3db39ec5cd8c12417e9f"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/659d34c0e1194cdeaf5c555b58f48100.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "82360c8fd613d044da822cd93a819f332652607d7fa30669b0dd1603c61f2fbb",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "a2985b07683775b235e9b886c124eda5250d65e333c31231253da89a336764c3"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "e39e7cf9fe953525e0fe4e61e8cadddd08b4cdedbe79e301feafc292a57e7f6d",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "0745a40662449bf8908bce9249d70d4bdd5b0f294104997d29921bc524ed3e1f"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/e01dc2cb39e94febac2f525ab54aca18.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "37565cd55cb4839f2e30815e4f72d1d5b2ed676a45d4fe99c35520b11c41c97f",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "525128c3e100ac4070447b66087c99ef6672f4d16ae0f3ca5365be43095d2274"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "f8bddec933acae07f697d313b99f013527ba2bacd8f157f347990ce47288e6a1",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "5233c03bdfb10514040f934de04912ba4821abee85079bfb4cb6f4b139f5bd24"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "df405dc29dbf0e141598a3572e93f50d1e8daf273dd4a7f4501e8bda2ba5145b",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "d12604405f4dfd096028756518334e6fa19e078fe288b8be63648c2c2ab08d30"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/feature/dc834220d641479583cddcba215507df.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "40ffd66c6e7bd4e224e861faac96714577c0cc840e45100f895f3d26ddcdbbb1",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "50e34df802aa58311f3eb6871935c08fcf220c62fa95d4e1e30de6b02a503855"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/feature/de02ea131665454f9bad1775e4911864.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "b6f1ec1d424408072f03cb3b7734c10cf5eb27b58e95dd3d13b38a8548d31625",
+      "stage1Treatment": "Modified during Stage 1",
+      "committedPreimageSha256": "fcdd7aa33a83d57aef48ed6e4a6882333c5263987809acbeff48b2713d2b058c"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/ai-agent-reports/20261204T033733Z-reconstruct-infrastructure-from-committed-1-1-28.md",
+      "gitStatus": "untracked",
+      "sha256": "6f4a0cc67a55fc4422887b8dd2051b722521132ad3f1d6bde5f9360d178a2e1e",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/ai-agent-reports/20261204T035739Z-apply-approved-infrastructure-corrections.md",
+      "gitStatus": "untracked",
+      "sha256": "3c1efa93ad9f2444604d5fcad5a56a719a6e7de9c2a4e843b2226d90fa140086",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/ai-agent-reports/20261204T042902Z-stage-1-apply-and-verify.md",
+      "gitStatus": "untracked",
+      "sha256": "2b6a7d8ef96ec69b78a815fe6535bf91e63b81b4bf532874b23589a748cd23cf",
+      "stage1Treatment": "Added during Stage 1"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/approved-corrections-candidate/Harmonia-Architecture.candidate.xml.gz",
+      "gitStatus": "untracked",
+      "sha256": "0e4b100445daa9aebafb87e814dc3bd43fa9d3c7669ccf5b760f44231b477639",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/approved-corrections-candidate/archi-review.tar.gz",
+      "gitStatus": "untracked",
+      "sha256": "29b863cda844a2c84cfc6c9df8b71e571089515d525f31a4033f56319d174333",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/approved-corrections-candidate/corrections-from-reviewed-candidate.patch",
+      "gitStatus": "untracked",
+      "sha256": "c2ded21cc7c5b400ae89d0af79d661c9d289bb943357267683b02a660986cab8",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/approved-corrections-candidate/infrastructure-continuum.revised.patch",
+      "gitStatus": "untracked",
+      "sha256": "d88489c80785cc147f672645628b0d8728a2c6d7b75206c50ab18c8817b64da9",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/approved-corrections-candidate/review-documents.tar.gz",
+      "gitStatus": "untracked",
+      "sha256": "fbe3acf3f01f37a79a4e071a4b7679613a349b3fcd851c0ff3985d074b8f7459",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/approved-corrections-candidate/tooling-logs.tar.gz",
+      "gitStatus": "untracked",
+      "sha256": "1a85683b2945bffc50e4a41ab2bbd8faff7e7ccd6416c3f02a3c070dbe0f1ddd",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/approved-corrections-candidate/validation-results.json",
+      "gitStatus": "untracked",
+      "sha256": "bfd7743ebacd85e45954cda48fd24de9398fe7b51feded7062b3d8843b40ab11",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/committed-predecessor-reconstruction/Harmonia-Architecture.candidate.xml.gz",
+      "gitStatus": "untracked",
+      "sha256": "ae7e3b6282e5a8cfe1156839e5d700d326bbef902e3bb77ebe5232185598ac73",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/committed-predecessor-reconstruction/archi-review.tar.gz",
+      "gitStatus": "untracked",
+      "sha256": "07a61894baa35498712d4c7e7703d8b69de576534e7233e07e2a79c2620d803b",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/committed-predecessor-reconstruction/infrastructure-continuum.proposed.patch",
+      "gitStatus": "untracked",
+      "sha256": "fa63cc0eff1a2dd801b031273889bc3f9dfb85feec14e45ea94b5ad3ff404cd4",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/committed-predecessor-reconstruction/proposed-incorporation.md",
+      "gitStatus": "untracked",
+      "sha256": "351c182fa20a6b2d2662ecef1175f8eaac3b26316f0fa586cf4c5f593628b0dc",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/committed-predecessor-reconstruction/review-documents.tar.gz",
+      "gitStatus": "untracked",
+      "sha256": "a48d4d7e06ff6403b869144f9bc9ab791b85b1041ae1aef806764af0ce45c576",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/committed-predecessor-reconstruction/tooling-logs.tar.gz",
+      "gitStatus": "untracked",
+      "sha256": "e1567726245b67e43490c45270bc77bfd59b21122020312ad783a10b3fd39c4f",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/committed-predecessor-reconstruction/validation-results.json",
+      "gitStatus": "untracked",
+      "sha256": "3dc12cfd41095a450ee33dccd32cf6052fcddbac36a84939abfb69f4d96a50ea",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/stage-1/Harmonia-Architecture.candidate.xml.gz",
+      "gitStatus": "untracked",
+      "sha256": "0e4b100445daa9aebafb87e814dc3bd43fa9d3c7669ccf5b760f44231b477639",
+      "stage1Treatment": "Added during Stage 1"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/stage-1/changed-file-inventory.json",
+      "gitStatus": "untracked",
+      "stage1Treatment": "Added during Stage 1",
+      "sha256": null,
+      "hashNote": "Self inventory. Digest omitted to avoid self-reference."
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/stage-1/review-documents.tar.gz",
+      "gitStatus": "untracked",
+      "sha256": "e1e94648a13d987ac04f83e6b46603523077567535a30615c4a3bd76eb0de970",
+      "stage1Treatment": "Added during Stage 1"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/stage-1/source-postimages.json",
+      "gitStatus": "untracked",
+      "sha256": "682a6094440fe41c69b66d3044dd8dd119d6b44e6259d4d9f9431f0ae9f3d394",
+      "stage1Treatment": "Added during Stage 1"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/stage-1/tooling-logs.tar.gz",
+      "gitStatus": "untracked",
+      "sha256": "259a3f33c5b4f3e8f93273f40db310e8c2dc77d547d0d1bdf5cfd511690ac87f",
+      "stage1Treatment": "Added during Stage 1"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/stage-1/validation-results.json",
+      "gitStatus": "untracked",
+      "sha256": "e249c64ab35da5c0bd782a59faf181f0612599016395c984d37f573611907915",
+      "stage1Treatment": "Added during Stage 1"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/stage-1/working-tree-source.diff",
+      "gitStatus": "untracked",
+      "sha256": "f885bed6a82e9a931598b71bbd5941f008c713c710b7764ff5bf0239d91ae81d",
+      "stage1Treatment": "Added during Stage 1"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/20261204T032559Z-reconstruct-infrastructure-from-committed-1-1-28.md",
+      "gitStatus": "untracked",
+      "sha256": "cd357c69709fd25143f896071293db62eb15ac8b064aa40a3abc5feb6e6a731e",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/20261204T035020Z-apply-approved-infrastructure-corrections.md",
+      "gitStatus": "untracked",
+      "sha256": "2e4da9f1ff0213d6c8db100d74c8643112096048189cc40048c9525d017d367c",
+      "stage1Treatment": "Preserved entry evidence"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/20261204T042301Z-stage-1-apply-and-verify.md",
+      "gitStatus": "untracked",
+      "sha256": "b6dca28445f0069de349ccb70682303ea7c29b1740284c591474fac542a6c71b",
+      "stage1Treatment": "Added during Stage 1"
+    },
+    {
+      "path": "enterprise-architecture/design/review/1.1.29/hcrl-1.1.29-001.pending.md",
+      "gitStatus": "modified (unstaged)",
+      "sha256": "25b41fb563303ebb90429345c80e829c503155fd9e159c09b476525007c49058",
+      "stage1Treatment": "Updated during Stage 1; already modified on entry",
+      "entrySha256": "3b38847f6c5b0b38fb219c763b65d597fc2879bd5c3571cec668cd39b6a80575",
+      "committedPreimageSha256": "3cb50cb57044bbd11cc5332bf1b743361a89d71089bceb78ce288e3aaf010f87"
+    }
+  ]
+}

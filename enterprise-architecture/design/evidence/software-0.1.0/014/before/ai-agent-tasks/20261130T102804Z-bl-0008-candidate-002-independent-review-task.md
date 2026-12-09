@@ -12,7 +12,7 @@ Event source: Codex interaction response_item timestamp for the user message con
 
 **Originating state** · `feature/BL-0008-Calliope-InformationUnit-Digest`, HEAD `1eaac7979bb7e0e41b6b731c4527a7fd358065e8`, tree `9ab957315a48719c63588bb8098bfd4546c76652`; Architecture `1.1.26`; software development line `0.1.0-SNAPSHOT`. Candidate 002 is present in the uncommitted Calliope worktree. [Pending HCRL 014][hcrl]
 
-[spec]: ../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
+[spec]: ../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
 [candidate]: ../../after/candidate-002/bl-0008-candidate-002.patch
 [junie]: ../../after/ai-agent-reports/20261130T102243Z-bl-0008-candidate-002-implementation-report.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md

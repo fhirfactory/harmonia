@@ -9,7 +9,7 @@ Event source: Codex session JSONL response_item timestamp for this operative use
 **Agent** · Codex  
 **Repository and branch** · `fhirfactory/harmonia` · `feature/BL-0006-Calliope-Pragma`  
 **Target** · [software HCRL 0.1.0/012 DR-2](../../../../../review/software-0.1.0/hcrl-software-0.1.0-012.pending.md#dr-2) · Architecture `1.1.26` · development `0.1.0-SNAPSHOT`  
-**Backlog** · [Item 0006 revision 000.001](../../../../../../../docs/backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md)  
+**Backlog** · [Item 0006 revision 000.001](../../../../../../backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md)\
 **Exact acceptance input** · [Candidate 001](../../after/candidate-001/bl-0006-candidate-001.patch), base `e9b9587c113be79980201f5d0bf6a15fdc0c0dba`, and the [reviewed pending HCRL snapshot](../acceptance-review/hcrl-software-0.1.0-012.pending.md.gz)  
 **Corresponding review** · [Acceptance-preparation instruction](20261129T220140Z-bl-0006-candidate-001-acceptance-preparation-task.md)
 

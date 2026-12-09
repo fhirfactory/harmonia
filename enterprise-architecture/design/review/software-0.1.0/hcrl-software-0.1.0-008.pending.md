@@ -157,8 +157,8 @@ The Task requests independent Codex implementation review followed by Solution A
 [original-review]: hcrl-software-0.1.0-004.pending.md#dr-10
 [finalisation]: hcrl-software-0.1.0-007.pending.md
 [v001]: hcrl-software-0.1.0-006.pending.md
-[backlog]: ../../../../docs/backlog/calliope-oo-01-topic-models.md
-[corrective-backlog]: ../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
+[backlog]: ../../../backlog/calliope-oo-01-topic-models.md
+[corrective-backlog]: ../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
 [backlog-independent-review]: ../../evidence/software-0.1.0/008/after/ai-agent-reports/20261124T005629Z-calliope-topic-topicmask-independent-review.md
 [backlog-acceptance-task]: ../../evidence/software-0.1.0/008/before/ai-agent-tasks/unresolved-calliope-backlog-revision-2-acceptance.md
 [backlog-acceptance-report]: ../../evidence/software-0.1.0/008/after/ai-agent-reports/20261124T011356Z-calliope-backlog-revision-2-acceptance.md

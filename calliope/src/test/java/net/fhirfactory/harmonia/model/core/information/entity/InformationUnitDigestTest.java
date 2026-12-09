@@ -20,6 +20,7 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.naming.TopicMask;
 import org.junit.jupiter.api.Test;
 
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /** Verifies immutable version-qualified Digest entries, construction, lookup, selection and updates. */
 class InformationUnitDigestTest {
     private static final Topic INGRESS_KEY = Topic.fromCanonicalNameWithVersion(

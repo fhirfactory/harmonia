@@ -209,7 +209,7 @@ Minutiae-Accepted: [awaiting Solution Architect entry: Yes | No]
 Comment: [awaiting Solution Architect / ARB comment]
 ```
 
-[backlog]: ../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md
+[backlog]: ../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md
 [task]: ../../evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T030846Z-bl-0008-information-unit-digest-task.md
 [report]: ../../evidence/software-0.1.0/014/after/ai-agent-reports/20261130T031428Z-bl-0008-information-unit-digest-implementation-report.md
 [candidate]: ../../evidence/software-0.1.0/014/after/candidate-001/bl-0008-candidate-001.patch
@@ -225,14 +225,14 @@ Comment: [awaiting Solution Architect / ARB comment]
 [subscription]: ../../offline-design/DRP-Pragma-Publication-and-Subscription.draft.000.003.md
 [framework]: ../../offline-design/DRP-Harmonia-Undertaking-and-Execution-Framework.Draft.000.009.md
 [axioms]: ../../../governance/architectural-axioms.md
-[review-input]: ../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.002.md
-[review-candidate]: ../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.003.md
+[review-input]: ../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.002.md
+[review-candidate]: ../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.003.md
 [design-task]: ../../evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T040010Z-bl-0008-independent-design-review-task.md
 [design-report]: ../../evidence/software-0.1.0/014/after/ai-agent-reports/20261130T040428Z-bl-0008-independent-design-review-report.md
 [sanity-input]: ../../evidence/software-0.1.0/014/before/sanity-reviewed-input/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md.gz
 [sanity-task]: ../../evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T085631Z-bl-0008-revision-000-004-sanity-review-task.md
 [sanity-report]: ../../evidence/software-0.1.0/014/after/ai-agent-reports/20261130T085947Z-bl-0008-revision-000-004-sanity-review-report.md
-[corrected-spec]: ../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
+[corrected-spec]: ../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
 [prior-corrected-spec]: ../../evidence/software-0.1.0/014/before/dr-7-reviewed-input/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md.gz
 [corrections-task]: ../../evidence/software-0.1.0/014/before/ai-agent-tasks/20261130T092550Z-bl-0008-revision-000-004-corrections-task.md
 [corrections-report]: ../../evidence/software-0.1.0/014/after/ai-agent-reports/20261130T093002Z-bl-0008-revision-000-004-corrections-report.md

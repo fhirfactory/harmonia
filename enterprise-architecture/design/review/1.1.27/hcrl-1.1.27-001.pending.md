@@ -77,7 +77,7 @@ the original Architecture-target initiation correct.
 ## DR-1 — First bounded Calliope OO Backlog Item
 
 **Accepted Backlog Item:**
-[BL-CALLIOPE-OO-01, revision 1](../../../../docs/backlog/calliope-oo-01-topic-models.md),
+[BL-CALLIOPE-OO-01, revision 1](../../../backlog/calliope-oo-01-topic-models.md),
 covering cohesive Topic/TopicMask decomposition, educational documentation,
 compatibility and construction conformance. The
 [independent assessment](../../evidence/1.1.27/001/after/engineering-assessment.md)

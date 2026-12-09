@@ -10,7 +10,7 @@ Event source: Codex interaction response_item timestamp for the user message con
 
 **Assigned to** · Codex
 
-**Backlog** · [BL-0008 revision 000.001](../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md), recorded from this assignment because no repository item existed at issuance.
+**Backlog** · [BL-0008 revision 000.001](../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md), recorded from this assignment because no repository item existed at issuance.
 
 **Review** · Software development target `software-0.1.0`, iteration 014, on the `0.1.0-SNAPSHOT` line.
 

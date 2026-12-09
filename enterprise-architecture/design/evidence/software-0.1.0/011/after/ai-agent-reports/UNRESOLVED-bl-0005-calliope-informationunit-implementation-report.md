@@ -65,7 +65,7 @@ The assigned implementation remains **stopped**. This Report supplies no further
 
 [task]: ../../before/ai-agent-tasks/UNRESOLVED-bl-0005-calliope-informationunit-implementation-task.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-011.pending.md
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.001.md
+[backlog]: ../../../../../../backlog/BacklogItem-0005-Calliope-InformationUnit.v000.001.md
 [draft]: ../../../../../offline-design/DRP-Information-Unit-Framework.Draft.002.004.md
 [g02]: ../../../../../offline-design/DRP-Calliope-Identity-and-Classification-Framework.Final.001.000.md
 [hcrl-1.1.25]: ../../../../../register/1.1.25/hcrl-1.1.25-001.complete.md
@@ -76,4 +76,4 @@ The assigned implementation remains **stopped**. This Report supplies no further
 [software-praxis]: ../../../../../../governance/software-development-praxis.md
 [review-praxis]: ../../../../../../governance/architecture-review-praxis.md
 [axioms]: ../../../../../../governance/architectural-axioms.md
-[implementation-guide]: ../../../../../../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md
+[implementation-guide]: ../../../../../../implementation/Harmonia-Implementation-Guide-Philosophy.md

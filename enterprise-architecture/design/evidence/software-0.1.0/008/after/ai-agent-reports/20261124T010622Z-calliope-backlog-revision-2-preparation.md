@@ -94,10 +94,10 @@ describe the reviewed proposal at preparation time. The application Reports
 preserve both transitions and the exact correspondence. [Acceptance application][acceptance-application] ·
 [Identity correction application][identity-correction]
 
-[rev1]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
-[rev2]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
-[rev1-criteria]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md#acceptance-criteria
-[rev2-criteria]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md#acceptance-criteria
+[rev1]: ../../../../../../backlog/calliope-oo-01-topic-models.md
+[rev2]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
+[rev1-criteria]: ../../../../../../backlog/calliope-oo-01-topic-models.md#acceptance-criteria
+[rev2-criteria]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md#acceptance-criteria
 [task]: ../../before/ai-agent-tasks/unresolved-calliope-backlog-revision-2-preparation.md
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.001.001.md
 [design-acceptance]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md#dr-10

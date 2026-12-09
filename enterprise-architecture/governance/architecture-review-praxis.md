@@ -181,6 +181,54 @@ times and filename prefixes for Solution Architect treatment before closure.
 An instruction to investigate or prepare a candidate does not itself approve the
 proposed architecture; its Task/Report nonetheless follows the same iteration model.
 
+### Architecture derivation and scoped completion assessments
+
+> **Accepted succession:** [HCRL 1.1.31/001, DR-1](../design/register/1.1.31/hcrl-1.1.31-001.complete.md#dr-1)
+> records the succession from the R1.x/R2.x Completion Plan.
+
+Establish relevant downstream responsibilities and constraints from authoritative
+upstream intent. Use solution design judgement within those bounds. Assess
+candidate realisation against applicable capabilities, information obligations
+and requirements. Establish a semantic basis for asserted relationships.
+Trace in both directions where it helps assess coverage or justify scope.
+Distinguish unestablished correspondence, incomplete documentation and a
+demonstrated gap in realisation. A replacement of upstream meaning requires
+adjudication in its owning scope.
+
+When the authorised scope includes Information Systems design or assessment,
+develop and reconcile logical data, application Features and
+application Components together as distinct, mutually constraining views.
+Normally analyse them together, allowing iteration between views. Missing
+justification or information interaction warrants investigation.
+Treat established capability demand as upstream authority. Assess internal
+middleware collaboration alongside those views and distinguish it from external
+integration. Keep logical information, application Data Objects, persistence
+structures and technology platforms distinct. Preserve the distinction between
+information-management authority and responsibility for durable persistence.
+
+For an authorised architecture-completion claim, establish sufficient architecture
+for the agreed scope, truthful upstream traceability and coherent responsibility
+boundaries. Reconcile contradictions or explicitly record their unresolved
+standing and applicable disposition. Account for relevant legacy knowledge by
+showing accepted incorporation, justified retention as supporting material, or
+explicit unresolved or deferred treatment. Required knowledge for the scope
+claimed complete must be available from maintained authority. A recorded deferral
+does not establish that this criterion has been met. Where legacy knowledge
+affects the claim, record the source, meaning, owning authority, disposition and
+outstanding dependency in the review evidence.
+
+For a scoped Information Systems completion claim, distinguish faithful
+candidate capture from upstream coverage and final acceptance. Assess significant
+candidate scope as well as gaps, and establish the treatment of both. Where the
+authorised assessment seeks an MVP architecture baseline, including a claim
+of Information Systems completion for the historical R1.x/R2.x programme
+scope, establish the smallest coherent subset that satisfies the agreed
+architectural requirements and constraints. Preserve valid deferred
+architecture with its actual standing.
+Implementation planning and implementation authority follow the
+[Software Development Praxis](software-development-praxis.md). Historical
+programme stages, milestones and task templates retain their original scope.
+
 ## 2. Prepare the candidate HCRL
 
 Use `design/review/<target-key>/hcrl-<target-key>-<iteration>.pending.md`

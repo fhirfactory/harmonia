@@ -6,7 +6,7 @@
 Superseded by:
 ```
 
-- [Omilia identity and Synapse provenance](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations)
+- [Omilia identity and Synapse provenance](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 
 ```text
 ---------------------------------------------------------
@@ -34,7 +34,7 @@ Matrix Synapse (`matrixdotorg/synapse:v1.120.0`) serves as Harmonia's collaborat
 Superseded by:
 ```
 
-- [Control versus operations and bidirectional API](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#application-services-api)
+- [Control versus operations and bidirectional API](../../enterprise-architecture/continuum/application/application-component/369907025d06492bb414a72cea834a77.md)
 
 ```text
 ---------------------------------------------------------
@@ -75,7 +75,7 @@ graph LR
 Superseded by:
 ```
 
-- [Deferred storage retention and detailed platform design](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#deferred-collaboration-design)
+- [Deferred storage retention and detailed platform design](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/agora-omilia-collaboration.md#L310)
 
 ```text
 ---------------------------------------------------------
@@ -136,7 +136,7 @@ Agora registers with Synapse as a privileged Application Service (`synapse-appse
 Superseded by:
 ```
 
-- [Native collaboration custody and deferred platform mechanisms](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#information-ownership)
+- [Native collaboration custody and deferred platform mechanisms](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md)
 
 ```text
 ---------------------------------------------------------
@@ -167,7 +167,7 @@ Superseded by:
 Superseded by:
 ```
 
-- [Omilia Application Services API boundary](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#application-services-api)
+- [Omilia Application Services API boundary](../../enterprise-architecture/continuum/application/application-component/369907025d06492bb414a72cea834a77.md)
 
 ```text
 ---------------------------------------------------------

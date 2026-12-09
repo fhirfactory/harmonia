@@ -47,7 +47,7 @@ registration is subject to the Solution Architect's exact-result confirmation
 and applicable closure authority. [Software Development Praxis §§7–8][closure]
 
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-012.pending.md#dr-2
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md
+[backlog]: ../../../../../../backlog/BacklogItem-0006-Calliope-Pragma.v000.001.md
 [task]: ../../before/ai-agent-tasks/20261129T220140Z-bl-0006-candidate-001-acceptance-preparation-task.md
 [candidate]: ../candidate-001/bl-0006-candidate-001.patch
 [predecessor]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-011.complete.md

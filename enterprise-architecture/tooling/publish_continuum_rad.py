@@ -41,16 +41,19 @@ class Prose:
     def __init__(self, root, output, elements):
         self.root, self.output, self.elements = root, output, elements
         self.paths = {path.resolve(): cid for cid, (_, _, path) in elements.items()}
-        self.successors = ea_references.successors(root)
+        self.authority, self.history = ea_references.load_routes(root)
 
     def link(self, href, text, path):
         url = urlsplit(href)
         if not url.scheme and not href.startswith('//'):
             target = (path.parent / unquote(url.path)).resolve() if url.path else path
-            target = ea_references.current_target(self.root, target, self.successors)
-            if target in self.paths:
+            target, fragment = ea_references.route(self.root, target, url.fragment, self.authority, self.history)
+            if isinstance(target, str):
+                href = target
+            elif target in self.paths and not fragment:
                 return r'\hyperref[' + label(self.paths[target]) + ']{' + text + '}'
-            href = os.path.relpath(target, self.output) + ('#' + url.fragment if url.fragment else '')
+            else:
+                href = os.path.relpath(target, self.output) + ('#' + fragment if fragment else '')
         # \detokenize protects source URL characters from TeX interpretation.
         c.require(not any(x in href for x in '{}\\\n'), 'Unsafe publication URL: ' + href)
         return r'\href{\detokenize{' + href + '}}{' + text + '}'

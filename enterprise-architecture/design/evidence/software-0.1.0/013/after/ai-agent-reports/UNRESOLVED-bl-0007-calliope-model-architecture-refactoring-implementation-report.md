@@ -7,7 +7,7 @@ Event source: No attributable system timestamp for completed Report emission was
 # Implementation Report — BL-0007 Calliope Model Architecture Refactoring
 
 **Task** · [BL-0007 implementation Task](../../before/ai-agent-tasks/UNRESOLVED-bl-0007-calliope-model-architecture-refactoring-task.md)  
-**Backlog Item** · [0007 revision 000.002](../../../../../../../docs/backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.002.md), reviewed and approved by the Solution Architect  
+**Backlog Item** · [0007 revision 000.002](../../../../../../backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.002.md), reviewed and approved by the Solution Architect\
 **HCRL** · [software-0.1.0/013 pending](../../../../../review/software-0.1.0/hcrl-software-0.1.0-013.pending.md)  
 **Target** · `0.1.0-SNAPSHOT`, Architecture baseline `1.1.26`  
 **Branch and base** · `feature/BL-0007-Calliope-Model-Architecture-Refactoring`, `fe834fd1e8e34973e1857cbc18fb75f13d03bebe`, tree `28ac816a7b2706d66f31f2607252445a77df4f2a`  

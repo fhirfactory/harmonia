@@ -775,8 +775,8 @@ public sealed interface WriteResult<T> extends Serializable permits
 Superseded by:
 ```
 
-- [C11 — Governed access/change outcome distinction](../markdown/05-information-systems-architecture/component-register.md#c11)
-- [Candidate data D04 and state boundaries](../markdown/05-information-systems-architecture/data-and-persistence.md)
+- [C11 — Governed access/change outcome distinction](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L1240)
+- [Candidate data D04 and state boundaries](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/data-and-persistence.md)
 
 ```text
 ---------------------------------------------------------
@@ -956,8 +956,8 @@ public interface GovernedWriter {
 Superseded by:
 ```
 
-- [C11 — Governed access/change carriers](../markdown/05-information-systems-architecture/component-register.md#c11)
-- [Middleware M05 — Governed collaboration](../markdown/05-information-systems-architecture/middleware.md)
+- [C11 — Governed access/change carriers](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L1240)
+- [Middleware M05 — Governed collaboration](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/middleware.md)
 
 ```text
 ---------------------------------------------------------

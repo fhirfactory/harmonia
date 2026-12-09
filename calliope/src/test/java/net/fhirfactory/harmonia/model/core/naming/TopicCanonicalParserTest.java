@@ -11,6 +11,7 @@ import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingFieldKind;
 import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingOperation;
 import org.junit.jupiter.api.Test;
 
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /** Validates the strict Topic canonical grammar and escaped field reconstruction. */
 class TopicCanonicalParserTest {
 

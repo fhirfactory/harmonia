@@ -1,0 +1,148 @@
+{
+  "candidateStanding": "Pending Solution Architect review. Proposed review locator 1.1.29/001 is unallocated.",
+  "acceptedInputCopiesSha256": {
+    "DRP-Authentication-Authorisation-Framework.Draft.000.010.md": "709ba061c8a4b0e40d1a580d3e4542d8460be4854dd4279ffecccebb5151afb3",
+    "DRP-Harmonia-Logging-Architecture.Draft.000.005.md": "54983d264ef48b67a3ed57ba2a16f1cd901a27c3f601b0b13ac2b56bb9a2f50c",
+    "DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md": "345a210bcb65dc1ae06c40b2dc09bdfc40b694eef781df1406d48603b6474fee",
+    "DRP-Kybernetes-Reference-Architecture.Draft.000.007.md": "bdf9f6ca6c7a5938d6ec33e01134b578c8c5bc1b3b992343a060d64c1f4b06da",
+    "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md": "789546be9fdc6524ae5e4207ae55b0ea4542aae646ae0a44292c1fad527bccd6"
+  },
+  "candidateSourceAndExchangeCorrespondence": {
+    "status": "PASS",
+    "acceptedArchitecture": "1.1.26",
+    "acceptedCommit": "dc30cfbc",
+    "acceptedContinuumTree": "787ca1cc5c7fb5658ccebdf7c17335a5b41b74d9",
+    "changedCanonicalElements": 28,
+    "derivedManifestChanged": true,
+    "patchForwardReverseCheck": "PASS",
+    "patchSha256": "683ce001ed813b36d811c99db3f08e9fc89eea170a44a79be0fac6841b3f227c",
+    "exchangeElementIdentities": 6563,
+    "changedExchangeElementBodies": 28,
+    "otherExchangeSectionsByteIdentical": [
+      "documentation",
+      "name",
+      "organizations",
+      "properties",
+      "propertyDefinitions",
+      "relationships",
+      "views"
+    ],
+    "candidateExchangeSha256": "bdad7ab7c7d2ca9d5800ee523e4578947c18750e9d9188c3fdd1069d7312aaf2"
+  },
+  "patchApplicationAndReconstruction": "PASS. Forward and reverse applicability, and complete byte-for-byte comparison of patch application against the validated candidate.",
+  "canonicalValidation": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8459,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+  },
+  "derivedManifestCheck": {
+    "status": "PASS",
+    "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+    "check": true,
+    "sha256": "67c1b582cedc7c7a935f16f5b96048c18db32203d6dfe9c3d3e2f9685e8b29cc"
+  },
+  "exchangeReproductionCheck": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8459,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+    "archiCatalogue": {
+      "elementEntries": 6563,
+      "nativeTypeDirectories": 28,
+      "relationshipEntries": 9427,
+      "sourceDirectories": 2518
+    },
+    "containment": "PASS",
+    "informationNaming": {
+      "information_elements": 101,
+      "native_types": {
+        "DataObject": 88,
+        "BusinessObject": 13
+      },
+      "classifications": {
+        "Topic": 70,
+        "BusinessObject": 13,
+        "UNRESOLVED": 17,
+        "Class": 1
+      },
+      "fully_derived": 84,
+      "unresolved": 17,
+      "contextual": 60,
+      "preserved_identity": 101,
+      "absent_identity": 0,
+      "canonical_ids_allocated": 0,
+      "metadata_changes": {}
+    },
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "outputSha256": "bdad7ab7c7d2ca9d5800ee523e4578947c18750e9d9188c3fdd1069d7312aaf2",
+    "publicationAllocatedIdentities": 0,
+    "actualArchiTransport": "NOT_PERFORMED"
+  },
+  "readerReproductionCheck": {
+    "status": "PASS",
+    "artifacts": 5,
+    "check": true
+  },
+  "narrativeRadReproductionCheck": {
+    "status": "PASS",
+    "artifacts": 12,
+    "check": true
+  },
+  "localLinks": {
+    "status": "PASS",
+    "renderedLocalLinksChecked": 3445,
+    "promotedAuthorityLinks": 0,
+    "historicalProvenanceLinks": 0,
+    "repositoryInstructionSourceCitations": 0,
+    "missingTargetFiles": [],
+    "unresolvedAnchors": [],
+    "limit": "Current EA local targets/anchors only. Historical source/evidence and repository-instruction citations remain locators and are not prerequisites; external network targets and code examples are not dereferenced."
+  },
+  "focusedToolingTests": {
+    "status": "PASS",
+    "tests": 27,
+    "commands": [
+      "python3.14 -B -m unittest discover -s enterprise-architecture/tooling/tests -p test_architecture_review_evidence.py -v",
+      "python3.14 -B -m unittest discover -s enterprise-architecture/tooling/tests -p test_architecture_release.py -v"
+    ],
+    "scope": "24 evidence and 3 release tests using the isolated candidate tool tree; no software verification."
+  },
+  "fullToolingSuiteLiveTree": {
+    "status": "FAIL",
+    "errors": 6,
+    "testsReported": 59,
+    "cause": "Unrelated branch Topic/TopicMask provenance refers to the absent DRP-Topic-and-TopicMask.Final.001.000.md archive under design/evidence/1.1.25/001/before/accepted-input/."
+  },
+  "fullToolingSuiteIsolatedTrial": {
+    "status": "TIMEOUT",
+    "exit": 124,
+    "scope": "Earlier isolated draft on exact 1.1.26 sources. The bounded unittest discovery retry cleared the live-tree setup errors and exercised Continuum tests, ending after test_native_information_naming_is_checked_independently passed. No complete suite result was established."
+  },
+  "archUnit": {
+    "status": "UNRESOLVED",
+    "testsExecuted": 0,
+    "mavenExit": 0,
+    "command": "mvn -o test -pl paradeigma/paradeigma-test -am -Dtest=*ArchitectureTest -Dsurefire.failIfNoSpecifiedTests=false",
+    "detail": "No test sources and no tests to run. HEAD contains only the POM under paradeigma/paradeigma-test. No ArchUnit behavioural pass can be inferred."
+  },
+  "archiTransport": "NOT_PERFORMED. Derived Exchange candidate is retained for inspection. No organisation changes were detected.",
+  "trackedWorktreeDiff": "Empty",
+  "gitHead": "32e4acc318a7fbe8bbc2da4ea1389e7eeec450df",
+  "acceptedArchitectureRelease": "1.1.26"
+}

@@ -54,6 +54,23 @@ class CalliopePackageBoundaryTest {
     }
 
     @Test
+    void securityModelsUseOnlyJdkAndCalliopeDependencies() throws IOException {
+        Path securityRoot = sourceRoot().resolve("net/fhirfactory/harmonia/model/core/security");
+        List<Path> securitySources = javaSources(securityRoot);
+
+        assertFalse(securitySources.isEmpty(), "Themis security values must remain in Calliope");
+        for (Path source : securitySources) {
+            Matcher imports = IMPORT.matcher(Files.readString(source));
+            while (imports.find()) {
+                String imported = imports.group(1);
+                assertTrue(imported.startsWith("java.") || imported.startsWith("javax.")
+                                || imported.startsWith("net.fhirfactory.harmonia.model."),
+                        () -> source + " imports a non-Calliope security dependency " + imported);
+            }
+        }
+    }
+
+    @Test
     void oldOperationalPackageIsAbsentFromCalliopeMainSources() throws IOException {
         Path mainSources = sourceRoot();
         Path modelRoot = mainSources.resolve("net/fhirfactory/harmonia/model/core");

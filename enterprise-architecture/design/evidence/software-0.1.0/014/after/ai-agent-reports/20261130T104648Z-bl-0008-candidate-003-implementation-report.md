@@ -8,7 +8,7 @@ Event source: architecture_review_evidence.emit_record system UTC clock immediat
 
 **Task** · [Bounded-corrections Task](../../before/ai-agent-tasks/unresolved-bl-0008-candidate-002-bounded-corrections-task.md). Its exact instruction-entry timestamp was unavailable and is explicitly unresolved for Solution Architect treatment; it was not inferred from the minute-only prompt metadata.
 
-**Accepted specification** · [BL-0008 revision 000.004](../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md), SHA-256 `49f16e98485127c1fb145b26994dfff4a9416bcde546fbbdf7c8aa78f106ba37`; unchanged.
+**Accepted specification** · [BL-0008 revision 000.004](../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md), SHA-256 `49f16e98485127c1fb145b26994dfff4a9416bcde546fbbdf7c8aa78f106ba37`; unchanged.
 
 **Baseline and candidate** · Branch `feature/BL-0008-Calliope-InformationUnit-Digest`; base `1eaac7979bb7e0e41b6b731c4527a7fd358065e8`; Architecture `1.1.26`; software line `0.1.0-SNAPSHOT`. Candidate 002 patch SHA-256 remains `09c60dba2a728d5855982f43f93f613210ff6a23ff20af8050fbd68aaff8b71d`. [Candidate 003 patch](../candidate-003/bl-0008-candidate-003.patch), SHA-256 `f25edef83e567bf7b5614f1136bb494a86a5ccf66ccfc1900d2dcd5e38cacffd`; [checksum sidecar](../candidate-003/bl-0008-candidate-003.patch.sha256).
 

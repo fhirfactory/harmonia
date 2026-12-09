@@ -10,7 +10,7 @@
 **Source at task start:** commit `a2e68b9f871102c435dca4cc2583ea69d881dfe1`; the working tree already contained a modified Information Unit Draft and an untracked BL-0005 Backlog Item.  
 **Software target:** `software-0.1.0` development candidate; HCRL iteration `011`  
 **Architecture baseline:** `1.1.26`  
-**Backlog Item:** [0005, revision 000.001](../../../../../../../docs/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.001.md)  
+**Backlog Item:** [0005, revision 000.001](../../../../../../backlog/BacklogItem-0005-Calliope-InformationUnit.v000.001.md)\
 **Implementation specification:** [Information Unit Framework Draft 002.004](../../../../../offline-design/DRP-Information-Unit-Framework.Draft.002.004.md)  
 **Related accepted decision:** [HCRL software-0.1.0 / 010](../../../../../register/software-0.1.0/hcrl-software-0.1.0-010.complete.md)
 

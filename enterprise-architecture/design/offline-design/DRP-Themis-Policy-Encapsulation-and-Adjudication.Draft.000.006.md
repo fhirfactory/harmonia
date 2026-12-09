@@ -1,0 +1,484 @@
+<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
+
+# DRP — Themis Policy Encapsulation and Adjudication — Draft 000.006
+
+| Review field | Value |
+| --- | --- |
+| Standing | Offline proposal for Solution Architect and Codex reconciliation; **not** an accepted architecture-baseline amendment |
+| Predecessor | [Draft.000.005](DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.005.md) |
+| Target increment | `software-0.0.0` — Themis Foundational Services |
+| Integrated objective | `Harmonia-Software-R0.5.0` |
+| Architectural reference | `1.1.26` (existing authority; proposed deltas explicitly identified) |
+| Source | Solution Architect design discussion, 2026-12-02; existing Authentication/Authorisation DRP and Themis DesignNote |
+| Related backlog | BL-0010 generic framework; BL-0011 release vocabulary; BL-0012 Logging |
+
+The Candidate 002 and Candidate 003 reconciliation reports record earlier corrections; this successor also reflects the Solution Architect’s subsequent request-model decision. The [Candidate 002 reconciliation report][review] records the corrections
+and matters requiring Solution Architect disposition.
+
+## 1. Purpose and boundary
+
+Propose the **Policy Encapsulation Model** and its adjudication semantics, as
+expressed in the Solution Architect's latest model, for independent Codex
+comparison against current DRPs, Architecture Continuum and existing accepted
+software definitions. This is a model/behaviour contract, **not** a mandate
+for specific Java inheritance, collection types, persistence schema or API
+signatures. It deliberately does not implement the engine.
+
+Themis is a platform service providing pervasive security governance. Themis
+owns policy modelling, PAP/PRP/PDP semantics and Themis-built distributed PEP
+capability; Petasos and Kybernetes enforce their respective routing and
+operational-control boundaries through those capabilities. Internal governed
+operations still require appropriate enforcement. Authentication establishes
+identity and is separately provided; neither framework nor repository replaces
+Kleio Audit.
+
+## 2. Proposed conceptual model
+
+The following sketch preserves *semantic names and cardinalities* from the
+Solution Architect's proposal; precise language constructs are illustrative:
+
+```java
+class SecurityContext {
+    List<TopicMask> informationEnvelope;
+    List<TopicMask> functionEnvelope;
+    TemporalBoundary temporalEnvelope;
+    LocationBoundary locationEnvelope;
+}
+class AuthorisationConcern extends SecurityContext {
+    List<Topic> supportedSecurityRequirements;
+}
+class AuthorisationPrivilege extends SecurityContext { }
+
+enum AuthorisationProfileItemAdjudicationStrategy {
+    ADDITIVE_PRIVILEGE_GRANTING,
+    SCOPED_PRIVILEGE_BLOCKING
+}
+class AuthorisationProfileItem {
+    String id;
+    String name; // governed system-wide mnemonic
+    List<AuthorisationConcern> securityConcerns;
+    List<AuthorisationPrivilege> grantedPrivileges;
+    AuthorisationProfileItemAdjudicationStrategy authorisationItemRole;
+}
+class AuthorisationProfile {
+    String id;
+    String name;
+    List<String> authorisationPrimitives; // profile-item references
+    List<String> containedProfiles;       // profile references
+}
+```
+
+`AuthorisationProfileVocabulary` denotes the recognised mnemonic names,
+whose values correspond to `AuthorisationProfileItem.name`. An enum was
+illustrated by the Solution Architect; the governance and extensibility of the
+actual vocabulary representation require confirmation, not an automatic fixed
+Java enum requirement.
+
+The **Policy** is a governed collection/composition of mnemonic-defined items;
+the mnemonic itself is **not a Policy**. A Client is a separately governed
+participant with a mandatory Policy Filter. The repository's management of
+profiles, vocabulary and clients must not collapse those distinct identities.
+
+The initial model no longer uses the previously proposed
+`Map<String, List<Map<Optional<TopicMask>, List<TopicMask>>>>` as its governing
+logical schema. That was an earlier design hypothesis; new terms are
+`AuthorisationConcern`, `AuthorisationPrivilege`, and named `AuthorisationProfileItem`.
+
+## 3. Adjudication: complete profile items, not independent masks
+
+**Accepted semantic clarification for this proposal:** the indivisible unit of
+additive adjudication is the **complete `AuthorisationProfileItem`**, not each
+`AuthorisationConcern` or `AuthorisationPrivilege` separately. Its concerns
+collectively determine whether the item applies to the request; its privileges
+collectively establish whether that applicable item authorises the requested
+operation. Neither list is independently OR-combined with lists from another
+item. Each complete, evaluable additive item contributes one grant or no
+grant for the request. Unavailable required authority and unsupported policy
+retain their separate outcomes and cannot contribute a grant.
+
+After supported and applicable policy and its required authority have been
+established, the additive rule is **OR across completed item decisions**:
+
+`PERMIT(request) = EXISTS applicable item WHERE ItemGrants(item, request)`
+
+An example to reject: if item A grants Compartment A + READ and item B grants
+Compartment B + WRITE, A + WRITE must **not** become permitted by combining
+information from the first with function from the second. The same invariant
+applies when nested profiles are resolved, at the PDP and in local enforcement.
+The complete item's semantics must remain intact; this does not require a new
+concern-to-privilege association class merely to perform OR. Within a complete additive item, each `SecurityContext` matches only when **all**
+its populated dimensions match (AND). Alternative `TopicMask` values within an
+information/function envelope are OR. Alternative concerns are OR for item
+applicability; alternative privileges are OR for item authority. Applicability
+and privilege satisfaction are AND. The final OR is across complete item
+results, never separately across items' concerns or privileges. A condition
+requiring conjunction must be expressed within one concern/context, not
+as two separate alternative concerns. This preserves the complete-item
+correlation rule and requires conformance cases for same-item combinations.
+
+The proposed request/adjudication chain is:
+
+1. A caller presents a trusted `AuthorisedId.PassportX` and governed request
+   `Context` to a Themis-owned PEP/PDP agent in the same JVM.
+2. Themis resolves the applicable profile references for the identity under
+   the Passport's governed scope. The proposed `AuthorisationMap<Role, Profile>`
+   can support resolution under governed assignments. Its presence supplies
+   no additional authority.
+3. Profiles resolve to complete profile items, preserving correlation.
+4. The decision engine evaluates each complete **applicable** additive item
+   against the request, producing OR over item decisions, not across fields.
+5. No matching complete grant produces **DENY**. Missing, invalid, unsupported
+   or unavailable *required* authority cannot produce a permissive result.
+
+The `AuthorisationMap<Role, Profile>` is a proposed association contract, not
+yet a specified map storage layout or replacement for the existing
+`AuthorisationRole`, direct Criteria assignments or governed role bindings.
+
+### 3.1 Strategy allocation by capability release
+
+The **information model represents both** `ADDITIVE_PRIVILEGE_GRANTING` and
+`SCOPED_PRIVILEGE_BLOCKING`. **R1/R2 evaluates only additive grants**. Future
+support for scoped blocking means a matching block overrides a grant *within
+the blocked scope*, but the formula
+`AnyApplicableGrant AND NOT AnyApplicableBlock` is **future semantics only**.
+The existing positive `Criterion` / `Criteria` and PEP-Criteria contracts remain
+positive in R1/R2; no negative Criterion execution is authorised here.
+
+An R1/R2 policy activation, applicable composition or local adjudication
+**must reject an unsupported blocking item**, including one reachable via a
+nested profile. An otherwise adequate grant cannot cause PERMIT if the
+applicable policy composition contains unsupported semantics. Do not interpret
+unsupported items as empty, inapplicable, or non-blocking. The exact
+transactional activation and fallback behaviour against a valid previous
+snapshot remain to be established; enforcement fails closed.
+
+| R1/R2 scenario | Required result |
+| --- | --- |
+| One complete applicable additive grant | PERMIT |
+| Two complete applicable additive grants | PERMIT (OR across items) |
+| Compartment A + READ item and Compartment B + WRITE item; request A + WRITE | DENY |
+| No complete applicable grant | DENY |
+| Sufficient grant plus applicable unsupported blocking item (direct or nested) | Reject policy/adjudication; no PERMIT or derived positive authority |
+| Required authoritative determination unavailable | INDETERMINATE; fail closed at enforcement boundary |
+
+### 3.2 Passport and local Themis agent
+
+**The Passport is an identity-bound reference to applicable authorisation
+profiles**, not a flattened collection of permissions or pre-adjudicated
+answers. Its conceptual contents include the authorised identity, applicable
+profile references, and sufficient authority/version/validity provenance for
+safe resolution. Do not prescribe its Java class layout or equate its
+references with permissions.
+
+The approved Passport Principle requires a preconstructed Themis snapshot
+of effective authorisation capability and allows availability by governed
+reference. The reference-based proposal must carry or resolve that governed
+capability for the identity and applicable scope. Resolving a profile name
+without establishing its governing authority and currency is insufficient.
+How this representation supplies the existing PEP-Context and
+Identity-specific PEP-Criteria contract remains for adjudication.
+[Passport Principle][passport-principle] · [PEP-Context][pep-context]
+
+A developer uses the conceptual call `SecurityCheckHere(Passport, AuthorisationRequest)`.
+The enforcement/adjudication function is Themis-provided through a PEP/PDP
+agent resident in the same JVM; it is not a developer-built policy evaluator.
+
+A component **explicitly registers its known authorisation contexts at
+startup** with the JVM-resident Themis agent. At startup the agent can resolve
+and prepare the governed definitions needed for local adjudication. Runtime
+Passport/profile interpretation may then be performed locally without a
+central PDP round-trip per ordinary check, provided the prepared definitions,
+profile references and security facts are sufficiently authoritative, current
+and valid. Compile-time known contexts facilitate this model but do **not**
+imply automatic discovery or implicit registration.
+
+**Registration is not a grant**: it describes potential security questions,
+not an identity's privileges. A component must not execute a governed
+operation before its required contexts are successfully registered and usable.
+
+Dynamic message/IU security facts can require exceptional additional
+adjudication. Such cases are still governed by Themis and cannot bypass an
+Information Unit's effective security requirements. If the local agent lacks
+a required authoritative fact or current policy, the check does not permit
+by default. Policy currency, revocation and retrieval/recovery require a
+separately governed local snapshot/refresh contract.
+
+Only valid and sufficient established authority supports in-flight enforcement
+during PDP unavailability. A new, renewed or replacement enforcement context
+requires authoritative Themis PDP processing. The governed distribution of
+that responsibility and evidence of local currency remain open. Startup
+registration and a local cache confer no independent authority.
+[Valid-context constraint][valid-context] · [New-context constraint][new-context]
+
+**Existing architectural correspondence:** `PEP-Context`, `PEP-Criteria` and
+Passport are not presumed synonyms. The earlier precomputed-criteria design
+must be reconciled to this reference-based Passport/local evaluator model,
+including offline continuation with valid prepared authority and the existing
+G01 ID-only processing-component delegation rule. No component hop is thereby
+licensed to forward a caller's enforcement material.
+
+### 3.3 Security decision consequences at owned execution points
+
+`SecurityCheckHere` is not a bare instruction to do nothing when authorisation
+fails. Each consuming component must distinguish PERMIT, policy DENY,
+INDETERMINATE authority and operational failure. Unsupported policy and
+invalid context require safe rejection under their applicable contracts.
+Themis owns decision and enforcement semantics. The host owns the operation's
+consequences. A failed check prevents the operation it governs. Separately
+authorised output establishment and subsequent release retain their own
+outcomes.
+
+Ergon's existing Camel route associates the framework-managed checks with
+explicit Checkpoints. The inbound PEP gates admission before
+`Ergon.process()` and the outbound PEP independently gates release or handoff.
+In G03, H02 and H09 provide evidence of the corresponding PEP outcomes.
+The framework withholds the affected operation on denial or unavailable
+authority. An additional READ inside `Ergon.process()` requires authorisation
+before access and may need processing-specific handling. The serving component
+retains enforcement at its operation boundary. Distinguish operational failure,
+policy denial and unavailable authority in evidence for retry, audit, Praxis
+and Assurance. [G01 Ergon architecture][ergon] · [G03 processing framework][checkpoints]
+
+### 3.4 Adjudication and default-envelope decisions — 2026-12-02
+
+The following **Solution Architect decisions** refine §3 and supersede the
+Draft.000.003 open question about within-item matching; they remain proposed
+DRP content pending governed review.
+
+- `SecurityContext` combines information, function, temporal and location
+  dimensions using **AND**; alternative values within an information or
+  function `TopicMask` envelope use **OR**.
+- Within one matching `AuthorisationConcern`, **all** effective `AuthorisationRequestItem.dataSecurityRequirements` must be included in that *same* concern’s `supportedSecurityRequirements`, in addition to all four `SecurityContext` envelope matches. This is set coverage (`{A,B,C}` is covered by `{A,B,C,D}` but not `{A,B}`), not one-of membership. No union across alternative concerns or profile items may satisfy a partial coverage shortfall. Governing `Topic` identity/version matching rules apply.
+- Within one `AuthorisationProfileItem`, **any** `AuthorisationConcern` may
+  make the item applicable (OR); **any** matching `AuthorisationPrivilege`
+  may satisfy the requested authority (OR); both applicability and a matching
+  privilege are necessary (AND).
+- Across complete applicable `ADDITIVE_PRIVILEGE_GRANTING` items, results
+  combine by OR. Different items' dimensions must never be recombined.
+- Default construction establishes an **explicit wildcard** for every
+  envelope, rather than making `null` or an omitted value synonymous with
+  unrestricted. For information/function use the governed `TopicMask`
+  universal-kind semantics; temporal/location wildcard representations must
+  be defined consistently in the shared Core Object contract. These examples
+  do not prescribe concrete Java constants.
+- Explicit empty collections, invalid masks and unresolved required
+  constraints are not implicit wildcards and cannot grant authority.
+  A wildcard is a scope match, not a grant or a bypass of protected-IU
+  requirements.
+- Scoped blocking remains representable but non-executable in R1/R2;
+  unsupported applicable blocking semantics cause safe rejection.
+
+**IU security invariant:** `SecurityMetadata.requirements` is carried immutably by Calliope and its changes remain subject to Themis-Krites; Calliope itself does not decide permission. A verified empty IU requirement set imposes no extra label coverage but **does not grant access**. Unknown or untrusted metadata is never equivalent to empty. Adding a requirement cannot broaden access; subsequent requests require policy support for the expanded set, though a sufficiently authorised Passport may still pass. Authorisation of a metadata change and authorisation of subsequent IU operations are independent decisions.
+
+**Illustrative tests:** two concerns `A` and `B` with a privilege `READ`
+permit a request satisfying `B` and `READ`; a request satisfying `B` but
+not any privilege is denied. A single concern containing constrained
+information **AND** function matches only when both dimensions match.
+Two separate items `A+READ` and `B+WRITE` never permit `A+WRITE`.
+
+### 3.5 Passport, role selection and policy subset lifecycle — 2026-12-02
+
+**Human identity chain:** `Person → Identity.Credential → selected Role →
+AuthorisationProfile`. Authentication establishes identity; the person
+may be eligible for multiple roles, but selects **one active role** at
+authentication. The selected role is fixed for the Passport lifetime.
+Changing roles requires a **new Passport**; unselected role privileges
+are not accumulated. Withdrawal of eligibility for the active role
+**revokes the associated Passport**, not merely its future renewal.
+Profile content may change without reissuing a still-valid Passport.
+Non-human identity/delegation arrangements remain separately governed;
+this rule does not replace G01 identity-only component delegation.
+
+The **Passport identifies an identity, the selected role and applicable
+profile reference(s)**; it does not embed a flattened permission set.
+References resolve to **CURRENT authoritative policy definitions** rather
+than pinning historical policy versions. Resolution still requires a
+coherent authoritative snapshot and an explicit correspondence to the
+existing PEP-Context/positive PEP-Criteria contract; this remains a
+reconciliation obligation, not a second authorisation framework.
+
+`Themis` is the **collective subsystem** including `Themis.Central` and
+`Themis.Satellite/Agent`. Other named subsystems may likewise encompass
+Central/Satellite/Client responsibilities. Avoid equating subsystem
+responsibility with one physical process. A component explicitly registers
+known authorisation contexts with its JVM-local Themis agent at startup.
+The Satellite derives the **relevant policy subset** using **both** those
+registered contexts **and** Passports actually presented to it. A new
+Passport may require additional retrieval before a PERMIT can be given.
+The subset must be complete and authoritative for the specific
+`(Passport, Context)` decision; registration is not a grant.
+
+**Simple polling/refresh model:** Satellite periodically polls Central
+for a change indicator relevant to its derived policy subset. If changed,
+it downloads **all of that relevant subset** (not the entire repository),
+validates completeness/version coherence and atomically replaces its
+local snapshot. No push propagation, incremental delta delivery or
+cross-JVM coordinated activation is required by this proposal. Poll
+interval and maximum disconnected-validity period are **Harmonia release
+configuration items**. An agent can continue adjudicating against its last
+valid authoritative snapshot during loss of connectivity, but no longer
+than the configured maximum disconnected-validity period and never past
+known expiry or revocation. Reconnection alone does not reset that limit;
+successful authoritative synchronisation does. After the limit expires,
+new PERMIT decisions require re-established authority. The mechanisms for
+revocation propagation and a valid previously prepared PEP-Context during
+an outage must be reconciled with existing constraints, not invented here.
+
+**Decision-critical gap:** role revocation is logically immediate when
+withdrawn, but a disconnected agent cannot know of a new revocation until
+it synchronises. The maximum disconnected-validity period bounds that
+exposure; this model does not promise instantaneous revocation everywhere.
+
+### 3.6 Development/test PRP bootstrap — 2026-12-02
+
+For the **initial development/testing** phase of `software-0.0.0`, use
+an **in-memory H2** database behind a repository-independent PRP
+persistence contract. A **discrete dataset loader**, independent of the
+Central runtime startup path, populates/reinitialises H2 from governed
+test policy datasets and is reusable by future test harnesses.
+This is a **non-durable test facility**, not a production authoritative
+persistence solution and not a second PAP. Do not make durable PRP
+persistence an acceptance condition for the initial development/test
+increment. Mneme/Mnemosyne integration is planned for later increments;
+reconcile the transition to governed durable persistence before a release
+claiming operational durability. After restart, H2 state requires explicit
+reloading and establishment of trusted test authority.
+
+
+### 3.7 Request model and governed developer vocabulary — 2026-12-02
+
+The new policy model is paired with a **separate request-side model**, replacing the previous Criterion-first `AuthorisationRequirement` hierarchy as the proposed developer contract. A request item describes facts, while concerns/privileges describe policy conditions:
+
+```java
+class AuthorisationRequestItem {
+    Topic targetIUConcept;
+    List<Topic> dataSecurityRequirements;
+    InformationUnitReference targetIU;
+    Topic requestedFunction;
+    Instant associatedInstant;
+    Location associatedLocation;
+}
+```
+
+`AuthorisationRequest` groups these items. `dataSecurityRequirements` carries the effective security-requirement Topics applicable to the targeted data; the policy-side `AuthorisationConcern.supportedSecurityRequirements` identifies the requirements that a concern supports. **All requested items must be individually authorised**; no item may be ignored or interpreted as an optional grant. The AND across request items is separate from (and does not alter) the OR across complete applicable `AuthorisationProfileItem` decisions when adjudicating *one* request item. An empty group grants nothing. The exact missing-field and trusted-fact contract remains subject to validation; null, incomplete, unknown or invalid values do not silently become wildcard authorisations.
+
+The `AuthorisationRequestVocabulary` governs named construction recipes. `AuthorisationDictionary` is a developer-friendly generated helper, for example:
+
+```java
+List<AuthorisationRequestItem> items =
+    AuthorisationDictionary.AllowPatientDemographicsRead(iu);
+```
+
+The dictionary is generated from the **governed vocabulary definitions**, coordinated with the corresponding policy definitions; it is neither the policy authority nor the only construction mechanism. Developers may create bespoke `AuthorisationRequestItem`s directly, subject to exactly the same Themis checks. The initial BL-0011 content is **FHIR R4-informed on both the policy and request-dictionary sides**, without equating FHIR interactions mechanically with permission semantics. BL-0010 owns the generic engine and interface; BL-0011 owns named governed content and the dictionary vocabulary. The generator's Java/build implementation is Junie's responsibility.
+
+A `targetIU` reference never itself confers read authority. Where a real IU is targeted, Themis must bind or verify `dataSecurityRequirements` against its authoritative, current `SecurityMetadata.requirements`; a caller cannot reduce the requirements by constructing or editing a request. The same check applies to generated dictionary requests and manually authored ones. If required IU security metadata is missing, stale, contradictory or unverifiable, the request cannot be permitted. Themis must establish all required trusted subject/role/client/operation facts before authorising an applicable item. Temporal and location values in a request identify facts for comparison; `TemporalBoundary` and `LocationBoundary` remain policy-side constraints and do not select their own tested facts or policy inclusion/exclusion. Existing ACCESS/CHANGE/FORWARD distinctions require explicit vocabulary mapping, not an extra unreviewed action field. See [revised framework][framework].
+
+## 4. Shared boundary dimensions
+
+`SecurityContext` refers to reusable `TemporalBoundary` and
+`LocationBoundary`, not constructs owned by Themis. Their forms and exclusions
+are documented in [Temporal and Location Boundaries Draft.000.006][boundaries].
+The containing/referencing context decides which event-time/location is tested,
+and provides the `LOCAL`/`CENTRAL` time-reference flag; the boundary does not
+itself encode those choices. **Inclusion/exclusion is applied externally** by
+the consumer/adjudicator, not by either boundary object.
+
+R1/R2 excludes advanced recurring-time, client-origin or geographic matching
+and relationship-graph authorisation. Reject an unsupported applicable
+condition safely. Relationship traversal remains deferred to R3. Other
+advanced temporal/location evaluation remains unallocated.
+
+## 5. Themis/host responsibility and repository separation
+
+- **Policy vocabulary:** Governs system-wide mnemonic meanings. Actual
+  release-specific vocabulary content is BL-0011 (including the governed request vocabulary and generated AuthorisationDictionary; FHIR R4 is the initial
+  candidate reference domain, not the framework's core schema).
+- **Policy/profile model:** Represents named items and composable profiles.
+- **PAP:** Governs administration/lifecycle of the Authorisation Model.
+- **PRP:** Owns authoritative policy repository semantics; persistence may be
+  delegated without surrendering Themis authority.
+- **PDP:** Reasons over policies, identity and relevant context to issue
+  determinations and/or derived Criteria/PEP-Context.
+- **Themis PEP:** Distributed enforcement capability owned by Themis,
+  deployed at the component that can prevent the action. PEP-Context is a
+  contextual policy projection, not the full Policy Repository.
+- **Petasos:** Host routing/distribution enforcement boundary.
+- **Kybernetes:** Host operational-participation enforcement boundary.
+- **Other components:** Enforce applicable internal operations through
+  Themis-governed PEP, not independent reinterpretations of policy.
+
+A Client's mandatory filter is not equivalent to explicit calls within
+application methods. Both requested and unavoidable enforcement paths must
+be accounted for at their actual owned boundaries.
+
+## 6. Architectural correspondence requiring Codex adjudication
+
+1. **Negative Criteria:** [Framework Draft.000.007 §4][framework] preserves
+   positive Criterion semantics and additive-only R1/R2 execution. The
+   [existing negative-Criteria constraint][negative] requires a demonstrated
+   business requirement before future introduction of negative Criteria.
+2. **Conjunction/correlation:** The complete profile item is the additive OR
+   unit. Preserve internal matching and positive Criterion correlation;
+   specify within-item list semantics without cross-item grants.
+3. **Model naming:** Determine whether `AuthorisationProfile` maps to existing
+   `AuthorisationRole`/Criteria or is distinct. No silent synonym or duplicate
+   canonical model.
+4. **Action semantics:** Keep `ACCESS`, `CHANGE`, `FORWARD` distinct from CRUD
+   and information-specific operations. Explain their mapping to function masks.
+5. **SecurityContext naming:** Reconcile proposed policy-envelope
+   `SecurityContext` with existing IU/operational context and
+   Jakarta/JAX-RS `SecurityContext`; avoid accidental conflation.
+6. **PEP/PDP:** Preserve `PEP-Context`, valid cached Criteria during PDP
+   unavailability, and the distinction between DENY and INDETERMINATE.
+7. **Policy ownership:** Themis PRP owns authority; reconcile delegated durable
+   persistence with early software increments and the later Mneme/Mnemosyne
+   work, without inventing a second authoritative repository.
+8. **Temporal/location:** Confirm common Core Object ownership, sources,
+   unknown/ambiguous values and deferrals without overdesigning evaluators.
+
+## 7. Codex reconciliation follow-ups
+
+The independent `Themis-Authorisation-and-Boundaries-Reconciliation-Report.md`
+identified further issues not settled merely by changing the Passport:
+
+- **Naming:** distinguish policy-envelope `SecurityContext`, IU-side
+  SecurityMetadata, transmitted `ThemisSecurityContext`, `PEP-Context` and
+  Jakarta's SecurityContext. Qualified names remain to be reviewed.
+- **Role/profile authority:** keep governed Identity assignments, direct
+  Criteria, `AuthorisationRole`, mnemonic vocabulary and profile composition
+  distinct. Profiles do not automatically replace assignable roles.
+- **Resolution:** resolve missing/ambiguous/cyclic/incompatible profile
+  references and versioned policy snapshots without fabricating permission.
+- **Request vocabulary:** cross-validate generated named request recipes against their governed policy meanings; preserve direct construction and AND across multiple request items.
+- **Trusted facts:** record which protected object, action, client and
+  effective information-security attributes each selector consumes;
+  missing compulsory attributes do not act as universal masks.
+- **Persistence/bootstrap:** `software-0.0.0` development/test uses the agreed discrete H2 dataset
+  loader; durable PRP persistence is deferred to Mneme/Mnemosyne integration.
+  Do not treat temporary H2 state as a production authority.
+- **Delivery:** BL-0010/0011 still carry the superseded map contract; the
+  roadmap must include `software-0.0.0` and identify Logging as BL-0012.
+  These require a separate bounded backlog/roadmap edit and review.
+
+None of these review items authorises implementing R1/R2 blocking, complex
+recurrence matching or geospatial authorisation.
+
+## 8. Review standing
+
+This is a **proposed architecture-refinement draft** for Codex independent
+cross-check and Solution Architect adjudication. Do not reclassify it as
+accepted ADD/RAD/Continuum material, revise historical DRPs or implement code.
+The model is intentionally tight at the architectural boundary and open as to
+internal class decomposition, algorithms, threading, persistence mechanics and
+API-specific engineering choices assigned to Junie.
+
+[review]: Themis-Authorisation-and-Boundaries-Candidate-002-Reconciliation-Report.md
+[passport-principle]: ../../continuum/motivation/principle/architectural-axiom/284b53f4a3c54acdba9e707124e997b8.md#approved-definition
+[pep-context]: ../../continuum/application/data-object/90c3f7e03448452baec5c425c34fd77a.md#architectural-content
+[valid-context]: ../../continuum/motivation/constraint/5a6285eb1a1646e1badd693b8c175f01.md
+[new-context]: ../../continuum/motivation/constraint/80629d4c229e4b7095d011bf77d704aa.md
+[ergon]: DRP-Ergon-Authorisation-and-Identity-Delegation.Final.001.md#4-architectural-definition
+[checkpoints]: DRP-Harmonia-Processing-Framework-and-Checkpoints.Final.001.md
+[boundaries]: DRP-Harmonia-Temporal-and-Location-Boundaries.Draft.000.006.md
+[framework]: DRP-Authentication-Authorisation-Framework.Draft.000.007.md#4-complete-item-r1r2-decision-semantics
+[negative]: ../../continuum/motivation/constraint/820e647c43614052aa25e385d6fe1dac.md

@@ -5,8 +5,8 @@
 Superseded by:
 ```
 
-- [Petasos durable purpose-defined queue management](../markdown/05-information-systems-architecture/component-register.md#c10)
-- [Common by-value PetasosParcel](../markdown/05-information-systems-architecture/component-register.md#petasos-parcel)
+- [Petasos durable purpose-defined queue management](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md)
+- [Common by-value PetasosParcel](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md#petasos-parcel)
 
 ```text
 ---------------------------------------------------------
@@ -27,8 +27,8 @@ Petasos is Harmonia's resilient, high-availability asynchronous messaging and tr
 Superseded by:
 ```
 
-- [Petasos durable purpose-defined queue management](../markdown/05-information-systems-architecture/component-register.md#c10)
-- [Common by-value PetasosParcel](../markdown/05-information-systems-architecture/component-register.md#petasos-parcel)
+- [Petasos durable purpose-defined queue management](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md)
+- [Common by-value PetasosParcel](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md#petasos-parcel)
 
 ```text
 ---------------------------------------------------------
@@ -68,8 +68,8 @@ Petasos provides an abstraction layer over enterprise messaging brokers, isolati
 Superseded by:
 ```
 
-- [C10 — shared persistent messaging and handoff](../markdown/05-information-systems-architecture/component-register.md#c10)
-- [Persistent handoff without information ownership](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#persistent-handoff)
+- [C10 — shared persistent messaging and handoff](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md)
+- [Persistent handoff without information ownership](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md#persistent-handoff-without-information-ownership)
 
 ```text
 ---------------------------------------------------------

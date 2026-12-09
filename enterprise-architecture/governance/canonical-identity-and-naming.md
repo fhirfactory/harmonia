@@ -279,6 +279,17 @@ their existing canonicalName values; this completion supplies no new qualifier o
 allocation. Historical authored names remain source provenance. These dispositions
 do not authorise unrelated renaming or change independently governed naming scopes.
 
+<a id="capability-and-feature-scope-uniqueness"></a>
+
+## Historical Capability and Feature scope uniqueness
+
+The original global Capability and CT1-local Feature uniqueness rules are
+preserved in the [historical Business metamodel](../../docs/markdown/03-business-architecture/metamodel/business-architecture-metamodel.md#12-hierarchy-naming--uniqueness-rules).
+[Architecture 1.1.37/001 DR-3](../design/register/1.1.37/hcrl-1.1.37-001.complete.md#dr-3)
+retains their historical scope. The accepted naming, identity and validation
+requirements govern current Capability and Feature populations and fields.
+Expansion of uniqueness enforcement requires a separate architectural decision.
+
 ## Legacy fields and types
 
 Legacy `canonical_id` is structural-path evidence corresponding semantically to

@@ -5,8 +5,8 @@
 Superseded by:
 ```
 
-- [C10 — shared persistent messaging and handoff](../markdown/05-information-systems-architecture/component-register.md#c10)
-- [Persistent handoff without information ownership](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#persistent-handoff)
+- [C10 — shared persistent messaging and handoff](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md)
+- [Persistent handoff without information ownership](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md#persistent-handoff-without-information-ownership)
 
 ```text
 ---------------------------------------------------------
@@ -84,8 +84,8 @@ Petasos separates abstract message passing from physical broker connectivity acr
 Superseded by:
 ```
 
-- [C10 — shared persistent messaging and handoff](../markdown/05-information-systems-architecture/component-register.md#c10)
-- [Persistent handoff without information ownership](../markdown/05-information-systems-architecture/pathways-journeys-and-handoff.md#persistent-handoff)
+- [C10 — shared persistent messaging and handoff](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md)
+- [Persistent handoff without information ownership](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md#persistent-handoff-without-information-ownership)
 
 ```text
 ---------------------------------------------------------
@@ -110,8 +110,8 @@ Superseded by:
 Superseded by:
 ```
 
-- [C10 — Petasos exclusions](../markdown/05-information-systems-architecture/component-register.md#c10)
-- [Internal messaging responsibility](../markdown/05-information-systems-architecture/middleware.md)
+- [C10 — Petasos exclusions](../../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md)
+- [Internal messaging responsibility](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/middleware.md)
 
 ```text
 ---------------------------------------------------------

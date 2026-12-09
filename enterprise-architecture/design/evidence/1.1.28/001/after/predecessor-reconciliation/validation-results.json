@@ -1,0 +1,196 @@
+{
+  "reviewTarget": "1.1.28/001 pending and unallocated",
+  "standing": "Isolated review preparation",
+  "acceptedOrigin": {
+    "acceptedRelease": "1.1.26",
+    "acceptedContinuumCommit": "dc30cfbc",
+    "acceptedContinuumTree": "787ca1cc5c7fb5658ccebdf7c17335a5b41b74d9",
+    "exactReplayBranchCommit": "32e4acc318a7fbe8bbc2da4ea1389e7eeec450df",
+    "fiveGovernanceInputsMatchReviewedCheckpoint": true
+  },
+  "replay": {
+    "reviewedPatchSha256": {
+      "enterprise-architecture/design/evidence/1.1.27/002/after/proposed-archunit-retirement.patch": "0688f79f99750bef2c8afcec6c8d9cab91052e201f290152ecf43b03ece14254",
+      "enterprise-architecture/design/evidence/1.1.28/001/after/01-retained-topic-input-locator.patch": "f29779bd8b8b0000442d5413293b157c84de4446239b5031980364f534a49418",
+      "enterprise-architecture/design/evidence/1.1.28/001/after/final-003-incorporation.proposed.patch": "e92f13ff2a2945350f376a5854e9b225534ebe40b78e3ce21ccbd6d186034cc7",
+      "enterprise-architecture/design/evidence/1.1.28/001/after/software-development-praxis-pre-1-0-0.proposed.patch": "7909b8d2c294b1d8e50b82f31a67682d651cb3ccff373077228b3d7bf4b203ca"
+    },
+    "whitespaceErrorCheck": "PASS",
+    "locatorPlacement": "DR-5 applied once in isolated 1.1.27 candidate",
+    "proposedModelEffect": "Seven existing element definitions and two association descriptions, plus DR-9 and generated manifest",
+    "immediatePredecessor": "Isolated proposed 1.1.27 result; actual accepted predecessor pending"
+  },
+  "canonical": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8466,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+  },
+  "manifest": {
+    "status": "PASS",
+    "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+    "check": true,
+    "sha256": "020cc636b8486b6ce7030299ec0b5e740ed16d4bf0f99202ab11b87c38fd3bb0"
+  },
+  "links": {
+    "status": "PASS",
+    "renderedLocalLinksChecked": 3392,
+    "promotedAuthorityLinks": 0,
+    "historicalProvenanceLinks": 0,
+    "repositoryInstructionSourceCitations": 2,
+    "missingTargetFiles": [],
+    "unresolvedAnchors": [],
+    "limit": "Current EA local targets/anchors only. Historical source/evidence and repository-instruction citations remain locators and are not prerequisites; external network targets and code examples are not dereferenced."
+  },
+  "exchange": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8466,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+    "archiCatalogue": {
+      "elementEntries": 6563,
+      "nativeTypeDirectories": 28,
+      "relationshipEntries": 9427,
+      "sourceDirectories": 2518
+    },
+    "containment": "PASS",
+    "informationNaming": {
+      "information_elements": 101,
+      "native_types": {
+        "DataObject": 88,
+        "BusinessObject": 13
+      },
+      "classifications": {
+        "Topic": 70,
+        "BusinessObject": 13,
+        "UNRESOLVED": 17,
+        "Class": 1
+      },
+      "fully_derived": 84,
+      "unresolved": 17,
+      "contextual": 60,
+      "preserved_identity": 101,
+      "absent_identity": 0,
+      "canonical_ids_allocated": 0,
+      "metadata_changes": {}
+    },
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "outputSha256": "3426ae0c3eb82464180408bf3343494cddcc53ae64002bcb7303a87d66687e1e",
+    "publicationAllocatedIdentities": 0,
+    "actualArchiTransport": "NOT_PERFORMED",
+    "deterministicCheck": "PASS",
+    "previouslyReviewedExchangeSha256": "3426ae0c3eb82464180408bf3343494cddcc53ae64002bcb7303a87d66687e1e"
+  },
+  "focusedTooling": {
+    "status": "PASS",
+    "tests": 27,
+    "scope": "Evidence and release tests in the isolated 1.1.28 replay using identical tooling"
+  },
+  "archunit": {
+    "status": "UNRESOLVED",
+    "testsExecuted": 0,
+    "basis": "Previous command on identical HEAD, corroborated by missing suite sources",
+    "reference": "enterprise-architecture/design/evidence/1.1.29/001/after/final-review/validation-results.json",
+    "requestedTreatment": "Explicit disposition for the 1.1.27 pre-retirement gate and verification of its applicability to 1.1.28"
+  },
+  "reader": {
+    "status": "PASS",
+    "artifacts": 5,
+    "check": true
+  },
+  "rad": {
+    "status": "PASS",
+    "artifacts": 12,
+    "check": true
+  },
+  "browser": {
+    "status": "PASS",
+    "elements": 6563,
+    "checks": [
+      "initial population",
+      "identity search",
+      "selection",
+      "Feature filter",
+      "combined currentness filter"
+    ],
+    "limits": "DOM-contract smoke test; no pixel/visual browser claim"
+  },
+  "transport": {
+    "actualImportNativeSaveExport": "PASS — Archi 5.10, isolated local X11 session",
+    "strict": "FAIL — Relationship/View transport drift, exit 1",
+    "rawComparison": "DIFFERENCES",
+    "rawCounts": {
+      "elements": {
+        "before": 6563,
+        "after": 6563,
+        "missing_ids": 0,
+        "additional_ids": 0,
+        "changed_records": 6563
+      },
+      "relationships": {
+        "before": 9427,
+        "after": 9427,
+        "missing_ids": 0,
+        "additional_ids": 0,
+        "changed_records": 6507
+      },
+      "presentation": {
+        "before": 1304,
+        "after": 1304,
+        "missing_ids": 0,
+        "additional_ids": 0,
+        "changed_records": 15
+      }
+    },
+    "comparison": {
+      "referenceSourceSha256": "7d1fe1f3d23aa39d87cedb0779c88772b4e04dafa5b8e32efd1c72863dae50c8",
+      "referenceReturnSha256": "5fa02a2ed6fd4a12199b4c5f6ac4d3b0529e87eec08ea89e6737f268fb900003",
+      "candidateReturnSha256": "ea41f73d26df0fd923983a136b8296261308e5de45e224063b635651093c32d6",
+      "authoredViewsIdenticalBeforeTransport": true,
+      "viewRecordsIdenticalAfterTransport": true,
+      "newSourceRelationshipRecordDifferences": [
+        "id-14ff6e983e1e45ac81f7f181b5339c8c",
+        "id-1adf053e54b74ba8a15db8eec3760f06"
+      ],
+      "newReturnedRelationshipRecordDifferences": [
+        "id-14ff6e983e1e45ac81f7f181b5339c8c",
+        "id-1adf053e54b74ba8a15db8eec3760f06"
+      ],
+      "sourceRelationshipDifferencesBeyondDocumentationText": [
+        "id-14ff6e983e1e45ac81f7f181b5339c8c",
+        "id-1adf053e54b74ba8a15db8eec3760f06"
+      ],
+      "returnedRelationshipDifferencesBeyondDocumentationText": [
+        "id-14ff6e983e1e45ac81f7f181b5339c8c",
+        "id-1adf053e54b74ba8a15db8eec3760f06"
+      ],
+      "changedAssociationDocumentationTextRetained": {
+        "id-14ff6e983e1e45ac81f7f181b5339c8c": true,
+        "id-1adf053e54b74ba8a15db8eec3760f06": true
+      },
+      "reviewedAssociationLabelsAndDescriptionsPreserved": [
+        "id-14ff6e983e1e45ac81f7f181b5339c8c",
+        "id-1adf053e54b74ba8a15db8eec3760f06"
+      ],
+      "sourceAndReturnResidualBeyondReviewedAssociationLabelAndDescriptionChanges": []
+    },
+    "rawFindings": "archi-transport/raw-comparison.json.gz",
+    "return": "archi-transport/returned.xml.gz",
+    "scope": "Apply only retained accepted-release comparison methods. Exact 1.1.28 transport disposition and human review remain pending."
+  }
+}

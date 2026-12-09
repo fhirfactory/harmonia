@@ -179,8 +179,8 @@ The next step will be acceptance of revision 2, followed by a bounded Junie corr
 ~~~
 
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-008.pending.md
-[rev1]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[rev1]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.001.001.md
 [review]: ../../after/ai-agent-reports/20261124T005629Z-calliope-topic-topicmask-independent-review.md
-[current-backlog]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
+[current-backlog]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
 [identity-correction]: unresolved-calliope-backlog-identity-correction.md

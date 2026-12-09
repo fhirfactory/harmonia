@@ -1,0 +1,11 @@
+diff --git a/architecture-release.json b/architecture-release.json
+index 770ae2c5..044c6144 100644
+--- a/architecture-release.json
++++ b/architecture-release.json
+@@ -1,4 +1,4 @@
+ {
+-  "version": "1.1.26",
+-  "previous_version": "1.1.25"
++  "version": "1.1.27",
++  "previous_version": "1.1.26"
+ }

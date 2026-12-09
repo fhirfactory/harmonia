@@ -83,7 +83,6 @@ or architectural acceptance. Run the complete relevant suites from the repositor
 ```bash
 make -C enterprise-architecture/tooling all
 make -C enterprise-architecture/tooling verify-independent
-timeout --signal=TERM --kill-after=5s 240s mvn test -pl paradeigma/paradeigma-test -am '-Dtest=*ArchitectureTest' -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
 Governance machinery, rules and context belong here. They do not acquire

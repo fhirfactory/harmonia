@@ -166,9 +166,9 @@ RAD capture replay, identity registry, old publication subsystem or historical
 location resolver is imported. `architecture_identity.py` remains historical.
 
 Canonical source provenance and historical evidence keep their original locators.
-[Authority succession](../governance/authority-successors.json) maps the bounded
-promoted governance references to maintained successors when rendering/checking
-current links, without editing canonical source bytes. Other Legacy-RAD links are
-historical source/evidence locators; standing checks count them without requiring
-the historical files. Historical preservation/replay checks remain historical
-procedures in their originating checkout. Current operations do not run them.
+[Authority succession](../governance/authority-successors.json) supplies exact
+maintained routes. The [Legacy RAD history index](../design/legacy-rad-history.md)
+supplies commit-pinned source and section links for historical reader navigation.
+Current tooling resolves these routes from maintained repository inputs. Historical
+replay uses the recorded edition and original layout in an isolated recovery
+checkout.

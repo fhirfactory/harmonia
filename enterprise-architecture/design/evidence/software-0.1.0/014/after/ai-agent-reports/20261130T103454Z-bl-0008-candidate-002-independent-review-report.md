@@ -60,8 +60,8 @@ Environment was Ubuntu OpenJDK 21.0.13.1 and Maven 3.8.7, with offline Maven dep
 
 Candidate 002 and HCRL 014 remain pending Solution Architect disposition. The review stops at the recommendation.
 
-[spec]: ../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
-[spec-scope]: ../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md#context
+[spec]: ../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
+[spec-scope]: ../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md#context
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md
 [dr10]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md#dr-10
 [dr11]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md#dr-11

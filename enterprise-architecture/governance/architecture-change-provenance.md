@@ -194,7 +194,7 @@ results retain their actual standing; location supplies neither success nor
 architectural acceptance.
 
 For software assignments, the Task SHALL reference originating Backlog Item(s) at
-`docs/backlog/` and their exact revision/source, rather than duplicate their complete
+`enterprise-architecture/backlog/` and their exact revision/source, rather than duplicate their complete
 specifications. Retain the authorised execution-specific instructions and actual
 issued wording under the following rule. Implementation Reports and software HCRLs
 SHALL identify those items and reference acceptance-criteria/conformance evidence

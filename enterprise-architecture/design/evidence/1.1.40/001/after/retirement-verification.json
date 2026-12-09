@@ -1,0 +1,195 @@
+{
+  "status": "PASS",
+  "acceptedBaseline": "1.1.39",
+  "directoryAbsent": true,
+  "removedTrackedFiles": 179,
+  "preflight": {
+    "exactBytesAndInventory": "PASS",
+    "archiveIndependentRestore": "PASS",
+    "representativeReplay": "PASS",
+    "preCanonicalAndLinks": "PASS"
+  },
+  "archive": {
+    "location": "/home/mhunter/Development/code/archives/harmonia/harmonia-rad-history-1.1.39.bundle",
+    "sha256": "92c6193383c3e722ab7e7ccf336f1409eb623613381343b30c31eec5cf720dbc",
+    "bytes": 744300034,
+    "bundleVerifyAndFullFsck": "PASS",
+    "originalFiles": 179,
+    "historicalPins": 212,
+    "sectionOrWholeCarrierHashes": 855,
+    "originalEditionTreeReferences": 68,
+    "gzip": {
+      "original_sha256": "321cdfa5aee6b178403dc5508c2e6e7ae7c40138aecf18a6d6b791063af0343f",
+      "snapshot": "docs/markdown/governance/baseline/source-history/business-architecture-metamodel-321cdfa5.md.gz",
+      "snapshot_sha256": "302320e731644e1011ac169a393d8b361e71cea66e88e14e1cec31d6a9df4e06",
+      "recorded_on": "2026-10-19",
+      "reason": "The frozen candidate capture retains source-era metamodel fingerprints/locators. The accepted CT3/Feature Composition metamodel decision changes live authority. This snapshot validates historical evidence only, not current architecture; the current_authority_sha256 pin must independently match the live source."
+    },
+    "exactSupportingFiles": 55,
+    "postRemovalReplay": [
+      "PASS exact gzip and decompressed byte pins: 302320e731644e1011ac169a393d8b361e71cea66e88e14e1cec31d6a9df4e06 321cdfa5aee6b178403dc5508c2e6e7ae7c40138aecf18a6d6b791063af0343f",
+      "PASS 178 UTF-8 source paths and one binary source path at aadcd55252fa7965be8a4321832ecc6d5b97c6e0 and 855 exact original section/whole-carrier hashes"
+    ]
+  },
+  "workingTreeValidation": {
+    "status": "PASS",
+    "canonicalReportMatchesPreRemoval": true,
+    "linkReportMatchesPreRemoval": true,
+    "canonical": {
+      "elements": 6563,
+      "relationships": 9427,
+      "canonicalIdentities": 6563,
+      "representationIdentities": 6563,
+      "provenanceCoverage": 6563,
+      "sourceBindings": 8466,
+      "navigation": "PASS"
+    },
+    "links": {
+      "status": "PASS",
+      "renderedLocalLinksChecked": 3165,
+      "promotedAuthorityLinks": 15,
+      "historicalProvenanceLinks": 0,
+      "indexedHistoricalLinks": 283,
+      "repositoryInstructionSourceCitations": 2,
+      "missingTargetFiles": [],
+      "unresolvedAnchors": [],
+      "unresolvedHistoryLinks": [],
+      "limit": "Maintained targets and indexed archive locators are checked offline. Network access and recovery of historical bytes are verified separately."
+    },
+    "views": 1304,
+    "releaseAndPredecessorProvenance": "PASS"
+  },
+  "isolatedOperations": {
+    "status": "PASS",
+    "checks": {
+      "html-generation": {
+        "status": "PASS",
+        "seconds": 16.25
+      },
+      "offline-exchange": {
+        "status": "PASS",
+        "seconds": 17.4
+      },
+      "latex-generation": {
+        "status": "PASS",
+        "seconds": 26.38
+      },
+      "isolated-release": {
+        "status": "PASS",
+        "seconds": 0.07
+      },
+      "isolated-provenance": {
+        "status": "PASS",
+        "seconds": 0.11
+      },
+      "html-dom": {
+        "status": "PASS",
+        "seconds": 0.57
+      },
+      "isolated-current-links": {
+        "status": "PASS",
+        "seconds": 8.63
+      },
+      "html-repeat": {
+        "status": "PASS",
+        "seconds": 15.6
+      },
+      "latex-repeat": {
+        "status": "PASS",
+        "seconds": 25.47
+      }
+    },
+    "legacyTreePresent": false,
+    "gitOrArchiveMountPresent": false,
+    "exchangeIsByteIdenticalToAcceptedPreparationClosure": true,
+    "exchange": {
+      "status": "PASS",
+      "elements": 6563,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6563,
+      "representationIdentities": 6563,
+      "provenanceCoverage": 6563,
+      "sourceBindings": 8466,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+      "archiCatalogue": {
+        "elementEntries": 6563,
+        "nativeTypeDirectories": 28,
+        "relationshipEntries": 9427,
+        "sourceDirectories": 2518
+      },
+      "containment": "PASS",
+      "informationNaming": {
+        "information_elements": 101,
+        "native_types": {
+          "DataObject": 88,
+          "BusinessObject": 13
+        },
+        "classifications": {
+          "Topic": 70,
+          "BusinessObject": 13,
+          "UNRESOLVED": 17,
+          "Class": 1
+        },
+        "fully_derived": 84,
+        "unresolved": 17,
+        "contextual": 60,
+        "preserved_identity": 101,
+        "absent_identity": 0,
+        "canonical_ids_allocated": 0,
+        "metadata_changes": {}
+      },
+      "offlineXsd": "PASS",
+      "exchangeReferences": "PASS",
+      "outputSha256": "03861605ca6dac3cde5e7e2f8cd1a80507472f6580bc9184a4962c42c0338282",
+      "publicationAllocatedIdentities": 0,
+      "actualArchiTransport": "NOT_PERFORMED"
+    },
+    "readerHierarchyEntries": 7103,
+    "readerCanonicalRecords": 6563,
+    "outputDigests": {
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.39/Harmonia-Architecture.xml": "03861605ca6dac3cde5e7e2f8cd1a80507472f6580bc9184a4962c42c0338282",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.39/continuum.html": "65afe5dcbea83d55246dafb434a33c47a391a36fdd25bd15c814184ebe9a7cf8",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.39/navigation.json": "065c241f119b9966f48c1f3f4860e62c9c5f79cf716fdcc59e3dee87a00c3cd7",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.39/continuum-rad.tex": "70175977c4879540c9fcaeaf07061e7519f1a387197873d4fc95614fb9374e21",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.39/parts/application.tex": "ffdce1c1c9cc05377f4a87250073d57422fb30f919d128eab645b3e054b778e8",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.39/parts/architecture-governance.tex": "bb8b35a7b23d47c22c5d0ef8eaf7ac926f2f4f2ddc5c082cb7eaf4a350e13821",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.39/parts/business.tex": "fd1b5b1d70ff1da94afe207b49a3eda271da661a99e99153f453702be17581ee",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.39/parts/cross-cutting-references.tex": "75bf79e567c6609d96ccf3ea5965e1ee00739e4e26577e664181150142657248",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.39/parts/implementation-and-migration.tex": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.39/parts/motivation.tex": "68e16fadf5a3970a1fa41fba6ceb110cc82ead16fa4e81eca757285716a7da47",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.39/parts/strategy.tex": "8d95765e6847d57b174ed9665de2479a5e7fb599d2526abf8fad89755711dd8c",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.39/parts/technology.tex": "a87c87047219e0a44ad3f04382c5ad534ae99da21a5bfd37595dc3bf0c09869d",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.39/structure.json": "df9b151924aa29357eede9f27e1e90cb9334cfbe3e909761367185b0d6ff29c1"
+    }
+  },
+  "regeneratedReaderRoutes": {
+    "status": "PASS",
+    "maintainedCallers": 47,
+    "remediatedOccurrences": {
+      "Current authority": 222,
+      "Historical navigation": 106
+    },
+    "recoveredBrowseSources": 179,
+    "anchorsVerifiedAgainstRecoveredBytes": 5019,
+    "connectorSample": "https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/governance/architectural-axioms.md#L82",
+    "connectorLineMatchesRecoveredEdition": "## 2. Architectural Axioms",
+    "limit": "Authenticated GitHub connector samples and full offline path/section verification. Organisation-wide reader permissions are unverified.",
+    "htmlMaintainedSectionSamples": {
+      "canonical Calliope view": "../../../../continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#architectural-content",
+      "realisation boundary": "#calliope-realisation"
+    },
+    "htmlUniqueHistoricalUrls": 116,
+    "htmlRenderedRecords": 6563,
+    "latexUniqueHistoricalUrls": 76
+  },
+  "historicalCitationQualification": "Retained original source and replay references resolve in the pinned historical tree. Their literal relative paths are historical provenance.",
+  "verificationLimits": [
+    "The accepted 1.1.38 publication comparison set is unavailable. Repeated generation established post-removal reader output reproducibility. The exact 1.1.39 Exchange comparison uses the accepted closure digest.",
+    "The pre-existing Technology narrative assertion documented under 1.1.39/001 remains qualified and was not used as a removal gate.",
+    "Generated HTML and LaTeX sources were checked after removal. PDF compilation and visual HTML browser execution were outside the post-removal checks. Prior structural inspection and its qualifications were accepted by the Solution Architect.",
+    "Hosted access was checked for a representative pinned line. The accepted intended-reader access scope is the Solution Architect."
+  ]
+}

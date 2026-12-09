@@ -34,5 +34,5 @@ JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
 [groups]: ../Calliope-Architectural-Issue-Groups-005.md#g02--governed-topic-identity-reference-migration-and-classification-vocabulary
 [release]: ../../../../../../../architecture-release.json
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md#dr-1-whole-of-calliope-scope-and-candidate
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [prior]: ../../../004/after/F-01-Architecture-Reconciliation.md#existing-evidence-locator-exception

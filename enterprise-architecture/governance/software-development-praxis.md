@@ -15,7 +15,7 @@ Mark Hunter, Solution Architect, retains final acceptance authority. An
 implementation agent cannot accept its own work or declare architectural closure.
 
 The [Architectural Axioms](architectural-axioms.md), accepted
-contracts, repository guardrails and [Implementation Guide](../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md)
+contracts, repository guardrails and [Implementation Guide](../implementation/Harmonia-Implementation-Guide-Philosophy.md)
 remain binding. Applicable implementation-sequencing constraints remain in force.
 This Praxis creates no runtime component, architectural element or parallel board.
 
@@ -59,9 +59,41 @@ do not establish acceptance. If none exists, the Solution Architect must explici
 establish the first baseline or accept a first release with no asserted predecessor.
 There is no retrospective acceptance of current source through adoption of this Praxis.
 
+### Pre-1.0.0 implementation coherence
+
+Before Harmonia Software `1.0.0`, the solution evolves as one implementation
+of the accepted architecture. When an accepted architectural or software
+contract changes, refactor the affected implementation to conform to the new
+contract. Superseded APIs, implementations and intermediate designs carry no
+backward-compatibility obligation in this period. Affected consumers must
+operate correctly against the accepted current contract.
+
+Use dependency analysis to establish the actual scope. Include the changed
+component, direct and indirect consumers, interfaces and adapters, persistence
+and interchange representations, configuration, integrations, tests and
+fixtures, documentation, and build dependencies where affected. A change is
+complete only when these dependencies have been reconciled and applicable
+regression and integration verification succeeds.
+
+Apply the existing release classification and acceptance rules. At and after
+Harmonia Software `1.0.0`, any compatibility requirements follow the applicable
+release and interface contracts.
+
+## Engineering artefact locations
+
+| Artefact | Maintained location and role |
+| --- | --- |
+| Backlog Item | [backlog/](../backlog/) is the authoritative source for work specifications and acceptance criteria. |
+| Implementation specification or guidance | [implementation/](../implementation/) holds maintained implementation specifications and guidance with their recorded standing. Executable implementation stays in its owning modules. |
+| Test Plan | [testing/plans/](../testing/plans/) holds reusable, versioned verification specifications. The [System Test Plan](../testing/plans/system-test-plan.md) references applicable subsystem plans. Each test retains the classification of its executable scope. Apply the [Test Identification Convention](test-identification.md) to maintained case and vector identifiers. |
+| Executable test | The owning module or applicable solution-level harness holds the implementation of the test. |
+| Test Report and execution evidence | Retain candidate-specific coverage, environment, executable references and outcomes in the applicable HCRL evidence iteration under the [Provenance contract](architecture-change-provenance.md). Cite the exact Test Plan revision where applicable. |
+| Acceptance and dispositions | The applicable HCRL records the Solution Architect's dispositions and exact accepted result. |
+| Published documentation | [`docs/`](../../docs/) is the intended publication destination. Existing immutable publications and historical and qualified sources retain their current standing and locations. |
+
 ## 3. Backlog Items, assignments and traceability
 
-`docs/backlog/` SHALL be the single authoritative location for Harmonia Backlog
+`enterprise-architecture/backlog/` SHALL be the single authoritative location for Harmonia Backlog
 Items authored by humans or agents. Backlog Items are work-management artefacts;
 they are not Continuum elements and neither replace nor duplicate Motivation
 elements. They may reference Requirements, Constraints, Goals, Outcomes, Journeys,
@@ -70,6 +102,14 @@ define bounded realisation of accepted requirements; or capture justified engine
 corrections, refactoring, remediation and testing. Resulting architectural change
 remains subject to established governance, ADD and HCRL controls. A Backlog Item
 itself neither authorises implementation nor authorises or enacts architecture.
+
+Before Harmonia Software `1.0.0`, a Backlog Item changing an existing
+contract SHALL identify the affected consumers and other dependencies
+through dependency analysis, and include their necessary refactoring and
+verification within the authorised implementation scope. Express the required
+behaviour and applicable regression and integration checks in the item's
+acceptance criteria. If analysis discovers a material scope change during
+implementation, apply the existing escalation rules in §5.
 
 Every Backlog Item SHALL contain, at minimum:
 
@@ -92,7 +132,7 @@ locator. The item revision identifies its work specification, independently of
 Architecture/software releases and HCRL iteration numbers.
 
 The Overview summarises the detailed sections; it is not a second specification.
-Use the [repository Backlog Item template](../../docs/backlog/backlog-item-template.md), stable
+Use the [repository Backlog Item template](../backlog/backlog-item-template.md), stable
 item identifiers and exact source/version references. The existing Task 9 sample is
 historical work material, not the desired structure/content for future items.
 No historical item is rewritten or retrospectively declared compliant by this Praxis.
@@ -182,6 +222,12 @@ testing cannot complete, disclose the exception and request an explicit Solution
 Architect disposition in the candidate HCRL before treating the prerequisite as
 satisfied. Submission of an exception for adjudication is not a readiness claim;
 pending disposition and failed/unexecuted/uncertain results remain visible.
+
+For a pre-1.0.0 contract change, the candidate SHALL demonstrate conformance
+across the affected dependencies identified by the Backlog Item and assignment.
+Use the existing Implementation Report and HCRL to record reconciled consumers
+and the applicable regression and integration results for the exact candidate.
+Recompilation alone does not establish behavioural coherence.
 
 Use the common `design/` structure with a qualified software target key:
 

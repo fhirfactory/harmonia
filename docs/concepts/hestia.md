@@ -5,8 +5,8 @@
 Superseded by:
 ```
 
-- [Context/Pragma and Persistence Managers](../markdown/05-information-systems-architecture/context-and-persistence-management.md#mnemosyne-responsibility)
-- [Context lifecycle](../markdown/05-information-systems-architecture/context-and-persistence-management.md#ergon-information-access)
+- [Context/Pragma and Persistence Managers](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md)
+- [Context lifecycle](../../enterprise-architecture/continuum/application/application-component/49c9eb2bef0c47b8b5328621d5fc5479.md)
 
 ```text
 ---------------------------------------------------------
@@ -35,9 +35,9 @@ Hestia is Harmonia's foundational data and persistence subsystem, governing both
 Superseded by:
 ```
 
-- [Context/Pragma and Persistence Managers](../markdown/05-information-systems-architecture/context-and-persistence-management.md#mnemosyne-responsibility)
-- [Context lifecycle](../markdown/05-information-systems-architecture/context-and-persistence-management.md#ergon-information-access)
-- [Information/persistence state boundaries](../markdown/05-information-systems-architecture/data-and-persistence.md)
+- [Context/Pragma and Persistence Managers](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md)
+- [Context lifecycle](../../enterprise-architecture/continuum/application/application-component/49c9eb2bef0c47b8b5328621d5fc5479.md)
+- [Information/persistence state boundaries](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/data-and-persistence.md)
 
 ```text
 ---------------------------------------------------------

@@ -6,6 +6,10 @@ This runbook provides executable, end-to-end verification commands to validate p
 
 ## 1. Automated Architecture Guardrail Verification
 
+> Historical verification for the exploratory implementation at
+> `718fc278be5b89b6138d4341feddefce1269eaa6`. The foundation's current
+> verification is governed by the Architecture Review Praxis.
+
 Execute the ArchUnit and static architectural enforcement rules:
 
 ```bash

@@ -83,11 +83,11 @@ Calliope sources retained in Candidate 001.
 
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md
 [task]: ../../before/ai-agent-tasks/20261130T030846Z-bl-0008-information-unit-digest-task.md
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md
+[backlog]: ../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.001.md
 [pragma]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-012.complete.md
 [predecessor]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-013.complete.md
 [iu]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-011.pending.md#dr-13
 [patch]: ../candidate-001/bl-0008-candidate-001.patch
 [hash]: ../candidate-001/bl-0008-candidate-001.patch.sha256
 [axioms]: ../../../../../../governance/architectural-axioms.md
-[guide]: ../../../../../../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md
+[guide]: ../../../../../../implementation/Harmonia-Implementation-Guide-Philosophy.md

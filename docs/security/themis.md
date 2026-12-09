@@ -5,9 +5,9 @@
 Superseded by:
 ```
 
-- [Themis Authorisation Model](../markdown/05-information-systems-architecture/component-register.md#c02)
-- [Identity.Authentication SEP](../markdown/05-information-systems-architecture/component-register.md#identity-authentication)
-- [Kleio Audit Capture](../markdown/05-information-systems-architecture/component-register.md#c03)
+- [Themis Authorisation Model](../../enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation)
+- [Identity.Authentication SEP](../../enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation)
+- [Kleio Audit Capture](../../enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture)
 
 ```text
 ---------------------------------------------------------
@@ -82,8 +82,8 @@ public record ThemisAuthorizationDecision(
 Superseded by:
 ```
 
-- [Conjunctive Criterion and additive UNION grants](../markdown/05-information-systems-architecture/component-register.md#authorisation-criteria)
-- [Precomputed PEP-Criteria and constrained local PEP](../markdown/05-information-systems-architecture/component-register.md#pep-context)
+- [Conjunctive Criterion and additive UNION grants](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L177)
+- [Precomputed PEP-Criteria and constrained local PEP](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L297)
 
 ```text
 ---------------------------------------------------------

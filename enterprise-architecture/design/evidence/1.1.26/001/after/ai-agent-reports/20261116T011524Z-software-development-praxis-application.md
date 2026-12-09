@@ -39,8 +39,8 @@ was invented. Future software Tasks reference item ID, revision and preserved so
 ## Incorporated result and affected files
 
 The maintained [Software Development Praxis](../../../../../../governance/software-development-praxis.md),
-[Backlog Item template](../../../../../../../docs/backlog/backlog-item-template.md)
-and [Backlog README](../../../../../../../docs/backlog/README.md) now implement the
+[Backlog Item template](../../../../../../backlog/backlog-item-template.md)
+and [Backlog README](../../../../../../backlog/README.md) now implement the
 reviewed lifecycle. The template retains explicit ID/revision metadata, an
 identifying title, all six main sections and four Overview synopses. Maintained
 README links resolve to the actual maintained template and Praxis. The historical

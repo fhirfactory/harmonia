@@ -10,7 +10,7 @@
   "standing": {
     "semantic": "Accepted bounded architecture — HCRL 1.1.15-001 DR-1",
     "currentness": "current",
-    "reconciliation": "Final.002/Topic conceptual reconciliation authorised; 1.1.25/001 actual-result confirmation pending; predecessor standing and qualifications retained"
+    "reconciliation": "Architecture 1.1.25/001 incorporated allocation confirmed; Final.003 Naming correspondence"
   },
   "identity": {
     "allocation": "UUIDv4 allocated once under explicit HCRL 1.1.15-001 application",
@@ -47,6 +47,14 @@
       "retainedAt": "enterprise-architecture/design/evidence/1.1.25/001/before/accepted-input/DRP-Information-Unit-Framework.Final.002.md",
       "sha256": "3735ec2968ffced91119b00ca623f66edce1b9d0364b1d3870401c3dc7ac5097",
       "authority": "enterprise-architecture/design/evidence/1.1.25/001/before/ai-agent-tasks/unresolved-information-unit-final002-reconciliation.md"
+    },
+    {
+      "source": "enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.003.md",
+      "selector": "§§1, 7 — logical InformationUnit designation and relationship to its Topic",
+      "role": "Accepted Final.003 design source for the Naming correspondence",
+      "retainedAt": "enterprise-architecture/design/evidence/1.1.28/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.003.md",
+      "sha256": "3902908dbffec9b35c15f3d31bf05b9b3a3e885dabecc71780c51fe4d9886043",
+      "authority": "enterprise-architecture/design/evidence/1.1.28/001/before/ai-agent-tasks/20261124T222614Z-topic-drp-final-003-acceptance.md"
     }
   ],
   "sourceBindings": [
@@ -65,6 +73,10 @@
     {
       "source": "enterprise-architecture/design/offline-design/DRP-Information-Unit-Framework.Final.002.md",
       "selector": "§§0–4,7,10; Appendices A–B — existing logical Class and projection compatibility"
+    },
+    {
+      "source": "enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.003.md",
+      "selector": "§§1, 7 — logical InformationUnit designation and relationship to its Topic"
     }
   ],
   "exchange": {
@@ -178,7 +190,7 @@
       "target": "id-7b1ba31cbae65d08ab37f788cbbd4812",
       "name": [
         {
-          "text": "IU UUID identifies the unit; its own Topic provides its canonical name",
+          "text": "Distinguishes the IU UUID from the Topic's unqualified IU designation",
           "attributes": {
             "{http://www.w3.org/XML/1998/namespace}lang": "en"
           }
@@ -186,14 +198,14 @@
       ],
       "documentation": [
         {
-          "text": "Accepted IU DRP IU-06; §§3–4; incorporation is authorised by enterprise-architecture/design/evidence/1.1.22/001/before/ai-agent-tasks/20261111T025829Z-information-unit-framework-incorporation.md. IU UUID identifies the unit; its own Topic provides its canonical name",
+          "text": "Accepted IU DRP IU-06; §§3–4; incorporation is authorised by enterprise-architecture/design/evidence/1.1.22/001/before/ai-agent-tasks/20261111T025829Z-information-unit-framework-incorporation.md. The IU UUID identifies the unit. Final.003 uses the unqualified name of its own Topic as the established IU designation. Qualified vocabulary and governed mappings remain open.",
           "attributes": {
             "{http://www.w3.org/XML/1998/namespace}lang": "en"
           }
         }
       ],
       "standing": {
-        "semantic": "Accepted Information Unit Framework semantics; resulting increment confirmation pending",
+        "semantic": "Accepted IU Framework association semantics with the Final.003 Naming correspondence",
         "currentness": "current"
       },
       "provenance": {
@@ -216,21 +228,24 @@
 
 ## Architectural content
 
-### Final.002 conceptual allocation — incorporated result pending review
+### Confirmed Information Unit allocation
 
-InformationUnit remains definitive. There is one governed UUID, an IU Topic with
-its own distinct Topic UUID, and one InformationRepresentation. Conceptual notation:
+InformationUnit remains definitive. There is one governed IU UUID, the IU's own
+Topic, and one InformationRepresentation. The Topic supplies the established
+unqualified IU designation `harmonia.mneme.iu.<hex-string-of-compressed-uuid>`.
+Its fully qualified form and applicable reference mappings remain separately
+governed. Conceptual notation:
 
 ```text
 InformationUnit
-├── Identity: IU UUID; IU Topic (distinct Topic UUID)
+├── Identity: IU UUID and its own designation Topic
 ├── authoritative persisted revision: Mnemosyne-established/returned
 ├── information-related Metadata
 │   ├── InformationCoordinates: PersistenceGateway; GatewayEndpoint;
 │   │                         InformationLocation; InformationOwner
 │   ├── InformationItinerary: distinct conceptual information path/participation
 │   ├── information origin / provenance association (detailed allocation open)
-│   ├── IU-required SecurityContext
+│   ├── IU-required SecurityContext: Topics / TopicMasks
 │   ├── governed information lifecycle / disposition
 │   └── Relationships [0..*]: creator/updater-supplied
 └── InformationRepresentation [1..1]
@@ -263,36 +278,13 @@ logical and conceptual levels. Its existing canonicalId, Class classification,
 Package Composition and names are preserved. No additional implementation Class
 is inferred from the semantic decomposition below.
 
-------- Legacy Content - Superseded ------- Start ------
-Superseded by: Final.002 conceptual allocation above; existing four-context API projections remain supported.
-Only the enclosed concern allocation or model wording is superseded;
-original text is unchanged. Other predecessor obligations remain effective.
----------------------------------------------------------
-
-```text
-InformationUnit
-├── Identity: persistent UUID and its own Topic
-│   └── harmonia.mneme.iu.<hex-string-of-compressed-uuid>
-├── Metadata
-│   ├── ManagementContext: operational Version; Active Generation
-│   ├── InformationCoordinates: PersistenceGateway; GatewayEndpoint;
-│   │                         InformationLocation; InformationOwner (TopicIDs)
-│   ├── SecurityContext: IU-required Topics / TopicMasks
-│   ├── LifecycleContext: Mneme–Mnemosyne operational handshaking
-│   └── Relationships [0..*]: optional creator/updater-supplied references
-└── InformationRepresentation [1..1]
-    ├── ContainerMetadata
-    ├── ContentMetadata: Content Structure Topic; Content Structure Version
-    └── Content: native information; native instance version only if supported
-```
-------- Legacy Content - Superseded ------- Finish ----
 
 [Information Unit Metadata](../c05b7e37278141488ecc90b9a9ef96eb.md) and [InformationRepresentation](../b9891b88150840ada3daefdec6f26c35.md)
 define the two logical structures; their native Composition represents IU
 constituency, not separate governed nested IUs or a physical schema. Their internal
 concerns are documented in those structures rather than allocated a Class or Topic
 per property. [Topic](../9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md) and [TopicMask](../bb489157a6bf48be926c5a601bb0a6c3.md) supply
-the common Topic/Mask semantics; existing named Topic instances retain identity.
+the common Topic/Mask semantics. Existing specialised architectural Topic elements retain their governed identity.
 
 The IU is **atomic as governed information**: one identity, exactly one governed
 representation and accepted-state consistency. Physical decomposition/references,

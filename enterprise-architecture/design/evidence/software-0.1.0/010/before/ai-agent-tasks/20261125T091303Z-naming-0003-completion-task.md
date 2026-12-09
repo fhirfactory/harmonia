@@ -130,8 +130,8 @@ candidate files separately.
 > verification results, documentation changes, and any remaining issues to the
 > Solution Architect for approval.”
 
-[accepted]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md
-[proposed]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md
+[accepted]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md
+[proposed]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.003.md
 [review]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-010.pending.md
 [axioms]: ../../../../../../governance/architectural-axioms.md

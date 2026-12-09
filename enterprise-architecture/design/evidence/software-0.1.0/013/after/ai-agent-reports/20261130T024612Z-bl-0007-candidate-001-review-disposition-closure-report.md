@@ -64,7 +64,7 @@ Software remains `0.1.0-SNAPSHOT` and Architecture remains `1.1.26`.
 [task]: ../../before/ai-agent-tasks/20261130T022240Z-bl-0007-candidate-001-review-disposition-closure-task.md
 [register]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-013.complete.md
 [review]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-013.pending.md
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.002.md
+[backlog]: ../../../../../../backlog/BacklogItem-0007-Calliope-Model-Architecture-Refactoring.v000.002.md
 [predecessor]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-012.complete.md
 [candidate]: ../candidate-001/bl-0007-candidate-001.patch
 [reviewed-pending]: ../../before/acceptance-review/hcrl-software-0.1.0-013.pending.md.gz

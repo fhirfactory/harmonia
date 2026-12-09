@@ -214,7 +214,7 @@ The primary proving ground for the Iris Design System is the redesigned **Subsys
 Superseded by:
 ```
 
-- [Agora control versus Omilia operational ownership](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations)
+- [Agora control versus Omilia operational ownership](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 
 This supersedes only the architectural ownership implication; Iris layout/integration remains deferred.
 

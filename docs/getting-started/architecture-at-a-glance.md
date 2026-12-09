@@ -12,7 +12,7 @@ Harmonia delivers an enterprise Health Integration Environment (HIE) structured 
 Superseded by:
 ```
 
-- [Agora and Omilia responsibility map](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations)
+- [Agora and Omilia responsibility map](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 
 Supersession applies only to the Agora collaboration subgraph and collaboration edge. Other tier/flow content is preserved without adjudication.
 
@@ -166,7 +166,7 @@ Calliope is Harmonia's shared schema and translation foundation. It defines cano
 Superseded by:
 ```
 
-- [Collaboration control and Omilia operations](../markdown/05-information-systems-architecture/agora-omilia-collaboration.md#control-and-operations)
+- [Collaboration control and Omilia operations](../../enterprise-architecture/continuum/application/application-component/d1c4053e68384080b8eb79d2008632ba.md#architectural-content)
 
 ```text
 ---------------------------------------------------------

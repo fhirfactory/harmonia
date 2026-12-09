@@ -44,7 +44,7 @@ versions under DR-7 so AC-2 has an independent expected value. Resolve that
 blocker and confirm the resulting specification before a separate Junie
 assignment.
 
-[spec]: ../../../../../../../docs/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
+[spec]: ../../../../../../backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md
 [dr7]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md#dr-7
 [dr8]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-014.pending.md#dr-8

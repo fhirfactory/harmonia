@@ -43,7 +43,7 @@ HCRL `004` remains pending for its Calliope and design-review candidate. All DR-
 - **Entry Branch / HEAD:** `feature/BL-CALLIOPE-OO-01` / `8af315134a1f2e03e75512f66513ef2f7eeb80b8`
 - **Entry working tree:** clean before this assignment's backlog item was created
 - **Candidate source:** integrated, uncommitted worktree based on the entry HEAD; exact changed-file correspondence and test outcomes are recorded in the Implementation Report
-- **Backlog Item:** [00002, revision 1 — Mneme–Mnemosyne Governed Persistence V001](../../../../docs/backlog/BacklogItem-0002-Mneme-Mnemosyne-Governed-Persistence-V001.001.md)
+- **Backlog Item:** [00002, revision 1 — Mneme–Mnemosyne Governed Persistence V001](../../../backlog/BacklogItem-0002-Mneme-Mnemosyne-Governed-Persistence-V001.001.md)
 - **Task Details:** [V001 implementation Task](../../evidence/software-0.1.0/006/before/ai-agent-tasks/UNRESOLVED-mneme-mnemosyne-governed-persistence-v001-task.md)
 - **Implementation Report:** [V001 implementation report](../../evidence/software-0.1.0/006/after/ai-agent-reports/UNRESOLVED-mneme-mnemosyne-governed-persistence-v001-implementation-report.md)
 - **Accepted software predecessor:** not established in HCRL 004; DR-6 carries the first-baseline decision forward without inferring it

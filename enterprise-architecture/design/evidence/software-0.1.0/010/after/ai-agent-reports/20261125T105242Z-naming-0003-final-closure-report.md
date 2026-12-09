@@ -118,6 +118,6 @@ requested Git transition is deliberately left to the Solution Architect.
 [task]: ../../before/ai-agent-tasks/20261125T103321Z-naming-0003-final-closure-task.md
 [review]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-010.pending.md
 [register]: ../../../../../register/software-0.1.0/hcrl-software-0.1.0-010.complete.md
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md
+[backlog]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.003.md
 [patch]: ../naming-0003-completion-candidate.patch

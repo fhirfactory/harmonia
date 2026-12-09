@@ -1,0 +1,313 @@
+{
+  "release": {
+    "version": "1.1.28",
+    "previous_version": "1.1.27"
+  },
+  "head": "b9f93574f73d0758f56917a648de3e8c0c51ad0e",
+  "index": "Unchanged",
+  "stage2ModifiedFiles": [
+    {
+      "path": "architecture-release.json",
+      "entrySha256": "43727fd0f627c9f8021d80705cd547d3b38b294723c95515f657877374a89f8f",
+      "resultSha256": "45c4758588750f3eeba454a7773460b0d4284b4fab403260a2179219e1f28022"
+    },
+    {
+      "path": "enterprise-architecture/continuum/MANIFEST.md",
+      "entrySha256": "ad6f4400928d89f553a0d1bfee3e95eb7ec523c9692c8d45d50885607d3c9393",
+      "resultSha256": "58d90a89c00d127418cfeeb4c452318f268913efe37b0f8d2824e7895dae94a1"
+    },
+    {
+      "path": "enterprise-architecture/design/review/1.1.28/hcrl-1.1.28-001.pending.md",
+      "entrySha256": "ae1a57ed85f87f75347d39de59da8a63f415d47ab1bbefadd374f43a9508a024",
+      "resultSha256": "a0aac4f446ae8286ee1905ddf36f1b4282567ad58957e60b11f22a6b05ba2f64"
+    }
+  ],
+  "stage2AddedFiles": [
+    "enterprise-architecture/design/archimate/published/1.1.28/Harmonia-Architecture.xml",
+    "enterprise-architecture/design/evidence/1.1.28/001/after/ai-agent-reports/20261204T021500Z-allocate-and-verify-stage-2.md",
+    "enterprise-architecture/design/evidence/1.1.28/001/after/stage-2/changed-file-inventory.json",
+    "enterprise-architecture/design/evidence/1.1.28/001/after/stage-2/publication-inventory.json",
+    "enterprise-architecture/design/evidence/1.1.28/001/after/stage-2/release-increment.json",
+    "enterprise-architecture/design/evidence/1.1.28/001/after/stage-2/validation-results.json",
+    "enterprise-architecture/design/evidence/1.1.28/001/before/ai-agent-tasks/20261204T020834Z-allocate-and-verify-stage-2.md",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/Harmonia-Architecture.xml",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/README.md",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/continuum-catalogue.tex",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/continuum.html",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/navigation.json",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/publication.json",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/README.md",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/continuum-rad.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/application.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/architecture-governance.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/business.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/cross-cutting-references.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/implementation-and-migration.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/motivation.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/strategy.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/technology.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/publication.json",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/structure.json"
+  ],
+  "stage2PublicationFiles": [
+    "enterprise-architecture/design/archimate/published/1.1.28/Harmonia-Architecture.xml",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/Harmonia-Architecture.xml",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/README.md",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/continuum-catalogue.tex",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/continuum.html",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/navigation.json",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/publication.json",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/README.md",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/continuum-rad.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/application.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/architecture-governance.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/business.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/cross-cutting-references.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/implementation-and-migration.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/motivation.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/strategy.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/technology.tex",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/publication.json",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.28/structure.json"
+  ],
+  "stage1SourceFilesPreserved": [
+    "enterprise-architecture/continuum/application/application-component/307b3440a507403f8bc214d290bffb6a.md",
+    "enterprise-architecture/continuum/application/application-function/9c680d56a6b943da8ff22f3264e19bc7.md",
+    "enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md",
+    "enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md",
+    "enterprise-architecture/continuum/application/data-object/class/74ec609de1ae498fbf9d13e4ef8c6cbe.md",
+    "enterprise-architecture/continuum/business/business-object/10284034c8534b639284386b064f2c54.md",
+    "enterprise-architecture/continuum/strategy/capability/feature/9210349f026b4ff1aca1092c309b4139.md",
+    "enterprise-architecture/governance/software-development-praxis.md"
+  ],
+  "workingTreeRelativeToHead": [
+    {
+      "path": "architecture-release.json",
+      "gitStatus": "modified (unstaged)"
+    },
+    {
+      "path": "enterprise-architecture/continuum/MANIFEST.md",
+      "gitStatus": "modified (unstaged)"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/application-component/307b3440a507403f8bc214d290bffb6a.md",
+      "gitStatus": "modified (unstaged)"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/application-function/9c680d56a6b943da8ff22f3264e19bc7.md",
+      "gitStatus": "modified (unstaged)"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md",
+      "gitStatus": "modified (unstaged)"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md",
+      "gitStatus": "modified (unstaged)"
+    },
+    {
+      "path": "enterprise-architecture/continuum/application/data-object/class/74ec609de1ae498fbf9d13e4ef8c6cbe.md",
+      "gitStatus": "modified (unstaged)"
+    },
+    {
+      "path": "enterprise-architecture/continuum/business/business-object/10284034c8534b639284386b064f2c54.md",
+      "gitStatus": "modified (unstaged)"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/feature/9210349f026b4ff1aca1092c309b4139.md",
+      "gitStatus": "modified (unstaged)"
+    },
+    {
+      "path": "enterprise-architecture/design/archimate/published/1.1.28/Harmonia-Architecture.xml",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/ai-agent-reports/20261204T003505Z-reconstruct-from-committed-1-1-27.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/ai-agent-reports/20261204T005533Z-record-final-003-source-integrity-disposition.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/ai-agent-reports/20261204T020547Z-apply-and-verify-stage-1.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/ai-agent-reports/20261204T021500Z-allocate-and-verify-stage-2.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/committed-predecessor-reconstruction/Harmonia-Architecture.candidate.xml.gz",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/committed-predecessor-reconstruction/archi-review.tar.gz",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/committed-predecessor-reconstruction/architecture-test-logs.tar.gz",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/committed-predecessor-reconstruction/canonical-and-praxis.patch",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/committed-predecessor-reconstruction/final-003-addendum.diff",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/committed-predecessor-reconstruction/proposed-incorporation.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/committed-predecessor-reconstruction/review-documents.tar.gz",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/committed-predecessor-reconstruction/validation-results.json",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/retained-source-disposition/dr8-retained-source-locator.patch",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/retained-source-disposition/historical-task-timestamps.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/retained-source-disposition/validation-results.json",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/stage-1/review-documents.tar.gz",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/stage-1/validation-results.json",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/stage-1/working-tree-source.diff",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/stage-2/changed-file-inventory.json",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/stage-2/publication-inventory.json",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/stage-2/release-increment.json",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/after/stage-2/validation-results.json",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.003.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/before/ai-agent-tasks/20261204T002318Z-reconstruct-from-committed-1-1-27.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/before/ai-agent-tasks/20261204T005222Z-record-final-003-source-integrity-disposition.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/before/ai-agent-tasks/20261204T020010Z-apply-and-verify-stage-1.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.28/001/before/ai-agent-tasks/20261204T020834Z-allocate-and-verify-stage-2.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/design/review/1.1.28/hcrl-1.1.28-001.pending.md",
+      "gitStatus": "modified (unstaged)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/Harmonia-Architecture.xml",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/README.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/continuum-catalogue.tex",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/continuum.html",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/navigation.json",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-manifest/published/1.1.28/publication.json",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/README.md",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/continuum-rad.tex",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/application.tex",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/architecture-governance.tex",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/business.tex",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/cross-cutting-references.tex",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/implementation-and-migration.tex",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/motivation.tex",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/strategy.tex",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/parts/technology.tex",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/publication.json",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/documentation/continuum-rad/published/1.1.28/structure.json",
+      "gitStatus": "new (untracked)"
+    },
+    {
+      "path": "enterprise-architecture/governance/software-development-praxis.md",
+      "gitStatus": "modified (unstaged)"
+    }
+  ]
+}

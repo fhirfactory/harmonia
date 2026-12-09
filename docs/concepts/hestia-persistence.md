@@ -62,9 +62,9 @@ Hestia is Harmonia's foundational data management subsystem, uniting low-latency
 Superseded by:
 ```
 
-- [Mnemosyne persistence responsibility domains](../markdown/05-information-systems-architecture/data-and-persistence.md#persistence-responsibility-domains)
-- [C&G coherent governance space](../markdown/05-information-systems-architecture/data-and-persistence.md#cg-governance-space)
-- [O&A horizontal partitionability](../markdown/05-information-systems-architecture/data-and-persistence.md#oa-partitionability)
+- [Mnemosyne persistence responsibility domains](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md#mnemosyne-semantic-responsibility-domains)
+- [C&G coherent governance space](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md#mnemosyne-semantic-responsibility-domains)
+- [O&A horizontal partitionability](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md#mnemosyne-semantic-responsibility-domains)
 
 ```text
 ---------------------------------------------------------

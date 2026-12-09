@@ -147,7 +147,7 @@ The accepted candidate is in the unstaged worktree on
 `feature/BL-CALLIOPE-OO-01` at `718fc278be5b89b6138d4341feddefce1269eaa6`.
 Final governance closure and any commit, push or tag require separate authority.
 
-[backlog]: ../../../../docs/backlog/BacklogItem-0004-Software-Foundation-Reset.001.md
+[backlog]: ../../../backlog/BacklogItem-0004-Software-Foundation-Reset.001.md
 [task]: ../../evidence/software-0.1.0/009/before/ai-agent-tasks/unresolved-software-foundation-reset.md
 [report]: ../../evidence/software-0.1.0/009/after/ai-agent-reports/20261124T045808Z-software-foundation-reset.md
 [manifest]: ../../evidence/software-0.1.0/009/before/approved-delete-paths.txt

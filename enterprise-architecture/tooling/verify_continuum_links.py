@@ -3,7 +3,6 @@
 """Check rendered local source links without treating code/provenance text as links."""
 import argparse
 from pathlib import Path
-import re
 from urllib.parse import unquote,urlsplit
 import markdown
 from lxml import html
@@ -13,7 +12,8 @@ import ea_references
 
 def verify(root=c.ROOT):
     _,elements=c.load(root);missing=[];anchors=[];checked=0;historical=0;promoted=0;context=0
-    successors=ea_references.successors(root)
+    authority, history=ea_references.load_routes(root)
+    archive=0; history_issues=[]
     for cid,(m,body,path) in elements.items():
         doc=html.fragment_fromstring(markdown.markdown(body,extensions=['tables','fenced_code']),create_parent='div')
         for node in doc.iter('a'):
@@ -22,7 +22,14 @@ def verify(root=c.ROOT):
             url=urlsplit(target)
             if url.scheme or target.startswith('//'):continue
             dest=(path.parent/unquote(url.path)).resolve() if url.path else path
-            current=ea_references.current_target(root,dest,successors)
+            try:
+                current, fragment=ea_references.route(root,dest,url.fragment,authority,history)
+            except ValueError as exc:
+                history_issues.append({'canonicalId':cid,'target':target,'reason':str(exc)})
+                continue
+            if isinstance(current,str):
+                archive+=1
+                continue
             promoted+=current!=dest
             dest=current
             # Canonical definitions retain their exact repository-instruction
@@ -36,11 +43,9 @@ def verify(root=c.ROOT):
                 continue
             checked+=1
             if not dest.exists():missing.append({'canonicalId':cid,'target':target});continue
-            if url.fragment and dest.suffix=='.md':
-                text=dest.read_text();ids=set(re.findall(r'<a id="([^"]+)"',text))
-                ids.update(re.sub(r'[^\w\- ]','',h.lower()).replace(' ','-') for h in re.findall(r'^#+ (.+)$',text,re.M))
-                if unquote(url.fragment) not in ids:anchors.append({'canonicalId':cid,'target':target})
-    return {'status':'PASS' if not missing and not anchors else 'FAIL','renderedLocalLinksChecked':checked,'promotedAuthorityLinks':promoted,'historicalProvenanceLinks':historical,'repositoryInstructionSourceCitations':context,'missingTargetFiles':missing,'unresolvedAnchors':anchors,'limit':'Current EA local targets/anchors only. Historical source/evidence and repository-instruction citations remain locators and are not prerequisites; external network targets and code examples are not dereferenced.'}
+            if fragment and dest.suffix=='.md':
+                if unquote(fragment) not in ea_references.anchors(dest.read_text()):anchors.append({'canonicalId':cid,'target':target})
+    return {'status':'PASS' if not missing and not anchors and not history_issues else 'FAIL','renderedLocalLinksChecked':checked,'promotedAuthorityLinks':promoted,'historicalProvenanceLinks':historical,'indexedHistoricalLinks':archive,'repositoryInstructionSourceCitations':context,'missingTargetFiles':missing,'unresolvedAnchors':anchors,'unresolvedHistoryLinks':history_issues,'limit':'Maintained targets and indexed archive locators are checked offline. Network access and recovery of historical bytes are verified separately.'}
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--report',type=Path,required=True);a=p.parse_args()

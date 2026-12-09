@@ -5,9 +5,9 @@
 Superseded by:
 ```
 
-- [Domain05 — corrected structural hierarchy](../markdown/05-information-systems-architecture/candidate-system-map.md#structural-hierarchy)
-- [Domain05 — distinct Energeia activity/execution responsibilities](../markdown/05-information-systems-architecture/component-register.md#activity-and-execution-responsibilities-within-energeia)
-- [C28 — Mneme Pragma Management](../markdown/05-information-systems-architecture/component-register.md#c28)
+- [Domain05 — corrected structural hierarchy](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/candidate-system-map.md#L21)
+- [Domain05 — distinct Energeia activity/execution responsibilities](../../enterprise-architecture/continuum/application/application-component/fb3f37a6ac614415ac486a6de9d35994.md)
+- [C28 — Mneme Pragma Management](../../enterprise-architecture/continuum/application/application-component/1af8a56358f7429fabfb57be66542a99.md)
 
 ```text
 ---------------------------------------------------------
@@ -125,9 +125,9 @@ energeia/
 Superseded by:
 ```
 
-- [Domain05 — distinct Energeia activity/execution responsibilities](../markdown/05-information-systems-architecture/component-register.md#activity-and-execution-responsibilities-within-energeia)
-- [C28 — Mneme Pragma Management](../markdown/05-information-systems-architecture/component-register.md#c28)
-- [C06 — Praxis remains separately unadjudicated](../markdown/05-information-systems-architecture/component-register.md#c06)
+- [Domain05 — distinct Energeia activity/execution responsibilities](../../enterprise-architecture/continuum/application/application-component/fb3f37a6ac614415ac486a6de9d35994.md)
+- [C28 — Mneme Pragma Management](../../enterprise-architecture/continuum/application/application-component/1af8a56358f7429fabfb57be66542a99.md)
+- [C06 — Praxis remains separately unadjudicated](../../enterprise-architecture/continuum/application/data-object/0f961462340348b290fd844357d54d67.md#praxis-operational-context-and-assurance)
 
 ```text
 ---------------------------------------------------------
