@@ -45,7 +45,8 @@ class VocabularyPlanTest {
                 "repositoryPolicyLoad", "repositorySnapshotRead", "passportIssue", "passportRenew",
                 "passportRevoke", "passportSelectedRoleChange", "roleEligibilityGrant", "roleEligibilityRevoke",
                 "satelliteRegister", "satelliteHeartbeat",
-                "satellitePoll", "satelliteSnapshotRetrieve")));
+                "satellitePoll", "satelliteSnapshotRetrieve", "echoSyncAdmission", "echoAsyncAdmission",
+                "echoAcknowledgement", "echoRetrieval")));
         PolicyRepositoryContent content = generator.loadDefaultPolicyRepository();
         assertTrue(content.roles().keySet().containsAll(Set.of(
                 "role.themis-administrator", "role.themis-satellite-agent", "role.themis-operator")));
@@ -81,7 +82,11 @@ class VocabularyPlanTest {
                 Map.entry("satellitePoll", Set.of("role.themis-satellite-agent")),
                 Map.entry("satelliteRegister", Set.of("role.themis-satellite-agent")),
                 Map.entry("satelliteSnapshotRetrieve", Set.of("role.themis-administrator",
-                        "role.themis-satellite-agent")));
+                        "role.themis-satellite-agent")),
+                Map.entry("echoSyncAdmission", Set.of("role.themis-satellite-agent")),
+                Map.entry("echoAsyncAdmission", Set.of("role.themis-satellite-agent")),
+                Map.entry("echoAcknowledgement", Set.of("role.themis-satellite-agent")),
+                Map.entry("echoRetrieval", Set.of("role.themis-operator")));
 
         for (Map.Entry<String, Set<String>> operation : authorisedRoles.entrySet()) {
             var request = catalogue.request(operation.getKey(), UUID.randomUUID(), at, "central-a");

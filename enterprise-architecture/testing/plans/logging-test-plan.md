@@ -2,10 +2,12 @@
 
 # Logging Implementation Test Plan
 
-- Revision · **000.004**
-- Predecessor · [Exact revision 000.003 source][prior-plan]
+- Revision · **000.005**
+- Predecessor · [Exact reviewed revision 000.004 source][prior-plan]
 - Parent · [Harmonia System Test Plan][system]
-- Initial applicability · [BL-0012 revision 000.006][backlog], RAD 1.1.40, [software-0.0.1/001][review]
+- Initial applicability · [BL-0012 revision 000.006][backlog], [software-0.0.1/001][review]
+- Originating review basis · Architecture 1.1.40
+- Subsequently accepted Logging authority · [Architecture 1.1.41, completed HCRL 1.1.41/001][accepted-logging]
 - Standing · Candidate maintained verification specification for Solution Architect review.
 - Conventions · [Test Identification Convention][ids] · [Themis Test Plan][themis-plan]
 
@@ -314,6 +316,7 @@ scope and prerequisites.
 [guide]: ../../implementation/Harmonia-Implementation-Guide-Philosophy.md
 [praxis]: ../../governance/software-development-praxis.md#6-solution-wide-candidate-submission-and-evidence
 [axioms]: ../../governance/architectural-axioms.md
-[prior-plan]: ../../design/evidence/software-0.0.1/001/before/logging-test-plan-000.003-reviewed-source.patch
+[prior-plan]: ../../design/evidence/software-0.0.1/001/before/logging-test-plan-000.004-reviewed-source.patch
+[accepted-logging]: ../../design/register/1.1.41/hcrl-1.1.41-001.complete.md
 [privacy-review]: ../../design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md#dr-6
 [lifecycle-review]: ../../design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md#dr-3
