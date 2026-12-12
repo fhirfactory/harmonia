@@ -2,6 +2,7 @@
 package net.fhirfactory.harmonia.echo.central.retrieval;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -114,6 +115,48 @@ class LogEventProvenanceMigrationIT {
 
     @Test
     @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void retrievalRejectsAnEstablishingBoundaryBeforeTheHistoricalEpochEnd() throws Exception {
+        execute("UPDATE logging.log_event_provenance_cutover SET boundary_sequence = 0 "
+                + "WHERE cutover_kind = 'INITIAL'");
+
+        assertThrows(LogEventDisclosureException.class, () -> query(source, verifier(retiredKey, Set.of())));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void retrievalRejectsDuplicateEstablishingCutoversForOneEpoch() throws Exception {
+        execute("INSERT INTO logging.log_event_provenance_cutover (cutover_kind, boundary_sequence, epoch_id) "
+                + "VALUES ('INITIAL', (SELECT max(storage_sequence) FROM logging.log_event), "
+                + "(SELECT min(epoch_id) FROM logging.log_event_provenance_epoch))");
+
+        assertThrows(LogEventDisclosureException.class, () -> query(source, verifier(retiredKey, Set.of())));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void migrationReapplicationRejectsAnEstablishingBoundaryBeforeTheHistoricalEpochEnd() throws Exception {
+        execute("UPDATE logging.log_event_provenance_cutover SET boundary_sequence = 0 "
+                + "WHERE cutover_kind = 'INITIAL'");
+
+        assertThrows(IllegalStateException.class, () -> applyScript(
+                "db/log-event-migration-001-source-provenance.sql",
+                "/tmp/log-event-migration-001-source-provenance.sql"));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void migrationReapplicationRejectsDuplicateEstablishingCutoversForOneEpoch() throws Exception {
+        execute("INSERT INTO logging.log_event_provenance_cutover (cutover_kind, boundary_sequence, epoch_id) "
+                + "VALUES ('INITIAL', (SELECT max(storage_sequence) FROM logging.log_event), "
+                + "(SELECT min(epoch_id) FROM logging.log_event_provenance_epoch))");
+
+        assertThrows(IllegalStateException.class, () -> applyScript(
+                "db/log-event-migration-001-source-provenance.sql",
+                "/tmp/log-event-migration-001-source-provenance.sql"));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
     void migrationRepeatIsANoopAndRejectsUncoveredUnsignedRows() throws Exception {
         int epochCount = scalar("SELECT count(*) FROM logging.log_event_provenance_epoch");
         int cutoverCount = scalar("SELECT count(*) FROM logging.log_event_provenance_cutover");
@@ -136,6 +179,112 @@ class LogEventProvenanceMigrationIT {
         assertThrows(IllegalStateException.class, () -> applyScript(
                 "db/log-event-migration-001-source-provenance.sql",
                 "/tmp/log-event-migration-001-source-provenance.sql"));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void retrievalRejectsReentryEpochContainingRowsAtOrBeforeRollbackBoundary() throws Exception {
+        createReentryEpochIncludingPreRollbackUnsignedRow();
+
+        assertThrows(LogEventDisclosureException.class, () -> query(source, verifier(retiredKey, Set.of())));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void migrationRejectsReentryEpochContainingRowsAtOrBeforeRollbackBoundary() throws Exception {
+        createReentryEpochIncludingPreRollbackUnsignedRow();
+
+        assertThrows(IllegalStateException.class, () -> applyScript(
+                "db/log-event-migration-001-source-provenance.sql",
+                "/tmp/log-event-migration-001-source-provenance.sql"));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void restoreVerificationRejectsReentryEpochContainingRowsAtOrBeforeRollbackBoundary() throws Exception {
+        createReentryEpochIncludingPreRollbackUnsignedRow();
+        String expectedLedger = scalarText("SELECT encode(logging.log_event_provenance_ledger_digest(), 'hex')");
+
+        RestoreResult result = runRestoreVerification(database.getDatabaseName(), expectedLedger);
+
+        assertNotEquals(0, result.exitCode(), result.stdout() + result.stderr());
+        assertFalse(result.stdout().contains("restoration_valid"), result.stdout());
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void retrievalRejectsReentryWithoutPrecedingRollback() throws Exception {
+        int boundary = scalar("SELECT max(storage_sequence) FROM logging.log_event");
+        int firstSequence = boundary + 1;
+        execute("INSERT INTO logging.log_event_provenance_epoch "
+                + "(first_storage_sequence, last_storage_sequence, historical_row_count, historical_sha256) VALUES ("
+                + firstSequence + ", " + boundary + ", 0, logging.log_event_historical_digest("
+                + firstSequence + ", " + boundary + "))");
+        int epochId = scalar("SELECT max(epoch_id) FROM logging.log_event_provenance_epoch");
+        execute("INSERT INTO logging.log_event_provenance_cutover (cutover_kind, boundary_sequence, epoch_id) VALUES "
+                + "('REENTRY', " + boundary + ", " + epochId + ")");
+
+        assertThrows(LogEventDisclosureException.class, () -> query(source, verifier(retiredKey, Set.of())));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void migrationRejectsWeakenedPostCutoverProofConstraint() throws Exception {
+        replaceProofConstraintWithWeakenedDefinition();
+
+        assertThrows(IllegalStateException.class, () -> applyScript(
+                "db/log-event-migration-001-source-provenance.sql",
+                "/tmp/log-event-migration-001-source-provenance.sql"));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void restoreVerificationRejectsWeakenedPostCutoverProofConstraint() throws Exception {
+        replaceProofConstraintWithWeakenedDefinition();
+        String expectedLedger = scalarText("SELECT encode(logging.log_event_provenance_ledger_digest(), 'hex')");
+
+        RestoreResult result = runRestoreVerification(database.getDatabaseName(), expectedLedger);
+
+        assertNotEquals(0, result.exitCode(), result.stdout() + result.stderr());
+        assertFalse(result.stdout().contains("restoration_valid"), result.stdout());
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void weakenedProofConstraintCanAdmitUnsignedNullCorrelationButRetrievalRejectsIt() throws Exception {
+        replaceProofConstraintWithWeakenedDefinition();
+        UUID unsignedPostCutoverId = UUID.fromString("d4e5f6a7-b8c9-4012-8345-6789abcdef04");
+        insertUnsignedPostCutoverRow(unsignedPostCutoverId, FROM.plusSeconds(300));
+
+        assertEquals(1, scalar("SELECT count(*) FROM logging.log_event WHERE event_id = '"
+                + unsignedPostCutoverId + "'"));
+        assertThrows(LogEventDisclosureException.class, () -> query(source, verifier(retiredKey, Set.of())));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void canonicalProofConstraintAcceptsCurrentSignatureAndRejectsUnsignedMalformedAndCorrelatedRows()
+            throws Exception {
+        LogEvent validEvent = event(UUID.fromString("d4e5f6a7-b8c9-4012-8345-6789abcdef05"), FROM.plusSeconds(360));
+        LogEventSourceAttestation validAttestation = LegacyTestAttestations.signCurrent(validEvent, currentKey);
+        insertCurrentSignedRow(validEvent, validAttestation.signature());
+
+        assertEquals(1, scalar("SELECT count(*) FROM logging.log_event WHERE event_id = '"
+                + validEvent.eventId() + "'"));
+        assertThrows(SQLException.class, () -> insertUnsignedPostCutoverRow(
+                UUID.fromString("d4e5f6a7-b8c9-4012-8345-6789abcdef06"), FROM.plusSeconds(420)));
+        assertThrows(SQLException.class, () -> execute("INSERT INTO logging.log_event "
+                + "(event_id, originating_node_id, occurred_at, severity, component, operation, classification, "
+                + "source_signature, source_signature_format, source_provenance, correlation_id) VALUES "
+                + "('d4e5f6a7-b8c9-4012-8345-6789abcdef07', '" + NODE + "', '2026-12-10T12:07:00Z', "
+                + "'INFO', 'APPLICATION', 'APPLICATION_EVENT', 'APPLICATION_EVENT', decode(repeat('00', 64), 'hex'), "
+                + "NULL, 'SIGNED', NULL)"));
+        assertThrows(SQLException.class, () -> execute("INSERT INTO logging.log_event "
+                + "(event_id, originating_node_id, occurred_at, severity, component, operation, classification, "
+                + "source_signature, source_signature_format, source_provenance, correlation_id) VALUES "
+                + "('d4e5f6a7-b8c9-4012-8345-6789abcdef08', '" + NODE + "', '2026-12-10T12:08:00Z', "
+                + "'INFO', 'APPLICATION', 'APPLICATION_EVENT', 'APPLICATION_EVENT', decode(repeat('00', 64), 'hex'), "
+                + "3, 'SIGNED', '" + LEGACY_CORRELATION + "')"));
     }
 
     @Test
@@ -168,6 +317,10 @@ class LogEventProvenanceMigrationIT {
                 + "ORDER BY epoch_id) FROM logging.log_event_provenance_epoch");
         execute("DROP TABLE logging.log_event_provenance_cutover");
         execute("ALTER TABLE logging.log_event DROP CONSTRAINT log_event_post_cutover_source_proof");
+        execute("ALTER TABLE logging.log_event_provenance_epoch DROP CONSTRAINT log_event_provenance_epoch_range");
+        execute("ALTER TABLE logging.log_event_provenance_epoch ADD CONSTRAINT log_event_provenance_epoch_range "
+                + "CHECK (first_storage_sequence > 0 AND last_storage_sequence >= first_storage_sequence "
+                + "AND historical_row_count > 0)");
         execute("ALTER TABLE logging.log_event ADD CONSTRAINT log_event_post_cutover_source_proof "
                 + "CHECK (source_signature IS NOT NULL AND octet_length(source_signature) = 64 "
                 + "AND source_signature_format = 3 AND source_provenance = 'SIGNED' AND correlation_id IS NULL) "
@@ -189,6 +342,37 @@ class LogEventProvenanceMigrationIT {
                 + "('d4e5f6a7-b8c9-4012-8345-6789abcdef03', '" + NODE + "', '2026-12-10T12:04:00Z', "
                 + "'INFO', 'APPLICATION', 'APPLICATION_EVENT', 'APPLICATION_EVENT', decode(repeat('00', 64), 'hex'), "
                 + "NULL, NULL, NULL)"));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void migrationRejectsAnUnrecognisedSameNamedLegacyProofConstraint() throws Exception {
+        execute("DROP TABLE logging.log_event_provenance_cutover");
+        execute("ALTER TABLE logging.log_event DROP CONSTRAINT log_event_post_cutover_source_proof");
+        execute("ALTER TABLE logging.log_event_provenance_epoch DROP CONSTRAINT log_event_provenance_epoch_range");
+        execute("ALTER TABLE logging.log_event_provenance_epoch ADD CONSTRAINT log_event_provenance_epoch_range "
+                + "CHECK (first_storage_sequence > 0 AND last_storage_sequence >= first_storage_sequence "
+                + "AND historical_row_count > 0)");
+        execute("ALTER TABLE logging.log_event ADD CONSTRAINT log_event_post_cutover_source_proof "
+                + "CHECK (correlation_id IS NULL) NOT VALID");
+
+        assertThrows(IllegalStateException.class, () -> applyScript(
+                "db/log-event-migration-001-source-provenance.sql",
+                "/tmp/log-event-migration-001-source-provenance.sql"));
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void migrationRejectsADegradedCurrentConstraintWhenItsLedgerIsAbsent() throws Exception {
+        execute("DROP TABLE logging.log_event_provenance_cutover");
+        execute("ALTER TABLE logging.log_event DROP CONSTRAINT log_event_post_cutover_source_proof");
+        execute("ALTER TABLE logging.log_event ADD CONSTRAINT log_event_post_cutover_source_proof "
+                + "CHECK (source_signature IS NOT NULL AND source_signature_format IS NOT DISTINCT FROM 3 "
+                + "AND source_provenance = 'SIGNED') NOT VALID");
+
+        assertThrows(IllegalStateException.class, () -> applyScript(
+                "db/log-event-migration-001-source-provenance.sql",
+                "/tmp/log-event-migration-001-source-provenance.sql"));
     }
 
     @Test
@@ -237,10 +421,7 @@ class LogEventProvenanceMigrationIT {
 
         execute("ALTER TABLE logging.log_event DROP CONSTRAINT log_event_post_cutover_source_proof");
         insertOldWriterRow(postCutover, LEGACY_CORRELATION);
-        execute("ALTER TABLE logging.log_event ADD CONSTRAINT log_event_post_cutover_source_proof "
-                + "CHECK (source_signature IS NOT NULL AND octet_length(source_signature) = 64 "
-                + "AND source_signature_format = 3 AND source_provenance = 'SIGNED' AND correlation_id IS NULL) "
-                + "NOT VALID");
+        addCanonicalProofConstraint();
 
         assertThrows(LogEventDisclosureException.class, () -> query(source, verifier(retiredKey, Set.of())));
     }
@@ -262,6 +443,10 @@ class LogEventProvenanceMigrationIT {
                         + "FROM logging.log_event_provenance_cutover"));
         assertEquals(SourceProvenanceStatus.HISTORICAL_UNVERIFIED,
                 status(query(source, verifier(retiredKey, Set.of())), secondHistorical.eventId()));
+        String expectedLedger = scalarText("SELECT encode(logging.log_event_provenance_ledger_digest(), 'hex')");
+        RestoreResult verification = runRestoreVerification(database.getDatabaseName(), expectedLedger);
+        assertEquals(0, verification.exitCode(), verification.stdout() + verification.stderr());
+        assertTrue(verification.stdout().contains("restoration_valid"), verification.stdout());
     }
 
     @Test
@@ -297,11 +482,50 @@ class LogEventProvenanceMigrationIT {
         try (Connection connection = restored.getConnection(); var mutation = connection.createStatement()) {
             mutation.execute("ALTER TABLE logging.log_event ADD CONSTRAINT log_event_post_cutover_source_proof "
                     + "CHECK (source_signature IS NOT NULL AND octet_length(source_signature) = 64 "
-                    + "AND source_signature_format = 3 AND source_provenance = 'SIGNED' AND correlation_id IS NULL) "
-                    + "NOT VALID");
+                    + "AND source_signature_format IS NOT DISTINCT FROM 3 "
+                    + "AND source_provenance IS NOT DISTINCT FROM 'SIGNED' AND correlation_id IS NULL) NOT VALID");
         }
         assertThrows(LogEventDisclosureException.class, () -> query(restored, verifier(retiredKey, Set.of())));
         assertNotEquals(0, runRestoreVerification("echo_provenance_restored", expectedLedger).exitCode());
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void restoreVerificationRejectsAnEstablishingBoundaryBeforeTheHistoricalEpochEnd() throws Exception {
+        execute("UPDATE logging.log_event_provenance_cutover SET boundary_sequence = 0 "
+                + "WHERE cutover_kind = 'INITIAL'");
+        String mutatedLedger = scalarText("SELECT encode(logging.log_event_provenance_ledger_digest(), 'hex')");
+
+        RestoreResult result = runRestoreVerification(database.getDatabaseName(), mutatedLedger);
+
+        assertNotEquals(0, result.exitCode(), result.stdout() + result.stderr());
+        assertFalse(result.stdout().contains("restoration_valid"), result.stdout());
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void restoreVerificationRejectsDuplicateEstablishingCutoversForOneEpoch() throws Exception {
+        execute("INSERT INTO logging.log_event_provenance_cutover (cutover_kind, boundary_sequence, epoch_id) "
+                + "VALUES ('INITIAL', (SELECT max(storage_sequence) FROM logging.log_event), "
+                + "(SELECT min(epoch_id) FROM logging.log_event_provenance_epoch))");
+        String mutatedLedger = scalarText("SELECT encode(logging.log_event_provenance_ledger_digest(), 'hex')");
+
+        RestoreResult result = runRestoreVerification(database.getDatabaseName(), mutatedLedger);
+
+        assertNotEquals(0, result.exitCode(), result.stdout() + result.stderr());
+        assertFalse(result.stdout().contains("restoration_valid"), result.stdout());
+    }
+
+    @Test
+    @Timeout(value = 120, unit = java.util.concurrent.TimeUnit.SECONDS)
+    void documentedRestoreCommandRejectsMalformedAndMismatchedBaselinesWithoutSuccessRow() throws Exception {
+        RestoreResult malformed = runRestoreVerification(database.getDatabaseName(), "not-a-sha256");
+        RestoreResult mismatched = runRestoreVerification(database.getDatabaseName(), "0".repeat(64));
+
+        assertNotEquals(0, malformed.exitCode(), malformed.stdout() + malformed.stderr());
+        assertFalse(malformed.stdout().contains("restoration_valid"), malformed.stdout());
+        assertNotEquals(0, mismatched.exitCode(), mismatched.stdout() + mismatched.stderr());
+        assertFalse(mismatched.stdout().contains("restoration_valid"), mismatched.stdout());
     }
 
     @Test
@@ -335,6 +559,70 @@ class LogEventProvenanceMigrationIT {
     private static SatelliteSourceAttestationVerifier verifier(KeyPair historical, Set<String> compromised) {
         return LegacyTestAttestations.verifier(NODE, currentKey,
                 historical == null ? List.of() : List.of(historical), compromised);
+    }
+
+    /**
+     * Creates an enforcing-era signed row, performs a valid rollback/re-entry, then tampers that row into a
+     * digest-consistent historical unsigned epoch spanning the rollback boundary, reproducing the reviewed defect.
+     */
+    private int createReentryEpochIncludingPreRollbackUnsignedRow() throws Exception {
+        LogEvent enforcementIntervalRow = event(
+                UUID.fromString("d4e5f6a7-b8c9-4012-8345-6789abcdef09"), FROM.plusSeconds(240));
+        LogEventSourceAttestation enforcementAttestation = LegacyTestAttestations.signCurrent(
+                enforcementIntervalRow, currentKey);
+        insertCurrentSignedRow(enforcementIntervalRow, enforcementAttestation.signature());
+        int enforcementSequence = scalar("SELECT storage_sequence FROM logging.log_event WHERE event_id = '"
+                + enforcementIntervalRow.eventId() + "'");
+        applyScript("db/log-event-migration-001-source-provenance-rollback.sql",
+                "/tmp/log-event-migration-001-source-provenance-rollback.sql");
+        int rollbackBoundary = scalar("SELECT boundary_sequence FROM logging.log_event_provenance_cutover "
+                + "WHERE cutover_kind = 'ROLLBACK'");
+        assertEquals(enforcementSequence, rollbackBoundary);
+
+        LogEvent reentryRow = event(UUID.fromString("d4e5f6a7-b8c9-4012-8345-6789abcdef0a"), FROM.plusSeconds(300));
+        insertOldWriterRow(reentryRow, LEGACY_CORRELATION);
+        int reentrySequence = scalar("SELECT storage_sequence FROM logging.log_event WHERE event_id = '"
+                + reentryRow.eventId() + "'");
+        applyScript("db/log-event-migration-001-source-provenance.sql",
+                "/tmp/log-event-migration-001-source-provenance.sql");
+        execute("ALTER TABLE logging.log_event DROP CONSTRAINT log_event_post_cutover_source_proof");
+        execute("UPDATE logging.log_event SET source_signature = NULL, source_signature_format = NULL, "
+                + "source_provenance = 'HISTORICAL_UNSIGNED' WHERE event_id = '"
+                + enforcementIntervalRow.eventId() + "'");
+        addCanonicalProofConstraint();
+        execute("UPDATE logging.log_event_provenance_epoch SET first_storage_sequence = " + enforcementSequence
+                + ", last_storage_sequence = " + reentrySequence
+                + ", historical_row_count = (SELECT count(*) FROM logging.log_event WHERE storage_sequence BETWEEN "
+                + enforcementSequence + " AND " + reentrySequence
+                + " AND source_provenance = 'HISTORICAL_UNSIGNED' AND source_signature IS NULL "
+                + "AND source_signature_format IS NULL), historical_sha256 = logging.log_event_historical_digest("
+                + enforcementSequence + ", " + reentrySequence + ") WHERE epoch_id = (SELECT epoch_id "
+                + "FROM logging.log_event_provenance_cutover WHERE cutover_kind = 'REENTRY')");
+        return rollbackBoundary;
+    }
+
+    private void replaceProofConstraintWithWeakenedDefinition() throws SQLException {
+        execute("ALTER TABLE logging.log_event DROP CONSTRAINT log_event_post_cutover_source_proof");
+        execute("ALTER TABLE logging.log_event ADD CONSTRAINT log_event_post_cutover_source_proof CHECK ("
+                + "(source_signature IS NOT NULL AND octet_length(source_signature) = 64 "
+                + "AND source_signature_format IS NOT DISTINCT FROM 3 "
+                + "AND source_provenance IS NOT DISTINCT FROM 'SIGNED' AND correlation_id IS NULL) "
+                + "OR (correlation_id IS NULL AND source_signature IS NULL)) NOT VALID");
+    }
+
+    private void addCanonicalProofConstraint() throws SQLException {
+        execute("ALTER TABLE logging.log_event ADD CONSTRAINT log_event_post_cutover_source_proof "
+                + "CHECK (source_signature IS NOT NULL AND octet_length(source_signature) = 64 "
+                + "AND source_signature_format IS NOT DISTINCT FROM 3 "
+                + "AND source_provenance IS NOT DISTINCT FROM 'SIGNED' AND correlation_id IS NULL) NOT VALID");
+    }
+
+    private void insertUnsignedPostCutoverRow(UUID eventId, Instant occurredAt) throws SQLException {
+        execute("INSERT INTO logging.log_event (event_id, originating_node_id, occurred_at, severity, component, "
+                + "operation, classification, source_signature, source_signature_format, source_provenance, "
+                + "correlation_id) VALUES ('" + eventId + "', '" + NODE + "', '" + occurredAt + "', "
+                + "'INFO', 'APPLICATION', 'APPLICATION_EVENT', 'APPLICATION_EVENT', NULL, NULL, "
+                + "'HISTORICAL_UNSIGNED', NULL)");
     }
 
     private static List<RetrievedLogEvent> query(DataSource dataSource,
@@ -459,7 +747,7 @@ class LogEventProvenanceMigrationIT {
         String path = "/tmp/log-event-restore-verification.sql";
         database.copyFileToContainer(MountableFile.forClasspathResource("db/log-event-restore-verification.sql"), path);
         List<String> command = new java.util.ArrayList<>(List.of("psql", "-U", database.getUsername(), "-d",
-                databaseName, "-A", "-q", "-v", "ON_ERROR_STOP=1"));
+                databaseName, "-A", "-q"));
         if (expectedLedger != null) {
             command.add("-v");
             command.add("expected_ledger_sha256=" + expectedLedger);

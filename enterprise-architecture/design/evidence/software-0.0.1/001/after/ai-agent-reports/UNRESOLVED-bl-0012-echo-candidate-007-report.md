@@ -1,0 +1,50 @@
+Report-Produced-At: UNRESOLVED
+
+Event source: The attributable completed-report-emission system timestamp was unavailable. No local-clock or filesystem timestamp was substituted; preserve the timestamp and filename-prefix limitation for Solution Architect treatment.
+
+<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
+
+# BL-0012 Echo Candidate 007 implementation Report
+
+**Task-Issued-At:** UNRESOLVED. The [Candidate 007 Task](../../before/ai-agent-tasks/UNRESOLVED-bl-0012-echo-candidate-007-task.md) records why the supplied local time does not establish the governed instruction-entry event.
+
+## Disposition and predecessor
+
+Candidate 007 is returned for independent review under pending Software HCRL `software-0.0.1/001` and BL-0012 revision `000.006`, with accepted Architecture baseline `1.1.41` and DR-3B/DR-9 dispositions unchanged. Candidate 006 remains unaccepted. This Report is factual implementation and verification evidence only: it does not accept Candidate 007, complete the HCRL, allocate a release, or authorise Git staging/commit/merge/tag/push, production migration, restoration or deployment.
+
+The exact Candidate 006 predecessor was established before modification: HEAD `81ff1866ab3dc29bf02b6a5332b4c321806cacc2`, tree `355f8e66b720eddd1e5341fc65397ccc2fc907f4`, with no tracked worktree changes. The preserved Candidate 006 patch hash was verified against its sidecar (`c735c63061dd19134d78dcaa37d890a42c68b2f4a43cdf5a15577ba3137dff96`). Six pre-existing untracked Candidate 006 independent-review artefacts were left unchanged and are outside the Candidate 007 patch.
+
+The [Candidate 007 patch](../UNRESOLVED-bl-0012-echo-candidate-007.patch), [checksum sidecar](../UNRESOLVED-bl-0012-echo-candidate-007.patch.sha256) and [18-path integrity inventory](../UNRESOLVED-bl-0012-echo-candidate-007-integrity.tsv) identify the exact C006-to-C007 delta. It updates 13 existing paths and adds five paths (the new package-private `LossDisposition` record plus the Task, Report, execution record and Test Plan reconciliation). The patch is based on the verified Candidate 006 HEAD; the sidecar and inventory are companion integrity records and are not recursively included in the patch.
+
+## Implementation and architecture/conformance assessment
+
+The corrections remain within existing Echo historical-provenance retrieval and Log-Persistence migration, restore and reporting responsibilities. No architecture element, deployment boundary, release identity, module, dependency, service or persistence framework changed. The materially relevant axioms are AX-06 (information authority), AX-07 (security intrinsic to governed operations), AX-10 (failure and recovery), AX-14 (semantic distinction), AX-15 (uncertainty) and AX-17 (explicit architectural authority). The approach preserves the accepted Architecture 1.1.41 and Software HCRL DR-3B/DR-9 boundaries; no new architectural meaning or exception is asserted. Independent review and Solution Architect disposition remain pending.
+
+- **Historical eligibility:** `HistoricalProvenanceEpochs` now requires exactly one `INITIAL`/`REENTRY` association for each epoch and requires its boundary to be at least that epoch's last storage sequence. Ambiguous or insufficient cutover evidence fails closed rather than establishing `HISTORICAL_UNVERIFIED`; existing valid post-cutover signatures remain required and verified independently.
+- **Legacy migration adoption:** the migration captures whether the epoch and cutover tables existed and captures the prior deparsed proof/range constraints before replacing them. Adoption is limited to a pre-existing epoch table, no pre-existing cutover table, and exact same-server deparse matches against Candidate 005 reference tables, including the legacy `NOT VALID` proof definition. Unrecognised/degraded same-named constraints, missing range evidence and ledger loss cannot be reinterpreted as historical authority. Final validation requires one establishing cutover and a sufficient boundary per epoch.
+- **Restore verification:** the documented SQL script turns psql `ON_ERROR_STOP` on itself. It sets a session success marker only at completion and prints `restoration_valid` only when that marker is true; malformed/mismatched baselines and invalid epoch/cutover evidence fail non-zero without an affirmative row. The runbook gives the actual command semantics.
+- **Loss chronology and accounting:** `PendingWrite` records its latest attempt time. The coordinator rejects a verified assessment older than that attempt and returns a `LossDisposition` carrying the current assessment's terminal time separately from the retained report identity. The gate records the terminal attempt at that time, preserving one terminal outcome and one capacity release per responsibility.
+- **Bounded report repetition:** the accepted DR-3B allowance is retained. An emitted report can be reused while retained; eviction can permit a new report only after a fresh responsibility is admitted. Automatic channel dispatch remains capped at three rounds per retained report, terminal settlement stops autonomous reporting, and no durable exactly-once/global deduplication mechanism was introduced. Javadocs and the Echo runbook state those bounds.
+- **Defensive and educational quality:** malformed or ambiguous evidence rejects safely, stale assessments cannot settle responsibility, restore failures are surfaced through process status, and the changed coordinator/register behavior and operator runbook explain limits and failure conditions.
+
+## Verification results
+
+The [execution record](../UNRESOLVED-bl-0012-echo-candidate-007-executions.md) records exact commands, environment and result semantics.
+
+- Focused Java 21 Echo Central reactor: `LogEventProvenanceMigrationIT` 23/23, `LogCentralProductionLossReportingTest` 13/13 and `PermanentLossCoordinatorTest` 2/2; 38/38 total, zero failures/errors/skips across 11 modules. PostgreSQL `16.5` Testcontainers exercised the migration, Retrieval and restore paths.
+- Before implementation, the two regression test classes were run against the exact Candidate 006 HEAD in a disposable archive with only those test sources overlaid: 36 tests, 12 failures (11 migration and 1 chronology), 0 errors/skips. Candidate 007 then passed the 38-test focused selection. The baseline failures reproduce the review findings and do not indicate a Candidate 007 test failure.
+- Full Java 21 root `mvn -B verify`: all 56 modules succeeded; 1,560 tests across 105 suite summaries, zero failures/errors/skips. The actual totals reconcile to the Maven output; the command completed within its 600-second bound.
+- The chronology regression confirms that the replay's `CONFIRMED_LOSS.observedAt` does not precede its own rollback. The stale-assessment regression confirms that `verifiedAt < latestObservedAt` cannot settle.
+- The bounded same-process eviction/replay regression admitted the same event three times and observed three distinct reports, one per newly accepted responsibility. Across all 515 admissions, there were 515 `CONFIRMED_LOSS` outcomes; all 512 permits were restored, and the report count stayed unchanged during the quiet period. This controlled duplicate is permitted repetition, not an exactly-once defect or production loss evidence.
+- The Candidate 007 [Test Plan reconciliation](../UNRESOLVED-bl-0012-echo-candidate-007-test-reconciliation-000006.tsv) retains all 37 case IDs and 119 vector IDs and all prior dispositions. Candidate 007 observations are limited to historical integrity, loss chronology/replay bounds and overall verification. No deployed or System PASS is asserted.
+- Previously verified Grafana/API compatibility, Retrieval snapshot consistency, timestamp precision, credential recovery, historical-key startup isolation, historical signature validation and zero-PHI behavior were not reopened. Their existing suites were included in the full root verification.
+
+## Worktree inputs and remaining obligations
+
+The focused reactor requires unchanged in-repository inputs outside the patch: `pom.xml`, `calliope/pom.xml`, `themis/pom.xml`, `themis/themis-api/pom.xml`, `themis/themis-core/pom.xml`, `themis/themis-satellite/pom.xml`, `themis/themis-central/pom.xml`, `echo/pom.xml`, `echo/echo-api/pom.xml`, `echo/echo-satellite/pom.xml` and `echo/echo-central/pom.xml`, plus their in-repository module sources. No external worktree path outside the project root was required. The PostgreSQL `16.5` container image is a test execution dependency, not a worktree path.
+
+The authoritative production-loss witness and production database-owner cutover/rollback/restore authority remain unresolved. So do independent restore-baseline custody, deployment key custody/selection/compromise treatment, deployed Echo–Themis binding, secured multi-host JGroups, supported production HA, Grafana OAuth/TLS/browser/direct-table controls, authentic predecessor-policy evidence and integrated `LOGGING-SYSTEM-0001`. Production-scale historical-epoch verification performance was not measured. These are retained as deployment/integration obligations, not reclassified as Candidate 007 software defects.
+
+No production database operation, deployment, Git staging, commit, merge, tag or push occurred. Candidate 007 is returned for independent review only; the HCRL remains pending and unaccepted.
+
+**Evidence:** [Task](../../before/ai-agent-tasks/UNRESOLVED-bl-0012-echo-candidate-007-task.md) · [Execution record](../UNRESOLVED-bl-0012-echo-candidate-007-executions.md) · [Test Plan reconciliation](../UNRESOLVED-bl-0012-echo-candidate-007-test-reconciliation-000006.tsv) · [Patch](../UNRESOLVED-bl-0012-echo-candidate-007.patch) · [Patch checksum](../UNRESOLVED-bl-0012-echo-candidate-007.patch.sha256) · [Integrity inventory](../UNRESOLVED-bl-0012-echo-candidate-007-integrity.tsv)

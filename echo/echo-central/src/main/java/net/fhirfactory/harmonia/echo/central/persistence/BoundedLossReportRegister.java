@@ -8,7 +8,11 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Retains a bounded, immutable in-process register of qualified loss evidence without event payloads. */
+/**
+ * Retains bounded in-process loss evidence without event payloads. Eviction permits a later report for the same
+ * event only after a new responsibility is admitted; it cannot start an autonomous reporting loop. Automatic
+ * channel dispatch remains capped per retained report, and duplicate reports across restart/replay are permitted.
+ */
 public final class BoundedLossReportRegister {
     private final int capacity;
     private final Map<UUID, RetainedReport> reportsByEvent = new LinkedHashMap<>(16, 0.75f, true);

@@ -46,13 +46,14 @@ final class LossDispositionGate {
     }
 
     /** Records exactly one confirmed-loss attempt and closes competing disposition before releasing the claim. */
-    PersistenceAttempt recordTerminalLoss(PendingWrite write, LossReport report) {
+    PersistenceAttempt recordTerminalLoss(PendingWrite write, LossDisposition disposition) {
         synchronized (write) {
             if (write.terminal || !write.processing || accepted.get(write.event.eventId()) != write) {
                 return null;
             }
-            PersistenceAttempt attempt = write.record(report.reportId(),
-                    net.fhirfactory.harmonia.echo.api.valuesets.DeliveryOutcome.CONFIRMED_LOSS, report.verifiedAt());
+            PersistenceAttempt attempt = write.record(disposition.report().reportId(),
+                    net.fhirfactory.harmonia.echo.api.valuesets.DeliveryOutcome.CONFIRMED_LOSS,
+                    disposition.terminalAt());
             write.terminal = true;
             write.processing = false;
             write.notifyAll();

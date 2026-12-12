@@ -8,13 +8,13 @@
 | [DR-4](#dr-4) | ACCEPT | The accepted 000.005 predecessor had 36 cases and 103 vectors. DR-8 records maintained Plan 000.006 with 37 cases and 119 vectors. The [Candidate 004 disposition reconciliation][candidate-004-reconciliation] keeps those IDs and boundaries. |
 | [DR-5](#dr-5) | ACCEPT WITH QUALIFICATIONS | Preserve unresolved instruction-entry timestamps, filename prefixes and existing provenance and reference limitations without reconstruction. |
 | [DR-6](#dr-6) | ACCEPT · [Candidate 003 contextual identifiers](#candidate-003-authority-clarification--contextual-identifiers) ACCEPT · [Candidate 004 correlation field](#candidate-004-correlation-field) REMOVE | Preserve structured zero-PHI Logging, governed LogEvent and source identities, and independently verifiable contextual safety for every retained identifier. Remove the unsupported current `correlationId` field. |
-| [DR-7](#dr-7) | Corrective scope recorded · software acceptance pending | Candidate 004 independent review, preserved evidence and bounded corrective instruction for Solution Architect review. |
+| [DR-7](#dr-7) | Candidate 008 findings and evidence accepted for implementation assessment · qualified implementation acceptance proposed | [Exact Candidate 008 and proposed confirmation](#candidate-008-qualified-implementation-acceptance). Final disposition of residual verification and exact-result confirmation remain pending. |
 | [DR-8](#dr-8) | R-1 ACCEPTED AS COMPATIBLE · R-2 ACCEPTED WITH QUALIFICATION · Q-1–Q-3 ACCEPTED | Static root-Role retrieval scope within the existing Themis policy revision. Test Plan 000.006 and the bounded Junie instruction are available for final review. |
 | [DR-9](#dr-9) | ACCEPT WITH QUALIFICATION · corrective scope for review | Authorised additive schema migration, retention of original LogEvents, explicit unverified cryptographic provenance for demonstrably historical unsigned rows, historical public verification material and separate compromised-key treatment. Preserve DR-2, DR-6 and DR-8 safeguards. |
 
 # HCRL — Logging delivery preparation
 
-**Standing** · Pending software implementation evidence, verification, review and subsequent acceptance.
+**Standing** · Pending final Solution Architect confirmation of the [Candidate 008 qualified implementation acceptance proposal](#candidate-008-qualified-implementation-acceptance). The work-specification dispositions and earlier candidate history remain recorded below.
 
 **Target** · `software-0.0.1/001`. Originating work specification
 [exact BL-0012 revision 000.002 working-copy source][prior-bl]. The accepted work specification comprises
@@ -366,6 +366,20 @@ witness against the exact implementation candidate. These are
 implementation and verification dependencies, distinct from the two
 recorded directions and from acceptance of the prepared documents.
 
+### Candidate 008 production permanent-loss boundary
+
+The Solution Architect accepted the Candidate 008 independent findings.
+Controlled loss and coordinator evidence supports the established bounded
+reporting, chronology and responsibility accounting. Echo.Central owns
+evidence-based determination and safe reporting. The attributable production
+witness, its coverage of durable and recoverable copies, and runtime binding
+remain UNRESOLVED. The proposed qualification requires those facts and the
+actual authoritative observation before any production confirmed-loss claim.
+The source or execution owner of the missing witness has no established
+allocation. Return any new trust or authority to the Solution Architect.
+Kybernetes retains its separate operational-control responsibility.
+[Instruction][candidate-008-acceptance-task] · [Independent review][candidate-008-independent-review]
+
 <a id="dr-4"></a>
 ## DR-4 — Verification specification and downstream evidence
 
@@ -425,6 +439,110 @@ application path; `LOGGING-SYSTEM-0001` is therefore **UNAVAILABLE**, and the
 Grafana/actual Echo-Themis operator path remains **UNRESOLVED**. The report does
 not assert software acceptance or complete all 36 cases/103 vectors.
 
+### Candidate 008 verification disposition proposed for confirmation
+
+The Solution Architect accepted the exact-candidate evidence for
+implementation assessment, including 46 focused PostgreSQL 16.5 executions,
+780 distinct JDK 21 Maven executions across 56 modules, the independent
+component selections and Java epoch probe. The independent environment
+restricted PostgreSQL and full-reactor execution. Accept reliance on the
+verified retained runs within their actual coverage. A duplicate independent
+rerun is unnecessary for the covered scope. The retained full reactor and
+focused evidence have different selections and establish no unobserved live
+or System outcome. The evidence acceptance does not extend to unperformed
+checks. [Instruction][candidate-008-acceptance-task] · [Execution evidence][candidate-008-independent-executions]
+
+The maintained Plan 000.006 has 37 cases and 119 vectors. Preserve **13 PASS,
+141 UNRESOLVED, two DEFERRED** at the prescribed boundaries. The
+[independent reconciliation][candidate-008-independent-matrix] remains the
+per-row record of expected effects, evidence and residual obligations. Its
+inherited text preserves earlier observations. At `LOGGING-PRIVACY-0003.01`
+the companion invalid re-entry defect is corrected and assessed under DR-9.
+The row stays UNRESOLVED for the prescribed disclosure observations. At
+`LOGGING-VERIFY-0001` the exact source, reactor accounting and DR-9 review
+are established. Its representative live delivery-to-view and fault/recovery
+observations still remain due. No row status is promoted.
+
+**Proposed before implementation acceptance.** Establish the outstanding
+component evidence listed below or confirm a specific Solution Architect
+exception in this HCRL. Each exception must identify the missing observation,
+accepted risk, usage or release restriction, accountable remediation role
+and due point. Retain the affected Plan status until evidence changes it.
+
+| Case or vectors | Established responsibility and required evidence |
+| --- | --- |
+| `LOGGING-SYNC-0001` and `.01–.05`, `LOGGING-ASYNC-0001` | Echo Log-Satellite and application logging integration. Capture controlled WARN/ERROR barriers and release on the corresponding valid ACK. Exercise all three asynchronous severities, including TRACE, across bounded admission, pressure, matching ACK and capacity release. |
+| `LOGGING-STORE-0007` and `.01/.03/.04` | Echo.Central with the Log-Persistence test boundary. Start at actual Central admission and observe retained responsibility and recovery, unresolved commit with no false terminal loss or commit, and original attempt versus same-event replay. The controlled witness is sufficient for these component checks. DR-3B production witness authority is a separate obligation. |
+| `LOGGING-AUTH-0003.01/.03/.05` | See [DR-8 component evidence](#candidate-008-role-verification). Preserve authentic revision bytes and signed consumer correspondence, the unresolved paired-authority negative, and independently observed post-query disclosure denial. |
+| Component portions of `LOGGING-PRIVACY-0002/0003/0004` and `LOGGING-VERIFY-0001` | Echo and the relevant source application own their observation points, with Themis supplying authority where applicable. Reconcile source construction, independent failed checks and no-disclosure controls across the specified vectors. Establish coverage of the exact-candidate component/conformance portions, or state what remains and obtain a specific disposition. The deployed observations sit in the proposed carry-forward below. |
+
+**Proposed carry-forward for a restricted implementation baseline.** These
+gates remain open. Confirm the qualification, accepted risk and responsible
+execution assignment before relying on it. The owning responsibilities below
+come from existing authority. Where no accountable remediation role is
+established, the Solution Architect must disposition ownership before
+confirming the deferral. Establish the executor and approved environment
+before running the affected tests. The case families include
+their unresolved vectors as listed in the independent reconciliation.
+
+| Scope | Established responsibilities and evidence due | Proposed trigger and restriction |
+| --- | --- | --- |
+| `LOGGING-APP-0001`, `LOGGING-SYNC-0002`, `LOGGING-ASYNC-0002`, `LOGGING-CENTRAL-0001–0003`, `LOGGING-SHUTDOWN-0001`, `LOGGING-RESILIENCE-0001`, `LOGGING-SECURITY-0001` | Echo and the participating application owners verify both secured JGroups domains with the deployment role responsible for provisioning them. Correlate source, admission, ACK, pressure, rejoin and commit. Observe supported process shutdown, both grace settings, explicit unconfirmed expiry and post-ACK commit including `.09`. Prove invalid member exclusion and effective transport protection. | At supported multi-process integration and before authorising the affected production paths. No claim of deployed ACK, process lifecycle, recovery or transport conformance beforehand. |
+| `LOGGING-STORE-0002–0006`, `LOGGING-HEALTH-0001` | Echo.Central owns write and recovery observations. Log-Persistence and the authorised PostgreSQL HA/deployment role supply independent store observations. Witness overlapping and partial JDBC batches, rollback/replay, both lost-commit-result branches, actual HA-controller failover, dual loss, pressure, restored commits and authorised reads. Correlate health with functional observations. | At supported HA integration and before production HA or durable recovery reliance. Fixture promotion cannot certify the HA controller. |
+| `LOGGING-AUTH-0001/0002/0003`, `LOGGING-VIEW-0001–0003` live portions | Themis Central/Satellite own signed revision, Passport and scoped policy authority. Echo owns the retrieval PEP and service admission. The authorised deployment/database roles establish OAuth/TLS, runtime bindings, least-privilege grants and effective direct-table isolation. Retain origin/time revision activation, API authority failures, committed results, and browser positive and negative controls, including viewer outage and recovery. | On the actual governed integration path before production retrieval, service binding or agreed scope/grant claims. |
+| `LOGGING-SECURITY-0002`, `LOGGING-PRIVACY-0001–0004`, `LOGGING-DIAG-0001` live portions | Participating source application and Echo owners observe distinct source, console, wire, admission, storage, API and browser boundaries. Verify clean controls and isolated contaminated/failure vectors with synthetic markers, including independent essential diagnostics under outage and recovery. Applicable Themis and deployment roles supply attributable policy and boundary evidence. | At governed integration before use of the affected production boundaries or a deployed zero-PHI or diagnostics claim. |
+| `LOGGING-BOUNDARY-0001` and live part of `LOGGING-VERIFY-0001` | Echo integration with the actual application, Themis, Log-Persistence and viewing participants. Reproduce an authorised delivery-to-view and a fault/recovery run from maintained instructions. Observe independent operation with Mneme/Mnemosyne unavailable and correct authority and access boundaries. | At first supported representative integration, before claiming end-to-end release conformance or authorising production deployment. |
+| `LOGGING-SYSTEM-0001` | The owning governed workflow and ingress/egress participants with Echo supply one actual representative operation, its ingress and egress outcomes, and correlated receipt, committed state and authorised viewing. The Plan identifies the workflow boundary. The specific workflow and accountable test executor remain to be established. | Run when the governed path is available and before asserting integrated System assurance or authorising deployment that relies on that path. Refer an unavailable dependency for explicit disposition. |
+| `LOGGING-SYSTEM-0002/0003` | Existing deferrals. Kybernetes in `software-0.0.2` supplies halt/readiness/rejoin/clearance observations. Kleio in `software-0.0.3` supplies separate authoritative audit evidence and correlated operational Logging. | The respective owning increments and corresponding assurance claims. Status remains DEFERRED. |
+
+The proposed risk is incomplete proof at the identified boundaries, bounded
+by withholding corresponding production use and assurance claims. Any
+unassigned remediation responsibility or incomplete required check without
+an applicable confirmed disposition remains open at the acceptance gate. Production
+database and key responsibilities remain in DR-9. The DR-3B production
+witness remains unresolved. Preserve prior deferred advanced views,
+analytics, bulk export and production-scale tuning in their established scope.
+[Software Development Praxis §§6–8][praxis] · [Test Plan 000.006][scope-plan]
+
+<a id="candidate-008-final-retrieval-verification"></a>
+### Candidate 008 final Retrieval verification
+
+Ten new component cases passed through the exact Retrieval request handler,
+a controlled in-memory HTTP exchange, controlled JDBC results and
+the existing Themis gate. The actual Satellite authority handled the clean
+control, denial and invalid required signed replacement. The mismatched
+selected Role was supplied through the scoped-authoriser test seam. No
+socket, PostgreSQL or live Grafana path was exercised. The submitted
+production source and the accepted retained Maven and PostgreSQL evidence
+remain as reviewed. [Verification Task][candidate-008-final-retrieval-task] ·
+[Fixture][candidate-008-final-retrieval-probe] ·
+[Execution transcript][candidate-008-final-retrieval-transcript]
+
+An authorised request consumed an out-of-scope row, an in-scope row with
+contaminated content and a row with a prohibited opaque identifier. Each
+request returned only the fixed `500 SAFE_RESPONSE_VALIDATION_FAILED`
+response. A forced typed-validator rejection returned the same safe response.
+A clean result produced `200` with approved fields, and an actual empty JDBC
+selection produced `200 {"events":[]}`. A verified legacy signed record
+disclosed only the current fields. Explicit denial, a required signed
+replacement that failed verification, and a mismatched selected Role each
+made zero JDBC connection, query or row accesses. The fixture asserted no
+synthetic prohibited markers in response bodies, headers or captured
+standard streams.
+
+Record PASS at the prescribed component boundaries for
+`LOGGING-AUTH-0003.03/.05`. The former combines the retained same-snapshot
+concurrency observation with the new real-Satellite unavailable and supported
+Echo Role-mismatch negatives. The supplied scope has no independent revision
+field. The result covers the established trusted scope contract. The
+component portions of `LOGGING-PRIVACY-0003.01–.04` passed. Their overall
+rows and parent remain UNRESOLVED at the live API/committed store/Grafana
+and diagnostics boundary. The [additive disposition][candidate-008-final-retrieval-matrix]
+updates the required-boundary evidence to **15 PASS, 139 UNRESOLVED, two
+DEFERRED**. Keep the prior 13/141/2 reconciliation as the record of that
+review stage. The maintained Plan 000.006 and all 37 case and 119 vector
+identities remain unchanged.
+
 <a id="dr-5"></a>
 ## DR-5 — Bounded Minutiae
 
@@ -450,6 +568,29 @@ Architect confirmed the carry-forward treatment for specification review.
 Minutiae-Accepted: Yes, with qualifications for specification review
 Comment: Carry forward unresolved instruction-entry timestamps, filename prefixes and existing reference limitations.
 ```
+
+### Candidate 008 acceptance-preparation provenance
+
+Retain the [acceptance-preparation instruction][candidate-008-acceptance-task]
+and [independent review Task][candidate-008-independent-task]. Their
+instruction-entry times and corresponding filename prefixes remain
+UNRESOLVED. Candidate 007 and 008 implementation event gaps and all earlier
+time, prefix, field, layout, reference and execution-provenance findings
+retain their recorded values and qualifications. The iteration checker
+reported 10 inherited layout/event errors and 33 unresolved records,
+including this new Task. The 10 comprise nine timestamp or prefix errors
+and an existing misplaced nested evidence directory. Carry forward the
+exact original evidence. Obtain explicit Solution Architect treatment of
+any deficiency that still applies before closure. The earlier acceptance
+of specification-review minutiae applies within its recorded scope.
+[Preparation Report][candidate-008-acceptance-report] · [Architecture Change Provenance](../../../governance/architecture-change-provenance.md)
+
+### Final Retrieval verification provenance
+
+Retain the [operative Task][candidate-008-final-retrieval-task] and
+[Report][candidate-008-final-retrieval-report]. The Task instruction-entry
+event and filename prefix remain UNRESOLVED. Carry this alongside earlier
+provenance deficiencies for explicit treatment under DR-5 before closure.
 
 ### Implementation-entry deviation and Solution Architect disposition
 
@@ -1110,6 +1251,129 @@ OpenJDK 21.0.13.1/Maven 3.9.12 root `mvn -B verify` passed all 56 modules and 1,
 
 No production migration, rollback, restore, database-owner operation or deployment was performed. The actual production-loss witness, production cutover/restore authority, original Candidate 005 cutover time, and deployment key custody/selection/compromise treatment remain unresolved. Legacy Candidate 005 states with multiple epochs or missing active proof constraints stop for owner review rather than reconstructing unavailable history. Deployed Echo–Themis binding, secured multi-host JGroups, supported production HA, OAuth/TLS/Grafana browser/direct-table controls, authentic predecessor-policy evidence and `LOGGING-SYSTEM-0001` remain unresolved. Closing `git status --short --untracked-files=all` listed 238 modified/untracked paths; 169 are outside the union of the Candidate 005 and Candidate 006 inventories and were left unchanged/unstaged. The staged index is empty. Candidate 006 is not accepted; the HCRL remains pending; no release allocation or Git staging/commit/merge/tag/push/publication/deployment occurred. See the [Candidate 006 Report][candidate-006-report] and [execution record][candidate-006-executions].
 
+### Candidate 007 implementation evidence — pending independent review
+
+**Factual application record only; this does not accept or complete the HCRL.** A separate user-issued assignment addresses the remaining demonstrated Candidate 006 findings under BL-0012 revision `000.006`. Candidate 006 remains unaccepted; accepted Architecture 1.1.41 and the existing DR-3B and DR-9 dispositions remain authoritative. Candidate 007 is returned for independent review only. Task-Issued-At and Report-Produced-At remain unresolved; no times were reconstructed from a local clock or filesystem metadata.
+
+The [Candidate 007 Task][candidate-007-task] records the operative scope. The [Candidate 007 patch][candidate-007-patch] is the exact delta from the established Candidate 006 state; its [integrity inventory][candidate-007-integrity] records per-path predecessor/result hashes. The [execution record][candidate-007-executions] and additive [Test Plan 000.006 reconciliation][candidate-007-matrix] preserve actual command results and all 37 case IDs/119 vector IDs without changing prior dispositions.
+
+Candidate 007 tightens historical epoch eligibility to require one establishing cutover whose boundary covers the epoch, and permits legacy adoption only from the positively identified Candidate 005 schema. Restore verification now fails with a non-zero psql result and emits no success row when a check fails. Loss terminal timestamps use the current verified assessment after the latest attempt. Same-process eviction/replay can still produce bounded duplicate reports only for newly admitted responsibilities; each responsibility retains one terminal disposition and one capacity release, with no autonomous repeat loop. No durable exactly-once reporting or additional persistence infrastructure is introduced.
+
+OpenJDK 21 Maven `verify` passed all 56 reactor modules and 1,560 tests across 105 suite summaries; the focused Candidate 007 selection passed 38/38. PostgreSQL 16.5 Testcontainers exercised the migration, retrieval and documented restore command. The reconciliation preserves all 37/119 plan items; no deployed or System PASS is asserted.
+
+No production migration, rollback, restore, database-owner operation, Git staging/commit/merge/tag/push or deployment was performed. The authoritative production-loss witness, production cutover/restore authority and independent baseline custody, deployment key custody/selection/compromise treatment, deployed Echo–Themis binding, secured multi-host JGroups, supported production HA, Grafana OAuth/TLS/browser/direct-table controls, authentic predecessor-policy evidence, and `LOGGING-SYSTEM-0001` remain unresolved. Candidate 007 is not accepted; the HCRL remains pending and no release was allocated. See the [Candidate 007 Report][candidate-007-report] and [execution record][candidate-007-executions].
+
+### Candidate 008 implementation evidence — pending independent review
+
+**Factual application record only; this does not accept or complete the HCRL.** The bounded assignment corrects the two demonstrated DR-9 defects from the Candidate 007 independent review under BL-0012 revision `000.006`. Candidate 007 remains unaccepted; accepted Architecture 1.1.41 and the existing DR-3B/DR-9 dispositions remain authoritative. Candidate 008 is returned for independent review only. Task-Issued-At and Report-Produced-At remain unresolved; no timestamps were reconstructed from local-clock or filesystem metadata.
+
+The [Candidate 008 Task][candidate-008-task] records the operative assignment. The [Candidate 008 patch][candidate-008-patch] is the exact delta from the established Candidate 007 state; its [integrity inventory][candidate-008-integrity] records per-path predecessor/result hashes. The [execution record][candidate-008-executions], [Test Plan 000.006 reconciliation][candidate-008-matrix] and selected [Surefire report bundle][candidate-008-reports] retain the focused baseline/pass evidence and all 37 case IDs/119 vector IDs without changing prior outcomes.
+
+Retrieval now validates the global `INITIAL`/`ROLLBACK`/`REENTRY` sequence and requires each `REENTRY` epoch to start strictly after its immediately preceding rollback boundary while ending no later than its own establishment boundary. Migration and restore enforce the same lower/upper eligibility and exact establishment mapping. Migration and restore compare the active proof constraint to a same-server canonical deparse, accept only canonical semantics (with either validation status), and fail closed on weakened definitions; only positively identified Candidate 005 adoption may replace the exact legacy equality predicate. Retrieval independently verifies signatures and permits unsigned historical disclosure only inside a verified eligible epoch. The [Echo runbook][candidate-008-runbook] records these semantics and restore-session limits.
+
+The C007 baseline with Candidate 008 PostgreSQL tests overlaid produced six expected DR-9 failures in 31 migration tests; the extended 46-test selection retained those six failures while all 15 loss-reporting/coordinator controls passed. Candidate 008's PostgreSQL 16.5 Testcontainers selection passed 46/46, including 31 migration/retrieval/restore tests. The full JDK 21 Maven verification passed 56 reactor modules; its raw class-level summaries total 780 test executions across 96 suites, with duplicate reactor aggregates not counted again. The exact results, the first-run Retrieval fixture error and its correction, and raw transcripts are recorded in the execution evidence. The 37/119 reconciliation promotes no live Integration or System outcome; `LOGGING-SYSTEM-0001` remains unresolved and `LOGGING-SYSTEM-0002/0003` remain deferred.
+
+The implementation adds no architecture element, release allocation, module, dependency or schema-management infrastructure and introduces no loss-reporting/correlation capability. No production migration, rollback, restore, database-owner operation, Git staging/commit/merge/tag/push or deployment was performed. Production database-owner authority, independent restore-baseline custody, deployment key treatment, deployed Echo–Themis binding, secured multi-host JGroups, supported production HA, Grafana OAuth/TLS/browser/effective-scope/direct-table controls, authentic predecessor-policy evidence and the authoritative production-loss witness remain unresolved. Candidate 008 is not accepted; the HCRL remains pending.
+
+<a id="candidate-008-qualified-implementation-acceptance"></a>
+### Candidate 008 qualified implementation acceptance proposal
+
+**Recorded Solution Architect disposition.** The [operative
+instruction][candidate-008-acceptance-task] accepts the independent
+Candidate 008 findings, source integrity, both DR-9 corrective results,
+retained PostgreSQL and full Maven evidence, independent component
+selections and Java epoch probe for implementation assessment. It
+acknowledges the independent execution restrictions and recommends qualified
+acceptance subject to governance treatment. Final exact-result confirmation
+and disposition of the remaining gates are pending.
+
+**Proposed acceptance scope.** The integrated Harmonia implementation for
+BL-0012 revision 000.006 under accepted Architecture 1.1.41, evaluated
+against Logging Draft 000.009 and Test Plan 000.006. Bind it to the exact
+source chain below. The accepted software predecessor is
+[software-0.0.0][foundation], tagged locally at `software/v0.0.0` with
+commit `d323b610416e2218f30c72c403d62b2490c2fa51` and tree
+`e3d4ceb14dfcb6acf499a8fb8be93b2d4afef30e`, verified as an ancestor of
+the reconstruction base. Carry the Foundation's existing qualifications
+at their original scope. Maven remains `0.1.0-SNAPSHOT`.
+
+1. Reconstruction base commit `81ff1866ab3dc29bf02b6a5332b4c321806cacc2`,
+   tree `355f8e66b720eddd1e5341fc65397ccc2fc907f4`.
+2. Apply the [exact Candidate 007 patch][candidate-007-patch], SHA-256
+   `dbf2f47163ac71b204c6d89f9b3fa9ef6046d099d365a3de0fcaef028bce7931`.
+   This is the immediate candidate predecessor and remains unaccepted.
+3. Apply the [exact Candidate 008 patch][candidate-008-patch], SHA-256
+   `5ec1d278078a6e8c3a13608df4b087971bd232131662e2a8641f7337685af8b9`.
+   The [18-path inventory][candidate-008-integrity] and
+   [independent replay][candidate-008-independent-integrity] bind the source
+   and evidence bytes. The acceptance-preparation changes to this HCRL are
+   subsequent governance records. The submitted version of this HCRL remains
+   reproducible from the patches. Acceptance applies to the implementation
+   reconstructed by that chain. Unrelated worktree changes remain outside
+   scope.
+
+**Governance assessment.** Software Development Praxis §§6–8 permits
+qualified implementation acceptance with explicitly dispositioned incomplete
+verification. The Plan counts alone do not decide acceptance. Each
+required unperformed or failed check needs actual evidence or an applicable
+explicit disposition. Existing live-boundary requirements remain binding
+for the corresponding operational claims. The [DR-4 proposal](#candidate-008-verification-disposition-proposed-for-confirmation)
+specifies the component proof still due and the live/System work proposed
+for carry-forward with restrictions. [DR-5](#dr-5) records the provenance
+treatment required before closure. Source identity, accepted Architecture
+conformance, truthful evidence, explicit treatment of all residual
+required checks and attributable exact-result confirmation are mandatory.
+Neither the prior evidence acceptance nor this proposal constitutes that
+confirmation.
+
+**Requested final disposition.** Confirm the exact implementation result and
+scope above, decide each remaining verification exception and its limits,
+and distinguish obligations due before acceptance or closure from expressly
+permitted later obligations. The request excludes production deployment,
+production migration, cutover and restore, signing-key custody or compromise
+closure, a confirmed production permanent-loss witness, and any claim of
+completion for outstanding integration or System Tests. Architecture
+1.1.41 remains the accepted authority. No release allocation or repository
+transition is requested. [Independent acceptance-readiness review][candidate-008-independent-review]
+
+<a id="candidate-008-final-acceptance-for-confirmation"></a>
+### Final Candidate 008 qualified implementation acceptance wording
+
+**Proposed for Solution Architect confirmation.** Accept with the
+qualifications recorded here the exact Candidate 008 implementation of
+BL-0012 revision 000.006 under Architecture 1.1.41, bound to the base and
+Candidate 007/008 patch chain above. Credit the already accepted retained
+PostgreSQL and Maven evidence and the ten focused Retrieval component
+results at their demonstrated boundaries. The [final Retrieval
+verification](#candidate-008-final-retrieval-verification) satisfies the
+proposed Retrieval component gate under the existing trusted Themis contract.
+
+Confirm the remaining specific component exceptions and restrictions from DR-4
+and the [component disposition review][candidate-008-final-component-review].
+These cover synchronous barriers, TRACE capacity and ACK, Central admission
+through controlled rollback/uncertainty/replay, an authentic predecessor
+policy revision, and the remaining source/admission privacy observations.
+The former Retrieval component exception is unnecessary after the new
+observations. Retain DR-4 live and System obligations and the DR-3B and DR-9
+authority dependencies. Their acceptance risks, accountable roles, required
+evidence and proposed due points are in the
+[final preparation Report][candidate-008-final-retrieval-report].
+
+Themis policy authority owns predecessor baseline and compatibility proof.
+Echo owns enforcement and Retrieval verification. Harmonia system
+integration/assurance owns representative `LOGGING-SYSTEM-0001`
+verification. Where the executor, scenario or environment is unassigned,
+establish them under the owning activity's authority before execution. The
+agreed deferral of Themis adopting Echo as its own logger remains in force.
+
+The proposed acceptance covers the restricted implementation baseline.
+Production deployment, database cutover/restoration, historical signing-key
+custody and compromise treatment, and the authoritative production-loss
+witness require their own evidence and authority. Preserve unresolved
+verification and provenance at their actual standing. The final exact-result
+and qualification disposition is reserved to the Solution Architect. The
+HCRL remains pending.
+
 <a id="dr-8"></a>
 ## DR-8 — Echo Retrieval Role scope (B2 adjudication)
 
@@ -1311,6 +1575,33 @@ a genuine retained scope-less software-0.0.0 artifact, live Echo scope
 and authority negatives, non-empty origin replacement and browser
 verification remain unresolved. [Independent completion Report][candidate-003-independent-completion]
 
+<a id="candidate-008-role-verification"></a>
+### Candidate 008 residual component evidence
+
+The existing Role and policy dispositions remain. The proposed acceptance
+gate requires evidence for the observations below, or a specific
+Solution Architect exception under [DR-4](#dr-4).
+
+- `LOGGING-AUTH-0003.01` — Themis repository and existing signed consumers.
+  Compare attributable scope-less predecessor representation, byte-identical
+  canonical round-trip, digest and continued signed verification. The
+  generated predecessor-shaped fixture does not establish historic bytes.
+- `LOGGING-AUTH-0003.03` — Themis Satellite and Echo Retrieval PEP. The
+  independent forced replacement demonstrated same-snapshot permit and
+  scope. Observe zero disclosure when the required pair is mismatched or
+  unverifiable at Echo under the existing authority contract.
+- `LOGGING-AUTH-0003.05` — Echo Retrieval PEP. Provide an otherwise
+  authorised query and an injected out-of-scope result. Observe validation
+  failure and zero release at the API, distinct from an authorised empty
+  response. The named component test can stop at the pre-query scope guard.
+
+The origin and interval activation checks at the real signed distribution
+boundary, `.04/.06`, remain in the live integration qualification. In the
+absence of a passing observation or applicable disposition, preserve all
+unresolved results and the limitations of current evidence. No new policy
+or schema authority is needed to record these verification gaps.
+[Independent case reconciliation][candidate-008-independent-matrix]
+
 <a id="dr-9"></a>
 ## DR-9 — Additive Echo schema migration and historical cryptographic provenance
 
@@ -1362,6 +1653,30 @@ authority, cutover and rollback, verified deployment and restoration evidence,
 and applicable key-compromise authority remain deployment dependencies.
 [Accepted retrieval][accepted-retrieval] · [Accepted privacy][accepted-privacy] ·
 [DR-8](#dr-8) · [Corrective instruction][candidate-004-final-instruction]
+
+### Candidate 008 corrective findings and operational qualification
+
+For implementation assessment the Solution Architect accepts the reviewed
+correction of both demonstrated DR-9 defects. Retrieval, migration and
+restore reject a re-entry epoch extending to or before its preceding
+rollback boundary, while preserving eligible historical unsigned records.
+Migration and restore reject weakened active proof predicates and retain
+the authorised legacy adoption path and signed-record handling. The verified
+PostgreSQL 16.5 cases and independent Java probe substantiate the respective
+checks. [Instruction][candidate-008-acceptance-task] · [Independent review][candidate-008-independent-review]
+
+The proposed implementation acceptance excludes production migration,
+cutover, rollback and restoration authority. Log-Persistence retains
+schema and historical-evidence responsibility. Before production operation,
+the authorised database-owner and restoration roles must control cutover
+and rollback, independently retain the expected baseline, verify the actual
+restore and preserve explicit historical provenance. The authorised key
+custody and compromise authority must establish selection, verification
+and compromise controls before reliance on production historical signed
+retrieval, with Echo enforcing the existing disclosure contract. The
+specific production custodians and execution assignments must be
+established where absent. Record any new trust or authority for separate
+adjudication.
 
 [candidate-002-independent-review]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261210T215949Z-bl-0012-independent-corrective-candidate-002-review-report.md
 [candidate-002-independent-patch]: ../../evidence/software-0.0.1/001/after/UNRESOLVED-bl-0012-dr8-corrective-candidate-002.patch
@@ -1525,3 +1840,35 @@ and applicable key-compromise authority remain deployment dependencies.
 [candidate-006-matrix]: ../../evidence/software-0.0.1/001/after/UNRESOLVED-bl-0012-echo-candidate-006-test-reconciliation-000006.tsv
 [candidate-006-patch]: ../../evidence/software-0.0.1/001/after/UNRESOLVED-bl-0012-echo-candidate-006.patch
 [candidate-006-integrity]: ../../evidence/software-0.0.1/001/after/UNRESOLVED-bl-0012-echo-candidate-006-integrity.tsv
+
+[candidate-007-task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/UNRESOLVED-bl-0012-echo-candidate-007-task.md
+[candidate-007-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/UNRESOLVED-bl-0012-echo-candidate-007-report.md
+[candidate-007-executions]: ../../evidence/software-0.0.1/001/after/UNRESOLVED-bl-0012-echo-candidate-007-executions.md
+[candidate-007-matrix]: ../../evidence/software-0.0.1/001/after/UNRESOLVED-bl-0012-echo-candidate-007-test-reconciliation-000006.tsv
+[candidate-007-patch]: ../../evidence/software-0.0.1/001/after/UNRESOLVED-bl-0012-echo-candidate-007.patch
+[candidate-007-integrity]: ../../evidence/software-0.0.1/001/after/UNRESOLVED-bl-0012-echo-candidate-007-integrity.tsv
+
+[candidate-008-task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/UNRESOLVED-bl-0012-echo-candidate-008-task.md
+[candidate-008-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/UNRESOLVED-bl-0012-echo-candidate-008-report.md
+[candidate-008-executions]: ../../evidence/software-0.0.1/001/after/executions.md
+[candidate-008-matrix]: ../../evidence/software-0.0.1/001/after/test-reconciliation-000006.tsv
+[candidate-008-patch]: ../../evidence/software-0.0.1/001/after/UNRESOLVED-bl-0012-echo-candidate-008.patch
+[candidate-008-integrity]: ../../evidence/software-0.0.1/001/after/integrity.tsv
+[candidate-008-reports]: ../../evidence/software-0.0.1/001/after/surefire-reports-candidate-008.tar.gz
+[candidate-008-runbook]: ../../../../echo/README.md
+
+[candidate-008-acceptance-task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-bl-0012-candidate-008-qualified-acceptance-preparation-task.md
+[candidate-008-independent-task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-bl-0012-candidate-008-independent-review-task.md
+[candidate-008-independent-review]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261212T062152Z-bl-0012-candidate-008-independent-acceptance-readiness-report.md
+[candidate-008-independent-matrix]: ../../evidence/software-0.0.1/001/after/bl-0012-candidate-008-independent-test-plan-000006.tsv
+[candidate-008-independent-integrity]: ../../evidence/software-0.0.1/001/after/bl-0012-candidate-008-independent-integrity.tsv
+[candidate-008-independent-executions]: ../../evidence/software-0.0.1/001/after/bl-0012-candidate-008-independent-executions.md
+[candidate-008-acceptance-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261212T062940Z-bl-0012-candidate-008-qualified-acceptance-preparation-report.md
+
+
+[candidate-008-final-component-review]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261212T063256Z-bl-0012-candidate-008-final-component-verification-disposition-report.md
+[candidate-008-final-retrieval-task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-bl-0012-candidate-008-final-retrieval-verification-task.md
+[candidate-008-final-retrieval-probe]: ../../evidence/software-0.0.1/001/after/bl-0012-candidate-008-final-retrieval-probe.java.txt
+[candidate-008-final-retrieval-transcript]: ../../evidence/software-0.0.1/001/after/bl-0012-candidate-008-final-retrieval-maven.txt
+[candidate-008-final-retrieval-matrix]: ../../evidence/software-0.0.1/001/after/bl-0012-candidate-008-final-retrieval-disposition.tsv
+[candidate-008-final-retrieval-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261212T063643Z-bl-0012-candidate-008-final-retrieval-verification-report.md
