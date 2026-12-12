@@ -209,12 +209,13 @@ public final class LogCentralPersistenceService implements AutoCloseable {
         synchronized (write) {
             currentState = write.snapshot();
         }
-        LossReport report = permanentLossCoordinator.confirm(evidence, currentState, false);
-        if (report == null) {
+        LossDisposition disposition = permanentLossCoordinator.confirm(
+                evidence, currentState, false, write.latestObservedAt());
+        if (disposition == null) {
             dispositionGate.abandonExplicit(write, removedFromQueue);
             return false;
         }
-        PersistenceAttempt confirmed = dispositionGate.recordTerminalLoss(write, report);
+        PersistenceAttempt confirmed = dispositionGate.recordTerminalLoss(write, disposition);
         if (confirmed == null) {
             return false;
         }
@@ -311,16 +312,16 @@ public final class LogCentralPersistenceService implements AutoCloseable {
             }
             currentState = write.snapshot();
         }
-        LossReport report = null;
+        LossDisposition disposition = null;
         try {
             LossEvidence evidence = new LossEvidence(write.event.eventId(),
                     OpaqueIdentifierPolicy.generateDistinctFrom(write.event.eventId()), clock.instant());
-            report = permanentLossCoordinator.confirm(evidence, currentState, true);
+            disposition = permanentLossCoordinator.confirm(evidence, currentState, true, write.latestObservedAt());
         } catch (RuntimeException unavailable) {
             // Evidence-generation or reconciliation failure retains responsibility and follows the retry path.
         }
-        if (report != null) {
-            PersistenceAttempt confirmed = dispositionGate.recordTerminalLoss(write, report);
+        if (disposition != null) {
+            PersistenceAttempt confirmed = dispositionGate.recordTerminalLoss(write, disposition);
             if (confirmed == null) {
                 return;
             }

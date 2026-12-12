@@ -110,6 +110,33 @@ class LogCentralProductionLossReportingTest {
     }
 
     @Test
+    void replayTerminalTimestampDoesNotPrecedeItsOwnRollback() throws Exception {
+        RecordingWitness witness = new RecordingWitness(state -> LossBasis.VERIFIED_NO_RECOVERABLE_COPY, 0);
+        persistence = start(witness, true, 1);
+        LogEvent event = event();
+
+        assertTrue(TestSatelliteAttestations.admit(persistence, event));
+        await(() -> persistence.pendingCount() == 0, "initial responsibility was not released");
+        Instant originalVerification = primaryReports.getFirst().verifiedAt();
+        Thread.sleep(20);
+
+        assertTrue(TestSatelliteAttestations.admit(persistence, event));
+        await(() -> persistence.pendingCount() == 0, "replayed responsibility was not released");
+
+        List<PersistenceAttempt> eventAttempts = attempts.stream()
+                .filter(attempt -> attempt.eventId().equals(event.eventId())).toList();
+        PersistenceAttempt replayRollback = eventAttempts.get(eventAttempts.size() - 2);
+        PersistenceAttempt replayTerminal = eventAttempts.getLast();
+        assertEquals(DeliveryOutcome.ROLLED_BACK, replayRollback.outcome());
+        assertEquals(DeliveryOutcome.CONFIRMED_LOSS, replayTerminal.outcome());
+        assertTrue(replayRollback.observedAt().isAfter(originalVerification));
+        assertFalse(replayTerminal.observedAt().isBefore(replayRollback.observedAt()),
+                "replay terminal observation precedes its own rollback");
+        assertEquals(1, primaryReports.size(), "same-process replay reuses its emitted report");
+        assertEquals(1, persistence.statistics().capacityAvailable());
+    }
+
+    @Test
     void boundedRecreationAllowsOneDuplicatePerLifecycleButStartupAndReplayDoNotMultiplyReports() throws Exception {
         RecordingWitness witness = new RecordingWitness(state -> LossBasis.VERIFIED_NO_RECOVERABLE_COPY, 0);
         LogEvent event = event();
@@ -346,6 +373,47 @@ class LogCentralProductionLossReportingTest {
         assertEquals(admitted, primaryReports.stream().map(LossReport::eventId)
                 .collect(java.util.stream.Collectors.toSet()));
         assertTrue(persistence.lossReports().size() <= 256);
+    }
+
+    @Test
+    void sameProcessEvictionAndReplayKeepsDuplicateReportsBoundedByAdmissions() throws Exception {
+        RecordingWitness witness = new RecordingWitness(state -> LossBasis.VERIFIED_NO_RECOVERABLE_COPY, 0);
+        persistence = start(witness, true, 512);
+        LogEvent replayed = event();
+        int admissions = 0;
+
+        assertTrue(TestSatelliteAttestations.admit(persistence, replayed));
+        admissions++;
+        await(() -> persistence.pendingCount() == 0, "initial replay responsibility was not released");
+
+        for (int cycle = 0; cycle < 2; cycle++) {
+            for (int index = 0; index < 256; index++) {
+                assertTrue(TestSatelliteAttestations.admit(persistence, event()));
+                admissions++;
+            }
+            await(() -> persistence.pendingCount() == 0, "churn responsibilities were not released");
+            assertFalse(persistence.lossReports().stream().anyMatch(report -> report.eventId().equals(replayed.eventId())));
+
+            assertTrue(TestSatelliteAttestations.admit(persistence, replayed));
+            admissions++;
+            await(() -> persistence.pendingCount() == 0, "replayed responsibility was not released");
+            long replayReports = primaryReports.stream().filter(report -> report.eventId().equals(replayed.eventId()))
+                    .map(LossReport::reportId).distinct().count();
+            assertTrue(replayReports <= cycle + 2, "reports exceeded replayed accepted responsibilities");
+            assertEquals(512, persistence.statistics().capacityAvailable());
+        }
+
+        long replayAdmissions = 3;
+        long replayReportCount = primaryReports.stream().filter(report -> report.eventId().equals(replayed.eventId()))
+                .map(LossReport::reportId).distinct().count();
+        assertEquals(replayAdmissions, replayReportCount,
+                "bounded repetition after report eviction corresponds one-for-one with new responsibility");
+        assertEquals((long) admissions, persistence.statistics().outcomes().get(DeliveryOutcome.CONFIRMED_LOSS));
+        int reportsAfterSettling = primaryReports.size();
+        Thread.sleep(150);
+        assertEquals(reportsAfterSettling, primaryReports.size(), "no report repeats without a new admission");
+        assertEquals(0, persistence.pendingCount());
+        assertEquals(512, persistence.statistics().capacityAvailable());
     }
 
     private LogCentralPersistenceService start(LossEvidenceVerifier witness, boolean primaryEmits, int capacity) {

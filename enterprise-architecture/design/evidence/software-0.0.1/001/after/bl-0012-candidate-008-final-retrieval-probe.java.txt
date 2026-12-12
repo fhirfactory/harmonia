@@ -1,0 +1,476 @@
+/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+package net.fhirfactory.harmonia.echo.central.retrieval;
+
+import com.sun.net.httpserver.Headers;
+import com.sun.net.httpserver.HttpContext;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpPrincipal;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyPairGenerator;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.sql.DataSource;
+import net.fhirfactory.harmonia.echo.api.event.LogEventFactory;
+import net.fhirfactory.harmonia.echo.api.privacy.PermittedLogEventValidator;
+import net.fhirfactory.harmonia.echo.api.privacy.PrivacyValidation;
+import net.fhirfactory.harmonia.echo.api.valuesets.LogClassification;
+import net.fhirfactory.harmonia.echo.api.valuesets.LogComponent;
+import net.fhirfactory.harmonia.echo.api.valuesets.LogOperation;
+import net.fhirfactory.harmonia.echo.api.valuesets.LogSeverity;
+import net.fhirfactory.harmonia.echo.central.provenance.LegacyTestAttestations;
+import net.fhirfactory.harmonia.echo.central.security.ThemisOperationGate;
+import net.fhirfactory.harmonia.echo.central.testing.TestSatelliteAttestations;
+import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
+import net.fhirfactory.harmonia.model.core.security.authorisation.GroupedAuthorisationDecision;
+import net.fhirfactory.harmonia.model.core.security.authorisation.ScopedAuthorisationDecision;
+import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.DecisionOutcome;
+import net.fhirfactory.harmonia.model.core.security.passport.Passport;
+import net.fhirfactory.harmonia.model.core.security.passport.SignedPassport;
+import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
+import net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot;
+import net.fhirfactory.harmonia.themis.api.authorisation.ScopedLocalAuthoriser;
+import net.fhirfactory.harmonia.themis.api.facts.InformationUnitFacts;
+import net.fhirfactory.harmonia.themis.api.facts.RequestContextFacts;
+import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
+import net.fhirfactory.harmonia.themis.api.passport.PassportAuthority;
+import net.fhirfactory.harmonia.themis.core.adjudication.CompleteItemAdjudicator;
+import net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicator;
+import net.fhirfactory.harmonia.themis.core.adjudication.RequestValidator;
+import net.fhirfactory.harmonia.themis.core.composition.RoleCompositionResolver;
+import net.fhirfactory.harmonia.themis.core.context.InMemoryAuthorisationContextRegistry;
+import net.fhirfactory.harmonia.themis.core.context.RegisteredRequestContextFactsProvider;
+import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
+import net.fhirfactory.harmonia.themis.core.heartbeat.CentralAuthorityHeartbeat;
+import net.fhirfactory.harmonia.themis.core.heartbeat.CentralHeartbeatSigner;
+import net.fhirfactory.harmonia.themis.core.heartbeat.CentralHeartbeatVerifier;
+import net.fhirfactory.harmonia.themis.core.heartbeat.factory.CentralHeartbeatCodec;
+import net.fhirfactory.harmonia.themis.core.passport.PassportSigner;
+import net.fhirfactory.harmonia.themis.core.passport.PassportVerifier;
+import net.fhirfactory.harmonia.themis.core.passport.factory.PassportCodec;
+import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
+import net.fhirfactory.harmonia.themis.core.signature.Ed25519SignatureService;
+import net.fhirfactory.harmonia.themis.core.signature.TrustAnchors;
+import net.fhirfactory.harmonia.themis.core.snapshot.CryptographicSnapshotVerifier;
+import net.fhirfactory.harmonia.themis.core.snapshot.SnapshotSigner;
+import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
+import net.fhirfactory.harmonia.themis.core.vocabulary.AuthorisationDictionaryGenerator;
+import net.fhirfactory.harmonia.themis.core.vocabulary.InfrastructureOperationCatalogue;
+import net.fhirfactory.harmonia.themis.satellite.SatelliteLocalAuthoriser;
+import net.fhirfactory.harmonia.themis.satellite.authority.SatelliteAuthorityState;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Exercised only as independent evidence. Reuses the accepted candidate's JDBC fixture and in-memory Themis
+ * collaborators. Dispatches to the exact HTTP exchange handler without attempting network access.
+ */
+class Candidate008RetrievalEvidenceTest {
+    private static final String ROLE = LogRetrievalThemisPostgreSQLLiveSupport.ROLE_ID;
+    private static final String UNSCOPED = LogRetrievalThemisPostgreSQLLiveSupport.UNSCOPED_ROLE_ID;
+    private static final String MARKER = "SYNTHETIC_FORBIDDEN_OPERATION_MARKER";
+    private static final String TOKEN = "synthetic-review-token";
+    private static final Instant NOW = Instant.parse("2026-12-09T20:08:00Z");
+    private static final Clock CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
+    private static final UUID ORIGIN = UUID.fromString("123e4567-e89b-42d3-a456-426614174001");
+    private static final UUID FOREIGN = UUID.fromString("223e4567-e89b-42d3-a456-426614174000");
+    private static final UUID EVENT = UUID.fromString("43e45678-e89b-42d3-a456-426614174002");
+    private static final UUID LEGACY = UUID.fromString("f1e2d3c4-b5a6-4789-8abc-def012345678");
+    private static final UUID UNSAFE_ID = UUID.fromString("00000000-0000-4000-8000-009876543210");
+
+    @Test
+    void authorisesCleanSignedEventAtTheSameHandler() throws Exception {
+        Authority authority = new Authority();
+        Reader reader = new Reader(Row.CLEAN);
+        Exchange response = request(authority, authority.local, ROLE, reader, new PermittedLogEventValidator(CLOCK));
+        assertEquals(200, response.status);
+        assertTrue(response.body().contains(EVENT.toString()));
+        assertTrue(response.body().contains("\"sourceProvenance\":\"VERIFIED\""));
+        assertEquals(1, reader.consumed.get());
+    }
+
+    @Test
+    void distinguishesActualAuthorisedEmptySelectionFromDisclosureDenial() throws Exception {
+        Authority authority = new Authority();
+        Reader reader = new Reader(Row.EMPTY);
+        Exchange response = request(authority, authority.local, ROLE, reader, new PermittedLogEventValidator(CLOCK));
+        assertEquals(200, response.status);
+        assertEquals("{\"events\":[]}", response.body());
+        assertEquals(1, reader.selections.get());
+        assertEquals(0, reader.consumed.get());
+    }
+
+    @Test
+    void consumesOutOfScopeRowAndAbortsAuthorisedResponse() throws Exception {
+        assertDisclosureDenied(Row.FOREIGN, new PermittedLogEventValidator(CLOCK));
+    }
+
+    @Test
+    void rejectsContaminatedRawFieldWithoutEchoingIt() throws Exception {
+        assertDisclosureDenied(Row.CONTAMINATED, new PermittedLogEventValidator(CLOCK));
+    }
+
+    @Test
+    void rejectsProhibitedOpaqueIdentifierWithoutEchoingIt() throws Exception {
+        assertDisclosureDenied(Row.UNSAFE_ID, new PermittedLogEventValidator(CLOCK));
+    }
+
+    @Test
+    void forcedTypedValidationFailureCannotReleaseAuthorisedResponse() throws Exception {
+        AtomicInteger validated = new AtomicInteger();
+        assertDisclosureDenied(Row.CLEAN, event -> {
+            validated.incrementAndGet();
+            return PrivacyValidation.rejected();
+        });
+        assertEquals(1, validated.get());
+    }
+
+    @Test
+    void validLegacySignatureDoesNotExposeOperationalCorrelation() throws Exception {
+        Authority authority = new Authority();
+        Reader reader = new Reader(Row.LEGACY);
+        Exchange response = request(authority, authority.local, ROLE, reader, new PermittedLogEventValidator(CLOCK));
+        assertEquals(200, response.status);
+        assertTrue(response.body().contains(EVENT.toString()));
+        assertTrue(response.body().contains("\"sourceProvenance\":\"VERIFIED\""));
+        assertFalse(response.body().contains("correlation"));
+        assertEquals(1, reader.consumed.get());
+    }
+
+    @Test
+    void actualThemisDenialNeverAccessesTheSeededRepository() throws Exception {
+        Authority authority = new Authority();
+        Reader reader = new Reader(Row.CONTAMINATED);
+        Exchange response = request(authority, authority.local, UNSCOPED, reader, new PermittedLogEventValidator(CLOCK));
+        assertError(response, 403, "OPERATOR_NOT_AUTHORISED");
+        assertNoRepositoryAccess(reader);
+    }
+
+    @Test
+    void unverifiableRequiredReplacementWithholdsRepositoryAccess() throws Exception {
+        Authority authority = new Authority();
+        Reader positive = new Reader(Row.CLEAN);
+        assertEquals(200, request(authority, authority.local, ROLE, positive,
+                new PermittedLogEventValidator(CLOCK)).status);
+        assertEquals(1, positive.consumed.get());
+        authority.invalidateRequiredReplacement();
+        Reader reader = new Reader(Row.CONTAMINATED);
+        Exchange response = request(authority, authority.local, ROLE, reader, new PermittedLogEventValidator(CLOCK));
+        assertError(response, 503, "THEMIS_AUTHORITY_UNAVAILABLE");
+        assertNoRepositoryAccess(reader);
+    }
+
+    @Test
+    void mismatchedSelectedRoleFromScopeProviderWithholdsRepositoryAccess() throws Exception {
+        Authority authority = new Authority();
+        AtomicInteger mismatchedPermits = new AtomicInteger();
+        ScopedLocalAuthoriser mismatched = new ScopedLocalAuthoriser() {
+            @Override
+            public GroupedAuthorisationDecision authorise(SignedPassport passport, AuthorisationRequest request) {
+                return authoriseWithRetrievalScope(passport, request).decision();
+            }
+
+            @Override
+            public ScopedAuthorisationDecision authoriseWithRetrievalScope(
+                    SignedPassport passport, AuthorisationRequest request) {
+                var verified = authority.local.authoriseWithRetrievalScope(passport, request);
+                var decision = verified.decision();
+                assertEquals(DecisionOutcome.PERMIT, decision.outcome());
+                assertNotEquals(UNSCOPED, passport.passport().selectedRoleId());
+                mismatchedPermits.incrementAndGet();
+                return new ScopedAuthorisationDecision(new GroupedAuthorisationDecision(decision.requestId(),
+                        decision.outcome(), decision.reason(), decision.itemDecisions(), decision.repositoryRevision(),
+                        UNSCOPED, decision.decidedAt()), verified.retrievalScope());
+            }
+        };
+        Reader reader = new Reader(Row.CONTAMINATED);
+        Exchange response = request(authority, mismatched, ROLE, reader, new PermittedLogEventValidator(CLOCK));
+        assertEquals(1, mismatchedPermits.get());
+        assertError(response, 503, "THEMIS_AUTHORITY_UNAVAILABLE");
+        assertNoRepositoryAccess(reader);
+    }
+
+    private void assertDisclosureDenied(Row row, net.fhirfactory.harmonia.echo.api.privacy.LogEventValidator validator)
+            throws Exception {
+        Authority authority = new Authority();
+        Reader reader = new Reader(row);
+        Exchange response = request(authority, authority.local, ROLE, reader, validator);
+        assertError(response, 500, "SAFE_RESPONSE_VALIDATION_FAILED");
+        assertEquals(1, reader.connections.get());
+        assertEquals(1, reader.selections.get());
+        assertEquals(1, reader.consumed.get());
+    }
+
+    private void assertNoRepositoryAccess(Reader reader) {
+        assertEquals(0, reader.connections.get());
+        assertEquals(0, reader.selections.get());
+        assertEquals(0, reader.consumed.get());
+    }
+
+    private void assertError(Exchange response, int status, String error) {
+        assertEquals(status, response.status);
+        assertEquals("{\"error\":\"" + error + "\"}", response.body());
+        assertFalse(response.body().contains(EVENT.toString()));
+    }
+
+    private Exchange request(Authority authority, ScopedLocalAuthoriser authoriser, String role, Reader reader,
+                             net.fhirfactory.harmonia.echo.api.privacy.LogEventValidator validator) throws Exception {
+        var gate = new ThemisOperationGate(authoriser, authority.operations, CLOCK);
+        var verifier = reader.row == Row.LEGACY
+                ? LegacyTestAttestations.verifier(ORIGIN, LegacyTestAttestations.keyPair(ORIGIN), List.of(), Set.of())
+                : TestSatelliteAttestations.verifier(ORIGIN);
+        var queries = new LogEventQueryService(reader.dataSource, 10, Duration.ofHours(1),
+                new LogEventCandidateDisclosureValidator(CLOCK), validator, verifier);
+
+        try (var server = new LogRetrievalHttpServer(new InetSocketAddress("127.0.0.1", 0),
+                authority.passports(), gate, Duration.ofMinutes(5), queries, CLOCK)) {
+            var exchange = new Exchange(role);
+            var captured = new ByteArrayOutputStream();
+            var originalOut = System.out;
+            var originalErr = System.err;
+            try (var stream = new PrintStream(captured, true, StandardCharsets.UTF_8)) {
+                System.setOut(stream);
+                System.setErr(stream);
+                fixture(LogRetrievalHttpServer.class, "handle", HttpExchange.class).invoke(server, exchange);
+            } finally {
+                System.setOut(originalOut);
+                System.setErr(originalErr);
+            }
+            assertTrue(exchange.closed);
+            assertEquals("no-store", exchange.response.getFirst("Cache-Control"));
+            for (String marker : List.of(MARKER, UNSAFE_ID.toString(), LEGACY.toString(), TOKEN)) {
+                assertFalse(exchange.body().contains(marker));
+                assertFalse(exchange.response.toString().contains(marker));
+                assertFalse(captured.toString(StandardCharsets.UTF_8).contains(marker));
+            }
+            return exchange;
+        }
+    }
+
+    private enum Row { CLEAN, EMPTY, FOREIGN, CONTAMINATED, UNSAFE_ID, LEGACY }
+
+    private static final class Reader {
+        final Row row;
+        final DataSource dataSource;
+        final AtomicInteger connections = new AtomicInteger();
+        final AtomicInteger selections = new AtomicInteger();
+        final AtomicInteger consumed = new AtomicInteger();
+
+        Reader(Row row) throws Exception {
+            this.row = row;
+            var candidate = new LogEventCandidateDisclosureValidator.Candidate(
+                    row == Row.UNSAFE_ID ? UNSAFE_ID : EVENT, row == Row.FOREIGN ? FOREIGN : ORIGIN, NOW,
+                    "INFO", "APPLICATION", row == Row.CONTAMINATED ? MARKER : "APPLICATION_EVENT",
+                    "APPLICATION_EVENT");
+            var source = (DataSource) fixture(LogEventQueryServiceTest.class, "dataSource",
+                    LogEventCandidateDisclosureValidator.Candidate.class).invoke(null, candidate);
+            dataSource = decorate(DataSource.class, source, (delegate, method, args) -> {
+                if (!method.getName().equals("getConnection")) return invoke(delegate, method, args);
+                connections.incrementAndGet();
+                return decorate(Connection.class, (Connection) invoke(delegate, method, args), this::connection);
+            });
+        }
+
+        private Object connection(Connection delegate, Method method, Object[] args) throws Throwable {
+            Object result = invoke(delegate, method, args);
+            if (!method.getName().equals("prepareStatement")) return result;
+            if (!((String) args[0]).contains("FROM logging.log_event WHERE")) return result;
+            return decorate(PreparedStatement.class, (PreparedStatement) result, this::selection);
+        }
+
+        private Object selection(PreparedStatement delegate, Method method, Object[] args) throws Throwable {
+            Object result = invoke(delegate, method, args);
+            if (!method.getName().equals("executeQuery")) return result;
+            selections.incrementAndGet();
+            return decorate(ResultSet.class, (ResultSet) result, this::readRow);
+        }
+
+        private Object readRow(ResultSet delegate, Method method, Object[] args) throws Throwable {
+            if (method.getName().equals("next")) {
+                boolean found = row != Row.EMPTY && (boolean) invoke(delegate, method, args);
+                if (found) consumed.incrementAndGet();
+                return found;
+            }
+            if (row == Row.LEGACY && method.getName().equals("getObject") && args[0].equals(9)) return LEGACY;
+            if (row == Row.LEGACY && method.getName().equals("getInt") && args[0].equals(11)) return 2;
+            if (row == Row.LEGACY && method.getName().equals("getBytes") && args[0].equals(10)) {
+                var event = LogEventFactory.restoreTrusted(EVENT, ORIGIN, NOW, LogSeverity.INFO,
+                        LogComponent.APPLICATION, LogOperation.APPLICATION_EVENT, LogClassification.APPLICATION_EVENT);
+                return LegacyTestAttestations.signLegacy(event, LEGACY, LegacyTestAttestations.keyPair(ORIGIN))
+                        .signature();
+            }
+            return invoke(delegate, method, args);
+        }
+    }
+
+    @FunctionalInterface
+    private interface Call<T> {
+        Object invoke(T delegate, Method method, Object[] arguments) throws Throwable;
+    }
+
+    private static <T> T decorate(Class<T> type, T delegate, Call<T> call) {
+        return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
+                (proxy, method, arguments) -> call.invoke(delegate, method, arguments)));
+    }
+
+    private static Object invoke(Object delegate, Method method, Object[] arguments) throws Throwable {
+        try {
+            return method.invoke(delegate, arguments);
+        } catch (InvocationTargetException failure) {
+            throw failure.getCause();
+        }
+    }
+
+    private static Method fixture(Class<?> owner, String name, Class<?>... types) throws Exception {
+        Method method = owner.getDeclaredMethod(name, types);
+        method.setAccessible(true);
+        return method;
+    }
+
+    private static final class Authority {
+        final InfrastructureOperationCatalogue operations;
+        final SatelliteLocalAuthoriser local;
+        final SatelliteAuthorityState state;
+        final PolicyRepositoryContent content;
+        final SnapshotSigner snapshotSigner;
+        final CryptographicSnapshotVerifier snapshotVerifier;
+        final CentralHeartbeatSigner heartbeatSigner;
+        final CentralHeartbeatVerifier heartbeatVerifier;
+        final PassportSigner passportSigner;
+
+        Authority() throws Exception {
+            var json = new CanonicalJsonCodec();
+            var validator = new PolicyValidator();
+            var repositoryCodec = new PolicyRepositoryCodec(json);
+            var passportCodec = new PassportCodec(json);
+            var heartbeatCodec = new CentralHeartbeatCodec(json);
+            var signatures = new Ed25519SignatureService();
+            var keys = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+            var trust = new TrustAnchors(Map.of("central-test-key", keys.getPublic()));
+            content = (PolicyRepositoryContent) fixture(LogRetrievalThemisPostgreSQLLiveSupport.class,
+                    "content", Set.class, Instant.class).invoke(null, Set.of(ORIGIN), NOW);
+            snapshotSigner = new SnapshotSigner(keys.getPrivate(), "central-test-key",
+                    repositoryCodec, validator, signatures);
+            snapshotVerifier = new CryptographicSnapshotVerifier(() -> trust, repositoryCodec, validator, signatures);
+            heartbeatSigner = new CentralHeartbeatSigner(keys.getPrivate(), "central-test-key", heartbeatCodec, signatures);
+            heartbeatVerifier = new CentralHeartbeatVerifier(
+                    () -> trust, heartbeatCodec, signatures, CLOCK, Duration.ofMinutes(1), Duration.ofSeconds(5));
+            state = new SatelliteAuthorityState(Set.of("central-test"), Duration.ofMinutes(1), CLOCK);
+            state.markRegistered();
+            SignedSnapshot base = snapshotSigner.sign(content, 1);
+            advertise(base, NOW);
+            assertTrue(state.activateSnapshot(base, snapshotVerifier));
+            passportSigner = new PassportSigner(keys.getPrivate(), "central-test-key", passportCodec, signatures);
+            var passportVerifier = new PassportVerifier(() -> trust, passportCodec, signatures, state, CLOCK);
+            operations = new InfrastructureOperationCatalogue(new AuthorisationDictionaryGenerator(
+                    json, repositoryCodec, validator));
+            var registry = new InMemoryAuthorisationContextRegistry();
+            operations.registerContexts(registry);
+            var facts = new RegisteredRequestContextFactsProvider(registry,
+                    (id, request) -> new RequestContextFacts(FactsStatus.VERIFIED, request.targetIUConcept(),
+                            request.requestedFunction(), NOW, "Harmonia.Echo", false));
+            var requests = new RequestValidator(
+                    reference -> new InformationUnitFacts(FactsStatus.VERIFIED, reference, List.of()), facts);
+            var adjudicator = new PolicyAdjudicator(validator, new RoleCompositionResolver(validator),
+                    requests, new CompleteItemAdjudicator(), CLOCK);
+            local = new SatelliteLocalAuthoriser(state, passportVerifier, adjudicator, CLOCK);
+        }
+
+        private void advertise(SignedSnapshot snapshot, Instant issuedAt) {
+            var heartbeat = new CentralAuthorityHeartbeat("central-test", snapshot.revision(),
+                    0, 0, Set.of(), issuedAt);
+            assertTrue(state.applyHeartbeat(heartbeatSigner.sign(heartbeat), heartbeatVerifier));
+        }
+
+        void invalidateRequiredReplacement() {
+            SignedSnapshot newer = snapshotSigner.sign(content, 2);
+            advertise(newer, NOW.plusSeconds(1));
+            byte[] invalid = newer.signature().clone();
+            invalid[0] ^= 1;
+            assertFalse(state.activateSnapshot(new SignedSnapshot(newer.revision(), newer.keyId(),
+                    newer.canonicalContent(), invalid), snapshotVerifier));
+            assertTrue(state.activeAuthority().isEmpty());
+        }
+
+        PassportAuthority passports() {
+            return new PassportAuthority() {
+                @Override
+                public SignedPassport issue(String identityEvidence, String role, Duration lifetime) {
+                    assertEquals(TOKEN, identityEvidence);
+                    return passportSigner.sign(new Passport(UUID.randomUUID(), "synthetic-operator", role,
+                            NOW.minusSeconds(1), NOW.plus(lifetime), 0));
+                }
+                @Override
+                public SignedPassport renew(SignedPassport p, String identity, Duration lifetime) {
+                    throw new UnsupportedOperationException();
+                }
+                @Override
+                public SignedPassport changeSelectedRole(
+                        SignedPassport p, String identity, String role, Duration lifetime) {
+                    throw new UnsupportedOperationException();
+                }
+                @Override
+                public void revoke(SignedPassport p, String identity, String reason) {
+                    throw new UnsupportedOperationException();
+                }
+            };
+        }
+    }
+
+    private static final class Exchange extends HttpExchange {
+        final Headers request = new Headers();
+        final Headers response = new Headers();
+        final ByteArrayOutputStream output = new ByteArrayOutputStream();
+        int status;
+        boolean closed;
+
+        Exchange(String role) {
+            request.set("Authorization", "Bearer " + TOKEN);
+            request.set("X-Harmonia-Requested-Role", role);
+        }
+
+        String body() { return output.toString(StandardCharsets.UTF_8); }
+        public Headers getRequestHeaders() { return request; }
+        public Headers getResponseHeaders() { return response; }
+        public URI getRequestURI() {
+            return URI.create("/api/v1/logevents?origin=" + ORIGIN
+                    + "&from=2026-12-09T20%3A07%3A00Z&to=2026-12-09T20%3A08%3A01Z");
+        }
+        public String getRequestMethod() { return "GET"; }
+        public HttpContext getHttpContext() { throw new UnsupportedOperationException(); }
+        public void close() { closed = true; }
+        public InputStream getRequestBody() { return InputStream.nullInputStream(); }
+        public OutputStream getResponseBody() { return output; }
+        public void sendResponseHeaders(int code, long length) { status = code; }
+        public InetSocketAddress getRemoteAddress() { throw new UnsupportedOperationException(); }
+        public int getResponseCode() { return status; }
+        public InetSocketAddress getLocalAddress() { throw new UnsupportedOperationException(); }
+        public String getProtocol() { return "HTTP/1.1"; }
+        public Object getAttribute(String name) { throw new UnsupportedOperationException(); }
+        public void setAttribute(String name, Object value) { throw new UnsupportedOperationException(); }
+        public void setStreams(InputStream input, OutputStream output) { throw new UnsupportedOperationException(); }
+        public HttpPrincipal getPrincipal() { throw new UnsupportedOperationException(); }
+    }
+}

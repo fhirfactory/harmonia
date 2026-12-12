@@ -201,13 +201,24 @@ class LogEventQueryServiceTest {
             default -> throw new UnsupportedOperationException(method.getName());
         });
         PreparedStatement epochs = proxy(PreparedStatement.class, (proxy, method, arguments) -> switch (method.getName()) {
-            case "executeQuery" -> emptyResultSet();
+            case "executeQuery" -> epochLedgerRows();
+            case "close" -> null;
+            default -> throw new UnsupportedOperationException(method.getName());
+        });
+        PreparedStatement cutovers = proxy(PreparedStatement.class, (proxy, method, arguments) -> switch (method.getName()) {
+            case "executeQuery" -> initialCutoverRows();
             case "close" -> null;
             default -> throw new UnsupportedOperationException(method.getName());
         });
         Connection connection = proxy(Connection.class, (proxy, method, arguments) -> switch (method.getName()) {
             case "setReadOnly", "setAutoCommit", "setTransactionIsolation", "rollback", "close" -> null;
-            case "prepareStatement" -> ((String) arguments[0]).contains("provenance_epoch") ? epochs : statement;
+            case "prepareStatement" -> {
+                String sql = (String) arguments[0];
+                if (sql.contains("provenance_cutover")) {
+                    yield cutovers;
+                }
+                yield sql.contains("provenance_epoch") ? epochs : statement;
+            }
             case "createArrayOf" -> proxy(java.sql.Array.class, (array, arrayMethod, arrayArguments) ->
                     arrayMethod.getName().equals("free") ? null : throwUnsupported(arrayMethod.getName()));
             default -> throw new UnsupportedOperationException(method.getName());
@@ -272,13 +283,36 @@ class LogEventQueryServiceTest {
         }
     }
 
-    private static ResultSet emptyResultSet() {
-        return ResultSet.class.cast(Proxy.newProxyInstance(ResultSet.class.getClassLoader(),
-                new Class<?>[]{ResultSet.class}, (proxy, method, arguments) -> switch (method.getName()) {
-                    case "next" -> false;
-                    case "close" -> null;
-                    default -> throw new UnsupportedOperationException(method.getName());
-                }));
+    /** Supplies an empty INITIAL epoch ending at sequence one for the signed-only Retrieval fixture. */
+    private static ResultSet epochLedgerRows() {
+        return proxy(ResultSet.class, (proxy, method, arguments) -> switch (method.getName()) {
+            case "getLong" -> switch ((Integer) arguments[0]) {
+                case 1 -> 1L;
+                case 2 -> 2L;
+                case 3 -> 1L;
+                case 4 -> 0L;
+                default -> throw new SQLException("unsupported epoch fixture column");
+            };
+            case "getBytes" -> new byte[32];
+            case "wasNull" -> false;
+            case "close" -> null;
+            default -> throw new UnsupportedOperationException(method.getName());
+        });
+    }
+
+    /** Supplies the single INITIAL establishment corresponding to the fixture epoch. */
+    private static ResultSet initialCutoverRows() {
+        return proxy(ResultSet.class, (proxy, method, arguments) -> switch (method.getName()) {
+            case "getLong" -> switch ((Integer) arguments[0]) {
+                case 1, 4 -> 1L;
+                case 3 -> 1L;
+                default -> throw new SQLException("unsupported cutover fixture column");
+            };
+            case "getString" -> "INITIAL";
+            case "wasNull" -> false;
+            case "close" -> null;
+            default -> throw new UnsupportedOperationException(method.getName());
+        });
     }
 
     private static <T> T proxy(Class<T> type, InvocationHandler handler) {

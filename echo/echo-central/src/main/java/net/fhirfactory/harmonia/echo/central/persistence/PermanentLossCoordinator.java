@@ -2,6 +2,7 @@
 package net.fhirfactory.harmonia.echo.central.persistence;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,16 +29,22 @@ final class PermanentLossCoordinator {
     }
 
     /**
-     * Returns a report only when current evidence qualifies it and a reporting channel emitted it; automatic
-     * dispatch reserves at most three channel rounds per retained report, while explicit confirmation may retry.
+     * Returns a disposition only when current evidence qualifies it and a reporting channel emitted it; automatic
+     * dispatch reserves at most three channel rounds per retained report. An emitted report can be reused for a
+     * newly admitted replay, but every such terminal timestamp comes from the current assessment after its latest
+     * persistence attempt. An evicted report can be recreated only for a new responsibility, so replay can cause
+     * bounded duplicates without creating a report loop.
      *
      * @param evidence current independent evidence for the event
      * @param currentState current persistence-attempt state for the event
      * @param automatic whether this call was triggered by the writer's automatic reconciliation path
-     * @return the stable report after successful channel emission, or {@code null} while qualification or emission
-     *         remains unresolved
+     * @param notBefore latest recorded attempt time for this responsibility, when one exists
+     * @return the stable report and current terminal assessment time after successful channel emission, or
+     *         {@code null} while qualification or emission remains unresolved
      */
-    LossReport confirm(LossEvidence evidence, PersistenceEventStatus currentState, boolean automatic) {
+    LossDisposition confirm(LossEvidence evidence, PersistenceEventStatus currentState, boolean automatic,
+                            Optional<Instant> notBefore) {
+        Objects.requireNonNull(notBefore, "notBefore");
         Optional<LossReport> retained = reportRegister.find(evidence.eventId());
         if (automatic && retained.isPresent() && !reportRegister.emitted(evidence.eventId())
                 && reportRegister.automaticEmissionAttempts(evidence.eventId()) >= MAX_AUTOMATIC_EMISSION_ATTEMPTS) {
@@ -57,11 +64,12 @@ final class PermanentLossCoordinator {
                 || verified.basis() != LossBasis.VERIFIED_NO_RECOVERABLE_COPY
                 || verified.reconciledThroughAttemptNumber() < currentState.attemptNumber()
                 || verified.verifiedAt().isBefore(evidence.observedAt())
+                || notBefore.filter(verified.verifiedAt()::isBefore).isPresent()
                 || verified.verifiedAt().isAfter(clock.instant())) {
             return null;
         }
         if (retained.isPresent() && reportRegister.emitted(evidence.eventId())) {
-            return retained.orElseThrow();
+            return new LossDisposition(retained.orElseThrow(), verified.verifiedAt());
         }
         LossReport report;
         try {
@@ -85,7 +93,7 @@ final class PermanentLossCoordinator {
             return null;
         }
         if (reportRegister.emitted(evidence.eventId())) {
-            return report;
+            return new LossDisposition(report, verified.verifiedAt());
         }
         if (automatic && !reportRegister.tryBeginAutomaticEmissionAttempt(evidence.eventId(),
                 MAX_AUTOMATIC_EMISSION_ATTEMPTS)) {
@@ -105,7 +113,7 @@ final class PermanentLossCoordinator {
             }
         }
         if (emitted && reportRegister.markEmitted(evidence.eventId())) {
-            return report;
+            return new LossDisposition(report, verified.verifiedAt());
         }
         return null;
     }

@@ -103,14 +103,17 @@ no-op while the cutover is active; it fails closed on uncovered unsigned rows or
 missing cutover history rather than inferring a new authority boundary. Runtime
 startup does not perform DDL or grant privileges.
 
-When upgrading an active Candidate 005 state, the migration adopts only the old
-equality-based proof constraint and at most one intact historical epoch. It
-records a conservative boundary at the current maximum storage sequence; this
-does not reconstruct or assert the unavailable original cutover time. A missing
-constraint, multiple legacy epochs, changed epoch content or uncovered unsigned
-row stops the migration for owner review. If the current null-safe Candidate 006
-constraint exists but its cutover ledger is missing, the migration treats that
-as lost evidence and stops rather than adopting a new boundary.
+When upgrading an active Candidate 005 state, the migration adopts only when no
+cutover table previously existed and both the old equality-based proof constraint
+and old non-empty epoch-range constraint exactly match their Candidate 005
+definitions, deparsed on the same PostgreSQL server. It records a conservative
+boundary at the current maximum storage sequence; this does not reconstruct or
+assert the unavailable original cutover time. An unrecognised same-named or
+degraded constraint, a missing or changed range constraint, multiple legacy
+epochs, changed epoch content or uncovered unsigned row stops the migration for
+owner review. If a cutover table existed, or a Candidate 006-style constraint
+is present without its cutover ledger, the migration treats that as lost or
+ambiguous evidence and stops rather than adopting a new boundary.
 
 Grant the writer `INSERT` and identity-sequence access. Retrieval requires
 `SELECT` on `logging.log_event`, `logging.log_event_provenance_epoch`, and
@@ -131,20 +134,49 @@ this records a `ROLLBACK` boundary and removes only the post-cutover proof check
 preserving proof columns and established epochs. Re-running migration 001 after
 that recorded rollback classifies only eligible unsigned rows with storage
 sequences above the rollback boundary into a new epoch, records a `REENTRY`, and
-restores post-cutover signature enforcement. A missing rollback record does not
-authorise re-entry.
+restores post-cutover signature enforcement. A re-entry epoch must begin strictly
+after the immediately preceding rollback boundary and end no later than its own
+establishing boundary; an epoch that crosses the rollback boundary is invalid
+even when its row count and digest agree. Retrieval validates the complete
+`INITIAL`/`ROLLBACK`/`REENTRY` sequence and both epoch boundaries in the same
+repeatable-read snapshot as the query. A missing, conflicting, or out-of-order
+rollback record does not authorise re-entry.
+
+The post-cutover proof constraint must have the exact canonical signature
+predicate, compared against a same-server PostgreSQL deparse; retaining its
+textual fragments inside a weakened expression is insufficient. Reapplication
+rejects a non-canonical active constraint instead of replacing it. The exact
+Candidate 005 proof predicate is replaced only when that positively identified
+legacy state is adopted. Retrieval independently verifies signed rows and only
+classifies unsigned rows as historical when they fall inside a verified eligible
+epoch, so weakening the database constraint does not make unsigned post-cutover
+records disclosable.
 
 Restore the table and epoch ledger together, then run
 `echo-central/src/main/resources/db/log-event-restore-verification.sql` with the
 independently retained `expected_ledger_sha256` psql variable, for example
 `psql -v expected_ledger_sha256=<hex> -f <restore-verification.sql>`. The script
-requires the expected baseline, a non-empty active cutover/epoch ledger, matching
-epoch content and complete historical coverage, and reports one
-`restoration_valid = true` row only after all checks pass. Any missing, changed or
-unledgered row is undisclosable. Deployment owner/cutover authority,
+enables psql `ON_ERROR_STOP` itself, requires the expected baseline, a non-empty
+active cutover/epoch ledger, exactly one establishing cutover per epoch, strict
+re-entry lower bounds after the preceding rollback, valid global cutover order,
+matching epoch content and complete historical coverage. It compares the proof
+constraint with a same-server canonical deparse using a transaction-scoped
+temporary reference table; this makes no persistent schema change and requires
+a primary session able to create temporary tables. It exits unsuccessfully and
+emits no `restoration_valid` row if any check fails; it emits the single
+affirmative row only after all checks pass. Any missing, changed or unledgered
+row is undisclosable. Deployment owner/cutover authority,
 production restore procedures, key custody and compromised-key dispositions
 remain deployment obligations; this component runbook does not assert that they
 have been completed.
+
+Automatic loss-report delivery is capped at three channel rounds per retained
+report, and terminal settlement ends automatic reporting for that responsibility.
+The bounded in-memory register may evict an emitted report; a later replay can
+therefore produce a duplicate only after it is admitted as a new responsibility.
+Each responsibility still has one terminal disposition and one capacity release,
+and replay/restart does not create an autonomous reporting loop. Bounded duplicate
+reports remain permitted; durable exactly-once reporting is not provided.
 
 The Retrieval endpoint is `GET /api/v1/logevents` with a bearer `Authorization`
 header, `X-Harmonia-Requested-Role`, and at least one bounded query filter:
