@@ -1,0 +1,112 @@
+--- a/enterprise-architecture/continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md
++++ b/enterprise-architecture/continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md
+@@ -53,6 +53,14 @@
+   },
+   "provenance": [
+     {
++      "source": "enterprise-architecture/design/evidence/1.1.42/001/before/ai-agent-tasks/unresolved-kybernetes-state-reconciliation-task.md",
++      "selector": "§§1–5",
++      "role": "User direction for proposed Architecture 1.1.42 candidate; review and exact-result confirmation pending",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.42/001/before/ai-agent-tasks/unresolved-kybernetes-state-reconciliation-task.md",
++      "sha256": "fd7f337cbe70a257cbb8012897657f202724cfb528994db3fd9fad25b0f499bc",
++      "authority": "enterprise-architecture/design/review/1.1.42/hcrl-1.1.42-001.pending.md — ## DR-1–DR-7"
++    },
++    {
+       "source": "enterprise-architecture/design/evidence/1.1.20/001/after/pass3-fr-reconciliation/Harmonia_1.1.20_Candidate_017_Pass3_014_FR_Reconciled_Catalogue.md",
+       "selector": "E08.06.01",
+       "role": "Accepted Pass3/014 source definition, now incorporated into this canonical resource",
+@@ -337,6 +345,42 @@
+ 
+ Services can recover through prescribed failures or controlled restarts.
+ 
++### Kybernetes state reconciliation
++
++**Proposed Architecture 1.1.42 wording.** See the [pending decision record](../../../design/review/1.1.42/hcrl-1.1.42-001.pending.md).
++
++**Current-State** represents observed Harmonia operational conditions. Active CentralEngine instances maintain it using the live instance registry and qualified observations supplied by Agents. Preserve observation origin, applicable instance and deployment scope, freshness, and absence or uncertainty of evidence. Expired or superseded observations cannot establish current readiness.
++
++**Operational-Target-State** describes the complete operational environment required to fulfil declared processing obligations. A required capability can be absent, unavailable, insufficient or unverified. The **Configuration-Analyser**, a capability within Kybernetes, establishes the effective target from governed inputs, reconciles it against Current-State, reports discrepancies and determines overall system operational status. The result informs Kybernetes control. Readiness to assert `OPERATIONAL` requires satisfaction of the effective target by qualified Current-State and remains subject to applicable controls and the existing foundational availability rules. Reconcile when effective target or relevant evidence changes. Withhold a fresh positive readiness result where evidence is insufficient, and withdraw it when the required conditions cease to be established. Keep a mismatch or unknown observation distinct from a confirmed logical-service outage, a global hold or `SYSTEM_HALT`.
++
++**State-Cache** is the synchronised in-memory operational repository maintained by CentralEngines. It holds Current-State and the effective Operational-Target-State representation and exposes appropriate views through CP-Mesh and OAM. Each decision uses applicable qualified observations and a confirmed effective target identity. A lagging, partitioned or recovering CentralEngine without that basis cannot assert current readiness or issue a positive grant from stale cache data. Reconstruct the effective target from authoritative persistence and refresh observations as required. Prefer reviewing JGroups synchronisation on the existing secured control mesh. Coordination, replication, consistency mechanism and storage implementation remain engineering choices within these outcomes. The State-Cache carries operational representations. PostgreSQL remains authoritative for accepted target revisions and durable control decisions.
++
++#### Operational-Target-State sources and activation
++
++The intended derivation uses existing publication/subscription contracts, Praxis and specialised Praxis, Digital Twin definitions, component and subsystem capability declarations, and other applicable governed processing definitions. Reuse those sources where they express the dependency, with their current owners and standing. Automatic derivation is deferred beyond `software-0.0.2`; publication/subscription mapping retains its separate roadmap allocation.
++
++In `software-0.0.2`, an Administrator submits XML through `Kybernetes-HTTP-OAM-API` under Themis authority. Validate the entire document against a defined schema and applicable semantic constraints, including the representation of required obligations and dependencies, before activation. Establish accepted revisions, history and the single effective selection in Kybernetes-owned PostgreSQL. Each accepted revision has an immutable identity. Activate atomically, synchronise the confirmed effective revision across CentralEngines and reconcile automatically without restart. Competing activations preserve one coherent authoritative result. A lost transaction outcome confers no authority to apply, replay or publish an uncertain revision; reconcile its actual outcome against PostgreSQL first. An authorised rollback activates the previous accepted content as a new immutable revision. It retains the revision history, uses current observations, and supplies no implicit restoration of permission.
++
++Where an active obligation requires an intermediary Ergon, its absence or insufficient functioning prevents full readiness even if the XML omits it or Petasos can queue work. Before automatic derivation is available, target completeness depends on an explicit governed declaration and validation boundary for obligations. Ingress may be up during `STARTING` within its existing admission, durability and permission contracts. Responsibility for accepted work, routing, retry and queues stays with Petasos; Ponos retains governed execution and the distinct Mneme-managed logical subscription map. Praxis and Digital Twin semantics remain with their established owners. The live instance registry and its freshness remain Kybernetes responsibilities.
++
++#### Heartbeat-bound permission and qualified recovery
++
++Processing permission is bound to the current registered participant and fresh valid authoritative heartbeat/control exchange. Report connectivity failure, and stop normal processing at the host on invalid or expired control even where messages cannot arrive. On rejoin, re-establish identity, current authority, readiness and permission; delayed or replayed observations or grants cannot restore work. Preserve permission and actual host enforcement as separately evidenced outcomes.
++
++Qualify HA conclusions with functional evidence across relevant members, surviving capacity and scope. Prove both PostgreSQL member losses before attributing the existing pair-loss halt. Echo delivery on both domains and its separate persistence outcome are relevant evidence. Clear halt automatically only after establishing authoritative persistence, operational state and required essential-service recovery. Each host separately re-establishes eligibility and effective permission. Themis retains authority for adjudication, restricted essential recovery, and qualified security/operational signals; Kybernetes evaluates their applicability and determines control. Keep essential progress independent of ordinary processing permission, and of the normal synchronous Logging path. Existing authoritative audit obligations remain applicable.
++
++#### Kybernetes interfaces
++
++| Interface | Logical responsibility |
++| --- | --- |
++| `Kybernetes-JGroups-CP-Mesh` | Protected control-plane peer/participant exchange with native JGroups authentication and encryption. Preferred path to assess for State-Cache synchronisation. |
++| `Kybernetes-HTTP-CP-Mesh` | Governed HTTP control-plane participation and applicable operational exchange. |
++| `Kybernetes-HTTP-OAM-API` | Governed operational state and management, including dynamic XML submission and authorised rollback. |
++| `Kybernetes-RESTful-Metrics-API` | Scoped, qualified operational metrics. |
++| `Kybernetes-RESTful-Logging-API` | Names the existing Echo-owned Log Access boundary, `Echo-Log-Access-API`, in this OAM interface set. Preserve Echo's governed retrieval, enforcement and privacy contracts. |
++
++Apply applicable Themis authorisation, trusted identity, scope and freshness across these interfaces. Metrics and logs can inform reconciliation and do not confer operational permission. The interface set and explicitly allocated OAM operations govern the candidate; the allocation of individual CP-Mesh operations and any legacy JGroups-RMI operation needs explicit correspondence where an existing contract is affected.
++
+ ### Incorporation standing
+ 
+ Catalogue identity `E08.06.01`. The accepted definition is preserved above. Migration verification and source measurements do not establish implementation satisfaction. Existing source qualifications remain in force.
+--- a/enterprise-architecture/continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md
++++ b/enterprise-architecture/continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md
+@@ -59,6 +59,14 @@
+     "hierarchy": "Enterprise"
+   },
+   "provenance": [
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.42/001/before/ai-agent-tasks/unresolved-kybernetes-state-reconciliation-task.md",
++      "selector": "§§1, 3, 5",
++      "role": "User direction for proposed Architecture 1.1.42 candidate; review and exact-result confirmation pending",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.42/001/before/ai-agent-tasks/unresolved-kybernetes-state-reconciliation-task.md",
++      "sha256": "fd7f337cbe70a257cbb8012897657f202724cfb528994db3fd9fad25b0f499bc",
++      "authority": "enterprise-architecture/design/review/1.1.42/hcrl-1.1.42-001.pending.md — ## DR-2 and DR-6"
++    },
+     {
+       "source": "enterprise-architecture/design/evidence/1.1.20/001/after/pass3-fr-reconciliation/Harmonia_1.1.20_Candidate_017_Pass3_014_FR_Reconciled_Catalogue.md",
+       "selector": "E08.01.01.F03",
+@@ -176,6 +184,8 @@
+ 
+ Service dependency is made known.
+ 
++**Proposed Architecture 1.1.42 refinement.** Kybernetes' share of the authoritative store includes accepted Operational-Target-State revisions, their history and the effective selection. The State-Cache holds a synchronised representation, and is reconstructed against the authoritative selection after restart or partition. An unknown commit outcome requires reconciliation before effective publication or unsafe replay. Apply the [Kybernetes state-reconciliation contract](../ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-state-reconciliation).
++
+ ### Incorporation standing
+ 
+ Catalogue identity `E08.01.01.F03`. The accepted definition is preserved above. Migration verification and source measurements do not establish implementation satisfaction. Existing source qualifications remain in force.
+--- a/enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md
++++ b/enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md
+@@ -53,6 +53,14 @@
+   },
+   "provenance": [
+     {
++      "source": "enterprise-architecture/design/evidence/1.1.42/001/before/ai-agent-tasks/unresolved-kybernetes-state-reconciliation-task.md",
++      "selector": "§5",
++      "role": "User direction for proposed Architecture 1.1.42 candidate; review and exact-result confirmation pending",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.42/001/before/ai-agent-tasks/unresolved-kybernetes-state-reconciliation-task.md",
++      "sha256": "fd7f337cbe70a257cbb8012897657f202724cfb528994db3fd9fad25b0f499bc",
++      "authority": "enterprise-architecture/design/review/1.1.42/hcrl-1.1.42-001.pending.md — ## DR-4"
++    },
++    {
+       "source": "enterprise-architecture/design/evidence/1.1.20/001/after/pass3-fr-reconciliation/Harmonia_1.1.20_Candidate_017_Pass3_014_FR_Reconciled_Catalogue.md",
+       "selector": "E08.02.05",
+       "role": "Accepted Pass3/014 source definition, now incorporated into this canonical resource",
+@@ -373,6 +381,8 @@
+ 
+ Operate receiving/forwarding/log storage boundaries without conflating operational log custody with Mnemosyne or audit custody.
+ 
++**Proposed Architecture 1.1.42 interface correspondence.** The Kybernetes interface set names its Logging access boundary `Kybernetes-RESTful-Logging-API`. It uses the existing Echo-owned Logging Retrieval API (`Echo-Log-Access-API`); Echo remains responsible for retrieval and independently safe disclosure, and Themis remains responsible for policy. The [Kybernetes interface set](ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-interfaces) supplies no duplicate endpoint or persistence path.
++
+ ### Incorporation standing
+ 
+ Catalogue identity `E08.02.05`. The accepted definition is preserved above. Migration verification and source measurements do not establish implementation satisfaction. Existing source qualifications remain in force.
