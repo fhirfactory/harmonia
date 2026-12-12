@@ -1,0 +1,175 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:harmonia-parent >--------------
+[INFO] Building Harmonia Platform Parent 0.1.0-SNAPSHOT
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-install-plugin:2.4:install (default-install) @ harmonia-parent ---
+[INFO] Installing /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/.stage1-build/pinned-source/pom.xml to /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/.stage1-build/maven-repository/net/fhirfactory/harmonia/harmonia-parent/0.1.0-SNAPSHOT/harmonia-parent-0.1.0-SNAPSHOT.pom
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.184 s
+[INFO] Finished at: 2026-11-28T20:08:07+11:00
+[INFO] ------------------------------------------------------------------------
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< net.fhirfactory.harmonia:calliope >------------------
+[INFO] Building Harmonia :: Calliope (Canonical Model & Schema Library) 0.1.0-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ calliope ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/.stage1-build/pinned-source/calliope/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ calliope ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 5 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ calliope ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingXmlCodecTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.118 s -- in net.fhirfactory.harmonia.model.core.naming.NamingXmlCodecTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.canonical.CanonicalParserTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in net.fhirfactory.harmonia.model.core.naming.canonical.CanonicalParserTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.naming.NamingBoundaryTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingStructureTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in net.fhirfactory.harmonia.model.core.naming.NamingStructureTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.MaskCanonicalExpressionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.core.naming.MaskCanonicalExpressionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.naming.TopicTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.MatchDiagnosticsTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in net.fhirfactory.harmonia.model.core.naming.MatchDiagnosticsTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.VersionConstraintTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.naming.VersionConstraintTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.SerializationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in net.fhirfactory.harmonia.model.core.naming.SerializationTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.ConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in net.fhirfactory.harmonia.model.core.naming.ConcurrencyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicMaskTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in net.fhirfactory.harmonia.model.core.naming.TopicMaskTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicBuilderTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in net.fhirfactory.harmonia.model.core.naming.TopicBuilderTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.matching.FieldPatternTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.core.naming.matching.FieldPatternTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.ResourceBoundsTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in net.fhirfactory.harmonia.model.core.naming.ResourceBoundsTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicCanonicalParserTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in net.fhirfactory.harmonia.model.core.naming.TopicCanonicalParserTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRevisionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRevisionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationVocabularyTest
+[INFO] Tests run: 156, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.110 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationVocabularyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationMetadataTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationMetadataTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRelationshipTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRelationshipTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.StandardDefinedTopicHierarchyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.core.information.entity.StandardDefinedTopicHierarchyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitIdentityTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitIdentityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationStructureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationStructureTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationRepresentationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationRepresentationTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationQualityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationQualityTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 318, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.1:jar (default-jar) @ calliope ---
+[INFO] 
+[INFO] --- maven-install-plugin:2.4:install (default-install) @ calliope ---
+[INFO] Installing /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/.stage1-build/pinned-source/calliope/target/calliope-0.1.0-SNAPSHOT.jar to /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/.stage1-build/maven-repository/net/fhirfactory/harmonia/calliope/0.1.0-SNAPSHOT/calliope-0.1.0-SNAPSHOT.jar
+[INFO] Installing /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/.stage1-build/pinned-source/calliope/pom.xml to /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/.stage1-build/maven-repository/net/fhirfactory/harmonia/calliope/0.1.0-SNAPSHOT/calliope-0.1.0-SNAPSHOT.pom
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.727 s
+[INFO] Finished at: 2026-11-28T20:08:09+11:00
+[INFO] ------------------------------------------------------------------------
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------< net.fhirfactory.harmonia.experiment:iu-core-object-poc >-------
+[INFO] Building iu-core-object-poc 1.0-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ iu-core-object-poc ---
+[INFO] Deleting /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/target
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.5.0:add-source (benchmark-sources) @ iu-core-object-poc ---
+[INFO] Source directory: /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/src/jmh/java added.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ iu-core-object-poc ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ iu-core-object-poc ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 9 source files with javac [debug release 21] to target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ iu-core-object-poc ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ iu-core-object-poc ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 21] to target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ iu-core-object-poc ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.experiment.iu.RepresentationTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.113 s -- in net.fhirfactory.harmonia.experiment.iu.RepresentationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:2.4:jar (default-jar) @ iu-core-object-poc ---
+[INFO] Building jar: /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/target/iu-core-object-poc-1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- maven-shade-plugin:3.5.2:shade (default) @ iu-core-object-poc ---
+[INFO] Including net.fhirfactory.harmonia:calliope:jar:0.1.0-SNAPSHOT in the shaded jar.
+[INFO] Including org.openjdk.jmh:jmh-core:jar:1.37 in the shaded jar.
+[INFO] Including net.sf.jopt-simple:jopt-simple:jar:5.0.4 in the shaded jar.
+[INFO] Including org.apache.commons:commons-math3:jar:3.6.1 in the shaded jar.
+[WARNING] calliope-0.1.0-SNAPSHOT.jar, commons-math3-3.6.1.jar, iu-core-object-poc-1.0-SNAPSHOT.jar, jmh-core-1.37.jar, jopt-simple-5.0.4.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Attaching shaded artifact.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.781 s
+[INFO] Finished at: 2026-11-28T20:08:13+11:00
+[INFO] ------------------------------------------------------------------------
+Calliope source commit 5e5fe636bc5fce4ebeb39edc4c2878d1e3c011b2
+Calliope artifact net.fhirfactory.harmonia:calliope:0.1.0-SNAPSHOT
+8d45f6a78b983e550dae1e0c19962a1f74292290d1b9be91c22397a121102470  /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/.stage1-build/maven-repository/net/fhirfactory/harmonia/calliope/0.1.0-SNAPSHOT/calliope-0.1.0-SNAPSHOT.jar
+085ce55d6dad78d0012d5db39b28d4822a02e6a1a2e5cccc33af99c4c4b6ea83  /home/hunterm/Development/Code/harmonia/experiments/iu-core-object-poc/target/iu-core-object-poc-1.0-SNAPSHOT-benchmarks.jar

@@ -1,0 +1,2210 @@
+diff --git a/enterprise-architecture/design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md b/enterprise-architecture/design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md
+new file mode 100644
+index 00000000..d0f7dbe3
+--- /dev/null
++++ b/enterprise-architecture/design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md
+@@ -0,0 +1,566 @@
++<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
++
++# Harmonia Logging Architecture — Draft 000.009
++
++| Review field | Value |
++| --- | --- |
++| Revision | Draft.000.009 |
++| Target | `software-0.0.1` — End-to-end Logging for Harmonia R0.5.0 |
++| Architecture baseline | [RAD 1.1.40][architecture], including the Logging dispositions in [RAD 1.1.29][logging-decision] |
++| Standing | Offline design refinement for Solution Architect review |
++| Prepared by | Codex |
++| Solution Architect | Mark Hunter |
++| Predecessor | [Harmonia Logging Architecture, Draft 000.008][predecessor] |
++
++## 1. Purpose and decision lineage
++
++This DRP defines the operational Logging service for R0.5.0 using the
++Solution Architect's selected components. It carries forward the predecessor's
++in-JVM satellite, parallel console path, bounded buffering and receipt
++acknowledgement, together with common, independent Log-Persistence.
++Log-Central realises the reception and forwarding responsibility called
++**Log-Server** in the historical Logging Middleware Strategy and in the
++Continuum's operational logging Features. Draft 000.002 refined the delivery
++contract by severity and selected JDBC batching for Log-Central writes.
++Draft 000.003 records the independent Local-Logger console path for essential
++infrastructure diagnostics. Draft 000.004 specifies the shared
++Harmonia-core PostgreSQL HA pair and native JGroups channel security. The
++Solution Architect has directed that `software-0.0.1` deliver a runnable
++end-to-end path from application emission to clustered acceptance, durable
++PostgreSQL Log-Persistence and basic authorised Grafana retrieval and viewing.
++This brings the established JDBC batching and Grafana realisations into
++[BL-0012 revision 000.006][bl0012]. Full Kybernetes operational-control
++integration remains in `software-0.0.2`. Logging must expose the evidence
++that integration needs.
++
++The [accepted Foundational Logging design][independence], [RAD 1.1.29
++disposition][logging-decision] and [delivery roadmap][roadmap] retain the
++earlier BL-0012 scope. The new allocation is recorded as Solution Architect
++direction for this successor and the backlog revision. Disposition of the
++differing baseline scope wording is tracked in the [pending review][review].
++This successor records the Solution Architect’s DR-3 decisions on
++bounded orderly shutdown and explicitly reported permanent loss following
++unrecoverable failure. It carries forward structured, PHI-safe source
++construction, independent ingestion and disclosure controls, and the
++Logging Retrieval API as the Grafana Policy Enforcement Point (PEP). [Pending review][review]
++[Draft 000.008][predecessor] · [Operational Log Satellite & Receipt][satellite]
++
++For R0.5.0 the clustered JGroups Log-Central supersedes the rsyslog
++foundation recorded in **DRP-LOG-STRATEGY-01**. This retires RELP as a
++transport question and the proposed rsyslog inputs, outputs, plug-in or
++bridge, including the rsyslog-specific path into PostgreSQL. JGroups provides
++distributed communication, PostgreSQL provides Log-Persistence, and Grafana
++provides authorised viewing and analysis. The historical Logging Middleware
++Strategy retains the original decision history. The selected stack preserves
++the separation of capture, distribution and storage. It uses FOSS middleware
++for communication, persistence and visualisation. [Historical decision][old-decision] ·
++[FOSSDeploymentConformant][foss]
++
++## 2. Components and responsibilities
++
++```text
++Application JVM
++  Log4j 2 or Logback
++    ├─ Local-Logger ──► console
++    └─ Log-Satellite
++        ├─ Log-Event-Synchronous  ──► clustered Log-Central
++        └─ Log-Event-Asynchronous ──► clustered Log-Central
++
++Receipt ACKs return over the corresponding JGroups communication domain.
++Both Log-Central paths write to Log-Persistence on the Harmonia-core PostgreSQL HA pair.
++Governed retrieval:
++  Grafana ──► Logging Retrieval API (PEP) ──► Log-Persistence
++                └─ uses Themis policy decisions and independently
++                   validates PHI exclusion before release
++
++Essential Logging and Kybernetes infrastructure diagnostics
++    └─ Local-Logger ──► console
++```
++
++| Component | Responsibility |
++| --- | --- |
++| Application-local logging framework | Log4j 2 or Logback captures application logging. The choice between the two remains open. Local-Logger writes to the console in parallel with the satellite path. |
++| Local-Logger | Provides parallel console output for ordinary application logging and the independent console path for essential infrastructure diagnostics defined in §3.2. |
++| Log-Satellite | Runs in the application JVM. `InJVM-Log-Event-Receiver` receives local events, `InJVM-Log-Event-Buffer` provides bounded memory buffering and `InJVM-Log-Event-Forwarder` sends events to Log-Central and handles their receipt acknowledgements. |
++| JGroups | Provides membership, discovery and messaging in two separate communication domains. Native JGroups authentication and encryption protect both domains. Observations support routing, affinity, availability assessment and failover. |
++| Log-Central | Clustered JGroups participants receive events over the two domains, accept responsibility and acknowledge receipt, then write accepted events to the same logical Log-Persistence service. |
++| Log-Persistence | Log-Central accesses Logging's authoritative store directly on the Harmonia-core PostgreSQL HA pair. Logging, Kybernetes, Themis, Kleio and managed-information persistence retain separate ownership and access boundaries. Log-Persistence and Logging's essential paths have no Mneme/Mnemosyne dependency. |
++| Logging Retrieval API | Owns the governed Logging query interface as PEP. Establishes trusted operator context, enforces Themis, restricts query scope and independently validates the representation for PHI exclusion before release. |
++| Grafana | Provides basic viewing of LogEvents released by the Logging Retrieval API. It has no direct access to authoritative Logging tables. Essential delivery, acknowledgement, persistence and Harmonia processing operate independently of viewing. |
++
++## 3. Delivery and recovery semantics
++
++Use two separate JGroups clusters. The level of an emitted event determines
++the delivery contract.
++
++| JGroups cluster configuration | Levels | Application call completion |
++| --- | --- | --- |
++| `JGroups.ClusterName=Log-Event-Synchronous` | `WARN`, `ERROR` | During ordinary operation the caller blocks until the valid, correlated application acceptance ACK. Already-outstanding operations follow §3.3 during orderly shutdown. |
++| `JGroups.ClusterName=Log-Event-Asynchronous` | `TRACE`, `DEBUG`, `INFO` | The caller may return after Log-Satellite accepts the event into its bounded in-JVM buffer. Forwarding and receipt acknowledgement proceed asynchronously. |
++
++During ordinary operation, if no Log-Central instance can acknowledge
++synchronous acceptance, the caller remains blocked. The synchronous path permits no silent timeout failure,
++intentional shedding, automatic conversion to asynchronous delivery or implicit
++fallback, including success based on console output. A transport timeout may
++inform recovery and retransmission while the receipt remains unconfirmed.
++Asynchronous buffer exhaustion backpressures the producer. Both paths prohibit
++intentional LogEvent shedding. The satellite uses bounded JVM memory and
++requires no durable local journal or dedicated persistent volume. These
++delivery obligations apply to eligible operational LogEvents. Privacy
++rejection before admission does not confer admission or application
++acceptance.
++
++**Receipt and responsibility.** ACK means Log-Central has accepted the event
++into a processing path it owns and can account for, with capacity to assume
++responsibility for onward persistence. Log-Central assumes that responsibility
++before issuing the ACK. The satellite retains responsibility for its copy
++until it receives the corresponding ACK. JGroups membership, transport delivery
++and enqueueing into a transport queue provide no application receipt.
++Log-Central can issue the receipt ACK before starting or committing the
++PostgreSQL transaction.
++Synchronous delivery therefore establishes stronger receipt confirmation at
++the caller and carries the same persistence durability as asynchronous delivery.
++
++A lost ACK leaves receipt unconfirmed to the satellite. It may retransmit,
++including after failover, and Log-Central tolerates duplicate LogEvents.
++Deduplication is unnecessary. A JVM or Log-Central failure can lose an
++unpersisted event. Qualify that exposure separately from confirmed loss,
++application acceptance and confirmed persistence under §3.1.
++The Local-Logger remains a parallel console path. A shared call path needs
++verification under blocking and backpressure.
++
++[ServerReceiptAccurate][receipt] · [LogServerAckDistinct][ack] ·
++[BackpressureHandled][backpressure] · [SatelliteFailureQualification][memory] ·
++[LogRecoveryQualified][recovery]
++
++### 3.1 PostgreSQL write contract
++
++For `software-0.0.1`, Log-Central uses JDBC prepared statements, batched
++inserts and explicit transactions against the established [Harmonia-core
++PostgreSQL HA pair][ha-pair]. Batch size, flush interval, write
++concurrency and related tuning are implementation parameters. JDBC batching
++fulfils the initial persistence requirement. PostgreSQL `COPY` is outside
++the R0.5.0 write contract.
++
++Log-Central accounts for each admitted event through the write outcome.
++Separately represent the following observations, preserving the scope of
++each event and transaction attempt.
++
++| Observation | Required meaning |
++| --- | --- |
++| Log-Central acceptance | Log-Central has assumed responsibility and may acknowledge the event. Acceptance establishes no PostgreSQL write or commit. |
++| Pending persistence | Accepted work remains to be durably established. Preserve pending work and pressure through recoverable impairment. |
++| Confirmed commit | Authoritative transaction evidence establishes persistence. Statement or batch execution alone records progress. |
++| Confirmed rollback | The transaction attempt did not commit. Recoverable work remains eligible for processing. |
++| Indeterminate persistence outcome | A commit may or may not have occurred. Keep the original attempt indeterminate until evidence resolves it, including when a later attempt succeeds. |
++| Confirmed permanent loss | Evidence establishes that the accepted event was lost and cannot be recovered following an unrecoverable infrastructure failure. |
++
++Log-Central SHALL retain responsibility throughout recoverable persistence
++failures. Recovery and applicable retransmission continue while feasible,
++subject to bounded capacity and backpressure to upstream producers when
++capacity is exhausted. Duplicate-tolerant replay of the same event is
++permitted where the event contract preserves integrity. An unresolved
++commit outcome supplies neither confirmation of commit nor confirmation
++of loss.
++
++Permanent loss of an already-acknowledged event is permissible only when
++evidence establishes that the event cannot be recovered following an
++unrecoverable infrastructure failure. Log-Central SHALL report confirmed
++loss through available, PHI-safe diagnostic channels and expose it as
++qualified operational evidence for later Kybernetes integration (§4).
++Preserve available evidence about the source, scope and affected events,
++and identify any uncertainty about the extent or prior commit outcome.
++A retry count, outage or exhausted capacity alone gives no basis to
++declare permanent loss or silently discard an event. Where observation
++is incomplete, preserve uncertainty. Apply this contract within the
++existing storage boundary. Mandatory durable satellite journals,
++exactly-once delivery and new persistence infrastructure require
++separate architectural authority. [AX-14 and AX-15][axioms]
++
++### 3.2 Essential infrastructure diagnostics
++
++Foundational infrastructure uses the Local-Logger console path for essential
++operational diagnostics during bootstrap, failure handling, shutdown and
++recovery. This includes Logging and essential Kybernetes supervision, and
++allows Themis bootstrap and recovery to operate independently of Logging. This path must remain usable while either
++essential logical service is DOWN. It operates independently of JGroups
++Log-Central acknowledgement, PostgreSQL Log-Persistence availability and
++Kybernetes processing permission.
++
++Select this route at the source of the infrastructure diagnostic and keep it
++outside Log-Satellite so it cannot synchronously re-enter the unavailable
++Logging service. Ordinary application LogEvents retain the §3 delivery
++contracts, including ordinary blocking for `WARN` and `ERROR` until Log-Central
++acceptance is acknowledged, and the orderly shutdown treatment in §3.3.
++Parallel console emission cannot confirm acceptance or act as fallback.
++
++### 3.3 Outstanding synchronous operations during orderly shutdown
++
++Orderly application shutdown SHALL provide a configurable, bounded grace
++period for outstanding synchronous `WARN` and `ERROR` operations. During
++the period they may complete successfully only upon receipt of their valid,
++correlated Log-Central application acceptance ACK. Transport acknowledgement
++and console output establish no successful acceptance. At expiry,
++outstanding operations terminate with an explicitly **unconfirmed** outcome.
++This outcome records what the caller could establish. Application
++acceptance, commit or loss require their own evidence. A late ACK cannot
++change the completed call outcome into a success. Log-Central continues
++to own any already-accepted event after the application’s grace expires.
++
++Interruption cannot establish acceptance or silently abandon a call
++during ordinary operation. Verify interruption during orderly shutdown
++against the same ACK and expiry boundaries. Forced termination provides
++no guarantee of delivery or call completion. PHI-safe essential
++shutdown diagnostics remain available via the independent Local-Logger
++route during orderly shutdown. The grace period applies only to that
++lifecycle and introduces no ordinary-operation timeout. Selection of the
++internal lifecycle, cancellation and concurrency mechanisms remains an
++implementation choice.
++
++## 4. Essential services and operational supervision
++
++Logging and Kybernetes are essential logical Harmonia services. For each
++service the following terms describe logical service availability.
++
++| Availability | Meaning |
++| --- | --- |
++| **OPERATIONAL** | The logical service is available and functioning normally. |
++| **DEGRADED** | The logical service remains available through remaining HA capacity despite one or more component failures. |
++| **DOWN** | The logical service as a whole is unavailable. |
++
++Harmonia is DOWN when either essential service is DOWN. The separate Kleio
++rule also applies when required authoritative audit capture is unavailable.
++Losing one
++Log-Central member may leave Logging DEGRADED if the remaining members
++can provide it. Membership, connectivity and failure-detection observations
++are inputs to availability assessment. A single participant's loss of
++connectivity can require local fail-safe behaviour while global service
++availability remains undetermined. Kybernetes owns authoritative operational
++supervision, solution state and permission to process. Logging exposes
++qualified evidence in `software-0.0.1` for later Kybernetes consumption:
++
++- Functional admission, forwarding and correlated acceptance on each delivery
++  domain, with receiver membership and local connectivity as separate observations.
++- Usable capacity, saturation, pending work, backpressure and sustained
++  impairment, including shared receiver and JDBC resources.
++- Store reachability, confirmed commits and rollbacks, indeterminate outcomes,
++  failover and demonstrated restoration of writes and governed retrieval.
++- Confirmed permanent loss, with available supporting evidence and its
++  scope and uncertainty, kept distinct from acceptance and unknown outcomes.
++- Source, scope and observation time, with stale, missing or conflicting
++  evidence identified. A surviving channel or live member demonstrates only
++  its observed capability.
++
++Logging owns these observations. The control-plane integration in
++`software-0.0.2` owns their use in supervision, global state, halt and
++clearance, and processing permission. During
++bootstrap and recovery, both essential services need a way to establish
++their capabilities while normal processing is held. Their recovery paths
++must be able to make progress without waiting on the failed capability they
++restore. Prometheus and Grafana observe and present operational information.
++Grafana failure alone does not prevent otherwise
++valid business processing. The shared database pair loss, JGroups halt
++distribution and automatic clearance follow the [Kybernetes halt contract](DRP-Kybernetes-Reference-Architecture.Draft.000.007.md#31-foundational-integrity-failure-and-system-halt).
++Logging provides its own availability evidence.
++[Kybernetes Reference Architecture, Draft 000.007][kybernetes] ·
++[Service Dependency Awareness][dependency] ·
++[Degradation State Recognition][degradation] · [NoFalseHealthyOnIsolation][isolation]
++
++## 5. Security, privacy and information integrity
++
++LogEvents and AuditEvents are historical evidence. Governed retrospective
++correlation may reconstruct processing, investigate failures and help
++determine historical success, failure or assurance outcomes. Operational
++decisions and authoritative transaction state remain with their owning
++subsystems. Log-Persistence is authoritative for persisted LogEvents and
++Kleio is authoritative for captured AuditEvents. Neither is an authoritative
++operational transaction store, and neither provides a runtime recovery
++decision for Pragmatosis or Petasos queue state. Logging receipt and commit
++retain their existing delivery meanings. Kleio retains mandatory authoritative
++audit capture. Themis's essential bootstrap/recovery journal and subsequent
++Kleio import use the [Kleio evidence contract](DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md#51-themis-bootstrap-and-recovery-occurrences).
++[AX-07 and Kleio capture authority][security] · [Audit Event Completeness][audit]
++
++All governed operations use trusted security contexts and applicable Themis
++policy from production through retrieval. Native JGroups authentication and
++encryption protect both domains and replies. Verify source and acknowledgement
++provenance and preserve log integrity. Transport membership establishes
++communication context. Application acceptance separately transfers responsibility
++and confirmed PostgreSQL commit separately establishes persistence.
++[Evidence Integrity Check][integrity] · [Evidence Access Control][access]
++
++### 5.1 Governed Grafana retrieval
++
++The **Logging Retrieval API** is the Logging PEP and the sole retrieval
++interface through which Grafana receives operational LogEvents. Grafana
++SHALL NOT query the authoritative Logging PostgreSQL tables directly. Its
++configuration and effective permissions must also preclude alternate
++database access paths that bypass the API. The API uses least-privilege,
++read-only access to the Logging representation within its responsibility.
++Its database privileges confer no access to the other foundational stores.
++Database privileges, Grafana permissions and dashboard restrictions are
++supplementary controls.
++
++For each governed retrieval the API SHALL establish trusted operator
++identity and applicable security context, enforce the current applicable
++Themis decision using the established Foundation contracts, restrict data
++to the authorised query scope, and independently verify PHI exclusion in
++the representation it is about to disclose. The check applies even to
++previously persisted records and permitted requests. If authority or
++disclosure validation cannot be established, the API SHALL fail closed
++without releasing unchecked or prohibited data. Errors, diagnostics and any
++permitted cached or shared views are subject to the same constraints.
++Preserve distinct outcomes for denied access, unavailable authority,
++unavailable storage, failed disclosure validation and an authorised empty
++result, with safe operator feedback. A commit alone establishes no right
++to disclose the record.
++
++Use the [Themis DesignNote][themis-design] for current authority and trusted
++operation facts, including the consuming boundary’s obligations for IU-less
++operations. Node and time select LogEvents inside the authorised scope.
++Themis remains the policy decision authority. The API enforces that decision
++without a parallel authorisation model. The operator-context binding,
++query and deployment mechanics, database grants and validation techniques
++remain design and engineering choices within the established boundary.
++Raise any required unestablished trust or authority under AX-17. A
++Grafana outage degrades viewing while the essential Logging paths remain
++available where their dependencies permit. [Themis Foundation
++acceptance][themis] · [Kybernetes monitoring][monitoring]
++
++### 5.2 Structured, PHI-safe LogEvents at source
++
++Applications SHALL construct structured operational LogEvents from explicitly
++permitted diagnostic fields and representations. Safe construction at source
++is the primary protection against PHI disclosure. The requirement applies
++at every severity and in all operating conditions, including bootstrap,
++failure, shutdown and recovery, regardless of caller privilege or runtime
++configuration.
++
++Permitted information includes contextually safe technical, component,
++operation and event identifiers, timestamps, severity levels and predefined
++diagnostic classifications. An opaque identifier is eligible only where
++its use does not disclose prohibited information. The implementation shall
++document the permitted fields, value representations and diagnostic
++classifications used by its application integrations.
++
++Operational LogEvents SHALL exclude arbitrary application object rendering
++and unrestricted `toString()` output, FHIR serialization and clinical payload
++fragments, patient-identifying information including MRNs, unvalidated
++exception messages, nested causes and stack-trace content that may contain
++PHI, and unrestricted diagnostic context, parameters or metadata. A
++predefined safe failure classification may represent an exception without
++copying its content. Structured formatting alone does not establish that
++a field or its value is permitted.
++
++### 5.3 Independent admission, console and disclosure safeguards
++
++Local-Logger SHALL protect both ordinary console output and independent
++essential diagnostics. Log-Satellite SHALL check applicable admission rules
++before buffering and forwarding, and Log-Central SHALL enforce its receiving
++boundary before application acceptance. Sanitisation and validation provide
++additional safeguards. They do not make unsafe construction acceptable.
++If the applicable check fails or safety cannot be established, suppress
++unsafe or unchecked content and any unsafe derivatives. Report any failure
++through independently safe diagnostic fields. Unsafe or unchecked input
++cannot receive successful application acceptance or reach subsequent
++transport, storage or console output. Independent essential diagnostics
++retain their established security context and source-local route while
++essential dependencies are impaired.
++
++The Retrieval API independently validates disclosure under §5.1. Source
++prevention, ingestion enforcement and retrieval enforcement each require
++separate evidence. Clinical information and governed evidence remain with
++their owning subsystems, including Kleio’s authoritative AuditEvent
++capture. The [pending review][review] carries the proposed governance
++reconciliation for the conflicting MRN example, historical helper guidance,
++and historical PHI-bearing LogEvent and privileged console proposals.
++[Invariant 7][zero-phi] · [LoggingPrivacyConformance][privacy]
++
++## 6. Retrieval and progressive verification
++
++`software-0.0.1` Grafana viewing must support retrieval by originating node and by
++temporal range, including their combined use. The event contract must preserve
++the trusted origin and documented event-time semantics needed for those queries.
++Show committed historical LogEvents and verify inclusion and exclusion at
++the supported time boundaries through the Logging Retrieval API. Deferred viewing capabilities include
++advanced dashboards, analytics and governed bulk export. Additional filters
++and correlation views are outside the minimum acceptance scope. Document the supported retention behaviour
++and query bounds for the increment. Production-scale retention and index
++tuning remain later work.
++Any future export operates on the authorised log representation without dereferencing
++managed information or exporting audit data through the log path.
++[Time-Bounded Evidence Selection][retrieval] · [Log Retention Visibility][retention] ·
++[LogStoreIndependent][storage]
++
++The implementation must maintain the versioned [Logging Test Plan][test-plan] under
++`enterprise-architecture/testing/plans/` and map observable outcomes to
++BL-0012 acceptance criteria. Apply the [Test Identification Convention][test-ids]
++and the [System Test Plan][system-tests]. Use live clustered JGroups, the
++PostgreSQL HA pair, Grafana and applicable Themis integration for end-to-end
++claims. Fixtures support controlled component faults and must be identified
++in the evidence. Use realistic failure and recovery
++scenarios under Harmonia's 95/5 philosophy. Document class and operation
++responsibilities, concurrency assumptions and failure behaviour for
++newcomers. Apply the same contract clarity at Java/Jakarta EE,
++Vue/TypeScript and Python integration points where applicable.
++[Harmonia Implementation Guide][implementation-guide]
++
++1. Exercise both severity mappings, console emission and the exact return
++   boundary for each call. Hold back Log-Central ACKs, exhaust the asynchronous
++   buffer and exercise interruption, re-entry, orderly shutdown and forced
++   termination. Verify valid ACK completion within the configured grace,
++   explicit unconfirmed expiry and independent PHI-safe diagnostics.
++   Exercise ordinary operation past the same interval with no valid ACK
++   to show that the grace does not apply.
++2. Exercise both JGroups domains across Linux/Ubuntu and container
++   deployments. Inject lost ACKs, member outages and sustained asynchronous
++   load. Verify failover, replay, duplicates and documented loss exposure.
++   Show that acknowledgement and recovery can progress under contention
++   when their required dependencies remain functional.
++3. Exercise live Log-Persistence on the Harmonia-core PostgreSQL
++   HA pair, including failover, loss of both database instances and recovery
++   with Mneme/Mnemosyne unavailable. Exercise concurrent JDBC batches,
++   partial batch execution, rollback,
++   a lost commit response and persistence recovery. Independently exercise
++   verified permanent loss and reporting in a controlled fixture, preserving
++   that evidence boundary. Verify truthful outcomes,
++   bounded pressure propagation, and committed node/time retrieval through
++   Grafana. Confirm appropriate denial of unauthorised viewing and database
++   access. Exercise viewer outage, and bootstrap and recovery with one
++   essential path impaired.
++4. Verify deployment footprint, realistic latency, throughput and resource
++   use. Observe application event construction upstream of defensive
++   checks and verify the permitted representation with clean and
++   deliberately contaminated synthetic inputs. Separately challenge
++   Local-Logger, satellite and Central admission and inspect console,
++   transport and PostgreSQL outputs during normal and failed checks.
++   In an isolated retrieval test, supply contaminated candidates downstream
++   of ingestion and verify Themis enforcement, independent disclosure
++   validation and Grafana output. Verify effective Grafana isolation from
++   authoritative tables. Use synthetic inputs only.
++   Check licences, dependencies and notices of the actual FOSS distribution.
++5. Verify essential console diagnostics during bootstrap, failure handling,
++   shutdown and recovery with each essential service DOWN. Exercise lost
++   Log-Central acknowledgement, unavailable Log-Persistence and absent
++   Kybernetes processing permission. Verify governed console emission and
++   restoration progress while ordinary synchronous calls remain blocked
++   pending acceptance.
++
++## 7. Risk and issue register
++
++| ID | Standing | Issue or verification |
++| --- | --- | --- |
++| LS-R01 | Accepted limitation | Failure after Log-Central ACK and before commit may lose an event. Verify failure exposure and recovery outcomes. |
++| LS-R02 | Resolved decision | Missing ACK or failover permits retransmission. Duplicates are acceptable. Verify lost-ACK handling and accurate duplicate reporting. |
++| LS-R03 | Implementation verification | Sustain asynchronous saturation and synchronous unavailability. Verify bounded resource use, backpressure and faithful call completion without shedding or framework fallback. |
++| LS-R04 | Implementation verification | Establish console behaviour when a shared caller encounters central-path backpressure. |
++| LS-R05 | Superseded | The rsyslog/RELP ACK question is closed. §3 establishes the Log-Central acceptance commitment. |
++| LS-R06 | Resolved decision | JGroups provides the two severity-specific communication domains. Verify independent discovery, membership and transport behaviour in the selected deployment. |
++| LS-R07 | Implementation verification | Establish affinity, preferred-member routing, handover, failover and retry behaviour. |
++| LS-R08 | Implementation verification | Verify trusted identity, Themis enforcement, secure transport, privacy, integrity and isolation across the delivery and viewing paths. |
++| LS-R09 | Decision recorded; implementation verification | Verify retained responsibility, bounded backpressure, evidence-based permanent loss and available PHI-safe reporting under §3.1. |
++| LS-R10 | Implementation verification | Verify JDBC batch outcomes, write impairment and recovery, deployment failure domains, and replication and backup as applicable. |
++| LS-R11 | Implementation definition and verification | Verify authorised node/time retrieval and document supported retention. Production-scale tuning and governed bulk export are later work. |
++| LS-R12 | Implementation definition and verification | Establish source identity, time semantics, identifiers and permitted correlation metadata for receipt and retrieval. Verify their preservation end to end. |
++| LS-R13 | Superseded | Retire the rsyslog plug-in, bridge and native integration questions. |
++| LS-R14 | Implementation verification | Check licence compatibility, actual modules, dependencies and distribution notices. |
++| LS-R15 | Implementation verification | Validate resource use, health reporting, shutdown and recovery across intended Linux and container deployments, including OpenShift where applicable. |
++| LS-R16 | Implementation verification | Measure realistic latency, throughput and resource use during normal operations and failure recovery. |
++
++## 8. Implementation guardrails
++
++### 8.1 Mandatory architectural guardrails
++
++| Guardrail | Required behaviour |
++| --- | --- |
++| Correlated acceptance and bounded admission | Complete each receipt wait with a valid ACK for that event on its delivery path. Check event admissibility and capacity before Log-Central acknowledges. Bound retained events and in-flight state at the satellite and Log-Central. Forwarding retries and membership changes preserve the delivery contract and cannot complete an unrelated wait. |
++| Resource isolation and backpressure | Keep asynchronous load from starving synchronous admission, acknowledgement and progress while dependencies remain usable. Account for shared Log-Central processing and JDBC capacity as well as separate JGroups clusters. When writes cannot keep up, propagate bounded backpressure to the corresponding callers. |
++| Progress under blocking | Keep receipt, resource release, membership and recovery work runnable when callers are blocked. Avoid waiting for an ACK while holding locks or scarce resources that the accepting or recovering path needs. Send essential infrastructure diagnostics through the independent console path in §3.2 to prevent synchronous re-entry. |
++| Lifecycle and critical dependencies | Keep the independent console path usable during bootstrap, failure handling, shutdown and recovery. Logging, Kybernetes and their dependencies must be able to restore essential capabilities while normal processing is held. A blocked ordinary application caller must not prevent the work needed to acknowledge it or restore service. Ordinary blocking and the bounded orderly shutdown lifecycle follow §3 and §3.3. |
++| Accurate persistence outcomes | Use the transaction boundary in §3.1 for batching, verification and recovery. Account for admitted events under concurrent writes and failures. Report pending work, transaction uncertainty, saturation and confirmed permanent loss through governed diagnostics. |
++| Integrity and governed access | Construct structured, PHI-safe events at source and apply independent PHI exclusion controls at admission and disclosure. Preserve ACK provenance, safe failure diagnostics and exclusively API-mediated Grafana access. Preserving progress never authorises policy bypass or unsafe output. |
++
++### 8.2 Recommended implementation practices
++
++- Review logging call sites in Java/Jakarta EE callbacks, framework
++  appenders, startup and shutdown hooks, and infrastructure handlers for
++  blocking and re-entry. Where the call-site contract permits, place
++  synchronous application logging outside critical sections and work needed
++  to release resources.
++- Measure per-channel queue pressure, ACK latency and JDBC contention
++  during sustained load. Consider dedicated worker or queue capacity, or
++  explicit headroom at shared resources where measurements justify it.
++- Use safe counters for queue pressure, receipt, transaction outcomes and
++  replay. Prefer fault scenarios with bounded test observers to prove that
++  a call stays blocked and resumes after acceptance. The test observation
++  limit applies only to the observer.
++
++## 9. Boundary Points for Subsequent Definition
++
++| Boundary | Outstanding definition |
++| --- | --- |
++| Framework and container lifecycle ↔ Log-Satellite | Verify the supported lifecycle hook, bounded grace configuration and observable unconfirmed outcome under §3.3. |
++| Log-Central ↔ Log-Persistence | Verify recoverability, outcome evidence and reporting under §3.1. Fault observation and diagnostic mechanics remain implementation choices within the established boundaries. |
++| Logging ↔ Kybernetes | §4 defines evidence required now. Binding, freshness/rejoin and integrated validation of control and automatic halt clearance remain in `software-0.0.2`. |
++| Grafana ↔ Logging Retrieval API ↔ Log-Persistence and Themis | §5.1 establishes the API as PEP. Establish conforming operator-context and database privilege bindings during design. Escalate any required new trust, authority or deployment boundary. |
++
++## 10. Architecture correspondence and review standing
++
++The design applies AX-04 and AX-18 by keeping acknowledgement, policy and
++operational authority in Harmonia while reusing selected infrastructure.
++AX-05 and AX-06 preserve the separate responsibilities of transient buffers,
++Log-Persistence, Kybernetes operational persistence and Mnemosyne. AX-07
++governs all operations. AX-10 applies to clustered deployment and capacity
++loss. AX-14 and AX-15 distinguish receipt, commit, observation and
++established service state. AX-17 keeps unresolved allocations visible for
++review. The Continuum Features cited here retain their own architectural
++identity and standing. [Foundational Logging][independence] and
++[LogStoreIndependent][storage] establish ownership and direct persistence.
++[Service Dependency Awareness][ha-pair] records the shared pair and store
++isolation. [Controlled Service Recovery][controlled-recovery] and the
++[accepted Kybernetes DesignNote input][kybernetes] ground the observational
++and control boundary. [RAD 1.1.29 DR-5][logging-decision] records acceptance of the Logging
++contracts. The [Kleio DesignNote][kleio-design] preserves the historical
++evidence and operational authority distinctions. The [pending review][review] records
++scope correspondence and matters requiring adjudication.
++[Architectural Axioms][axioms]
++
++[predecessor]: DRP-Harmonia-Logging-Architecture.Draft.000.008.md
++[bl0012]: ../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md
++[old-decision]: DRP-Harmonia-Logging-Middleware-Strategy-rsyslog.md#drp-log-strategy-01--rsyslog-based-log-server-strategy
++[kybernetes]: ../evidence/1.1.29/001/before/accepted-inputs/DRP-Kybernetes-Reference-Architecture.Draft.000.007.md#5-essential-service-supervision
++[implementation-guide]: ../../implementation/Harmonia-Implementation-Guide-Philosophy.md
++[axioms]: ../../governance/architectural-axioms.md
++[security]: ../../governance/architectural-axioms.md#kleio-mandatory-capture-authority
++[zero-phi]: ../../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging
++[satellite]: ../../continuum/strategy/capability/659d34c0e1194cdeaf5c555b58f48100.md
++[independence]: ../../continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md
++[foss]: ../../continuum/strategy/capability/feature/dc501fe013ef4fd39e6df0e92e5e1d87.md
++[receipt]: ../../continuum/strategy/capability/feature/2c0ab4695b74432db374a53ba467ebe9.md
++[ack]: ../../continuum/strategy/capability/feature/de02ea131665454f9bad1775e4911864.md
++[backpressure]: ../../continuum/strategy/capability/feature/c344747794f946aea0a7411e0b93623f.md
++[memory]: ../../continuum/strategy/capability/feature/3029e82e7f974441b767bbad4ecc32c6.md
++[recovery]: ../../continuum/strategy/capability/feature/5186955c069e43f08df37f35bdcf2069.md
++[dependency]: ../../continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md
++[degradation]: ../../continuum/strategy/capability/feature/1713a61f19764fc685931e34da0ec979.md
++[isolation]: ../../continuum/strategy/capability/feature/e5b17acd736342ca8208fe11a13321db.md
++[audit]: ../../continuum/strategy/capability/feature/2db99f3968f44c2da668052eacdd4152.md
++[privacy]: ../../continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md
++[integrity]: ../../continuum/strategy/capability/feature/f20a16d633764c77a4252b44e7f6ac1e.md
++[access]: ../../continuum/strategy/capability/feature/8c2f160998c240c9871d7514f4afd7c0.md
++[retrieval]: ../../continuum/strategy/capability/feature/f639788998f74d368d3031030b133b30.md
++[retention]: ../../continuum/strategy/capability/feature/fc5047d9f29444c0b26ae5f48b2e3c68.md
++[storage]: ../../continuum/strategy/capability/feature/dc834220d641479583cddcba215507df.md
++[architecture]: ../../../architecture-release.json
++[roadmap]: ../../implementation/harmonia-software-delivery-roadmap.md
++[logging-decision]: ../register/1.1.29/hcrl-1.1.29-001.complete.md#dr-5
++[ha-pair]: ../../continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md#harmonia-core-postgresql-ha-pair
++[controlled-recovery]: ../../continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-halt-and-recovery
++[monitoring]: ../evidence/1.1.29/001/before/accepted-inputs/DRP-Kybernetes-Reference-Architecture.Draft.000.007.md#6-monitoring-and-visualisation
++[themis]: ../register/software-0.0.0/hcrl-software-0.0.0-001.complete.md
++[test-ids]: ../../governance/test-identification.md
++[system-tests]: ../../testing/plans/system-test-plan.md
++[review]: ../review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
++[themis-design]: ../../continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation
++[kleio-design]: ../../continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture
++[test-plan]: ../../testing/plans/logging-test-plan.md
+diff --git a/enterprise-architecture/backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md b/enterprise-architecture/backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md
+new file mode 100644
+index 00000000..2cbb0753
+--- /dev/null
++++ b/enterprise-architecture/backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md
+@@ -0,0 +1,942 @@
++<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
++
++# Backlog Item: BL-0012 — Harmonia Logging Initial Implementation
++
++- **Backlog Item ID:** BL-0012
++- **Backlog Item Revision:** 000.006
++- **Standing:** Draft for Solution Architect review. A separate assignment supplies implementation authority.
++- **Implementation increment:** `software-0.0.1`
++- **Integrated target:** `Harmonia-Software-R0.5.0`
++- **Architecture baseline:** [RAD 1.1.40][architecture]
++- **Predecessor:** [BL-0012 revision 000.005][predecessor]
++- **Verification specification:** [Logging Implementation Test Plan][test-plan]
++- **Review:** [software-0.0.1/001][review]
++
++## Overview
++
++### High-Level Synopsis of Effort
++
++Deliver the first working Logging increment for representative Harmonia applications and foundational infrastructure.
++
++Demonstrate governable application LogEvent delivery, clustered reception and acknowledgement, and independent essential infrastructure diagnostics within the [Software Delivery Roadmap][roadmap].
++
++Deliver the end-to-end path from application emission through clustered acceptance and PostgreSQL commit to basic authorised Grafana viewing. Full Kybernetes operational-control integration remains in `software-0.0.2`.
++
++### High-Level Synopsis of Activities
++
++Integrate an application-local logging framework with Local-Logger and Log-Satellite. Construct structured, PHI-safe events from explicitly permitted fields and representations.
++
++Implement bounded in-JVM reception, buffering and forwarding, establish the two JGroups delivery domains, and provide clustered Log-Central reception and acceptance.
++
++Integrate the established Themis authorisation contracts and native JGroups transport protection.
++
++Implement JDBC-batched transactional persistence on the established Harmonia-core PostgreSQL HA pair and basic node/time retrieval in Grafana through the Logging Retrieval API, which enforces Themis and independent PHI exclusion.
++
++Verify application acceptance, commit and authorised retrieval at their respective boundaries. Exercise retransmission, backpressure, membership changes, partial and total database loss, write recovery and retrieval failure.
++
++Establish independent console diagnostics for essential infrastructure bootstrap, failure handling, shutdown and recovery. Implement the bounded orderly shutdown lifecycle and evidence-based reporting of confirmed permanent loss.
++
++### High-Level Synopsis of Outcome
++
++A runnable Logging increment demonstrates:
++
++- Application logging through an established Java logging framework.
++- Independent console diagnostics.
++- Severity-specific synchronous and asynchronous delivery.
++- Clustered Log-Central acceptance and acknowledgement.
++- Bounded resource consumption and backpressure.
++- Distributed failure and recovery behaviour.
++- Security, privacy and information-integrity controls.
++- Committed LogEvents in Logging-owned PostgreSQL storage and basic authorised Grafana retrieval.
++- Qualified operational evidence for future Kybernetes integration.
++- Reproducible functional and failure-path verification.
++
++Log-Central assumes responsibility for accepted events within bounded capacity and accounts for them through the write outcome.
++
++The implementation distinguishes accepted receipt from durable persistence and makes its remaining limitations explicit.
++
++### High-Level Synopsis of Acceptance Criteria
++
++Demonstrate the precise call-return boundary for each severity class, correlated Log-Central acceptance, bounded backpressure, safe retransmission, clustered recovery, essential diagnostic independence and enforcement of applicable security and privacy requirements. Demonstrate confirmed writes, transaction recovery and authorised Grafana retrieval from live infrastructure. Verify bounded
++orderly shutdown, continuing recoverable work and explicit confirmed-loss
++reporting separately from persistence uncertainty.
++
++Provide objective verification against the accepted architectural contracts rather than merely demonstrating successful execution of implementation methods.
++
++Record the precise implementation candidate, verification environment, observed outcomes, limitations and deferred integrations.
++
++## Context
++
++[Logging Draft 000.009][logging] records the Solution Architect’s scope
++direction. It is a candidate offline design successor to Draft 000.008.
++[Accepted RAD 1.1.29 DR-3 and DR-5][rad-ha], the [Foundational Logging
++DesignNote][foundational] and the [Kybernetes design input][kybernetes]
++establish the governing runtime responsibilities. The older scope in the
++accepted RAD and roadmap is recorded for disposition in the [pending review][review].
++
++The relevant Logging design lineage establishes:
++
++1. An application-local Log-Satellite and parallel console route.
++2. Separate JGroups synchronous and asynchronous delivery domains.
++3. Log-Central application-level acceptance acknowledgements.
++4. Bounded buffering and backpressure.
++5. Independent Local-Logger diagnostics for essential infrastructure.
++6. Native JGroups authentication and encryption.
++7. Direct Logging persistence against the Harmonia-core PostgreSQL HA pair.
++8. Independence from Mneme and Mnemosyne.
++9. Kybernetes responsibility for authoritative operational supervision.
++
++This increment includes live PostgreSQL persistence and basic authorised Grafana viewing. Security and subsystem boundaries apply end to end. Full Kybernetes control integration is allocated to `software-0.0.2`.
++
++The preceding `software-0.0.0` Themis Foundation increment is accepted with qualifications.
++
++Its [completed HCRL][themis-hcrl] establishes the accepted implementation candidate and continuing obligations. The subsequent assignment must verify the exact release predecessor and source correspondence.
++
++Themis Foundation provides implementation capabilities relevant to this increment, including Central and Satellite responsibilities, local authorisation enforcement, signed authority snapshots, PostgreSQL-backed policy state, Passport lifecycle, restricted bootstrap and fail-closed behaviour.
++
++BL-0012 must reuse applicable established Themis contracts rather than implement independent security or authorisation infrastructure.
++
++The [Software Development Praxis][praxis] governs assignment, implementation evidence, acceptance and release closure.
++
++The existing `software-0.1.0` development history and Maven build identities retain their independently recorded standing.
++
++### Scope and exclusions
++
++**Included within BL-0012:**
++
++- Application-local logging framework integration.
++- Parallel Local-Logger console output.
++- Independent essential infrastructure diagnostic emission.
++- In-JVM Log-Satellite reception, buffering and forwarding.
++- Separate synchronous and asynchronous JGroups domains.
++- Native JGroups channel authentication and encryption.
++- Clustered Log-Central receipt and acceptance.
++- Event-specific acknowledgement and retransmission.
++- Bounded capacity, backpressure and recovery.
++- JDBC-batched Log-Persistence and recovery against the established Harmonia-core PostgreSQL HA pair.
++- Basic Grafana viewing of committed LogEvents, by originating node and time range separately and together, through the Logging Retrieval API as PEP.
++- Structured, PHI-safe application LogEvents, independent console and ingress safeguards, and separate validation before retrieval disclosure.
++- Qualified Logging evidence for subsequent Kybernetes integration.
++- Integration with established Themis contracts at applicable security boundaries.
++- Automated component and clustered integration verification.
++- Reproducible deployment, operation and test instructions.
++
++**Deferred beyond BL-0012:**
++
++- Production-scale retention and index tuning, bulk export, and advanced operational dashboards or analytics.
++- Complete Kybernetes operational supervision and processing-control integration (`software-0.0.2`).
++- Full production-scale deployment, performance tuning and capacity validation.
++- Complete R0.5.0 operational-alpha integration.
++- Kleio Audit implementation.
++
++Later alpha integrations retain their architectural obligations. This
++increment supplies the event information and operational evidence needed
++by downstream consumers.
++
++### Dependencies and verification boundaries
++
++#### Application logging framework
++
++Select and integrate an appropriate supported framework from Log4j 2 or Logback, consistent with the Logging DRP and existing repository dependencies.
++
++Prefer established Jakarta EE/CDI and container-managed facilities where they appropriately satisfy the required integration and lifecycle behaviour.
++
++Avoid creating custom infrastructure where suitable established facilities already provide the necessary capability.
++
++Do not make Logging depend on container services in a manner that prevents essential bootstrap or failure diagnostics from operating.
++
++#### JGroups
++
++Use real JGroups participants for clustered integration verification.
++
++Establish the two distinct communication domains specified by the Logging architecture.
++
++Native JGroups authentication and encryption must protect both domains and their associated acknowledgement traffic.
++
++Transport identity and membership establish communication context; neither grants application-level authorisation nor establishes valid Log-Central acceptance.
++
++#### Log-Central
++
++Implement a real, bounded Log-Central acceptance path.
++
++Log-Central must admit, own and account for an accepted event before issuing its application-level acceptance acknowledgement.
++
++The receiver must demonstrate real capacity and backpressure behaviour.
++
++Controlled downstream fixtures may isolate timing and capacity in component
++tests. Use the live persistence path to establish durable writes, HA
++recovery and integrated pressure propagation.
++
++#### PostgreSQL
++
++Use the established [Harmonia-core PostgreSQL HA pair][ha-pair] directly
++for Logging’s separately governed Log-Persistence, independent of Mneme
++and Mnemosyne. Use JDBC prepared statements, batches and explicit
++transactions. Verify account of admitted events during concurrent batches,
++partial execution, confirmed rollback, uncertain commit, failover and
++recovery. Propagate sustained write impairment through bounded receiver
++capacity and backpressure. Keep acceptance, pending persistence,
++confirmed commit, confirmed rollback, indeterminate outcome and
++confirmed permanent loss separately observable. Local admission,
++transport delivery and authorised retrieval retain their own meanings.
++
++#### Logging Retrieval API and Grafana
++
++Deliver basic viewing of committed LogEvents by originating node and time
++range, independently and together. Grafana consumes only the [Logging
++Retrieval API][grafana]. The API is the PEP and must establish trusted
++operator identity and applicable context, enforce Themis Foundation
++decisions, constrain query and result scope, and independently validate
++PHI exclusion before disclosure. There is no direct Grafana access to
++authoritative Logging tables, including through alternate data sources or
++shared database credentials. API database privileges are least-privilege
++and read-only. Grafana and database controls supplement API enforcement.
++
++Fail closed if trusted context, policy authority or disclosure validation
++cannot be established. Preserve distinct outcomes for denial, unavailable
++authority or store, failed validation and an authorised empty result.
++Keep essential Logging independent of viewer availability.
++
++#### Themis
++
++Use the implemented Themis Foundation contracts where the accepted security model requires authorisation.
++
++Themis remains responsible for policy evaluation and the applicable Passport and security-context lifecycle.
++
++Logging must not create a competing authorisation repository, PDP, identity authority or policy model.
++
++Establish conforming enforcement for LogEvent admission, service communications, governed diagnostic operations and operator retrieval.
++
++Use the existing Themis Satellite and Central interfaces as appropriate to the established architecture.
++
++Preserve fail-closed behaviour.
++
++Restricted bootstrap authority must not become a general operational bypass.
++
++Verification may use isolated policy fixtures where necessary, but those fixtures must be clearly distinguished from live integration with the accepted Themis runtime.
++
++Fixture implementations must not enter production packaging.
++
++Carry forward applicable Themis Foundation qualifications rather than assuming deferred downstream integrations have already been completed.
++
++#### Kybernetes
++
++Kybernetes remains the authority for operational supervision, solution state and processing permission.
++
++Full Kybernetes Control Plane integration belongs to `software-0.0.2`.
++
++The Logging implementation must provide sufficient observable information to support later qualified assessment of:
++
++- Synchronous delivery availability.
++- Asynchronous delivery availability.
++- Log-Central reception and acceptance capability.
++- Bounded capacity and sustained impairment.
++- Cluster membership and recovery.
++- Shared store impairment, commit/rollback/uncertainty, failover and demonstrated recovery of writes and governed reads.
++- Attribution, scope and observation time, including stale, missing or conflicting observations.
++
++Membership alone cannot establish the availability of the logical Logging service.
++
++A single local connectivity failure cannot establish that Logging is globally DOWN.
++
++A surviving HA member may preserve service availability, subject to evidence of its functional capability.
++
++Do not implement an independent global operational-state authority within Logging.
++
++#### Essential infrastructure diagnostics
++
++Essential Logging, Kybernetes and applicable Themis bootstrap/recovery diagnostics must remain capable of direct Local-Logger console output.
++
++This path must not depend on:
++
++- Log-Central acknowledgement.
++- Log-Persistence availability.
++- Kybernetes processing permission.
++- Normal application LogEvent delivery.
++
++It must not synchronously re-enter an unavailable Logging service.
++
++Validate PHI exclusion before any essential console output, including
++bootstrap, shutdown and recovery. If sanitisation or validation fails,
++suppress unsafe content and emit only independently safe diagnostics
++under the applicable security context.
++
++#### Orderly shutdown and exhausted persistence recovery
++
++Implement the [DR-3 contracts][dr-3] for this increment. Use a configurable,
++bounded orderly shutdown grace period for outstanding synchronous calls
++with an explicit unconfirmed outcome at expiry. Preserve ordinary
++synchronous waiting and the independent PHI-safe Local-Logger route.
++
++Retain responsibility and continue feasible recovery under bounded
++capacity and backpressure. Report confirmed permanent loss through
++available PHI-safe diagnostic channels and expose the basis, scope
++and qualifications for later Kybernetes consumption. Preserve
++indeterminate outcomes until established by supporting evidence.
++
++## Associated Requirements
++
++| Source and standing | Relevance |
++| --- | --- |
++| [Logging Draft 000.009][logging] (review candidate) | Revised delivery allocation, preserved contracts and governed viewing. |
++| [RAD 1.1.29 DR-3][rad-ha], [DR-5][rad-logging], [Foundational Logging][foundational] and [LogStoreIndependent][log-store] (accepted) | Shared infrastructure, distinct store ownership, delivery, diagnostics and receipt/commit separation. |
++| [Evidence Access Control][access] and [Time-Bounded Evidence Selection][retrieval] (accepted) | Governed access and evidence retrieval over the applicable time interval. |
++| [Kybernetes Reference Architecture Draft 000.007][kybernetes] (accepted design input within RAD dispositions) | Essential-service supervision, qualified availability evidence, independent restoration and operational-control boundaries. |
++| [Themis Foundation HCRL][themis-hcrl] | Accepted Themis implementation capabilities, qualifications and predecessor evidence. |
++| [AX-07 and Kleio capture authority][security] | Themis governs applicable authorisation; Kleio retains authoritative AuditEvent capture. |
++| [Repository security and diagnostic invariants][guardrails] | Default-deny security governance and protection of diagnostic information. |
++| [LoggingPrivacyConformance][privacy] and [Invariant 7][zero-phi] | Exclude PHI before console output and distributed admission, and independently before governed disclosure. The pending review records the conflict in Invariant 7’s MRN example. |
++| [ServerReceiptAccurate][receipt] | Log-Central application acceptance must be accurately distinguished from transport delivery. |
++| [LogServerAckDistinct][receipt-distinction] | Application acceptance and durable storage have distinct outcomes. |
++| [BackpressureHandled][backpressure] | Bounded capacity and propagation of pressure. |
++| [SatelliteFailureQualification][failure] | Volatile event loss and component-failure limitations must be accurately represented. |
++| [LogRecoveryQualified][recovery] | Recovery, retransmission and duplicate-tolerant delivery. |
++| [Architectural Axioms][axioms] | Preserve authority, security, distribution, failure and information-integrity distinctions. |
++
++The relevant operational contracts are described in [Logging delivery][delivery], [Logging diagnostics][diagnostics] and [Kybernetes supervision][supervision].
++
++## Expected / Associated Activity
++
++| Component boundary | Required behaviour |
++| --- | --- |
++| Application logging framework | Capture and route all five supported severity levels through an established logging framework. |
++| Local-Logger | Provide parallel ordinary console output and direct independent essential infrastructure diagnostics. |
++| Log-Satellite | Receive application LogEvents within the application JVM, retain bounded pending state, forward events and process correlated acceptance acknowledgements. |
++| Synchronous JGroups domain | Deliver WARN and ERROR LogEvents under the synchronous application acceptance contract. |
++| Asynchronous JGroups domain | Deliver TRACE, DEBUG and INFO LogEvents under the bounded local admission contract. |
++| JGroups transport security | Authenticate and encrypt communication using established native JGroups facilities. |
++| Log-Central | Provide clustered reception, bounded acceptance, responsibility accounting and event-specific acknowledgement. |
++| Log-Persistence | Persist accepted LogEvents using JDBC batches with explicit transactions, outcome accounting and qualified recovery on the HA pair. |
++| Logging Retrieval API | Enforce trusted operator context, Themis scope and independent PHI exclusion before disclosing committed LogEvents. |
++| Grafana | Show released LogEvents by node/time through the Retrieval API, with no direct path to authoritative tables. |
++| Themis integration | Apply the established security-context and authorisation contracts at governed operations including retrieval. |
++| Kybernetes integration boundary | Expose qualified evidence needed for later supervision without assuming operational-control authority. |
++| Verification infrastructure | Exercise representative application paths with live JGroups, PostgreSQL HA, Themis and Grafana. Identify isolated fault fixtures and evidence limits in the maintained plan. |
++
++### Application logging and Local-Logger
++
++The selected application logging framework must support ordinary application logging without requiring applications to interact directly with JGroups transport APIs.
++
++Application integration must construct structured, PHI-safe operational
++LogEvents from explicitly permitted diagnostic fields and representations.
++Document the permitted fields, value representations and diagnostic
++classifications. These may include contextually safe technical, component,
++operation and event identifiers, timestamps, severity levels and
++predefined diagnostic classifications. Opaque values are eligible only
++where they do not disclose prohibited information.
++
++Exclude arbitrary object rendering and unrestricted `toString()` output,
++FHIR serialization and other clinical payload fragments, MRNs and other
++patient-identifying information, unvalidated exception content including
++nested causes and stack traces, and unrestricted context, parameters or
++metadata. Use permitted representations across all levels and operating
++conditions. Eligible events can follow the ordinary Local-Logger and
++Log-Satellite routes. Each applicable boundary still enforces its own
++safeguards.
++
++Console emission is not equivalent to Log-Central acceptance.
++
++Essential infrastructure diagnostics use the independent Local-Logger route directly, outside Log-Satellite.
++
++The implementation must prevent recursive logging dependencies during bootstrap, transport failure, blocked synchronous delivery and shutdown.
++
++### Log-Satellite
++
++Log-Satellite runs within the application JVM.
++
++Its responsibilities include:
++
++- Local LogEvent reception.
++- Bounded event admission, including checks against the permitted representation before buffering and forwarding.
++- Event retention pending acknowledgement.
++- Severity-specific forwarding.
++- Acknowledgement correlation and validation.
++- Retransmission following unconfirmed acceptance.
++- Backpressure and recovery.
++
++The architectural design identifies the logical receiver, buffer and forwarder responsibilities.
++
++Junie may determine their internal implementation structure and concurrency mechanisms, provided the accepted external contracts are preserved.
++
++### JGroups delivery
++
++Use the two established communication domains.
++
++| JGroups cluster configuration | Log levels | Application call-return contract |
++| --- | --- | --- |
++| `JGroups.ClusterName=Log-Event-Synchronous` | WARN, ERROR | Ordinary operation blocks until the corresponding valid Log-Central acceptance ACK. Outstanding calls during orderly shutdown follow the bounded grace contract. |
++| `JGroups.ClusterName=Log-Event-Asynchronous` | TRACE, DEBUG, INFO | Caller may return once the event has been admitted to bounded local satellite capacity. |
++
++Both domains must support the applicable JGroups authentication and encryption mechanisms.
++
++Cluster membership, transport acknowledgement and application acceptance remain separate concepts.
++
++### Log-Central
++
++Log-Central is a clustered receiver responsible for accepting eligible LogEvents and writing them to the authoritative Log-Persistence path.
++
++Before acknowledging an event, Log-Central must:
++
++1. Establish the applicable identity and authorisation conditions.
++2. Validate event admissibility, including PHI exclusion at the receiving boundary.
++3. Confirm available bounded acceptance capacity.
++4. Assume ownership of the accepted event.
++5. Establish the event-specific acknowledgement relationship.
++
++This specifies observable responsibility rather than a prescribed internal algorithm or class structure.
++
++Log-Central may acknowledge application acceptance before PostgreSQL commit, as established by the Logging architecture.
++
++That acknowledgement must not claim persistence durability.
++
++The implementation must account for accepted events during normal processing, loss of acknowledgement, receiver failure and recovery.
++
++## Mandatory Implementation Guardrails
++
++### Delivery correctness
++
++During ordinary operation, WARN and ERROR calls remain blocked until the
++originating satellite receives a valid Log-Central acceptance acknowledgement
++for the corresponding event. Interruption and transport timeout cannot
++establish success or silently terminate ordinary waiting.
++
++A missing receiver or missing acknowledgement leaves acceptance unconfirmed.
++
++The following must not establish successful synchronous acceptance:
++
++- JGroups transport acknowledgement.
++- Console output.
++- Expiration of an arbitrary transport timeout.
++- Acknowledgement of another event.
++- An invalid or unauthorised acknowledgement.
++- Automatic conversion to asynchronous delivery.
++- Expiry of the orderly shutdown grace period.
++
++During the configurable, bounded grace period, valid correlated acceptance
++allows normal completion. Calls still outstanding at expiry terminate
++explicitly unconfirmed. Forced termination supplies no guarantee of
++delivery or completion. Preserve PHI-safe essential Local-Logger
++diagnostics during orderly shutdown.
++
++TRACE, DEBUG and INFO calls may return following successful bounded local admission.
++
++When local admission capacity is exhausted, backpressure must propagate to the producer.
++
++Neither delivery path may intentionally shed events or silently fall back to an alternative delivery contract.
++
++### Responsibility and recovery
++
++The satellite retains responsibility for an event until the corresponding Log-Central acceptance acknowledgement is received.
++
++Log-Central assumes responsibility before sending that acknowledgement.
++
++Loss of an acknowledgement may cause retransmission.
++
++Duplicate LogEvents are acceptable.
++
++Exactly-once delivery is not required.
++
++Do not invent deduplication requirements absent from the accepted architecture.
++
++Document volatile-loss exposure. A received ACK establishes application
++acceptance only. During recoverable persistence failure, keep responsibility
++and continue feasible recovery or safe replay. Propagate exhaustion of
++bounded capacity upstream. Permanent loss is permissible only when an
++unrecoverable infrastructure failure leaves the event unrecoverable and
++the loss is confirmed. Report it through available PHI-safe diagnostics
++and expose qualified Logging evidence for later Kybernetes integration.
++Commit uncertainty supplies no basis to confirm loss or persistence.
++Keep the established storage boundary and avoid requiring a durable
++satellite journal, exactly-once delivery or new persistence infrastructure.
++
++### Bounded resources and progress
++
++Bound retained LogEvents and in-flight bookkeeping at the satellite and receiver.
++
++A saturated asynchronous path must not indefinitely starve synchronous processing while the synchronous path's required dependencies remain functional.
++
++Receipt processing, resource release, membership management and recovery must remain capable of progress while ordinary callers are blocked.
++
++Avoid dependency cycles in which the resources needed to acknowledge or restore Logging are themselves unavailable because a caller is waiting for Logging.
++
++The implementation must demonstrate meaningful contention and saturation behaviour rather than relying solely on uncongested happy-path tests.
++
++### Security and privacy
++
++Themis governs applicable authorisation.
++
++Native JGroups authentication and encryption protect the communication channels but do not replace Themis.
++
++Validate the provenance and event-specific correlation of application acknowledgements.
++
++Preserve trusted identity and security-context boundaries.
++
++Exclude PHI, credentials, tokens, security secrets and other prohibited
++information through the entire operational lifecycle. Privilege, level,
++configuration and recovery mode do not relax PHI exclusion. Structured,
++safe construction is the primary protection. Independent safeguards apply
++at Local-Logger, Log-Satellite and Log-Central. A failed sanitisation or
++validation check prevents unsafe or unchecked content from reaching a
++later boundary or receiving successful application acceptance. Safe diagnostic
++feedback may report the failure without echoing the content. Pre-admission
++rejection is distinct from loss or shedding of an admitted event.
++
++Keep PHI exclusion, Themis decisions, database privileges, application
++acceptance, confirmed commit and authorised retrieval separately observable.
++The Retrieval API validates disclosure independently of ingestion.
++
++Logging must not become an alternative Audit mechanism or authoritative operational-control service.
++
++### Foundational subsystem independence
++
++Logging must operate without Mneme or Mnemosyne.
++
++Authoritative Log-Persistence uses direct access to the Harmonia-core PostgreSQL HA pair.
++
++Themis, Kleio, Logging and Kybernetes retain distinct architectural responsibilities.
++
++The Local-Logger diagnostic capability remains independently available when the distributed Logging service or operational control is impaired.
++
++### Implementation discretion
++
++Junie owns internal implementation decisions within the authorised scope.
++
++This includes internal class and package structure, concurrency, buffering, retry scheduling, worker organisation, framework integration, schema and JDBC tuning, and the conforming realisation of the Retrieval API, Grafana integration and PHI exclusion controls. Diagnostic field definitions within the permitted categories, exception representations, validation techniques, interfaces and internal structure remain delegated within the established contracts.
++
++Architectural contracts and acceptance behaviour remain mandatory.
++
++Escalate a proposed implementation choice when it changes a specified contract, introduces a new architectural dependency or crosses a governed component boundary.
++
++[Implementation autonomy][autonomy]
++
++## Expected Outcomes
++
++The completed increment must provide:
++
++1. A runnable representative application integration.
++2. An operational in-JVM Log-Satellite.
++3. Two protected JGroups delivery domains.
++4. A clustered Log-Central with real bounded acceptance and acknowledgement.
++5. An independent Local-Logger diagnostic route.
++6. Applicable Themis integration.
++7. JDBC-batched Log-Persistence with verified recovery on the HA pair.
++8. The Logging Retrieval API as PEP and basic Grafana viewing of its PHI-safe releases.
++9. Qualified Logging evidence for Kybernetes.
++10. A maintained test plan and automated functional, component and live integration tests.
++11. Reproducible build, startup, shutdown and verification instructions.
++12. Newcomer-readable implementation documentation.
++13. An evidence-backed implementation report identifying limitations and deferred integrations.
++
++The implementation must comply with the [Harmonia Implementation Guide][guide].
++
++The Guide's 95/5 philosophy requires meaningful defensive programming and unhappy-path coverage rather than an arbitrary numeric code-coverage threshold.
++
++Source documentation must explain significant component relationships, responsibilities, processing behaviour and failure handling.
++
++## Acceptance Criteria
++
++### AC-1 — Application framework integration and severity routing
++
++**Observable result**
++
++A representative application produces LogEvents through the selected framework.
++
++All five severity levels are routed to their intended JGroups delivery domains.
++
++Ordinary application console output occurs in parallel.
++
++**Verification**
++
++Exercise TRACE, DEBUG, INFO, WARN and ERROR through a real application call path.
++
++Observe console emission and delivery to real JGroups receiver participants.
++
++Verify that console output does not determine the application delivery outcome.
++
++### AC-2 — Synchronous acknowledgement contract
++
++**Observable result**
++
++Ordinary WARN and ERROR calls remain blocked until their own valid
++Log-Central application acceptance ACK. An orderly shutdown provides a
++configurable bounded grace period. Valid ACK can complete the call within
++that period. Expiry yields an explicit unconfirmed outcome for remaining
++calls. Forced termination carries no guarantee of delivery or completion.
++
++**Verification**
++
++Exercise:
++
++- Missing receiver.
++- Delayed acknowledgement.
++- Lost acknowledgement.
++- Transport acknowledgement without application acceptance.
++- Console output without application acceptance.
++- Unrelated event acknowledgement.
++- Invalid or unauthorised acknowledgement.
++- Subsequent valid correlated acknowledgement.
++
++Use bounded test observers to demonstrate that the caller remains blocked.
++
++The observer's timeout must not alter the application delivery contract.
++
++Verify orderly shutdown with outstanding calls, including valid ACK
++within grace, expiry without ACK, interruption, attempted false completion
++from transport or console, and forced termination. Show independent
++PHI-safe shutdown diagnostics and observe ordinary operation beyond the
++same configured interval without silent abandonment. Verify only a valid
++event-specific ACK permits a successful result.
++
++### AC-3 — Asynchronous admission and backpressure
++
++**Observable result**
++
++TRACE, DEBUG and INFO calls may return after successful bounded local admission.
++
++Unacknowledged events remain retained for onward delivery.
++
++Capacity exhaustion propagates pressure without intentional shedding or silent fallback.
++
++**Verification**
++
++Exercise:
++
++- Local admission while receiver acknowledgement is delayed.
++- Satellite buffer saturation.
++- Log-Central acceptance-capacity saturation.
++- Sustained asynchronous load.
++- Recovery following capacity restoration.
++- Concurrent synchronous delivery while asynchronous traffic is saturated.
++
++Confirm bounded resource use and continued synchronous progress where its dependencies remain usable.
++
++### AC-4 — Log-Central responsibility, retransmission and recovery
++
++**Observable result**
++
++Log-Central assumes responsibility before acknowledging an admitted event.
++
++The satellite retains unacknowledged events.
++
++Lost acknowledgement or receiver failure can result in safe retransmission.
++
++Duplicates are tolerated.
++
++**Verification**
++
++Exercise:
++
++- Normal acceptance.
++- Lost and delayed acknowledgements.
++- Receiver member failure.
++- JGroups connectivity interruption.
++- Member rejoin.
++- Retransmission following unconfirmed receipt.
++- Duplicate LogEvent reception.
++- Recovery of processing capacity.
++
++Distinguish confirmed receipt, unconfirmed receipt, possible volatile loss and durable persistence.
++
++Use AC-10 evidence to establish confirmed PostgreSQL persistence independently of acceptance.
++
++### AC-5 — Essential diagnostic independence
++
++**Observable result**
++
++Essential infrastructure console diagnostics remain available during bootstrap, failure handling, shutdown and recovery, independently of distributed Logging and Kybernetes processing permission.
++
++**Verification**
++
++Exercise direct diagnostic output with:
++
++- Log-Central unavailable.
++- The synchronous delivery path unavailable.
++- The asynchronous delivery path unavailable.
++- Log-Persistence unavailable in live integration, with controlled component evidence as supplemental coverage.
++- Kybernetes absent or processing permission withheld.
++- Ordinary synchronous application logging blocked.
++
++Verify that essential diagnostics do not re-enter Log-Satellite or depend on successful Log-Central acknowledgement.
++
++Verify that recovery activity can continue while ordinary logging remains impaired.
++
++### AC-6 — Themis, security, privacy and information integrity
++
++**Observable result**
++
++Applicable Logging operations use established Themis enforcement and trusted security contexts.
++
++Both JGroups domains use native authentication and encryption.
++
++Invalid or unauthorised events and acknowledgements cannot establish application acceptance.
++
++Operational Logging remains separate from Audit and clinical information
++management. Applications construct structured LogEvents from explicitly
++permitted, contextually safe fields. Independent checks protect console
++emission, satellite buffering and Log-Central acceptance. Unsafe or
++unchecked content cannot progress when a safeguard fails, regardless of
++caller privilege, diagnostic level or lifecycle phase.
++
++**Verification**
++
++Exercise:
++
++- Authorised delivery.
++- Denied authorisation.
++- Unavailable or invalid security context.
++- Invalid acknowledgement provenance.
++- Unrelated acknowledgement correlation.
++- Rejected or unauthorised JGroups participants.
++- Protected communication across both domains.
++- At application construction, verify permitted fields and safe
++  representations alongside attempts to log arbitrary Java objects,
++  synthetic FHIR resources or clinical fragments, patient identifiers,
++  exceptions and nested causes, stack-trace text and contaminated
++  diagnostic context. Observe the candidate event before downstream checks.
++- Separately inject unsafe or unvalidated synthetic input at applicable
++  admission boundaries and induce safeguard failures. Inspect actual
++  console, satellite admission, JGroups event representation, Log-Central
++  acceptance and PostgreSQL records. Verify failure reporting stays safe.
++- Exercise contaminated synthetic diagnostics in bootstrap, failure,
++  shutdown and recovery, including any legacy PHI diagnostic route if
++  present. Verify valid essential console diagnostics can still operate.
++- Essential console diagnostics under the applicable bootstrap/recovery security context.
++
++Identify which tests use the implemented Themis runtime and which use fixtures.
++
++Verify that no fixture is packaged as a production security implementation.
++
++Inspect diagnostic and test output for prohibited information disclosure.
++
++### AC-7 — Reproducibility and implementation quality
++
++**Observable result**
++
++The implementation can be built, executed, inspected and verified by a developer unfamiliar with the codebase.
++
++Its architectural responsibilities and failure behaviour are understandable.
++
++**Verification**
++
++Provide:
++
++- Exact implementation candidate and baseline identifiers.
++- Build and execution commands.
++- Environment and dependency details.
++- Reproducible test instructions.
++- Component and clustered integration results.
++- Relevant solution-wide regression evidence.
++- Architecture conformance evidence.
++- The maintained [Logging Implementation Test Plan][test-plan], its exact revision and acceptance-criterion-to-test mapping.
++- Explicit limitations and deferred work.
++
++The implementation report must include an **Implementation Guide Conformance** section covering:
++
++1. Functional correctness and supporting tests.
++2. Significant unhappy paths, interruptions and recovery behaviour.
++3. Educational class, method and component documentation.
++4. Architectural, security and privacy conformance.
++5. Known limitations, untested scenarios and exceptions.
++
++Compilation or successful happy-path tests alone do not establish conformance.
++
++### AC-8 — Foundational independence and future integration boundaries
++
++**Observable result**
++
++Logging delivery, persistence, retrieval and essential diagnostics operate independently of Mneme and Mnemosyne.
++
++Logging uses its own governed PostgreSQL store. Kleio retains Audit authority and Kybernetes retains operational-control authority.
++
++**Verification**
++
++Demonstrate the bounded Logging implementation with Mneme and Mnemosyne unavailable.
++
++Verify that Logging cannot exercise Audit capture authority, global state transitions or processing permission.
++
++Inspect component dependencies and interfaces for unintended architectural coupling.
++
++Confirm that the event representation preserves trusted origin and time from emission through authorised retrieval.
++
++### AC-9 — Operational failure classification and recovery evidence
++
++**Observable result**
++
++Logging exposes qualified operational evidence without independently assuming Kybernetes authority.
++
++Local failure, surviving HA capacity and logical service unavailability remain distinguishable.
++Confirmed permanent loss is explicitly reported via PHI-safe diagnostic
++channels when available and exposed as qualified operational evidence.
++Keep loss, pending work and indeterminate persistence separately visible.
++
++**Verification**
++
++Exercise:
++
++- Loss of one Log-Central member.
++- Continued acceptance through surviving members.
++- Loss of all available receivers.
++- Local connectivity interruption.
++- Cluster rejoin.
++- Restoration of receiver capability.
++- Sustained capacity impairment.
++- HA failover, total store unavailability and demonstrated restoration of both writes and governed reads.
++- A controlled unrecoverable failure with an independently established
++  loss basis. Observe the PHI-safe diagnostic and operational evidence.
++  Qualify fixture evidence separately from live HA recovery.
++
++Record the observed scope, functional capability and limitations of each condition.
++
++Do not infer global DOWN from a single member's loss of connectivity.
++
++Do not infer OPERATIONAL merely from JGroups membership or transport reachability.
++
++Record which operational-state conclusions require later Kybernetes integration.
++
++### AC-10 — PostgreSQL persistence, transaction integrity and recovery
++
++**Observable result**
++
++Log-Central persists accepted LogEvents in JDBC batches with explicit transaction
++boundaries on the Harmonia-core HA pair. It distinguishes acceptance,
++pending persistence, confirmed commit, confirmed rollback, indeterminate
++outcome and confirmed permanent loss. Log-Central retains responsibility
++and continues feasible recovery during recoverable failures, with
++backpressure at capacity. Confirmed permanent loss after unrecoverable
++failure is reported explicitly.
++
++**Verification**
++
++Observe JDBC batch and transaction boundaries and independently read
++committed rows through the authoritative store. Use distinguishable events to
++verify concurrent batches, partial execution and rollback, lost commit replies
++and safe duplicate-tolerant replay. Exercise supported single-member failover,
++loss of both members, sustained pressure, and restored writes and reads.
++Verify confirmed loss only when evidence establishes that an accepted
++event cannot be recovered after unrecoverable failure. Exercise the
++classification and reporting contract with a controlled fixture and
++record its limits. Distinguish this evidence from actual PostgreSQL HA
++recovery. Independently verify that unresolved commit and temporary
++impairment do not lead to a confirmed-loss claim.
++
++### AC-11 — Governed Grafana retrieval
++
++**Observable result**
++
++Authorised operators can retrieve committed PHI-free LogEvents by origin
++and time, independently and together. Grafana uses only the Logging
++Retrieval API. The API enforces current Themis policy and authorised scope
++and independently validates PHI exclusion before disclosure. It fails
++closed for missing authority or failed disclosure validation. Grafana
++has no direct access to authoritative Logging tables.
++
++**Verification**
++
++Correlate live application acceptance, confirmed commit, API release and
++Grafana presentation. Check query bounds, authorised empty results,
++denial, invalid context, unavailable Themis authority and store loss.
++Inspect effective privileges and demonstrate that Grafana cannot query
++authoritative Logging tables directly or obtain results through a bypass.
++
++Independently challenge retrieval with synthetic contaminated candidate
++records supplied downstream of ingestion in isolated tests. Verify that
++neither authorised nor unauthorised requests can disclose PHI. Induce
++disclosure-validation failure and inspect API responses, errors and
++Grafana output, including configured fallbacks. Show a valid positive
++control and separate this evidence from source construction and ingestion verification. Interrupt
++Grafana and verify continued acceptance and commits, then restore viewing.
++
++## Verification Approach
++
++Use the [maintained Logging Implementation Test Plan][test-plan] as the
++verification specification accompanying this revision. Keep it current as
++implementation establishes executable locators, supported deployment and
++fault controls. Preserve stable case and vector identifiers. Distinguish
++unit, component, live Logging integration and complete Harmonia System
++Test evidence. Run the applicable solution-wide verification under the
++[Software Development Praxis][praxis].
++
++Use externally observable results at the delivery, commit and retrieval
++boundaries. Use bounded observers for blocking cases without changing the
++production call contract. Record the fault, surviving capability, verified
++restoration and residual uncertainty. A fixture outcome establishes only
++its controlled scope. Exercise meaningful negative, interruption,
++saturation and recovery scenarios using the Implementation Guide’s 95/5
++philosophy. Retain candidate-specific results and dispositions in the
++applicable HCRL evidence.
++
++## Outstanding Boundaries and Deferred Obligations
++
++| Boundary | Standing | Required treatment |
++| --- | --- | --- |
++| Framework/container lifecycle and blocked application calls | Required in this increment | Verify supported orderly shutdown, the configurable bounded grace, explicit unconfirmed expiry and ordinary-operation continuity. |
++| Log-Central to Log-Persistence | Required in this increment | Verify batching, authoritative commit, bounded impairment and recoverable failures. |
++| Failure after acceptance but before persistence | Accepted limitation | Document volatile-loss exposure and duplicate-tolerant recovery. |
++| Irrecoverable already-accepted event | Required outcome classification and reporting | Verify feasible recovery and incoming pressure. Classify loss only on supporting evidence and observe PHI-safe reporting and qualified operational evidence. |
++| Logging to Kybernetes | Deferred integration | Provide qualified delivery and recovery evidence without creating independent operational-control authority. |
++| Themis production integration | Required within applicable BL-0012 boundaries | Reuse accepted runtime contracts and distinguish live verification from fixtures. Carry forward relevant Foundation qualifications. |
++| Grafana and authorised retrieval | Logging Retrieval API is the required PEP | Establish conforming trusted operator-context and read-only grant bindings. Escalate any necessary new trust, authority or deployment boundary. |
++| Production deployment and tuning | Deferred verification | Record resource and capacity observations without claiming production-scale conformance. |
++
++Unresolved matters must remain explicit.
++
++Implementation convenience, successful test execution or the presence of a framework feature must not silently establish missing architectural decisions.
++
++## Delivery and Reporting
++
++The implementation agent must produce a complete report against the accepted BL-0012 revision and exact implementation candidate.
++
++The report must distinguish:
++
++- Implemented functionality.
++- Verified functionality.
++- Fixture-supported evidence.
++- Live integration evidence.
++- Deferred functionality.
++- Failed or unavailable verification.
++- Known architectural or implementation limitations.
++- Unresolved decisions requiring Solution Architect treatment.
++
++Retain implementation tasks, reports and supporting evidence under the applicable repository governance and provenance requirements.
++
++No implementation report may declare its own Solution Architect acceptance.
++
++No Git staging, commit, merge, tag or push authority is implied by this Backlog Item.
++
++## References
++
++[architecture]: ../../architecture-release.json
++[roadmap]: ../implementation/harmonia-software-delivery-roadmap.md
++[autonomy]: ../implementation/harmonia-software-delivery-roadmap.md#implementation-autonomy
++[logging]: ../design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md
++[kybernetes]: ../design/evidence/1.1.29/001/before/accepted-inputs/DRP-Kybernetes-Reference-Architecture.Draft.000.007.md
++[delivery]: ../design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md#3-delivery-and-recovery-semantics
++[diagnostics]: ../design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md#32-essential-infrastructure-diagnostics
++[supervision]: ../design/evidence/1.1.29/001/before/accepted-inputs/DRP-Kybernetes-Reference-Architecture.Draft.000.007.md#5-essential-service-supervision
++[praxis]: ../governance/software-development-praxis.md
++[guide]: ../implementation/Harmonia-Implementation-Guide-Philosophy.md
++[themis-hcrl]: ../design/register/software-0.0.0/hcrl-software-0.0.0-001.complete.md
++[themis-central]: ../../themis/themis-central/pom.xml
++[themis-satellite]: ../../themis/themis-satellite/pom.xml
++[axioms]: ../governance/architectural-axioms.md
++[security]: ../continuum/motivation/principle/architectural-axiom/5de2ae2c3b794c2d9f3a14efd51d564f.md
++[guardrails]: ../../AGENTS.md#invariant-6-default-deny-security-governance-themis
++[privacy]: ../continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md
++[receipt]: ../continuum/strategy/capability/feature/2c0ab4695b74432db374a53ba467ebe9.md
++[receipt-distinction]: ../continuum/strategy/capability/feature/de02ea131665454f9bad1775e4911864.md
++[backpressure]: ../continuum/strategy/capability/feature/c344747794f946aea0a7411e0b93623f.md
++[failure]: ../continuum/strategy/capability/feature/3029e82e7f974441b767bbad4ecc32c6.md
++[recovery]: ../continuum/strategy/capability/feature/5186955c069e43f08df37f35bdcf2069.md
++[predecessor]: BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.005.md
++[test-plan]: ../testing/plans/logging-test-plan.md
++[review]: ../design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
++[rad-ha]: ../design/register/1.1.29/hcrl-1.1.29-001.complete.md#dr-3
++[rad-logging]: ../design/register/1.1.29/hcrl-1.1.29-001.complete.md#dr-5
++[foundational]: ../continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md#foundational-logging
++[ha-pair]: ../continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md#harmonia-core-postgresql-ha-pair
++[log-store]: ../continuum/strategy/capability/feature/dc834220d641479583cddcba215507df.md
++[access]: ../continuum/strategy/capability/feature/8c2f160998c240c9871d7514f4afd7c0.md
++[retrieval]: ../continuum/strategy/capability/feature/f639788998f74d368d3031030b133b30.md
++[grafana]: ../design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md#51-governed-grafana-retrieval
++[zero-phi]: ../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging
++[dr-3]: ../design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md#dr-3
+diff --git a/enterprise-architecture/testing/plans/logging-test-plan.md b/enterprise-architecture/testing/plans/logging-test-plan.md
+new file mode 100644
+index 00000000..84a92ee3
+--- /dev/null
++++ b/enterprise-architecture/testing/plans/logging-test-plan.md
+@@ -0,0 +1,319 @@
++<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
++
++# Logging Implementation Test Plan
++
++- Revision · **000.004**
++- Predecessor · [Exact revision 000.003 source][prior-plan]
++- Parent · [Harmonia System Test Plan][system]
++- Initial applicability · [BL-0012 revision 000.006][backlog], RAD 1.1.40, [software-0.0.1/001][review]
++- Standing · Candidate maintained verification specification for Solution Architect review.
++- Conventions · [Test Identification Convention][ids] · [Themis Test Plan][themis-plan]
++
++## Authority and test levels
++
++The expected outcomes derive from [BL-0012][backlog], [Draft 000.009][logging],
++the accepted [Logging disposition][rad-logging] and [Foundational Logging
++DesignNote][foundational], the [shared PostgreSQL allocation][ha], the
++[Kybernetes design input][kybernetes], the [Themis Foundation
++acceptance][themis], and the [architectural axioms][axioms] and [repository invariants][invariants]. Apply the [Implementation Guide][guide] to adverse
++paths, defensive programming and newcomer-readable execution instructions.
++Case selection follows failure consequences and observable obligations under
++the guide’s 95/5 philosophy.
++
++Unit tests verify an individual operation or object. Component tests verify
++one Logging responsibility through its public or supported seam with
++controlled collaborators. Under the parent plan, component tests that
++exercise cooperating objects or dependencies count as Integration at that
++boundary. Live Integration tests verify actual subsystem boundaries with
++the deployed dependencies identified below. A System Test exercises a
++complete Harmonia operation through its applicable ingress and egress and
++observes Logging within that operation. A standalone application-to-Grafana
++test is live Integration. Grafana checks use its supported operator and
++data-source paths and assert the governed result.
++
++## Environments, infrastructure and fault controls
++
++Provision only the environments required by each case. These labels identify
++test configurations and do not prescribe product topology or classes.
++
++| Environment | Required infrastructure and responsibility |
++| --- | --- |
++| Unit | Local runner. Use synthetic event IDs, distinct origins, fixed instants and known policy inputs. Exercise validation and outcome semantics without a network. |
++| Component | Representative framework and real component under test, captured console, controlled collaborators at its boundaries. An ACK gate can release, omit or replay an acceptance response independently of a transport indication. A programmable write collaborator can hold completion, return confirmed rollback or leave an outcome indeterminate. A policy collaborator returns explicit permit, deny or unavailable outcomes with a separate positive control. These collaborators establish response handling and ordering only. |
++| JGroups | Supported Linux/container launch with at least two independently controllable Log-Central processes and representative application JVMs. Use real participants on both secured domains, distinct test identities and credentials, controlled connectivity, and membership observation. For transport-only cases use an identified controlled downstream sink where needed. Observe node identity, application acceptance and connection state independently. |
++| Persistence | JGroups environment plus two actual PostgreSQL instances configured as the supported Harmonia-core HA pair, one separately governed Logging store, distinct non-Logging test namespaces and a fresh authoritative read witness. Record replication mode, both node roles and the actual failover path. Observe JDBC batch/transaction phases using bounded test instrumentation and independent database state. A fault gate must establish whether it interrupted before commit, after confirmed rollback, or while the commit result was in flight. |
++| Governed retrieval | Persistence environment plus the live Logging Retrieval API, Grafana and implemented Themis authority and enforcement, with the supported identity provider where required. Use distinct producer, writer, operator and out-of-scope identities, scoped operator data, and the same API-mediated path as the operator. Provision positive authorisation and known denials. Test affected service boundaries using real Themis under this environment. Record the policy/context source and currency, and establish loss of required authority separately from temporary Central unreachability where local authority remains valid. |
++| System | Exact integrated Harmonia candidate and applicable real ingress, processing, egress and operational dependencies. Use the governed retrieval environment for logging observations. Use Paradeigma where its supported interfaces can drive the applicable scenario. Full Kybernetes supervision and Kleio capture require their real implementations and owning increments. |
++
++A test-controlled delay, process stop, network interruption or database
++failover against a real dependency is a controlled fault in live Integration.
++A stand-in that decides what the dependency would have returned supplies
++fixture evidence only. Use isolated containers or equivalent supported
++test deployment, independent process and network controls, and synthetic
++credentials and data. Keep fixtures out of deployment packaging. Mark any
++dependency substituted in an execution even when its other boundaries
++were live.
++
++For read cases, preload by emitting known LogEvents through both application
++paths. Use at least two origins and events before, at, within, at the end
++of and after the supported query interval. Use a second authorised scope,
++an out-of-scope record and a nonexistent result. Record the supported time
++source, precision, zone conversion and interval inclusivity before executing.
++Use safe correlation identifiers and an independent store witness to
++distinguish duplicate copies from distinct events. Inspect only synthetic
++or redacted evidence. The independent witness uses a dedicated authorised
++test identity and stays outside Grafana's retrieval path.
++
++### Shutdown and persistence fault evidence
++
++Use the supported orderly shutdown path and the candidate’s configured
++grace interval. Establish outstanding synchronous calls before issuing
++shutdown. Observe the lifecycle transition, configured expiry, valid ACK
++receipt or its absence, and the caller-visible result. Use separately
++correlated controls for transport ACK and application acceptance. Bound the
++observer independently of the application grace. Observe the outcome
++before harness cleanup. For forced process termination, record the last
++established call, receipt and persistence observations and the process
++termination. Unobserved completion or delivery remains unconfirmed.
++
++Use the real PostgreSQL HA pair for recoverable write impairment,
++failover, total unavailability and recovery. For permanent-loss logic
++use an isolated, test-controlled recovery scenario with a positively
++established acceptance ACK and independent witnesses for the write attempt
++and recoverable copies. Vary whether a copy remains or the commit outcome
++is unknown. Inspect the actual result, PHI-safe diagnostic output and
++qualified operational evidence emitted by the candidate. The fixture
++establishes behaviour under its controlled facts. It cannot establish
++that an actual PostgreSQL pair was unrecoverable. A missing row, retry
++exhaustion or temporary outage alone supplies insufficient loss evidence.
++
++### Separate source, ingestion and retrieval evidence
++
++Use only synthetic clinical information, diagnostic inputs and records.
++Before execution, identify the applicable permitted fields, value
++representations and predefined classifications for the tested paths. At a
++supported observation point, inspect the actual candidate event as produced
++by application integration, upstream of Local-Logger, satellite and Central
++safeguards. For rejected construction, observe that no unsafe event was
++constructed or handed off. Correlate the positive control to console output,
++decoded transport, committed rows and authorised retrieval. Use structural
++assertions about fields and values alongside synthetic marker checks. An
++empty downstream result alone cannot establish safe construction.
++
++Challenge Local-Logger, Log-Satellite and Log-Central independently using
++isolated controlled inputs after the source check. Record where each input
++was introduced, the observed admission result and the output at the
++relevant downstream boundaries. A downstream rejection supplies evidence
++for that boundary only.
++
++Define distinct stand-in PHI
++markers and safe correlation values before each test. Include structured fields
++and rendered unstructured text, exception chains, and diagnostic metadata.
++Capture the actual output at the boundaries under test. Inspect decrypted
++event representations through authorised test observation points on JGroups;
++wire encryption alone cannot demonstrate payload exclusion. Inspect buffer
++admission, the Central acceptance result, independently queried committed
++records and console output. Do not place raw contaminated inputs in retained
++operational evidence. Record probe placement and safe marker assertions.
++
++For retrieval-specific tests, present a synthetic contaminated candidate or
++force a validation failure *after* ingestion, through isolated test setup.
++Use a disposable Logging store under a separate test-only fixture identity
++to seed candidate records for live tests. Use a component collaborator to
++establish validation failure deterministically before reproducing it through
++the live API and Grafana path. The fixture is separate from production
++admission and cannot be deployed with it. Prove that the API received the
++contaminated candidate, or reached the failing validation step, before
++claiming disclosure enforcement. Inspect API result and error bodies,
++available data-source responses, rendered output and diagnostic emissions
++under the asserted operator context. A missing record or a marker removed
++earlier at ingestion cannot establish retrieval enforcement. Capture clean
++positive controls for both checks, including the accepted event, actual
++commit and scoped API release as applicable.
++
++## Execution and evidence protocol
++
++1. Pin candidate source and test revision. Record JDK, build and test tooling,
++   OS, dependency and image versions, topology, policy/configuration
++   fingerprints, clocks, supported limits and commands. Establish a working
++   positive control before each fault family and verify that the intended fault
++   occurred at its specified boundary.
++2. Use explicit barriers and bounded test observers. Observe the pending call
++   at a known stage, then restore the required condition and verify progress.
++   The observer deadline must not release, cancel or convert the production
++   call. Tests of the supported orderly shutdown lifecycle observe the
++   configured grace independently of the test deadline. In all shutdown
++   tests, clean up the disposable process only after capturing the final
++   observed state.
++3. For each case, correlate applicable observations for transport delivery,
++   application receipt and responsibility, transaction outcome, authorised API
++   release and Grafana presentation. Use an authoritative read for committed rows and record row
++   content and counts for replay. A JDBC update count, member presence, a
++   database connection or an HTTP status alone supplies no evidence of the
++   later effect. For unknown commit, preserve the original uncertainty and
++   record independent reconciliation and any subsequent attempt separately.
++   Preserve acceptance, pending work, commit, rollback, uncertainty and
++   confirmed permanent loss at their actual event or attempt scope. Record
++   observed loss evidence separately from availability and recovery signals.
++4. Report PASS when the specified effects, absences and failure disposition
++   are observed. Report FAIL for a contradicted outcome, unintended side
++   effect or unauthorised disclosure. Use UNRESOLVED if the harness cannot
++   establish the fault or required effect. Distinguish TIMEOUT and STALLED
++   under AGENTS.md §5.1. Bound runs and capture the last meaningful progress,
++   evidence and termination action when investigation is needed. Record what
++   failed, what remained functional, what recovered and what remains uncertain.
++5. Retain one result per case and per executed vector with the plan revision,
++   executable locator, exact candidate, command, environment, fault proof,
++   expected and observed outcomes, and useful redacted evidence. Use the
++   [Software Development Praxis][praxis] for candidate-specific Test Reports,
++   applicable solution-wide regression, integration and conformance.
++   Reconcile each acceptance criterion and refer missing required evidence
++   to the Solution Architect. Execution status is recorded in the HCRL
++   evidence, outside this maintained plan.
++
++## Test cases
++
++Each row specifies the action, observable PASS condition and minimum evidence.
++An observed contradiction is FAIL under the protocol above. Where listed,
++the numbered conditions are permanent vector bindings to the case ID
++(for example, `LOGGING-SYNC-0002.03`). Execute each one independently.
++Unnumbered multi-step procedures form a single scenario. Scenario families
++may add new bindings under unused numbers in a later plan revision.
++
++### Application delivery, acceptance and clustered operation
++
++| Case | Level and environment | Procedure and PASS conditions | Minimum evidence |
++| --- | --- | --- | --- |
++| LOGGING-APP-0001 | Live Integration · JGroups | Emit through a deployed representative application. Vectors .01 TRACE, .02 DEBUG, .03 INFO, .04 WARN, .05 ERROR. Each reaches only its assigned domain, produces ordinary console output and correlates with the originating event. | App call, console marker, receiver/domain and safe event correlation. |
++| LOGGING-ACK-0001 | Unit · Unit | Validate an ACK against the pending operation. Vectors .01 correct ACK, .02 different event, .03 wrong domain, .04 untrusted provenance. Only .01 establishes correlated acceptance. | Input identities and outcome for each vector. |
++| LOGGING-SYNC-0001 | Component · Component | Hold acceptance independently of transport and console. Vectors .01 transport indication alone, .02 console alone, .03 arbitrary transport timeout, .04 unrelated ACK, .05 invalid ACK. WARN/ERROR caller remains pending throughout the bounded observation, then returns after its own valid ACK with no downgrade or fallback. | Barrier, pending call, withheld/invalid condition and release timeline. |
++| LOGGING-SYNC-0002 | Live Integration · JGroups | Vectors .01 missing receiver, .02 delayed application ACK, .03 lost ACK after central admission. Show caller pending and no premature completion. Restore an eligible receiver or release the ACK; an unconfirmed event can be retransmitted and only corresponding valid acceptance releases the call. | Separate transport, admission, retry and call-stop observations. |
++| LOGGING-ASYNC-0001 | Component · Component | Gate delivery for TRACE/DEBUG/INFO. Observe return at bounded admission, retained work until matching ACK, then capacity release. Fill the local buffer and show producer backpressure until capacity returns, with accepted IDs accounted for. | Call and buffer observations at each barrier. |
++| LOGGING-ASYNC-0002 | Live Integration · Persistence | Hold storage progress under sustained asynchronous load until receiver and satellite limits apply. Then restore writes. Capacity stays bounded, new unsupported admission does not receive an ACK, producers recover with accounted work. Exercise concurrent WARN/ERROR and demonstrate progress under contention while their required dependencies and capacity remain usable. | Load profile, bounded occupancy, call and ACK timelines and committed rows after recovery. |
++| LOGGING-CENTRAL-0001 | Live Integration · Persistence | Pause commit after bounded admission, observe valid ACK and a fresh read without the uncommitted row, then release commit. Verify the receiver assumed responsibility before ACK and the same event appears after confirmed commit. | Admission, correlated ACK, transaction phase and before/after reads. |
++| LOGGING-CENTRAL-0002 | Live Integration · JGroups | Suppress ACK after acceptance, stop the selected receiver, retransmit to a surviving eligible member, and rejoin the first member. An accepted duplicate preserves event integrity, produces attributable evidence and completes only the correlated wait. Record what remains uncertain or volatile at member loss. | Receiver identities, safe event content/correlation, duplicate observations and rejoin. |
++| LOGGING-CENTRAL-0003 | Live Integration · Persistence | Vectors .01 receiver JVM loss after ACK and before commit, .02 application JVM loss with local unaccepted work, .03 receiver restart after a confirmed commit. Observe the actual loss window and qualified outcomes. Volatile work carries no durability claim. Independently observe the continued committed result in .03 and fresh end-to-end operation after restart. | Pre-fault milestones, process-stop proof, reconciled event ledger and restored read/write evidence. |
++| LOGGING-SHUTDOWN-0001 | Live Integration · JGroups with independent console observation, Persistence for .09 | Start with real outstanding WARN and ERROR calls and control application ACK delivery separately from transport and console. Vectors .01 valid correlated ACK during orderly grace, .02 expiry without an ACK, .03 transport ACK and ordinary console output without application ACK before expiry, .04 interrupted caller during orderly shutdown with ACK withheld through expiry, .05 interrupted caller during ordinary operation, .06 forced process termination while acceptance is unconfirmed, .07 essential shutdown diagnostics while the distributed path is unavailable, .08 late correlated ACK after an explicit expiry result, .09 ACK withheld after observed Central acceptance, with commit gated until after expiry. Check that .01 succeeds, .02 and .03 terminate explicitly unconfirmed, and .04 remains pending during grace and terminates explicitly unconfirmed at expiry. For .05 observe the call pending past the configured interval, then establish the result with a valid ACK. For .06 preserve the actual termination, last known receipt and persistence evidence, and any unknown completion. For .07 observe PHI-safe source-local console diagnostics despite the failure. In .08, the recorded call result remains unconfirmed. In .09, verify an unconfirmed caller result alongside continuing Central responsibility. Release the commit gate and independently observe persistence in PostgreSQL. Demonstrate configurability by rerunning .02 with a second supported grace interval; record both expiry bounds. | Shutdown trigger, configured intervals, fault and ACK timing, caller-visible outcomes, process evidence and safe console output. |
++| LOGGING-RESILIENCE-0001 | Live Integration · Persistence | Under concurrent bounded load, vary membership, block an ordinary caller and interrupt or shut down a process using supported lifecycle actions. Required release, receipt, recovery and diagnostics can make progress when their dependencies are available. Record call disposition without claiming acceptance on cancellation or shutdown. | Progress timeline, controlled load and blocked-call evidence, thread/process observations if progress stops. |
++
++### PostgreSQL batching and recovery
++
++| Case | Level and environment | Procedure and PASS conditions | Minimum evidence |
++| --- | --- | --- | --- |
++| LOGGING-STORE-0001 | Component · Component | Vectors .01 successful statement/batch progress before commit, .02 confirmed rollback, .03 disconnected with indeterminate commit, .04 confirmed commit. The write boundary classifies all four truthfully and accounts for admitted work. | Controlled outcomes, pending state and attribution by attempt. |
++| LOGGING-STORE-0002 | Live Integration · Persistence | Emit distinguishable records through both domains across overlapping JDBC batches. Hold one transaction before commit while another progresses where supported. Observe batched prepared writes, explicit transaction boundaries and isolation of uncommitted rows. Check committed content by event and origin. | JDBC phase witness, independent reads and per-attempt ledger. |
++| LOGGING-STORE-0003 | Live Integration · Persistence | Establish a committed control. Interrupt a later batch after partial statement execution and drive confirmed rollback. A fresh read shows no effects from the rolled-back transaction. Restore and replay eligible work with attributable outcomes. | Batch progress, rollback proof, reads and replay outcome. |
++| LOGGING-STORE-0004 | Live Integration · Persistence | Conceal the commit result from the real writer using controlled connection loss. Vectors .01 database committed, .02 transaction did not commit. Establish each actual result via an independent authoritative read and fault witness. The writer preserves uncertainty until reconciled and neither branch reports confirmed loss while the outcome remains unknown. Only safe same-event replay may proceed and duplicates retain integrity. | Fault timing, writer outcome, independent truth and separate retry/commit records. |
++| LOGGING-STORE-0005 | Live Integration · Persistence | Stop one actual HA member during writes. Exercise supported failover to authoritative capacity, verify previous committed records under the agreed HA contract and reconcile outstanding batches while Log-Central retains responsibility. Demonstrate new commits and readback, with impairment and surviving capacity recorded. | Replication/topology evidence, failover proof and pre/post authoritative reads. |
++| LOGGING-STORE-0006 | Live Integration · Governed retrieval | Isolate both database instances under load. Observe loss of writes, pending work, bounded pressure and distinct unavailable retrieval. Observe retained responsibility while recovery remains feasible and pressure up to the originating producers at capacity. Restore supported HA operation and show outstanding-work recovery, fresh commits and authorised reads while Mneme/Mnemosyne remain absent. Record concurrent Themis availability and attribute failed operations to the observed dependency. Report actual losses and uncertain attempts. | Both node failures, pressure and diagnostic evidence, restoration milestones, committed rows and Grafana output. |
++| LOGGING-STORE-0007 | Component with controlled storage and recovery witnesses · Component | Establish real application acceptance at the exercised Log-Central boundary, then induce .01 confirmed rollback with a recoverable copy, .02 known non-commit and positively witnessed unrecoverable loss of the accepted event, .03 unavailable volatile copy with indeterminate commit, .04 uncertain attempt followed by safe duplicate-tolerant replay, .05 confirmed loss with the normal diagnostic channel impaired and another PHI-safe channel available. In .01 retain pending responsibility and recover the event. In .02 and .05 observe explicit PHI-safe loss reporting and qualified operational evidence with the affected scope and its supported basis. In .03 preserve uncertainty without confirming loss or commit. In .04 verify the same event identity and separate original attempt and replay results. An ACK cannot stand in for any persistence outcome. | Correlated acceptance, fault and controlled recovery witnesses, state and outcome observations, captured PHI-safe diagnostics and qualified evidence. Label every result as fixture-limited. |
++
++### Governed access, transport security and viewing
++
++| Case | Level and environment | Procedure and PASS conditions | Minimum evidence |
++| --- | --- | --- | --- |
++| LOGGING-AUTH-0001 | Live Integration · Governed retrieval | Exercise service admission and applicable ACK authorisation under real Themis. Vectors .01 authorised service, .02 policy denial, .03 missing or invalid context, .04 required authority unavailable, .05 restored valid authority. Only authorised operations have governed effects. Negative cases yield no accepted event or accepted ACK. | Policy/context provenance, correlated receipt and store evidence. |
++| LOGGING-AUTH-0002 | Live Integration · Governed retrieval | Verify identities and role privileges for writer and retrieval. Vectors .01 permitted read, .02 attempted write via read path, .03 out-of-scope Logging data, .04 another foundational store, .05 supported alternate operator query surface if enabled. The allowed action works and negative cases have no out-of-scope disclosure or mutation. If no alternate surface exists, record that deployment fact. Vector .06 uses the deployed Grafana identity and configuration to verify that direct authoritative-table access is impossible. Inspect effective grants and data-source paths, and show a direct read is denied or unreachable while the same authorised query succeeds through the API. | Role/grant inspection, effective policy and independent state/read observations. |
++| LOGGING-SECURITY-0001 | Live Integration · JGroups | Vectors .01 trusted/unauthorised participants on the synchronous domain, .02 equivalent probes on the asynchronous domain. Under supported native auth/encryption, valid peers exchange protected event and ACK traffic and invalid peers cannot join or participate. Verify negotiated protection and on-wire diagnostics with synthetic markers. | Redacted native configuration, membership and flow evidence for both directions. |
++| LOGGING-SECURITY-0002 | Live Integration · Governed retrieval | Send synthetic sensitive markers and untrusted source metadata through ordinary and essential diagnostic inputs, including failure paths. Inspect allowed observations at console, delivery, storage and viewing. No prohibited marker or forged provenance crosses the governed boundary; legitimate safe provenance remains available. | Safe marker report, authorised path evidence and inspection scope. |
++| LOGGING-VIEW-0001 | Live Integration · Governed retrieval | Vectors .01 origin-only, .02 time-only including documented edges, .03 combined origin/time, .04 authorised empty scope. Retrieve via live Grafana, observe the API release and compare results with committed store observations and the predeclared dataset. Include and exclude the correct records. | Operator context, query parameters, expected and actual IDs, PostgreSQL and Grafana evidence. |
++| LOGGING-VIEW-0002 | Live Integration · Governed retrieval | Vectors .01 valid scoped operator, .02 denied operator, .03 invalid or missing context, .04 required authority unavailable, .05 store unavailable with applicable policy still established, .06 authority/store restored. The live API enforces the decision before disclosure. Observe both API and Grafana. Disclosure occurs only within live policy and intended scope. Distinguish denial, unavailable authority and unavailable storage from an authorised empty result. | Decision/source observations, actual returned content or error, no prohibited disclosure. |
++| LOGGING-VIEW-0003 | Live Integration · Governed retrieval | Stop Grafana under representative application traffic. Observe continued application acceptance and PostgreSQL commit. Restore Grafana and show authorised retrieval of the events committed during the outage. | Fault and recovery timeline, ACK, commits and later view results. |
++
++### Zero-PHI enforcement
++
++| Case | Level and environment | Procedure and PASS conditions | Minimum evidence |
++| --- | --- | --- | --- |
++| LOGGING-PRIVACY-0004 | Component and live Integration · Component then Governed retrieval | Exercise the application integration at the source observation point before any downstream sanitisation. Vectors .01 permitted structured fields and classifications, .02 an opaque technical identifier safe in context, .03 an opaque identifier whose use would disclose prohibited information, .04 arbitrary Java object or unrestricted `toString()` rendering, .05 synthetic FHIR resource serialization, .06 clinical payload fragment, .07 synthetic MRN, .08 exception message and nested causes, .09 stack-trace content, .10 unrestricted diagnostic context, parameters and metadata. Run clean and contaminated inputs across applicable severity and lifecycle paths, including bootstrap, failure, shutdown and recovery. A defined safe event or safe rejection is observed as applicable. The source output contains only the predeclared structured fields and permitted values. In the clean live control, correlate actual console, transport, commit and authorised API/Grafana output. | Permitted-field definitions, source event shape or non-construction witness with a passing clean control, and independently observed live outputs. |
++| LOGGING-PRIVACY-0001 | Live Integration · Governed retrieval | Exercise real application integration across all severities with .01 structured payload fields, .02 unstructured/rendered text, .03 exception messages and nested causes, .04 diagnostic context and metadata including a synthetic MRN, .05 contaminated essential bootstrap diagnostic, .06 contaminated essential failure/recovery diagnostic, .07 legacy gated diagnostic route under its enabling configuration if present, .08 contaminated event at the Log-Central receive seam using an isolated trusted test participant, paired with a clean control. For .01–.07 inspect console, buffer admission and both actual JGroups event paths as applicable. Only validated content may enter. For .08 inspect the receiver's actual result, no acceptance for unsafe input, and no write of it. Across the live scenarios inspect independently queried committed rows and diagnostic output. No prohibited content appears at an emitted or admitted boundary, even under a privileged test identity. Report an absent legacy route by reviewing effective deployment configuration and representative output. Vector .09 introduces unsafe or unvalidated input at Log-Satellite’s admission boundary independently of source construction. Verify no unsafe buffering, forwarding or later acceptance or write. Vector .10 introduces unsafe or unvalidated input directly at the essential Local-Logger boundary during bootstrap and recovery. Verify safe console output with a positive control. | Synthetic marker map, safe positive controls, probe locations, console, buffer, decoded event observations, Central acceptance or non-admission and independent store checks. |
++| LOGGING-PRIVACY-0002 | Component and live Integration · Component then Governed retrieval | Induce a failed privacy check with contaminated input. Vectors .01 application ingress sanitisation failure, .02 Log-Central ingress validation failure, .03 essential Local-Logger validation failure during adverse operation. Witness the invoked failure and inspect actual emitted representations and downstream effects. The affected path suppresses unsafe content and never falls back to raw output. For .01 verify no distributed admission or unsafe console output. For .02 verify no acceptance or persistence for the unchecked event. For .03 verify safe diagnostic independence via a separately safe positive control. Vector .04 forces Log-Satellite admission validation failure. Witness the failure and verify no buffering, forwarding, acceptance, persistence or unsafe failure diagnostic for that event. Identify fixture-only fault evidence explicitly. | Failure witness, console and relevant admission/transmission/ACK/store effects; safe control and post-fault recovery. |
++| LOGGING-PRIVACY-0003 | Component and live Integration · Component then Governed retrieval | Challenge the retrieval side independently using the isolated setup above. Vectors .01 scoped authorised operator with contaminated candidate records, .02 denied operator with those records present, .03 required Themis authority unavailable with those records present, .04 permitted request with a forced disclosure-validation failure. Observe the candidate or validation witness in .01/.04 and the real no-permit reason in .02/.03. No PHI leaves the API, reaches Grafana or appears in diagnostics. The affected request releases no diagnostic records in .02/.03/.04. Verify an authorised safe positive control through the same API and browser view; preserve separately observable validation failure, denial and unavailable authority. | Candidate fixture or validator witness, real Themis decision for live cases, API response/errors, Grafana responses and rendered output, safe diagnostics. |
++
++### Essential diagnostics, operational evidence and conformance
++
++| Case | Level and environment | Procedure and PASS conditions | Minimum evidence |
++| --- | --- | --- | --- |
++| LOGGING-DIAG-0001 | Live Integration · Governed retrieval | Trigger essential diagnostics during .01 bootstrap before distributed delivery, .02 receiver loss with a blocked WARN/ERROR caller, .03 total PostgreSQL unavailability, .04 shutdown, .05 recovery, .06 absent Kybernetes processing permission. Governed safe console evidence appears directly and restoration can progress while ordinary delivery retains its contract. Use absent Kybernetes or a clearly scoped control fixture to establish lack of permission. | Lifecycle, fault and console timeline, no satellite dependency, blocked-caller and recovery observations. |
++| LOGGING-HEALTH-0001 | Live Integration · Persistence | Vectors .01 one receiver down with surviving capacity, .02 local isolation while service survives elsewhere, .03 all receivers unavailable, .04 only one delivery domain functional, .05 sustained store impairment and restored writes, .06 stale or missing observation. Inspect evidence attribution, time, scope and functional status. Membership/reachability alone cannot yield whole-service success or a global control decision. | Independent topology and functional probes, qualified evidence and scope/time per observation. |
++| LOGGING-BOUNDARY-0001 | Live Integration and conformance inspection · Governed retrieval | Keep Mneme/Mnemosyne unavailable and exercise both delivery domains, commit, retrieval and essential diagnostics. Inspect dependencies and deployed grants for Logging’s own store, no Audit authority, and Kybernetes ownership of permission/control. | Runtime proof of absent dependencies, end-to-end event evidence and dependency/grant inventory. |
++| LOGGING-VERIFY-0001 | Component and live Integration rerun, with candidate conformance review | From maintained instructions, reproduce a representative delivery-to-view run and one fault/recovery case. Review newcomer documentation and actual candidate verification coverage, including applicable solution-wide commands and evidence. PASS requires reproducible outcomes and explicit reporting of remaining qualifications. | Exact candidate, tests and plan revision, documented commands, observed results and qualifications. |
++
++### Integrated Harmonia System Tests
++
++| Case | Applicability | Procedure and PASS conditions | Minimum evidence |
++| --- | --- | --- | --- |
++| LOGGING-SYSTEM-0001 | System · Actual governed Harmonia ingress/processing/egress path where available for the candidate. Record any unavailable dependency for disposition. | Drive a representative governed operation and correlate its supported diagnostic emission with accepted LogEvents, confirmed persistence and authorised viewing. Check the operation’s actual ingress and egress outcomes, privacy and existing authority boundaries. | Workflow/transaction observations and linked Logging effect evidence from real deployment. |
++| LOGGING-SYSTEM-0002 | System · Kybernetes Control Plane, `software-0.0.2` | Exercise qualified impairment and restoration observations in the real integrated halt, readiness, rejoin, clearance and processing permission path. Logging supplies evidence, and Kybernetes exercises decision authority. Follow [THEMIS-RECOV-0004][themis-recovery] where relevant. | Attributed Logging observations, operational state, permission and recovery evidence. |
++| LOGGING-SYSTEM-0003 | System · Kleio Audit, `software-0.0.3` | Exercise a governed occurrence requiring Audit capture and related Logging diagnostics. Observe Kleio’s authoritative outcome and separately correlated historical LogEvents. Follow [THEMIS-AUDIT-0003][themis-audit] where relevant. | Separate durable evidence authorities and transaction progression obligations. |
++
++## Test-to-acceptance-criterion traceability
++
++The table maps to the exact [BL-0012 revision 000.006][backlog]. System cases
++supplement the cited criteria where applicable; they carry their own execution
++scope and prerequisites.
++
++| Criterion | Primary cases | Governing evidence boundary |
++| --- | --- | --- |
++| AC-1 | LOGGING-APP-0001, LOGGING-PRIVACY-0004 | Structured source output, actual application, console and severity-specific receiver. |
++| AC-2 | LOGGING-ACK-0001, LOGGING-SYNC-0001, LOGGING-SYNC-0002, LOGGING-SHUTDOWN-0001 | Correlated ACK governs success. Bounded orderly shutdown and explicit unconfirmed expiry. |
++| AC-3 | LOGGING-ASYNC-0001, LOGGING-ASYNC-0002, LOGGING-RESILIENCE-0001 | Bounded admission, pressure and observed progress. |
++| AC-4 | LOGGING-CENTRAL-0001, LOGGING-CENTRAL-0002, LOGGING-CENTRAL-0003, LOGGING-SYNC-0002 | Responsibility transfer, retransmission, replay and clustered recovery. |
++| AC-5 | LOGGING-DIAG-0001, LOGGING-RESILIENCE-0001, LOGGING-SHUTDOWN-0001, LOGGING-PRIVACY-0001, LOGGING-PRIVACY-0002 | Independent, governed diagnostic emission and recovery. |
++| AC-6 | LOGGING-AUTH-0001, LOGGING-SECURITY-0001, LOGGING-SECURITY-0002, LOGGING-ACK-0001, LOGGING-PRIVACY-0001, LOGGING-PRIVACY-0002, LOGGING-PRIVACY-0004 | Trusted context, transport protection, structured source prevention, ingestion and console PHI exclusion, denial and integrity. |
++| AC-7 | LOGGING-VERIFY-0001 and applicable suite results | Reproduction, traceability, guide conformance and solution-wide verification. |
++| AC-8 | LOGGING-BOUNDARY-0001, LOGGING-STORE-0006, LOGGING-SYSTEM-0001 where applicable, LOGGING-SYSTEM-0003 in its owning increment | Foundational independence and preservation of authority. |
++| AC-9 | LOGGING-HEALTH-0001, LOGGING-STORE-0005, LOGGING-STORE-0006, LOGGING-STORE-0007, LOGGING-SYSTEM-0002 in its owning increment | Qualified operational evidence, confirmed-loss reporting and observed functional recovery. |
++| AC-10 | LOGGING-STORE-0001, LOGGING-STORE-0002, LOGGING-STORE-0003, LOGGING-STORE-0004, LOGGING-STORE-0005, LOGGING-STORE-0006, LOGGING-STORE-0007, LOGGING-CENTRAL-0001, LOGGING-CENTRAL-0003, LOGGING-PRIVACY-0001 | Transaction phases, authoritative durable result, recoverable impairment, uncertainty and confirmed loss. |
++| AC-11 | LOGGING-AUTH-0002, LOGGING-VIEW-0001, LOGGING-VIEW-0002, LOGGING-VIEW-0003, LOGGING-SECURITY-0002, LOGGING-PRIVACY-0003, LOGGING-SYSTEM-0001 where applicable | API enforcement and independent disclosure validation, Grafana result and isolation from the authoritative tables. |
++
++## Adjudication and testability
++
++- **Shutdown lifecycle.** Establish the real supported lifecycle transition
++  and observable terminal outcome in LOGGING-SHUTDOWN-0001. A test timer or
++  cleanup kill cannot supply the explicit unconfirmed result. Preserve
++  UNRESOLVED if the required observation cannot be made.
++- **Permanent-loss evidence.** LOGGING-STORE-0007 tests classification and
++  reporting under controlled facts. The live HA cases establish recoverable
++  behaviour. Keep the basis for confirmed loss and the limits of each
++  fixture explicit. [HCRL DR-3][lifecycle-review]
++- **Retrieval API trust and enforcement.** LOGGING-AUTH-0002,
++  LOGGING-VIEW-0002 and LOGGING-PRIVACY-0003 require attributable operator
++  context, live Themis enforcement and independent disclosure evidence at
++  the Logging Retrieval API. Record how the deployed path establishes
++  trusted context and proves direct database isolation. Raise any necessary
++  unestablished authority, trust boundary or vocabulary through HCRL.
++- **Privacy testability.** Register permitted fields and representations,
++  source observations before downstream checks, independent admission
++  and disclosure probes, and privacy-failure controls before running. Record UNRESOLVED if the required fault or relevant output boundary
++  cannot be observed. [HCRL DR-6][privacy-review] records the MRN and legacy
++  PHI-route conflicts that require governing disposition.
++- **Indeterminate commit fault witness.** Prove that the writer lost the
++  response and independently establish the database outcome for each vector.
++  If the deployment or harness cannot place or witness the fault, retain
++  UNRESOLVED for that vector and refer the missing required evidence for
++  disposition. Fixture evidence augments the live transaction scenario.
++- **Integrated scope and legacy allocation.** The [pending review][review]
++  records the earlier accepted scope wording and deferred Kybernetes and
++  Kleio test obligations. Record candidate-specific coverage and qualifications
++  there before any acceptance claim.
++
++[system]: system-test-plan.md
++[themis-plan]: themis-test-plan.md
++[themis-recovery]: themis-test-plan.md#themis-recov-0004
++[themis-audit]: themis-test-plan.md#themis-audit-0003
++[ids]: ../../governance/test-identification.md
++[backlog]: ../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md
++[review]: ../../design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
++[logging]: ../../design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md
++[rad-logging]: ../../design/register/1.1.29/hcrl-1.1.29-001.complete.md#dr-5
++[foundational]: ../../continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md#foundational-logging
++[ha]: ../../continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md#harmonia-core-postgresql-ha-pair
++[kybernetes]: ../../design/evidence/1.1.29/001/before/accepted-inputs/DRP-Kybernetes-Reference-Architecture.Draft.000.007.md#5-essential-service-supervision
++[themis]: ../../design/register/software-0.0.0/hcrl-software-0.0.0-001.complete.md
++[invariants]: ../../../AGENTS.md#3-derived-architectural-invariants-and-guardrails
++[guide]: ../../implementation/Harmonia-Implementation-Guide-Philosophy.md
++[praxis]: ../../governance/software-development-praxis.md#6-solution-wide-candidate-submission-and-evidence
++[axioms]: ../../governance/architectural-axioms.md
++[prior-plan]: ../../design/evidence/software-0.0.1/001/before/logging-test-plan-000.003-reviewed-source.patch
++[privacy-review]: ../../design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md#dr-6
++[lifecycle-review]: ../../design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md#dr-3
+diff --git a/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md b/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
+new file mode 100644
+index 00000000..e94d7dd9
+--- /dev/null
++++ b/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
+@@ -0,0 +1,359 @@
++<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
++
++| Decision Review | Subject | Solution Architect Disposition | Comment |
++| --- | --- | --- | --- |
++| [DR-1](#dr-1) | Logging allocation and correspondence to accepted Architecture | Scope directed in the operative instruction; canonical treatment and exact draft review pending | Include PostgreSQL/JDBC recovery and basic Grafana in software-0.0.1. Full Kybernetes control integration remains in software-0.0.2. |
++| [DR-2](#dr-2) | Logging Retrieval API as the Grafana PEP | Not recorded | Review the candidate incorporating the directed API boundary. Trusted operator-context and database grants require a conforming implementation binding. |
++| [DR-3](#dr-3) | Blocked-call lifecycle and exhausted persistence recovery | Both decisions conveyed in the operative instruction; exact candidate review pending | Bounded orderly shutdown with explicit unconfirmed expiry. Report supported permanent loss after unrecoverable failure. |
++| [DR-4](#dr-4) | Verification specification and downstream evidence | Not recorded | Review the maintained plan and its live/System evidence boundaries. |
++| [DR-5](#dr-5) | Bounded Minutiae | Not recorded | Source correspondence, candidate-document checks and unresolved original instruction times. |
++| [DR-6](#dr-6) | Structured, zero-PHI Logging and governance reconciliation | Source-prevention direction conveyed in the operative instruction; exact candidate and governance proposal pending | Review the bounded Invariant 7 proposal and independent evidence for source, ingestion and retrieval. |
++
++# HCRL — Logging delivery preparation
++
++**Target** · `software-0.0.1/001`. Originating work specification
++[BL-0012 revision 000.002][prior-bl]. Current review candidates are
++[BL-0012 revision 000.006][bl], [Draft 000.009][draft] and
++[Test Plan revision 000.004][plan]. Their direct predecessors are
++[BL-0012 revision 000.005][lifecycle-predecessor-bl], [Draft 000.008][lifecycle-predecessor-draft]
++and [exact Test Plan revision 000.003 source][lifecycle-predecessor-plan].
++The [prior pending HCRL text][lifecycle-predecessor-review] is preserved in
++this iteration. [DR-3 instruction][lifecycle-task] · [Preparation Report][lifecycle-report]
++
++**Review basis** · Accepted Architecture [RAD 1.1.40][rad] and its
++[1.1.29 Logging dispositions][logging]. The accepted software predecessor
++is [software-0.0.0][foundation], local tag `software/v0.0.0` peeling to
++`d323b610416e2218f30c72c403d62b2490c2fa51`. Originating branch
++`feature/BL-0012-Logging-Initial-Implementation`, HEAD
++`131240d49d6782917bb6b639db694c255d66b1d9`, tree
++`e3d4ceb14dfcb6acf499a8fb8be93b2d4afef30e`, with the separately recorded
++BL-0012 index and working-copy states. This iteration submits documents
++for review. Integrated implementation candidate, component and solution-wide
++runtime results, release authority and final confirmation await the
++applicable later governed activity. [Operative instructions][task]
++
++<a id="dr-1"></a>
++## DR-1 — Logging allocation and correspondence to accepted Architecture
++
++The Solution Architect's decision conveyed in the [initial instruction][task]
++places end-to-end Logging in `software-0.0.1`, including transactions and
++recovery on the existing Harmonia-core PostgreSQL HA pair and basic
++governed Grafana retrieval. It keeps full Kybernetes operational control
++in `software-0.0.2`. These allocations are incorporated in the draft
++work specification and offline design. The instruction authorises
++preparation and review.
++
++[Accepted Foundational Logging][foundational] already establishes the
++logging stack, including JDBC and governed Grafana, for the alpha. The
++same text explicitly places both outside the bounded initial BL-0012 scope.
++[DR-5][logging] preserves that scope and the [Roadmap][roadmap] retains the
++same exclusion for revision 000.001. The scope conflict concerns the
++allocation of established capabilities to BL-0012, with runtime
++responsibilities and delivery semantics preserved. **Requested disposition**
++· Confirm the governing treatment of the older scope assertion and any
++bounded update to canonical and roadmap wording. If that treatment
++requires an accepted Architecture change, establish its separate
++Architecture-target review and release correspondence before dependent
++application. This software iteration records the conflict and the actual
++drafts.
++
++Review correspondence applies AX-04, AX-05/06, AX-07, AX-08, AX-10,
++AX-14/15, AX-17 and AX-18. The selected engines provide machinery while
++Harmonia retains acceptance, persistence, information and policy authority.
++The existing HA pair retains distinct governed stores. Transport,
++acceptance, commit, observation and control retain separate semantics.
++Qualified loss and uncertainty remain visible. Logging evidence informs
++later supervision without conveying control or Kleio capture authority.
++[Shared HA allocation][ha] · [Themis DesignNote][themis-design] ·
++[Kleio DesignNote][kleio-design] · [Controlled Service Recovery][control] ·
++[Axioms][axioms]
++
++<a id="dr-2"></a>
++## DR-2 — Logging Retrieval API as the Grafana PEP
++
++Draft 000.006 left enforcement placement open. The [operative
++instruction][phi-task] directs an explicit boundary: Grafana obtains
++LogEvents only through the Logging Retrieval API, which acts as PEP.
++Grafana has no direct access to authoritative Logging PostgreSQL tables.
++The API establishes trusted operator context, enforces the applicable
++Themis Foundation decision and authorised scope, and separately validates
++PHI exclusion before release. It fails closed when applicable authority or
++disclosure validation is unavailable. Database grants, Grafana permissions
++and dashboard restrictions supplement those checks. Application acceptance,
++commit and authorised release each retain their own evidence.
++
++[Draft §5.1][grafana] and [BL-0012 AC-11][bl-retrieval] incorporate the
++direction for review. The API is a logical boundary. Its deployment,
++operator-context binding, data-source integration and least-privilege
++PostgreSQL grants remain implementation dependencies. Themis's current
++authority and IU-less trusted-fact obligations apply. Escalate any
++unestablished authority, delegation, governed vocabulary or architectural
++dependency. The established Logging Feature requires governed Grafana
++retrieval and supplies no conflicting direct-database requirement.
++**Requested disposition** · Review the exact candidate and confirm any
++needed Architecture-target incorporation for the new explicit PEP boundary
++under Software Development Praxis §5. This pending software review does not
++incorporate a canonical change.
++[Foundational Logging][foundational] · [Themis DesignNote][themis-design] ·
++[RAD 1.1.29 DR-6][qualifications] · [Foundation acceptance][foundation]
++
++<a id="dr-3"></a>
++## DR-3 — Blocked-call lifecycle and exhausted persistence recovery
++
++The Solution Architect resolved both open questions in the
++[operative instruction][lifecycle-task]. The [previous pending
++text][lifecycle-predecessor-review] preserves their earlier unresolved
++standing. [Draft 000.009][draft], [BL-0012 revision 000.006][bl] and
++[Test Plan revision 000.004][plan] incorporate the following decisions
++for exact-result review.
++
++### DR-3A — Synchronous Logging during shutdown
++
++Orderly application shutdown provides a configurable, bounded grace
++period for outstanding WARN/ERROR LogEvents. Only a valid correlated
++Log-Central application acceptance ACK can complete them successfully.
++At expiry, remaining operations terminate explicitly unconfirmed.
++Transport ACK, console output and expiry confer no acceptance.
++Interruption preserves the same success boundary. Forced termination
++provides no delivery or completion guarantee. PHI-safe essential
++shutdown diagnostics use independent Local-Logger. Ordinary synchronous
++waits retain their existing acceptance contract, with no grace interval
++or silent abandonment. Lifecycle, cancellation and concurrency
++mechanisms remain delegated. [Draft §3.3][shutdown] · [BL-0012 AC-2][bl-shutdown]
++
++### DR-3B — Exhausted persistence recovery
++
++Log-Central assumes responsibility before ACK and retains it throughout
++recoverable impairment. Continue recovery and applicable retransmission
++while feasible, subject to bounded capacity and upstream backpressure.
++Same-event replay remains permissible under the existing duplicate-tolerant
++contract. Permanent loss of an already-acknowledged event is permissible
++following unrecoverable infrastructure failure when evidence establishes
++that recovery is impossible and the loss is confirmed. Report confirmed
++loss through available PHI-safe channels and expose its qualified basis
++and scope for later Kybernetes integration. Keep acceptance, pending
++persistence, confirmed commit, confirmed rollback, indeterminate outcome
++and confirmed permanent loss distinct. An unknown commit result cannot
++establish loss or persistence. This decision supplies no authority for
++mandatory satellite journals, exactly-once delivery or new persistence
++infrastructure. [Draft §3.1][write-contract] · [BL-0012 AC-9][bl-loss-evidence] ·
++[BL-0012 AC-10][bl-write-recovery]
++
++### Architecture correspondence and remaining verification
++
++Accepted RAD 1.1.29 DR-5 and the [acknowledgement Feature][receipt-feature]
++describe synchronous completion in terms of application acceptance.
++Read as unconditional over orderly shutdown, their wording leaves the
++new explicit unconfirmed termination unrepresented. The refinement
++preserves the meaning of successful receipt. Record this wording
++correspondence for any required Architecture-target incorporation before
++dependent software closure. No canonical wording is applied here.
++[Qualified recovery][recovery-feature] and [BackpressureHandled][pressure-feature]
++align with evidence-based classification, feasible recovery and bounded
++capacity. AX-10 addresses distributed failure and ongoing work. AX-14
++and AX-15 support separate receipt, transaction and loss evidence. AX-07
++preserves protected diagnostics. AX-17 and AX-18 preserve release and
++operational authority boundaries. There is no new persistence or
++operational-control allocation. [RAD 1.1.29 DR-5][logging] · [Axioms][axioms]
++
++The [Test Plan][plan] adds supported process shutdown and interruption
++observations and a controlled permanent-loss reporting case. Live HA
++verification still establishes recoverable impairment, failover,
++restoration and backpressure. The controlled loss case cannot establish
++unrecoverable PostgreSQL infrastructure failure. Verify the lifecycle
++hook, grace configuration, and an independent loss or uncertainty
++witness against the exact implementation candidate. These are
++implementation and verification dependencies, distinct from the two
++recorded directions and from acceptance of the prepared documents.
++
++<a id="dr-4"></a>
++## DR-4 — Verification specification and downstream evidence
++
++The [candidate plan][plan] maps all BL-0012 criteria to stable case IDs
++and preserves its predecessor’s cases and vector bindings. It adds
++a source-construction case and strengthens independent Local-Logger and
++Log-Satellite probes. The plan distinguishes observed structured event
++construction from ingress checks, independent disclosure validation and
++direct database isolation under the deployed Grafana identity. It requires live JGroups, PostgreSQL HA, applicable Themis and Grafana for the claims
++at their actual boundaries. Controlled fixtures verify only their named
++behaviour. The plan distinguishes the complete Harmonia System scenarios
++from independent Logging integration. Logging must expose source, scope,
++freshness, delivery and commit/recovery evidence now. Authority for
++integrated readiness, processing permission, halt and clearance stays
++with the later Kybernetes increment. The separate Kleio Audit obligations
++retain their existing allocation. Missing fault witnesses or unavailable
++System dependencies are subject to the applicable verification disposition
++at candidate submission. No runtime acceptance result is asserted.
++
++**Requested disposition** · Review the plan with the exact work
++specification and offline design. Confirm the parent System Test Plan
++reference when the Logging plan's standing is established.
++[System Test Plan][system] · [Software Development Praxis][praxis]
++
++<a id="dr-5"></a>
++## DR-5 — Bounded Minutiae
++
++Supporting matters include the [Task record][task], [preparation
++Report][report], [worktree predecessor reconstruction][patch], the
++[PHI retrieval Task][phi-task] and [Report][phi-report],
++[structured Logging Task][structured-task] and [Report][structured-report],
++[DR-3 Task][lifecycle-task] and [Report][lifecycle-report], and the bounded verification of source, links and test mapping. The original
++interaction entry timestamps and corresponding Task filename prefixes
++remain unresolved and require Solution Architect treatment before closure.
++
++```text
++Minutiae-Accepted: [awaiting Solution Architect entry: Yes | No]
++Comment: [awaiting Solution Architect / ARB comment]
++```
++
++<a id="dr-6"></a>
++## DR-6 — Structured, zero-PHI Logging and governance reconciliation
++
++The [zero-PHI instruction][phi-task] established privilege-independent
++exclusion and the separate retrieval PEP. The Solution Architect’s
++accepted [structured Logging direction][structured-task] establishes
++prevention at source as the primary measure. Applications construct
++operational events from explicitly permitted diagnostic fields and
++representations. Safe technical identifiers and predefined classifications
++are permissible. Patient-identifying MRNs, unrestricted object rendering,
++clinical payloads and unvalidated exception or diagnostic context content
++are excluded. The rule applies to all levels and lifecycle conditions.
++Sanitisation and validation remain additional protections. Local-Logger,
++Log-Satellite and Log-Central enforce their applicable boundaries. DR-2
++retains the independent retrieval-time control. These contracts are
++represented in [Draft §§5.2–5.3][structured-design], [BL-0012 AC-6][structured-ac]
++and [Test Plan revision 000.003][lifecycle-predecessor-plan]. This record attributes the agreed
++direction to the instruction and leaves exact-result review pending.
++
++The accepted [LoggingPrivacyConformance Feature][privacy] and
++[Foundational Logging][foundational] support the zero-PHI outcome.
++AX-04 keeps diagnostic meaning and validation obligations in Harmonia,
++with implementation machinery delegated. AX-07 supports independent
++enforcement from construction through disclosure. AX-06 and AX-18
++preserve clinical information and Kleio Audit ownership. AX-14/15
++preserve distinctions between unsafe or unchecked content, policy denial
++or unavailability, acceptance, commit and release. AX-17 governs
++competing current and historical wording. [Kleio DesignNote][kleio-design] ·
++[Axioms][axioms]
++
++### Bounded proposed governance reconciliation
++
++1. **Invariant 7.** Retain the rule that PHI is excluded from non-clinical
++   diagnostic logging. Replace the existing two enforcement bullets,
++   subject to Architecture review and application authority, with the
++   following wording:
++
++   > Applications construct structured operational LogEvents using only
++   > explicitly permitted, contextually safe fields and value
++   > representations. Exclude patient-identifying information, including
++   > MRNs, clinical payloads, arbitrary rendering and unchecked exception
++   > or diagnostic context content. Apply the same rule across levels and
++   > operating conditions.
++   >
++   > Enforce independent safe console, distributed admission and governed
++   > disclosure controls. Sanitisation and validation are additional
++   > safeguards. Failed checks suppress unsafe or unchecked content
++   > without unsafe fallback or diagnostic echo.
++
++   This removes the contradictory MRN example and the unconditional
++   tool-name mandate. [Invariant 7][invariant-7] · [Software Development Praxis][praxis]
++2. **Named helpers.** Treat `FhirSanitizer` and `PhiLogRouting`
++   references as historical or optional examples of supporting controls,
++   contingent on finding a conforming implementation and evidence of
++   effectiveness. A prior targeted Git inventory found descriptions and
++   test references but did not locate either exact implementation name.
++   Do not apply the proposed wording change as a waiver of the maintained
++   instructions. Resolve the currently named mechanism before dependent
++   implementation. [Operational guidance][legacy-ops] · [Prior review Report][phi-report]
++3. **PHI-bearing and privileged console proposals.** The rsyslog proposal
++   says LogEvents may contain PHI. The export proposal makes the same
++   claim for all three record domains. The PHI-aware plan proposes a
++   configurable DEBUG/TRACE exception routed to a dedicated console
++   appender. None supplies implementation authority for non-clinical
++   operational Logging under the accepted direction. Preserve the
++   original material. If separately authorised to annotate historical
++   documents, add section-scoped supersession wrappers only to the
++   affected PHI assertions and cite the accepted replacement.
++   The deployment presence of any historical gated route remains
++   unverified. [rsyslog §2.3][legacy-rsyslog] · [Export §2][legacy-export] ·
++   [Export §5.1][legacy-export-release] · [PHI-aware plan][legacy-phi]
++4. **Clinical information and Audit.** Keep clinical payload custody and
++   governed evidentiary uses with their owning contracts. The historical
++   operational note’s `ThemisAuditService` assignment cannot replace
++   Kleio’s authoritative AuditEvent capture. Any authorised supersession
++   of that paragraph should cite the accepted Kleio boundary and preserve
++   the original wording. The Logging retrieval contract supplies no
++   clinical, Provenance or Audit disclosure authority.
++   [Operational guidance][legacy-ops] · [Kleio DesignNote][kleio-design]
++
++**Requested disposition** · Adjudicate the bounded wording and any
++separately authorised historical supersession. Apply maintained
++architecture or normative governance changes only through the applicable
++Architecture-target HCRL and release process, cross-linked from this
++software iteration. Establish exact sources and the release mapping
++before application. This candidate review leaves the accepted RAD and
++maintained guardrails at their existing standing. The test and
++implementation design must document permitted fields and representations
++for reviewed call paths. Escalate any proposed governed public contract,
++new authority or dependency beyond the existing allocation.
++
++[prior-bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.002.md
++[bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md
++[prior-draft]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.005.md
++[draft]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md
++[grafana]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md#51-governed-grafana-retrieval
++[boundaries]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md#9-boundary-points-for-subsequent-definition
++[plan]: ../../../testing/plans/logging-test-plan.md
++[test-issues]: ../../../testing/plans/logging-test-plan.md#adjudication-and-testability
++[system]: ../../../testing/plans/system-test-plan.md
++[praxis]: ../../../governance/software-development-praxis.md
++[rad]: ../../register/1.1.40/hcrl-1.1.40-001.complete.md
++[logging]: ../../register/1.1.29/hcrl-1.1.29-001.complete.md#dr-5
++[qualifications]: ../../register/1.1.29/hcrl-1.1.29-001.complete.md#dr-6
++[foundation]: ../../register/software-0.0.0/hcrl-software-0.0.0-001.complete.md
++[roadmap]: ../../../implementation/harmonia-software-delivery-roadmap.md#roadmap
++[foundational]: ../../../continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md#foundational-logging
++[ha]: ../../../continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md#harmonia-core-postgresql-ha-pair
++[control]: ../../../continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-halt-and-recovery
++[themis-design]: ../../../continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation
++[kleio-design]: ../../../continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture
++[axioms]: ../../../governance/architectural-axioms.md
++[task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-logging-design-and-verification-preparation-task.md
++[report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261209T054607Z-logging-design-and-verification-preparation-report.md
++[patch]: ../../evidence/software-0.0.1/001/before/bl-0012-000.002-worktree-source.patch
++[previous-bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.003.md
++[previous-draft]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.006.md
++[previous-plan]: ../../evidence/software-0.0.1/001/before/logging-test-plan-000.001-reviewed-source.patch
++[previous-review]: ../../evidence/software-0.0.1/001/before/hcrl-software-0.0.1-001-before-phi-direction.patch
++[bl-retrieval]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md#ac-11--governed-grafana-retrieval
++[phi-task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-logging-phi-and-retrieval-revision-task.md
++[phi-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261209T055338Z-logging-phi-and-retrieval-revision-report.md
++[privacy]: ../../../continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md
++[invariant-7]: ../../../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging
++[legacy-ops]: ../../../../docs/operations/phi-sanitized-logging.md
++[legacy-rsyslog]: ../../offline-design/DRP-Harmonia-Logging-Middleware-Strategy-rsyslog.md#23-architectural-and-deployment-boundaries
++[legacy-export]: ../../offline-design/DRP-Logging-AuditEvent-Provenance-Governance-and-Export.md#2-existing-architectural-context-and-constraints
++[legacy-phi]: ../../../../.junie/plans/harmonia-phi-aware-logging.md
++[legacy-export-release]: ../../offline-design/DRP-Logging-AuditEvent-Provenance-Governance-and-Export.md#51-existing-themis-model-applies
++[structured-predecessor-bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.004.md
++[structured-predecessor-draft]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.007.md
++[structured-predecessor-plan]: ../../evidence/software-0.0.1/001/before/logging-test-plan-000.002-reviewed-source.patch
++[structured-predecessor-review]: ../../evidence/software-0.0.1/001/before/hcrl-software-0.0.1-001-before-structured-direction.patch
++[structured-task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-logging-structured-source-revision-task.md
++[structured-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261209T060107Z-logging-structured-source-revision-report.md
++[structured-design]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.008.md#52-structured-phi-safe-logevents-at-source
++[structured-ac]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.005.md#ac-6--themis-security-privacy-and-information-integrity
++[lifecycle-predecessor-bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.005.md
++[lifecycle-predecessor-draft]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.008.md
++[lifecycle-predecessor-plan]: ../../evidence/software-0.0.1/001/before/logging-test-plan-000.003-reviewed-source.patch
++[lifecycle-predecessor-review]: ../../evidence/software-0.0.1/001/before/hcrl-software-0.0.1-001-before-lifecycle-direction.patch
++[lifecycle-task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-logging-dr3-lifecycle-revision-task.md
++[lifecycle-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261209T061356Z-logging-dr3-lifecycle-revision-report.md
++[shutdown]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md#33-outstanding-synchronous-operations-during-orderly-shutdown
++[write-contract]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md#31-postgresql-write-contract
++[bl-shutdown]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md#ac-2--synchronous-acknowledgement-contract
++[bl-loss-evidence]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md#ac-9--operational-failure-classification-and-recovery-evidence
++[bl-write-recovery]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md#ac-10--postgresql-persistence-transaction-integrity-and-recovery
++[receipt-feature]: ../../../continuum/strategy/capability/feature/de02ea131665454f9bad1775e4911864.md
++[recovery-feature]: ../../../continuum/strategy/capability/feature/5186955c069e43f08df37f35bdcf2069.md
++[pressure-feature]: ../../../continuum/strategy/capability/feature/c344747794f946aea0a7411e0b93623f.md

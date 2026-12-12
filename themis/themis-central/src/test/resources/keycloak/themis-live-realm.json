@@ -1,0 +1,118 @@
+{
+  "realm": "themis-live",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "themis-test",
+      "name": "Themis live integration test",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "themis-live-client-secret",
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "email",
+        "themis-api-audience"
+      ]
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "themis-api-audience",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "themis-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "themis-api",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "untrusted-themis-role-claim",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "themisRole",
+            "claim.name": "themisRole",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false",
+            "aggregate.attrs": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "themis-live-bootstrap",
+      "firstName": "Themis",
+      "lastName": "Live Bootstrap",
+      "email": "themis-live-bootstrap@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "themis-live-bootstrap-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "themis-live-user",
+      "firstName": "Themis",
+      "lastName": "Live User",
+      "email": "themis-live-user@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "requiredActions": [],
+      "attributes": {
+        "themisRole": ["role.themis-operator"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "themis-live-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "themis-live-admin",
+      "firstName": "Themis",
+      "lastName": "Live Administrator",
+      "email": "themis-live-admin@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "themis-live-admin-password",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

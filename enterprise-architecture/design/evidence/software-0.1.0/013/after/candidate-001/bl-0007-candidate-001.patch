@@ -1,0 +1,763 @@
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/package-info.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/package-info.java
+deleted file mode 100644
+index 14459719089a0379fd6238db24dde858986db3dd..0000000000000000000000000000000000000000
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/package-info.java
++++ /dev/null
+@@ -1,8 +0,0 @@
+-/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-/**
+- * Detached operational CoreObjects and their typed Calliope projections.
+- * Role assembly validates complete snapshots and same-identity transitions.
+- * Managed registration, policy, coordination and durable persistence belong
+- * to the runtime.
+- */
+-package net.fhirfactory.harmonia.model.core.operational;
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/Deltion.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/Deltion.java
+similarity index 69%
+rename from calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/Deltion.java
+rename to calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/Deltion.java
+index 10abf6bc54e89d1260a81934cfb24d2c7c1ffb16..89964c9b70259e000a0379564f03c25ca159270d 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/Deltion.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/Deltion.java
+@@ -1,5 +1,5 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.operations.entity;
+ 
+ import java.util.HashMap;
+ import java.util.Map;
+@@ -8,6 +8,7 @@ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Informat
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
+ import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
+ import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.DeltionMetadata;
+ 
+ /**
+  * Immutable representation of a logically mutable operational CoreObject.
+@@ -28,8 +29,18 @@ public final class Deltion {
+         this.roleAttributeData = copyAttributes(roleAttributeData);
+     }
+ 
+-    /** Builds a complete common representation for validation by its role assembler. */
+-    static Deltion of(UUID id, Topic role, DeltionMetadata metadata, Map<String, String> roleAttributeData) {
++    /**
++     * Builds a complete detached operational representation after common structural validation.
++     * The caller must pass the value through its role-specific validating assembly path before use.
++     *
++     * @param id stable operational occurrence UUID
++     * @param role complete operational classification Topic
++     * @param metadata immutable common metadata
++     * @param roleAttributeData role-owned canonical attributes, copied on input
++     * @return an immutable common representation
++     * @throws InformationModelException when a required value or attribute is invalid
++     */
++    public static Deltion of(UUID id, Topic role, DeltionMetadata metadata, Map<String, String> roleAttributeData) {
+         return new Deltion(id, role, metadata, roleAttributeData);
+     }
+ 
+@@ -56,8 +67,12 @@ public final class Deltion {
+     /**
+      * Checks the common lifetime rules before the role checks its own data.
+      * The predecessor remains valid even when the successor is rejected.
++     * Role-specific rules must still be applied by the validating role assembler.
++     *
++     * @param proposed complete candidate representation
++     * @throws InformationModelException when the common identity or lifecycle rules reject the candidate
+      */
+-    void requireSuccessor(Deltion proposed) {
++    public void requireSuccessor(Deltion proposed) {
+         ModelChecks.required(proposed, "proposed");
+         ModelChecks.unchanged(id, proposed.id, "id");
+         if (!ModelChecks.sameVersionedTopic(role, proposed.role)) {
+@@ -74,14 +89,18 @@ public final class Deltion {
+         for (Map.Entry<?, ?> entry : attributes.entrySet()) {
+             Object key = ModelChecks.required(entry.getKey(), "roleAttributeData.key");
+             if (!(key instanceof String name) || name.isBlank()) {
+-                throw OperationalCanonical.invalid("roleAttributeData.key");
++                throw invalid("roleAttributeData.key");
+             }
+             Object value = ModelChecks.required(entry.getValue(), "roleAttributeData.value");
+             if (!(value instanceof String text)) {
+-                throw OperationalCanonical.invalid("roleAttributeData.value");
++                throw invalid("roleAttributeData.value");
+             }
+             snapshot.put(name, text);
+         }
+         return Map.copyOf(snapshot);
+     }
++
++    private static InformationModelException invalid(String field) {
++        return InformationModelException.of(InformationFailureCategory.INVALID_INPUT, field);
++    }
+ }
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/ActivityMetadata.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/ActivityMetadata.java
+similarity index 97%
+rename from calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/ActivityMetadata.java
+rename to calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/ActivityMetadata.java
+index 2eb7852e47da755b062b585b979435a198690e59..3467a947848a178bfa1c3b8be15e3b4bbaf9a574 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/ActivityMetadata.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/ActivityMetadata.java
+@@ -1,5 +1,5 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.operations.entity.datatypes;
+ 
+ import java.time.Instant;
+ import java.util.Objects;
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/DeltionMetadata.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/DeltionMetadata.java
+similarity index 97%
+rename from calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/DeltionMetadata.java
+rename to calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/DeltionMetadata.java
+index 981ebd554310cf9f69160e056ccd474ca063bb65..21df7ea57983e046a783df3857cb22e54b53a33b 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/DeltionMetadata.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/DeltionMetadata.java
+@@ -1,5 +1,5 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.operations.entity.datatypes;
+ 
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.CacheLifecycleMetadata;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationCoordinates;
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/InformationUnitReference.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/InformationUnitReference.java
+similarity index 98%
+rename from calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/InformationUnitReference.java
+rename to calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/InformationUnitReference.java
+index 9bb141ca0cb3026dabe637d175dc5c3225e526e6..2a4101d059d254dba251a2a438aaa41362ea5c0c 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/InformationUnitReference.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/InformationUnitReference.java
+@@ -1,5 +1,5 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.operations.entity.datatypes;
+ 
+ import java.util.Objects;
+ import java.util.UUID;
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/OperationalCanonical.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/OperationalCanonical.java
+similarity index 74%
+rename from calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/OperationalCanonical.java
+rename to calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/OperationalCanonical.java
+index fcb3ae264169669bda3f925f20135e10b413c3dd..0f744c23df97ea4d910b5b0de7e26d868634ff36 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/OperationalCanonical.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/OperationalCanonical.java
+@@ -1,5 +1,5 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.operations.entity.datatypes;
+ 
+ import java.nio.charset.StandardCharsets;
+ import java.util.UUID;
+@@ -11,8 +11,12 @@ import net.fhirfactory.harmonia.model.core.naming.NamingValidationException;
+ import net.fhirfactory.harmonia.model.core.naming.Topic;
+ import net.fhirfactory.harmonia.model.core.naming.validation.NamingLimits;
+ 
+-/** Lexical checks shared by the operational reference and role codecs. */
+-final class OperationalCanonical {
++/**
++ * Canonical lexical checks shared by operational references and role assembly.
++ * Only the version-preserving Topic helpers are public for workflow validation;
++ * reference grammar helpers remain package-scoped to this datatype package.
++ */
++public final class OperationalCanonical {
+     private static final int UUID_LENGTH = 36;
+     private static final int SOLUTION_LENGTH = 64;
+     private static final int REVISION_LENGTH = 19;
+@@ -29,7 +33,15 @@ final class OperationalCanonical {
+     private OperationalCanonical() {
+     }
+ 
+-    static String topicText(Topic topic, String field) {
++    /**
++     * Returns the complete versioned Topic spelling within the canonical UTF-8 byte limit.
++     *
++     * @param topic Topic to encode
++     * @param field diagnostic field name, not a value from the Topic
++     * @return canonical Topic text
++     * @throws InformationModelException when the Topic is absent or exceeds the supported bound
++     */
++    public static String topicText(Topic topic, String field) {
+         String text = ModelChecks.required(topic, field).getCanonicalNameWithVersion();
+         if (text.getBytes(StandardCharsets.UTF_8).length > NamingLimits.MAX_TOPIC_CANONICAL_UTF8_BYTES) {
+             throw invalid(field);
+@@ -37,7 +49,15 @@ final class OperationalCanonical {
+         return text;
+     }
+ 
+-    static Topic parseTopic(String text, String field) {
++    /**
++     * Parses a bounded versioned Topic and rejects text that does not re-encode identically.
++     *
++     * @param text canonical Topic text
++     * @param field diagnostic field name, not the supplied text
++     * @return validated Topic preserving its complete entries and versions
++     * @throws InformationModelException when text is absent, invalid or noncanonical
++     */
++    public static Topic parseTopic(String text, String field) {
+         requireBounded(text, NamingLimits.MAX_TOPIC_CANONICAL_UTF8_BYTES, field);
+         try {
+             Topic topic = Topic.fromCanonicalNameWithVersion(text);
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/SoftwareComponentInstanceReference.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/SoftwareComponentInstanceReference.java
+similarity index 98%
+rename from calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/SoftwareComponentInstanceReference.java
+rename to calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/SoftwareComponentInstanceReference.java
+index 9ed8f9bf4cd2665da6cb7717af0a407930aab24b..770d3486e402d5b1f6b788232a482d1247bfbc2c 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/SoftwareComponentInstanceReference.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/SoftwareComponentInstanceReference.java
+@@ -1,5 +1,5 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.operations.entity.datatypes;
+ 
+ import java.util.Objects;
+ import java.util.UUID;
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/package-info.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/package-info.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..952d3ee1c750928e62841920ae0c52a9060b7e34
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/package-info.java
+@@ -0,0 +1,9 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++/**
++ * Immutable dependent values owned by role-neutral operational entities.
++ * Metadata values preserve distinct business, active-cache and durable-state
++ * facts; references retain complete versioned Topics and exact instance or
++ * revision identity. Canonical helpers validate representations without
++ * introducing storage, transport or runtime responsibilities.
++ */
++package net.fhirfactory.harmonia.model.core.operations.entity.datatypes;
+\ No newline at end of file
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/package-info.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/package-info.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..ce71af1c2045547659ceb5e850768af583a09d3b
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operations/entity/package-info.java
+@@ -0,0 +1,9 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++/**
++ * Role-neutral operational entities whose identity and lifecycle do not depend
++ * on a workflow implementation. {@link Deltion} stores complete detached
++ * representations and common successor rules; workflow-specific assembly and
++ * transition validation belong to the workflow model. Managed registration,
++ * authorisation, coordination and durable persistence remain runtime concerns.
++ */
++package net.fhirfactory.harmonia.model.core.operations.entity;
+\ No newline at end of file
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/Pragma.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/workflow/entity/Pragma.java
+similarity index 84%
+rename from calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/Pragma.java
+rename to calliope/src/main/java/net/fhirfactory/harmonia/model/core/workflow/entity/Pragma.java
+index dff6541db43a49ba51df8fa87ffe0af0016d75e8..e2cda397f68c94893bb83542d79c861696fdf1a0 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/Pragma.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/workflow/entity/Pragma.java
+@@ -1,7 +1,10 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.workflow.entity;
+ 
+ import java.util.UUID;
++import net.fhirfactory.harmonia.model.core.operations.entity.Deltion;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
+ import net.fhirfactory.harmonia.model.core.naming.Topic;
+ 
+ /**
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/PragmaAssembly.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/workflow/entity/PragmaAssembly.java
+similarity index 91%
+rename from calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/PragmaAssembly.java
+rename to calliope/src/main/java/net/fhirfactory/harmonia/model/core/workflow/entity/PragmaAssembly.java
+index 485ff172eb8b572941f3662496f191462b77437d..dad9a89a3d402ffe84ea1a6be33274f1b8a800af 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/operational/PragmaAssembly.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/workflow/entity/PragmaAssembly.java
+@@ -1,9 +1,14 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.workflow.entity;
+ 
+ import java.util.Map;
+ import java.util.UUID;
+ import java.util.function.Function;
++import net.fhirfactory.harmonia.model.core.operations.entity.Deltion;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.DeltionMetadata;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.OperationalCanonical;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
+ import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
+@@ -146,7 +151,7 @@ public final class PragmaAssembly {
+     /** Rejects extra keys without examining or disclosing their names. */
+     private static void requireAttributeBound(Map<String, String> attributes) {
+         if (attributes.size() > ATTRIBUTE_COUNT) {
+-            throw OperationalCanonical.invalid(ATTRIBUTES);
++            throw invalid(ATTRIBUTES);
+         }
+     }
+ 
+@@ -167,6 +172,10 @@ public final class PragmaAssembly {
+         return InformationModelException.of(InformationFailureCategory.INCONSISTENT_INPUT, field);
+     }
+ 
++    private static InformationModelException invalid(String field) {
++        return InformationModelException.of(InformationFailureCategory.INVALID_INPUT, field);
++    }
++
+     private record Attributes(Topic concept, SoftwareComponentInstanceReference whereFrom,
+                               InformationUnitReference input) {
+     }
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/workflow/entity/package-info.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/workflow/entity/package-info.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f565f7c3b0237f9c9d3d575131956fbd63a8154
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/workflow/entity/package-info.java
+@@ -0,0 +1,9 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++/**
++ * Workflow entities and their validated, immutable Calliope projections.
++ * {@link net.fhirfactory.harmonia.model.core.workflow.entity.Pragma} composes
++ * a role-neutral operational {@link net.fhirfactory.harmonia.model.core.operations.entity.Deltion}.
++ * Assembly validates workflow-specific properties over complete snapshots;
++ * this package depends on operations and never establishes managed runtime state.
++ */
++package net.fhirfactory.harmonia.model.core.workflow.entity;
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/CalliopePackageBoundaryTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/CalliopePackageBoundaryTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b918ab79fc3da65b2916d21ec2b61612e859473
+--- /dev/null
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/CalliopePackageBoundaryTest.java
+@@ -0,0 +1,89 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core;
++
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.io.IOException;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.List;
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
++import java.util.stream.Stream;
++import org.junit.jupiter.api.Test;
++
++/** Guards the Calliope model package split and its one-way workflow dependency. */
++class CalliopePackageBoundaryTest {
++    private static final String OLD_OPERATIONAL_PACKAGE = "net.fhirfactory.harmonia.model.core.operational";
++    private static final Pattern IMPORT = Pattern.compile(
++            "(?m)^\\s*import\\s+(?:static\\s+)?([\\w.]+)(?:\\.\\*)?\\s*;");
++
++    @Test
++    void operationalModelDoesNotImportWorkflowImplementation() throws IOException {
++        Path modelRoot = sourceRoot().resolve("net/fhirfactory/harmonia/model/core");
++        List<Path> operationSources = javaSources(modelRoot.resolve("operations"));
++
++        assertFalse(operationSources.isEmpty(), "the operations package must contain model sources");
++        for (Path source : operationSources) {
++            Matcher imports = IMPORT.matcher(Files.readString(source));
++            while (imports.find()) {
++                String imported = imports.group(1);
++                assertFalse(imported.startsWith("net.fhirfactory.harmonia.model.core.workflow."),
++                        () -> source + " imports workflow implementation " + imported);
++            }
++        }
++    }
++
++    @Test
++    void movedModelPackagesUseOnlyJdkAndCalliopeDependencies() throws IOException {
++        Path modelRoot = sourceRoot().resolve("net/fhirfactory/harmonia/model/core");
++        List<Path> modelSources = Stream.concat(javaSources(modelRoot.resolve("operations")).stream(),
++                javaSources(modelRoot.resolve("workflow")).stream()).toList();
++
++        assertFalse(modelSources.isEmpty(), "the moved model packages must contain source files");
++        for (Path source : modelSources) {
++            Matcher imports = IMPORT.matcher(Files.readString(source));
++            while (imports.find()) {
++                String imported = imports.group(1);
++                assertTrue(imported.startsWith("java.") || imported.startsWith("javax.")
++                                || imported.startsWith("net.fhirfactory.harmonia."),
++                        () -> source + " imports an external model dependency " + imported);
++            }
++        }
++    }
++
++    @Test
++    void oldOperationalPackageIsAbsentFromCalliopeMainSources() throws IOException {
++        Path mainSources = sourceRoot();
++        Path modelRoot = mainSources.resolve("net/fhirfactory/harmonia/model/core");
++
++        assertFalse(Files.exists(modelRoot.resolve("operational")), "the superseded package directory remains");
++        for (Path source : javaSources(mainSources)) {
++            assertFalse(Files.readString(source).contains(OLD_OPERATIONAL_PACKAGE),
++                    () -> "legacy operational package reference remains in " + source);
++        }
++    }
++
++    private static List<Path> javaSources(Path root) throws IOException {
++        if (!Files.isDirectory(root)) {
++            return List.of();
++        }
++        try (Stream<Path> paths = Files.walk(root)) {
++            return paths.filter(Files::isRegularFile).filter(path -> path.toString().endsWith(".java")).toList();
++        }
++    }
++
++    private static Path sourceRoot() {
++        Path workingDirectory = Path.of(System.getProperty("user.dir")).toAbsolutePath();
++        Path moduleSources = workingDirectory.resolve("src/main/java");
++        if (Files.isDirectory(moduleSources)) {
++            return moduleSources;
++        }
++        Path reactorSources = workingDirectory.resolve("calliope/src/main/java");
++        if (Files.isDirectory(reactorSources)) {
++            return reactorSources;
++        }
++        throw new AssertionError("Cannot locate Calliope src/main/java from " + workingDirectory);
++    }
++}
+\ No newline at end of file
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/PragmaAdapterCompatibilityTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/PragmaAdapterCompatibilityTest.java
+index 523a51a1766f8cd9e26061ba4c78d00130c94c6e..2463aa7a858b67baa9f30d434674341c5707ed23 100644
+--- a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/PragmaAdapterCompatibilityTest.java
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/PragmaAdapterCompatibilityTest.java
+@@ -17,12 +17,12 @@ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Persiste
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.SecurityMetadata;
+ import net.fhirfactory.harmonia.model.core.naming.NamingXmlCodec;
+ import net.fhirfactory.harmonia.model.core.naming.Topic;
+-import net.fhirfactory.harmonia.model.core.operational.ActivityMetadata;
+-import net.fhirfactory.harmonia.model.core.operational.DeltionMetadata;
+-import net.fhirfactory.harmonia.model.core.operational.InformationUnitReference;
+-import net.fhirfactory.harmonia.model.core.operational.Pragma;
+-import net.fhirfactory.harmonia.model.core.operational.PragmaAssembly;
+-import net.fhirfactory.harmonia.model.core.operational.SoftwareComponentInstanceReference;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.ActivityMetadata;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.DeltionMetadata;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
++import net.fhirfactory.harmonia.model.core.workflow.entity.Pragma;
++import net.fhirfactory.harmonia.model.core.workflow.entity.PragmaAssembly;
+ import org.junit.jupiter.api.Test;
+ 
+ /** Uses the public operational API from a separate package against an existing IU fixture. */
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operations/entity/DeltionContractTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operations/entity/DeltionContractTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ff8b427e4db44f58922cd06320c46a41fd26e0e
+--- /dev/null
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operations/entity/DeltionContractTest.java
+@@ -0,0 +1,87 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.operations.entity;
++
++import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.IMMUTABILITY_VIOLATION;
++import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.INVALID_INPUT;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++
++import java.util.HashMap;
++import java.util.Map;
++import java.util.UUID;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.CacheLifecycleMetadata;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationCoordinates;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.OriginMetadata;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.PersistenceLifecycleMetadata;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.SecurityMetadata;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.ActivityMetadata;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.DeltionMetadata;
++import org.junit.jupiter.api.Test;
++
++/** Verifies Deltion's common structural checks, defensive ownership and rejection safety. */
++class DeltionContractTest {
++    private static final UUID ID = UUID.fromString("0f8fad5b-d9cb-469f-a165-70867728950e");
++    private static final Topic ROLE = Topic.builder().addEntry("OperationalRole", "Test").build();
++
++    @Test
++    void copiesAttributeInputAndExposesAnImmutableSnapshot() {
++        Map<String, String> supplied = new HashMap<>();
++        supplied.put("attribute", "original");
++
++        Deltion value = Deltion.of(ID, ROLE, metadata(), supplied);
++        supplied.put("attribute", "changed");
++        supplied.put("added", "later");
++
++        assertEquals(Map.of("attribute", "original"), value.roleAttributeData());
++        assertThrows(UnsupportedOperationException.class,
++                () -> value.roleAttributeData().put("attribute", "changed"));
++        assertThrows(UnsupportedOperationException.class,
++                () -> value.roleAttributeData().entrySet().iterator().next().setValue("changed"));
++    }
++
++    @Test
++    @SuppressWarnings({"rawtypes", "unchecked"})
++    void rejectsNonStringAndBlankKeysWithoutDisclosingAttributeValues() {
++        Map nonStringKey = new HashMap();
++        nonStringKey.put(42, "sensitive-value");
++        assertInvalidKey(nonStringKey);
++
++        Map blankKey = new HashMap();
++        blankKey.put(" ", "sensitive-value");
++        assertInvalidKey(blankKey);
++    }
++
++    @Test
++    void rejectedSuccessorDoesNotAlterThePredecessor() {
++        Deltion predecessor = Deltion.of(ID, ROLE, metadata(), Map.of("attribute", "unchanged"));
++        UUID differentId = UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
++        Deltion proposed = Deltion.of(differentId, ROLE, metadata(), Map.of("attribute", "replacement"));
++
++        InformationModelException rejected = assertThrows(InformationModelException.class,
++                () -> predecessor.requireSuccessor(proposed));
++
++        assertEquals(IMMUTABILITY_VIOLATION, rejected.getCategory());
++        assertEquals("id", rejected.getField());
++        assertEquals(ID, predecessor.id());
++        assertEquals(Map.of("attribute", "unchanged"), predecessor.roleAttributeData());
++    }
++
++    @SuppressWarnings("unchecked")
++    private static void assertInvalidKey(Map<?, ?> attributes) {
++        InformationModelException rejected = assertThrows(InformationModelException.class,
++                () -> Deltion.of(ID, ROLE, metadata(), (Map<String, String>) attributes));
++
++        assertEquals(INVALID_INPUT, rejected.getCategory());
++        assertEquals("roleAttributeData.key", rejected.getField());
++        assertFalse(rejected.getMessage().contains("sensitive-value"));
++    }
++
++    private static DeltionMetadata metadata() {
++        return new DeltionMetadata(OriginMetadata.unknown(), SecurityMetadata.none(), InformationCoordinates.unplaced(),
++                PersistenceLifecycleMetadata.notEstablished(), CacheLifecycleMetadata.notCached(),
++                ActivityMetadata.none());
++    }
++}
+\ No newline at end of file
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/OperationalReferenceTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/OperationalReferenceTest.java
+similarity index 90%
+rename from calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/OperationalReferenceTest.java
+rename to calliope/src/test/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/OperationalReferenceTest.java
+index 05c5040870cc1b04b6a7bf709481872a6c4d96f7..19d8d9c71390563e482845b8c1fb1e8d66dc529d 100644
+--- a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/OperationalReferenceTest.java
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operations/entity/datatypes/OperationalReferenceTest.java
+@@ -1,18 +1,18 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.operations.entity.datatypes;
+ 
+ import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.INVALID_INPUT;
+ import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.MISSING_INPUT;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.COMPONENT;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.COMPONENT_ID;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.COMPONENT_TEXT;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.IU;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.IU_ID;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.IU_TEXT;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.UNDERTAKING;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.componentReference;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.iuReference;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.rejection;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.COMPONENT;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.COMPONENT_ID;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.COMPONENT_TEXT;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.IU;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.IU_ID;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.IU_TEXT;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.UNDERTAKING;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.componentReference;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.iuReference;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.rejection;
+ import static org.junit.jupiter.api.Assertions.assertEquals;
+ import static org.junit.jupiter.api.Assertions.assertNotEquals;
+ 
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/DeltionMetadataTransitionTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/workflow/entity/DeltionMetadataTransitionTest.java
+similarity index 88%
+rename from calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/DeltionMetadataTransitionTest.java
+rename to calliope/src/test/java/net/fhirfactory/harmonia/model/core/workflow/entity/DeltionMetadataTransitionTest.java
+index 26cf3309d5fe766a37f65eadb984709962b84a26..1b290b37ebb6eb80fe053cd91e9fcd841845cd70 100644
+--- a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/DeltionMetadataTransitionTest.java
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/workflow/entity/DeltionMetadataTransitionTest.java
+@@ -1,21 +1,21 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.workflow.entity;
+ 
+ import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.IMMUTABILITY_VIOLATION;
+ import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.INCONSISTENT_INPUT;
+ import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.MISSING_INPUT;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.ACTOR;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.ASSEMBLY;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.ATTRIBUTES;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.EVENT_INSTANT;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.IU_TEXT;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.ORIGIN;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.PRAGMA_ID;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.ROLE;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.SECURITY;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.assemble;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.metadata;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.rejection;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.ACTOR;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.ASSEMBLY;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.ATTRIBUTES;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.EVENT_INSTANT;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.IU_TEXT;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.ORIGIN;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.PRAGMA_ID;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.ROLE;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.SECURITY;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.assemble;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.metadata;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.rejection;
+ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+ import static org.junit.jupiter.api.Assertions.assertEquals;
+ import static org.junit.jupiter.api.Assertions.assertNotEquals;
+@@ -27,6 +27,9 @@ import java.util.Map;
+ import java.util.Optional;
+ import java.util.Set;
+ import java.util.stream.Stream;
++import net.fhirfactory.harmonia.model.core.operations.entity.Deltion;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.ActivityMetadata;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.DeltionMetadata;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.CacheLifecycleMetadata;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationCoordinates;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.OriginMetadata;
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/OperationalFixtures.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/workflow/entity/OperationalFixtures.java
+similarity index 71%
+rename from calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/OperationalFixtures.java
+rename to calliope/src/test/java/net/fhirfactory/harmonia/model/core/workflow/entity/OperationalFixtures.java
+index 2c3f816e06f793dacc602554c357a7e65f5187ce..7cffba02d85816b25228ec997e03bcdaf7e3b6cc 100644
+--- a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/OperationalFixtures.java
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/workflow/entity/OperationalFixtures.java
+@@ -1,5 +1,5 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.workflow.entity;
+ 
+ import static org.junit.jupiter.api.Assertions.assertEquals;
+ import static org.junit.jupiter.api.Assertions.assertNull;
+@@ -10,6 +10,11 @@ import java.util.Map;
+ import java.util.Optional;
+ import java.util.Set;
+ import java.util.UUID;
++import net.fhirfactory.harmonia.model.core.operations.entity.Deltion;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.ActivityMetadata;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.DeltionMetadata;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.CacheLifecycleMetadata;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationCoordinates;
+ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
+@@ -21,26 +26,26 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
+ import org.junit.jupiter.api.function.Executable;
+ 
+ /** Independent expected values from the design's grammar and a fixture-only role. */
+-final class OperationalFixtures {
++public final class OperationalFixtures {
+     static final UUID PRAGMA_ID = UUID.fromString("0f8fad5b-d9cb-469f-a165-70867728950e");
+-    static final UUID COMPONENT_ID = UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
+-    static final UUID IU_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
++    public static final UUID COMPONENT_ID = UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
++    public static final UUID IU_ID = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
+     static final Topic ROLE = Topic.builder().addEntry("OperationalRole", "Pragma", "1").build();
+-    static final Topic UNDERTAKING = Topic.builder().addEntry("Domain", "ICT")
++    public static final Topic UNDERTAKING = Topic.builder().addEntry("Domain", "ICT")
+             .addEntry("Scope", "Undertakings", "1.0").addEntry("Entity", "AdmissionReview").build();
+-    static final Topic COMPONENT = Topic.builder().addEntry("Component", "Ponos")
++    public static final Topic COMPONENT = Topic.builder().addEntry("Component", "Ponos")
+             .addEntry("Group", "WorkflowGroup").addEntry("Service", "AdmissionServices")
+             .addEntry("Component", "AdmissionParser", "2.4").build();
+-    static final Topic IU = Topic.builder().addEntry("System", "Harmonia")
++    public static final Topic IU = Topic.builder().addEntry("System", "Harmonia")
+             .addEntry("Concept", "Observation", "2.1").build();
+     static final Topic ORIGIN = Topic.builder().addEntry("System", "Harmonia", "1").build();
+     static final Topic SECURITY = Topic.builder().addEntry("Policy", "Restricted", "1").build();
+     static final Topic ACTOR = Topic.builder().addEntry("Component", "AdmissionParser", "2.4").build();
+     static final Instant EVENT_INSTANT = Instant.parse("2026-11-01T10:15:30Z");
+     static final String CONCEPT_TEXT = "Domain=ICT.Scope:1\\.0=Undertakings.Entity=AdmissionReview";
+-    static final String COMPONENT_TEXT = "Harmonia:Component=Ponos.Group=WorkflowGroup.Service=AdmissionServices."
++    public static final String COMPONENT_TEXT = "Harmonia:Component=Ponos.Group=WorkflowGroup.Service=AdmissionServices."
+             + "Component:2\\.4=AdmissionParser.550e8400-e29b-41d4-a716-446655440000";
+-    static final String IU_TEXT = "System=Harmonia.Concept:2\\.1=Observation.123e4567-e89b-12d3-a456-426614174000.42";
++    public static final String IU_TEXT = "System=Harmonia.Concept:2\\.1=Observation.123e4567-e89b-12d3-a456-426614174000.42";
+     static final Map<String, String> ATTRIBUTES = Map.of("concept", CONCEPT_TEXT, "whereFrom", COMPONENT_TEXT,
+             "input", IU_TEXT);
+     static final PragmaAssembly ASSEMBLY = new PragmaAssembly(ROLE);
+@@ -48,11 +53,11 @@ final class OperationalFixtures {
+     private OperationalFixtures() {
+     }
+ 
+-    static SoftwareComponentInstanceReference componentReference() {
++    public static SoftwareComponentInstanceReference componentReference() {
+         return new SoftwareComponentInstanceReference("Harmonia", COMPONENT, COMPONENT_ID);
+     }
+ 
+-    static InformationUnitReference iuReference() {
++    public static InformationUnitReference iuReference() {
+         return new InformationUnitReference(IU, IU_ID, 42);
+     }
+ 
+@@ -68,7 +73,7 @@ final class OperationalFixtures {
+         return ASSEMBLY.assemble(PRAGMA_ID, UNDERTAKING, componentReference(), iuReference(), metadata());
+     }
+ 
+-    static InformationModelException rejection(InformationFailureCategory category, String field, Executable action) {
++    public static InformationModelException rejection(InformationFailureCategory category, String field, Executable action) {
+         InformationModelException failure = assertThrows(InformationModelException.class, action);
+         assertEquals(category, failure.getCategory());
+         assertEquals(field, failure.getField());
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/PragmaAssemblyTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/workflow/entity/PragmaAssemblyTest.java
+similarity index 89%
+rename from calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/PragmaAssemblyTest.java
+rename to calliope/src/test/java/net/fhirfactory/harmonia/model/core/workflow/entity/PragmaAssemblyTest.java
+index 506e56994b3cf6ca4ed9d9e87acbff6fea1dce0d..1016f7fcabef2650ada3694fe9cf247049cd2468 100644
+--- a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/operational/PragmaAssemblyTest.java
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/workflow/entity/PragmaAssemblyTest.java
+@@ -1,25 +1,25 @@
+ /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+-package net.fhirfactory.harmonia.model.core.operational;
++package net.fhirfactory.harmonia.model.core.workflow.entity;
+ 
+ import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.IMMUTABILITY_VIOLATION;
+ import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.INCONSISTENT_INPUT;
+ import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.INVALID_INPUT;
+ import static net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory.MISSING_INPUT;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.ASSEMBLY;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.ATTRIBUTES;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.COMPONENT_ID;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.COMPONENT_TEXT;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.CONCEPT_TEXT;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.IU_ID;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.IU_TEXT;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.PRAGMA_ID;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.ROLE;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.UNDERTAKING;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.assemble;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.componentReference;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.iuReference;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.metadata;
+-import static net.fhirfactory.harmonia.model.core.operational.OperationalFixtures.rejection;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.ASSEMBLY;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.ATTRIBUTES;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.COMPONENT_ID;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.COMPONENT_TEXT;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.CONCEPT_TEXT;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.IU_ID;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.IU_TEXT;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.PRAGMA_ID;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.ROLE;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.UNDERTAKING;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.assemble;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.componentReference;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.iuReference;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.metadata;
++import static net.fhirfactory.harmonia.model.core.workflow.entity.OperationalFixtures.rejection;
+ import static org.junit.jupiter.api.Assertions.assertEquals;
+ import static org.junit.jupiter.api.Assertions.assertNotEquals;
+ import static org.junit.jupiter.api.Assertions.assertThrows;
+@@ -30,6 +30,7 @@ import java.util.Map;
+ import java.util.UUID;
+ import java.util.stream.Stream;
+ import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.operations.entity.Deltion;
+ import org.junit.jupiter.api.Test;
+ import org.junit.jupiter.params.ParameterizedTest;
+ import org.junit.jupiter.params.provider.Arguments;

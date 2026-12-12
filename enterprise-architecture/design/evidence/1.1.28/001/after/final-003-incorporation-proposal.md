@@ -116,5 +116,5 @@ to their exact RE2/J candidate.
 [iu-concept]: ../../../../../continuum/business/business-object/10284034c8534b639284386b064f2c54.md
 [feature]: ../../../../../continuum/strategy/capability/feature/9210349f026b4ff1aca1092c309b4139.md
 [store]: ../../../../../continuum/application/application-function/9c680d56a6b943da8ff22f3264e19bc7.md
-[backlog]: ../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md
+[backlog]: ../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md
 [software]: ../../../../review/software-0.1.0/hcrl-software-0.1.0-010.pending.md

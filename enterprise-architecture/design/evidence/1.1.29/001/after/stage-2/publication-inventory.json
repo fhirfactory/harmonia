@@ -1,0 +1,93 @@
+{
+  "status": "PASS",
+  "release": {
+    "version": "1.1.29",
+    "previous_version": "1.1.28"
+  },
+  "files": {
+    "enterprise-architecture/design/archimate/published/1.1.29/Harmonia-Architecture.xml": {
+      "sha256": "4d04637e864b1ac97fd25d3d60ac2f7c436db0d88afd0b2e4e38e648da85e229",
+      "bytes": 48762424
+    },
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.29/Harmonia-Architecture.xml": {
+      "sha256": "4d04637e864b1ac97fd25d3d60ac2f7c436db0d88afd0b2e4e38e648da85e229",
+      "bytes": 48762424
+    },
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.29/README.md": {
+      "sha256": "2b543f853d6e8fd5b59467045ff5b98b1b18e27cf2c3f12f0c6ff9896bea74fa",
+      "bytes": 1758331
+    },
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.29/continuum-catalogue.tex": {
+      "sha256": "46e4bd1236706e2fece1282592edda01fef75fe4c9f999968193d598ea209c3a",
+      "bytes": 3860150
+    },
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.29/continuum.html": {
+      "sha256": "33ee2b9f5468594d1e310b41488b0e266b132dc09003531853814af98bd98ad5",
+      "bytes": 33009795
+    },
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.29/navigation.json": {
+      "sha256": "065c241f119b9966f48c1f3f4860e62c9c5f79cf716fdcc59e3dee87a00c3cd7",
+      "bytes": 10627625
+    },
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.29/publication.json": {
+      "sha256": "454e5a34acca8d4765a7fc6b5206575fa02f15e451133cb60bd2590e3af6085e",
+      "bytes": 964
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/README.md": {
+      "sha256": "c3805d548a518a776c5354784cb2dfaa0665fdff03dd9e2ef86e5bd7fe679046",
+      "bytes": 562
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/continuum-rad.tex": {
+      "sha256": "09ec6e0abd43395ee568333d287ed8756b2f44289cd3c58cb461bcf5284cce02",
+      "bytes": 9687
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/parts/application.tex": {
+      "sha256": "96c9fa4bdf6198c6ab08b7cced2aa6ae1684cb3ed3ffae017e22abe62d0eee80",
+      "bytes": 431359
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/parts/architecture-governance.tex": {
+      "sha256": "bb8b35a7b23d47c22c5d0ef8eaf7ac926f2f4f2ddc5c082cb7eaf4a350e13821",
+      "bytes": 9487
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/parts/business.tex": {
+      "sha256": "61ae6bf5152a375de859883ded11c9b2c5cfe94aa878bd011c5aef250dbc42c1",
+      "bytes": 886115
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/parts/cross-cutting-references.tex": {
+      "sha256": "75bf79e567c6609d96ccf3ea5965e1ee00739e4e26577e664181150142657248",
+      "bytes": 1400149
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/parts/implementation-and-migration.tex": {
+      "sha256": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+      "bytes": 335
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/parts/motivation.tex": {
+      "sha256": "db99135b77f3744465414db7d181c8dbae9530815d9151e2c8faa155e0aec5df",
+      "bytes": 2386192
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/parts/strategy.tex": {
+      "sha256": "6601de0e7abae019f7622bb766834d479e2f7c2cf690a5b8501a75963a52ead7",
+      "bytes": 4193028
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/parts/technology.tex": {
+      "sha256": "a87c87047219e0a44ad3f04382c5ad534ae99da21a5bfd37595dc3bf0c09869d",
+      "bytes": 7952
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/publication.json": {
+      "sha256": "3f39622343d3abe604795581398c5486291f47c79644e36392cccaa30f2cacfc",
+      "bytes": 2087
+    },
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.29/structure.json": {
+      "sha256": "3f42ae88cb086463e2772c736a71164dba75eedf79f0cdc6096f79d4ee21479f",
+      "bytes": 12042674
+    }
+  },
+  "generatedRootManifest": {
+    "path": "enterprise-architecture/continuum/MANIFEST.md",
+    "sha256": "b4537bc45c051db2f554d87adde33480c43bbfdbf8e87f10d5881e03c8e4cf1e"
+  },
+  "priorPublicationFilesPreserved": {
+    "1.1.28": 19,
+    "1.1.25": 19
+  }
+}

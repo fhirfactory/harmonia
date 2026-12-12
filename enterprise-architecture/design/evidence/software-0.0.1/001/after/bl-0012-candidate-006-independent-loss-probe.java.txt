@@ -1,0 +1,49 @@
+    @Test
+    void independentSameProcessReplayDoesNotRenewReportAfterRepeatedEviction() throws Exception {
+        RecordingWitness witness = new RecordingWitness(state -> LossBasis.VERIFIED_NO_RECOVERABLE_COPY, 0);
+        persistence = start(witness, true, 512);
+        LogEvent replayed = event();
+        assertTrue(TestSatelliteAttestations.admit(persistence, replayed));
+        await(() -> persistence.pendingCount() == 0, "initial responsibility did not settle");
+
+        for (int cycle = 0; cycle < 2; cycle++) {
+            for (int index = 0; index < 256; index++) {
+                assertTrue(TestSatelliteAttestations.admit(persistence, event()));
+            }
+            await(() -> persistence.pendingCount() == 0, "churn responsibilities did not settle");
+            assertFalse(persistence.lossReports().stream().anyMatch(report -> report.eventId().equals(replayed.eventId())));
+            assertTrue(TestSatelliteAttestations.admit(persistence, replayed));
+            await(() -> persistence.pendingCount() == 0, "replay responsibility did not settle");
+            assertEquals(512, persistence.statistics().capacityAvailable());
+        }
+
+        var replayReports = primaryReports.stream().filter(report -> report.eventId().equals(replayed.eventId()))
+                .map(LossReport::reportId).distinct().toList();
+        assertEquals(1, replayReports.size(), "same-process replay renewed the logical loss report after eviction");
+    }
+
+    @Test
+    void independentReplayTerminalTimestampReflectsItsCurrentAssessment() throws Exception {
+        RecordingWitness witness = new RecordingWitness(state -> LossBasis.VERIFIED_NO_RECOVERABLE_COPY, 0);
+        persistence = start(witness, true, 1);
+        LogEvent replayed = event();
+        assertTrue(TestSatelliteAttestations.admit(persistence, replayed));
+        await(() -> persistence.pendingCount() == 0, "initial responsibility did not settle");
+        Instant originallyVerifiedAt = primaryReports.getFirst().verifiedAt();
+        Thread.sleep(20);
+
+        assertTrue(TestSatelliteAttestations.admit(persistence, replayed));
+        await(() -> persistence.pendingCount() == 0, "replay responsibility did not settle");
+        assertEquals(1, primaryReports.size());
+        assertEquals(1, persistence.statistics().capacityAvailable());
+
+        List<PersistenceAttempt> replayAttempts = List.copyOf(attempts);
+        PersistenceAttempt replayRollback = replayAttempts.get(replayAttempts.size() - 2);
+        PersistenceAttempt replayTerminal = replayAttempts.getLast();
+        assertEquals(DeliveryOutcome.ROLLED_BACK, replayRollback.outcome());
+        assertEquals(DeliveryOutcome.CONFIRMED_LOSS, replayTerminal.outcome());
+        assertTrue(replayRollback.observedAt().isAfter(originallyVerifiedAt));
+        assertFalse(replayTerminal.observedAt().isBefore(replayRollback.observedAt()),
+                "replay terminal observation precedes its own rollback");
+    }
+

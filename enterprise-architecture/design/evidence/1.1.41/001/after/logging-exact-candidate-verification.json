@@ -1,0 +1,98 @@
+{
+  "acceptedRelease": "1.1.40",
+  "appliedSourceSetSha256": "535a63540414e6b007acc4e2a1ebe5f0ba8622cfb908e378b6933f0ebe05b09f",
+  "canonicalLinks": {
+    "historicalProvenanceLinks": 0,
+    "indexedHistoricalLinks": 283,
+    "limit": "Maintained targets and indexed archive locators are checked offline. Network access and recovery of historical bytes are verified separately.",
+    "missingTargetFiles": [],
+    "promotedAuthorityLinks": 15,
+    "renderedLocalLinksChecked": 3171,
+    "repositoryInstructionSourceCitations": 2,
+    "status": "PASS",
+    "unresolvedAnchors": [],
+    "unresolvedHistoryLinks": []
+  },
+  "dispositions": [
+    {
+      "comment": "End-to-end Logging is allocated to `software-0.0.1`, including PostgreSQL persistence and governed Grafana retrieval. Full Kybernetes operational-control integration remains in `software-0.0.2`.",
+      "disposition": "ACCEPTED",
+      "id": "DR-1"
+    },
+    {
+      "comment": "Logging Retrieval API is the governed Grafana PEP. Themis retains authorisation authority; independent PHI-exclusion validation is mandatory. Grafana has no direct access to authoritative Logging tables.",
+      "disposition": "ACCEPTED",
+      "id": "DR-2"
+    },
+    {
+      "comment": "Both lifecycle and persistence-recovery refinements are accepted as recorded in DR-3.01 and DR-3.02.",
+      "disposition": "ACCEPTED",
+      "id": "DR-3"
+    },
+    {
+      "comment": "Orderly shutdown provides configurable bounded grace. Only a valid correlated ACK establishes successful synchronous delivery. Expiry produces an explicitly unconfirmed outcome.",
+      "disposition": "ACCEPTED",
+      "id": "DR-3.01"
+    },
+    {
+      "comment": "Recoverable persistence failures retain Log-Central responsibility. Evidence-supported permanent loss is permissible after unrecoverable failure, with explicit PHI-safe reporting. Indeterminate outcomes remain distinct.",
+      "disposition": "ACCEPTED",
+      "id": "DR-3.02"
+    },
+    {
+      "comment": "Structured, explicitly permitted PHI-safe LogEvents are the primary safeguard. Independent console, ingestion and retrieval enforcement remain mandatory.",
+      "disposition": "ACCEPTED",
+      "id": "DR-4"
+    },
+    {
+      "comment": "Approve the narrowly scoped historical supersession approach identified in the disposition matrix. Preserve original historical content and apply notices only to the specifically identified assertions.",
+      "disposition": "ACCEPTED WITH SCOPE LIMITATION",
+      "id": "DR-5"
+    },
+    {
+      "comment": "Accept the bounded verification and provenance evidence. Preserve the unresolved original instruction-entry timestamps and filename-prefix limitation explicitly; do not fabricate or reconstruct them.",
+      "disposition": "ACCEPTED WITH QUALIFICATION",
+      "id": "DR-6"
+    }
+  ],
+  "exchange": {
+    "annotation": "1.1.40",
+    "elements": 6563,
+    "matchesAppliedProjection": true,
+    "relationships": 9427,
+    "sha256": "e62768fecae94d72dd44b9e46c4a9f0c78eb6a2efb3d8fdf0aef097ff84fc430",
+    "views": 1304
+  },
+  "finalReleasePublication": "Pending final confirmation and release allocation",
+  "gitIndexSha256": "af56778cbb8a128aa706d1c96df8f1326db9dc531186ffebcdabc031c74793ce",
+  "historicTaskTimestampQualification": "Accept the bounded verification and provenance evidence. Preserve the unresolved original instruction-entry timestamps and filename-prefix limitation explicitly; do not fabricate or reconstruct them.",
+  "historicalNotices": 10,
+  "historicalSuccessorLinks": 18,
+  "originatingHead": "131240d49d6782917bb6b639db694c255d66b1d9",
+  "pendingHcrlSha256": "34d9cc4117af9b32b9f8d3563752682f53e05bbdf13c23bf9408d204ffc92fac",
+  "scratchPublicationFiles": {
+    "manifest": {
+      "README.md": "db09d25a30e41a36d1e08b90ec396590fe14c193d70e70626d75a6865bfc6306",
+      "continuum-catalogue.tex": "a9c19d55d8578f48f42af8031c5c8342eb071e5ae12f70fc82836c179827ae67",
+      "continuum.html": "22360106791f942606244e653bbca75b98188e8b9b37936eec7b8961cae60ecc",
+      "navigation.json": "065c241f119b9966f48c1f3f4860e62c9c5f79cf716fdcc59e3dee87a00c3cd7",
+      "publication.json": "5f94b24c3a2560f750169739c57ba1baed7c16d5db41bab52cd5a747686916eb"
+    },
+    "rad": {
+      "README.md": "fe49a98d4f51e031fdee701beb20f7d1e3464dad74d59a36b6300714a2436876",
+      "continuum-rad.tex": "2004503e0e387bef4308beeed3dd6521f61dda1a86fd447a009c3c6de7880025",
+      "parts/application.tex": "b409d9390ed8ed6a0871317bca3d10a72a70f86ea549dcca456745867dc0b6d3",
+      "parts/architecture-governance.tex": "73e57023c7447d5e4376e60c084b8c3a49952fcc6e417cbd1af9d6446005a048",
+      "parts/business.tex": "7940b6919db7d8447cbe1f07f972fa32f633deb366e49358f8cc64193da3a535",
+      "parts/cross-cutting-references.tex": "b506ef40f56dc92c4f9362ea86884a71a589b72d4999c273a98652242699df07",
+      "parts/implementation-and-migration.tex": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+      "parts/motivation.tex": "496609f260b117866c06d2d41578395f59aab5a0a662b9bdbd6d734ff95e50c3",
+      "parts/strategy.tex": "2fda2f0a3bcee91ef4de10bd3315ca0026cec46430de238eed1ed5d94f420e79",
+      "parts/technology.tex": "36c52718245812dc6e4872ca0f3fb09907e3f8473c4598d3469eacb31a7be5bf",
+      "publication.json": "8c43556afb1f10366648fb90bdc85e9679b57877753ef1f93a0450368445afb4",
+      "structure.json": "59cc2176d1c82d7dacd16d00639da3760765d3353aeccec9274b93f39a967d36"
+    }
+  },
+  "sourceInventorySha256": "42d888e166827e4b1a1c381c3db64958ad9fac3d43f94ba891f8b43a95f11e84",
+  "target": "1.1.41/001"
+}

@@ -37,8 +37,8 @@ This review record has two bases. DR-1–DR-9 retain the exact implementation ca
 - **Accepted Architecture Baseline:** `1.1.26` (Architecture Continuum remains unchanged)
 - **Candidate Commit:** `2fc15febe2a91c811fd48e83f3e7544dc37f8124` on `feature/BL-CALLIOPE-OO-01`
 - **Previous Candidate Commit:** `da16614dd832c70257405b0bf312f7fba542f1a3` (not accepted)
-- **Accepted Backlog Item (historical scope unchanged):** [`BL-CALLIOPE-OO-01`, revision 1](../../../../docs/backlog/calliope-oo-01-topic-models.md)
-- **001 Assignment Scope Source** · [`BacklogItem-0001-Calliope-Model-Restructure.001.md`](../../../../docs/backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md), header ID `00001`, revision `001`. The disposition in the 001 corrective Task accepts this scope for that assignment only.
+- **Accepted Backlog Item (historical scope unchanged):** [`BL-CALLIOPE-OO-01`, revision 1](../../../backlog/calliope-oo-01-topic-models.md)
+- **001 Assignment Scope Source** · [`BacklogItem-0001-Calliope-Model-Restructure.001.md`](../../../backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md), header ID `00001`, revision `001`. The disposition in the 001 corrective Task accepts this scope for that assignment only.
 - **Authoritative Design Note:** [DesignNote-Calliope-Initial-Model-Architecture.md](../../../../docs/design/DesignNote-Calliope-Initial-Model-Architecture.md)
 - **001 corrective Task Details:** [20261117T092256Z-calliope-model-engineering-task.md](../../evidence/software-0.1.0/001/before/ai-agent-tasks/20261117T092256Z-calliope-model-engineering-task.md)
 - **001 initial Task Details:** [20261116T055100Z-calliope-model-restructure-task.md](../../evidence/software-0.1.0/001/before/ai-agent-tasks/20261116T055100Z-calliope-model-restructure-task.md)

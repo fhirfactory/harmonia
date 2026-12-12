@@ -1,0 +1,112 @@
+{
+  "status": "PASS",
+  "originatingProjection": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8466,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+    "archiCatalogue": {
+      "elementEntries": 6563,
+      "nativeTypeDirectories": 28,
+      "relationshipEntries": 9427,
+      "sourceDirectories": 2518
+    },
+    "containment": "PASS",
+    "informationNaming": {
+      "information_elements": 101,
+      "native_types": {
+        "DataObject": 88,
+        "BusinessObject": 13
+      },
+      "classifications": {
+        "Topic": 70,
+        "BusinessObject": 13,
+        "UNRESOLVED": 17,
+        "Class": 1
+      },
+      "fully_derived": 84,
+      "unresolved": 17,
+      "contextual": 60,
+      "preserved_identity": 101,
+      "absent_identity": 0,
+      "canonical_ids_allocated": 0,
+      "metadata_changes": {}
+    },
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "outputSha256": "26b34da109d187d6bbd265dfe7386e7dc389a446d95ca64a9a5decf7215facf8",
+    "publicationAllocatedIdentities": 0,
+    "actualArchiTransport": "NOT_PERFORMED"
+  },
+  "actualAppliedProjection": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8466,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+    "archiCatalogue": {
+      "elementEntries": 6563,
+      "nativeTypeDirectories": 28,
+      "relationshipEntries": 9427,
+      "sourceDirectories": 2518
+    },
+    "containment": "PASS",
+    "informationNaming": {
+      "information_elements": 101,
+      "native_types": {
+        "DataObject": 88,
+        "BusinessObject": 13
+      },
+      "classifications": {
+        "Topic": 70,
+        "BusinessObject": 13,
+        "UNRESOLVED": 17,
+        "Class": 1
+      },
+      "fully_derived": 84,
+      "unresolved": 17,
+      "contextual": 60,
+      "preserved_identity": 101,
+      "absent_identity": 0,
+      "canonical_ids_allocated": 0,
+      "metadata_changes": {}
+    },
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "outputSha256": "e62768fecae94d72dd44b9e46c4a9f0c78eb6a2efb3d8fdf0aef097ff84fc430",
+    "publicationAllocatedIdentities": 0,
+    "actualArchiTransport": "NOT_PERFORMED"
+  },
+  "comparedContent": {
+    "fourChangedCanonicalIds": [
+      "ef724d5bd6514f2694c8303370f108cb",
+      "5186955c069e43f08df37f35bdcf2069",
+      "59773e0223744e3e8f90facd34b30d26",
+      "de02ea131665454f9bad1775e4911864"
+    ],
+    "changedExchangeElementIds": [
+      "id-15fea896b0875dac896412e99ba6a558",
+      "id-81c5083f08d75a2baf431b295a0797f8",
+      "id-8f15812e9b7755df94ad635d79c7ba08",
+      "id-c5f4affaf4fc5a339e5647b5eff6d600"
+    ],
+    "nav": "byte-identical canonical navigation source and unchanged generated organisation",
+    "remainingProjection": "identical after comparing parsed XML with those four documentation fields reverted",
+    "views": 1304
+  },
+  "commandForm": "timeout 90 python3 enterprise-architecture/tooling/architecture_continuum.py --root <originating-scratch-or-active-root> project --output <scratch-file>",
+  "scope": "Applied source projection with current accepted release authority 1.1.40. No release or actual Archi transport."
+}

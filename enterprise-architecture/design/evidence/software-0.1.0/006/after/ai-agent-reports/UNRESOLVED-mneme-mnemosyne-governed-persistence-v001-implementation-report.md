@@ -8,7 +8,7 @@ Event source: The attributable system timestamp of completed Report emission was
 
 - **Target:** Software candidate `0.1.0`; implementation iteration `006`
 - **Task:** [V001 implementation Task](../../before/ai-agent-tasks/UNRESOLVED-mneme-mnemosyne-governed-persistence-v001-task.md)
-- **Backlog Item:** [00002, revision 1 — Mneme–Mnemosyne Governed Persistence V001](../../../../../../../docs/backlog/BacklogItem-0002-Mneme-Mnemosyne-Governed-Persistence-V001.001.md)
+- **Backlog Item:** [00002, revision 1 — Mneme–Mnemosyne Governed Persistence V001](../../../../../../backlog/BacklogItem-0002-Mneme-Mnemosyne-Governed-Persistence-V001.001.md)
 - **HCRL:** [hcrl-software-0.1.0-006.pending.md](../../../../../review/software-0.1.0/hcrl-software-0.1.0-006.pending.md)
 - **Entry branch / HEAD:** `feature/BL-CALLIOPE-OO-01` / `8af315134a1f2e03e75512f66513ef2f7eeb80b8`
 - **Entry working tree:** clean before this assignment's authorized Backlog Item was created

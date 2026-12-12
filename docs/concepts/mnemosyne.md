@@ -5,9 +5,9 @@
 Superseded by:
 ```
 
-- [Mnemosyne persistence responsibility domains](../markdown/05-information-systems-architecture/data-and-persistence.md#persistence-responsibility-domains)
-- [C&G coherent governance space](../markdown/05-information-systems-architecture/data-and-persistence.md#cg-governance-space)
-- [O&A horizontal partitionability](../markdown/05-information-systems-architecture/data-and-persistence.md#oa-partitionability)
+- [Mnemosyne persistence responsibility domains](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md#mnemosyne-semantic-responsibility-domains)
+- [C&G coherent governance space](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md#mnemosyne-semantic-responsibility-domains)
+- [O&A horizontal partitionability](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md#mnemosyne-semantic-responsibility-domains)
 
 ```text
 ---------------------------------------------------------
@@ -36,9 +36,9 @@ Mnemosyne is Harmonia's authoritative relational persistence subsystem within He
 Superseded by:
 ```
 
-- [Mnemosyne persistence responsibility domains](../markdown/05-information-systems-architecture/data-and-persistence.md#persistence-responsibility-domains)
-- [C&G coherent governance space](../markdown/05-information-systems-architecture/data-and-persistence.md#cg-governance-space)
-- [O&A horizontal partitionability](../markdown/05-information-systems-architecture/data-and-persistence.md#oa-partitionability)
+- [Mnemosyne persistence responsibility domains](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md#mnemosyne-semantic-responsibility-domains)
+- [C&G coherent governance space](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md#mnemosyne-semantic-responsibility-domains)
+- [O&A horizontal partitionability](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md#mnemosyne-semantic-responsibility-domains)
 
 ```text
 ---------------------------------------------------------
@@ -89,9 +89,9 @@ Mnemosyne enforces a strict separation between clinical and operational storage 
 Superseded by:
 ```
 
-- [Mnemosyne Persistence Manager responsibilities](../markdown/05-information-systems-architecture/context-and-persistence-management.md#mnemosyne-responsibility)
-- [Mnemosyne Search Management](../markdown/05-information-systems-architecture/context-and-persistence-management.md#search-management)
-- [C12 — Mnemosyne](../markdown/05-information-systems-architecture/component-register.md#c12)
+- [Mnemosyne Persistence Manager responsibilities](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md)
+- [Mnemosyne Search Management](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/context-and-persistence-management.md#L396)
+- [C12 — Mnemosyne](../../enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md)
 
 ```text
 ---------------------------------------------------------

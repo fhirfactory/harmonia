@@ -1,0 +1,168 @@
+diff --git a/enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md b/enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md
+--- a/enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md
++++ b/enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md
+@@ -329,9 +329,45 @@
+ 
+ ### Foundational Logging
+ 
+-Logging owns persisted LogEvents directly in Log-Persistence on the [Harmonia-core PostgreSQL HA pair](feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md#harmonia-core-postgresql-ha-pair), independent of Mneme/Mnemosyne. Clustered Log-Central receives records from JVM-local Log-Satellites over two native-authenticated and encrypted JGroups domains under Themis authorisation. WARN and ERROR callers await Log-Central application receipt and acceptance. TRACE, DEBUG and INFO callers may return on bounded local buffer admission. A full buffer backpressures the caller. Preserve the two delivery contracts without intentional shedding, silent timeout completion or automatic downgrade. Log-Central assumes responsibility at acceptance and the Satellite retains its copy until the ACK. Preserve uncertainty on lost replies and tolerate replay duplicates. Application receipt and confirmed PostgreSQL commit are separate outcomes. R0.5.0 uses JDBC batching with explicit transactions and governed Grafana retrieval. These remain outside the bounded initial BL-0012 delivery scope. Log-Central supersedes the historical DRP-LOG-STRATEGY-01 rsyslog/RELP stack for this allocation.
+-
+-Essential bootstrap, supervision, shutdown and recovery diagnostics use the source-local console path independently of Log-Central ACK, PostgreSQL availability and normal Kybernetes processing permission. Console output cannot satisfy ordinary synchronous logging acceptance. Keep PHI out of non-clinical diagnostics. LogEvents and Kleio AuditEvents are distinct historical evidence that may be correlated after the fact to establish historical success, failure or assurance. Neither store determines or persists authoritative operational transactions for other owners.
++Logging owns persisted LogEvents directly in Log-Persistence on the [Harmonia-core PostgreSQL HA pair](feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md#harmonia-core-postgresql-ha-pair), independent of Mneme/Mnemosyne. Clustered Log-Central receives records from JVM-local Log-Satellites over two native-authenticated and encrypted JGroups domains under Themis authorisation. During ordinary operation WARN and ERROR callers await Log-Central application receipt and acceptance. Outstanding synchronous calls during orderly shutdown follow the [bounded lifecycle contract](feature/de02ea131665454f9bad1775e4911864.md). TRACE, DEBUG and INFO callers may return on bounded local buffer admission. A full buffer backpressures the caller. Preserve the two delivery contracts without intentional shedding, silent timeout completion or automatic downgrade. Log-Central assumes responsibility at acceptance and the Satellite retains its copy until the ACK. Preserve uncertainty on lost replies and tolerate replay duplicates. Application receipt and confirmed PostgreSQL commit are separate outcomes. Log-Persistence uses JDBC batching with explicit transactions and follows the [qualified recovery contract](feature/5186955c069e43f08df37f35bdcf2069.md).
++
++<a id="governed-logging-retrieval"></a>
++
++#### Governed Logging retrieval
++
++Grafana obtains operational LogEvents exclusively from the Logging
++Retrieval API. Logging owns this read boundary to its authoritative
++Log-Persistence. The API acts as the Policy Enforcement Point. It
++establishes trusted operator identity and applicable security context,
++enforces the applicable [Themis decision](../../application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation),
++restricts queries and results to the authorised scope and independently
++validates [PHI exclusion](feature/59773e0223744e3e8f90facd34b30d26.md)
++before disclosure. It fails closed when required authority or disclosure
++validation is unavailable. Grafana SHALL NOT directly access authoritative
++Logging PostgreSQL tables, including through alternate data sources.
++Database grants and Grafana permissions supplement API enforcement.
++Themis retains policy-decision authority. This responsibility specifies
++a logical boundary. Internal implementation and deployment allocation
++remain subject to governed engineering.
++
++#### Logging delivery allocation
++
++`software-0.0.1` delivers the end-to-end Logging path for the R0.5.0
++operational alpha: structured application integration and independent
++Local-Logger, Log-Satellite and clustered Log-Central over both protected
++JGroups domains, JDBC-batched Log-Persistence on the existing HA pair,
++and the Logging Retrieval API with basic Grafana viewing by origin
++and time. Applicable Themis authorisation and PHI exclusion apply
++end-to-end. Logging supplies qualified operational evidence for
++`software-0.0.2`, where [Kybernetes retains operational-control integration](ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-halt-and-recovery).
++
++Log-Central supersedes the historical DRP-LOG-STRATEGY-01 rsyslog/RELP
++stack for this allocation.
++
++#### Essential diagnostics and information custody
++
++Essential bootstrap, supervision, shutdown and recovery diagnostics use the source-local console path independently of Log-Central ACK, PostgreSQL availability and normal Kybernetes processing permission. Console output cannot satisfy ordinary synchronous logging acceptance. Apply [structured, zero-PHI construction and independent safeguards](feature/59773e0223744e3e8f90facd34b30d26.md)
++across the Logging lifecycle. LogEvents and Kleio AuditEvents are distinct historical evidence that may be correlated after the fact to establish historical success, failure or assurance. Neither store determines or persists authoritative operational transactions for other owners.
+ 
+ [Harmonia Logging Architecture Draft.000.005](../../../design/evidence/1.1.29/001/before/accepted-inputs/DRP-Harmonia-Logging-Architecture.Draft.000.005.md)
+ 
+diff --git a/enterprise-architecture/continuum/strategy/capability/feature/de02ea131665454f9bad1775e4911864.md b/enterprise-architecture/continuum/strategy/capability/feature/de02ea131665454f9bad1775e4911864.md
+--- a/enterprise-architecture/continuum/strategy/capability/feature/de02ea131665454f9bad1775e4911864.md
++++ b/enterprise-architecture/continuum/strategy/capability/feature/de02ea131665454f9bad1775e4911864.md
+@@ -150,9 +150,19 @@
+ 
+ ## Architectural content
+ 
+-WARN/ERROR synchronous completion requires the application-level Log-Central receipt/acceptance ACK. Transport delivery, Log-Persistence commit, and essential console diagnostics have distinct outcomes.
++During ordinary operation, WARN/ERROR calls wait for the valid,
++correlated Log-Central application receipt and acceptance ACK. Orderly
++application shutdown SHALL provide a configurable, bounded grace period
++for outstanding calls. Only that ACK establishes successful acceptance
++during grace. Remaining calls terminate explicitly unconfirmed at expiry.
++The grace applies only to orderly shutdown. Forced termination provides
++no guarantee of delivery or completion. PHI-safe essential shutdown
++diagnostics use independent Local-Logger.
+ 
+-Receipt ACK remains distinct from durable log storage acknowledgement.
++Transport acknowledgement, console output and grace expiry establish
++no application acceptance. Receipt ACK and durable PostgreSQL commit
++remain distinct. An unconfirmed caller result leaves any responsibility
++Log-Central already assumed in force.
+ 
+ ### Incorporation standing
+ 
+diff --git a/enterprise-architecture/continuum/strategy/capability/feature/5186955c069e43f08df37f35bdcf2069.md b/enterprise-architecture/continuum/strategy/capability/feature/5186955c069e43f08df37f35bdcf2069.md
+--- a/enterprise-architecture/continuum/strategy/capability/feature/5186955c069e43f08df37f35bdcf2069.md
++++ b/enterprise-architecture/continuum/strategy/capability/feature/5186955c069e43f08df37f35bdcf2069.md
+@@ -144,7 +144,27 @@
+ 
+ ## Architectural content
+ 
+-Post-failure log completeness claims reflect the actual receipt/durability model.
++Post-failure log completeness claims reflect the actual receipt and
++durability evidence. Log-Central assumes responsibility before ACK and
++retains it throughout recoverable persistence impairment. Continue feasible
++recovery and applicable retransmission with bounded capacity and upstream
++backpressure at exhaustion. Same-event replay remains permissible where
++the duplicate-tolerant contract makes it safe.
++
++Distinguish application acceptance, pending persistence, confirmed commit,
++confirmed rollback, indeterminate persistence and confirmed permanent
++loss at their respective event or attempt scope. Keep an indeterminate
++attempt unresolved until evidence establishes its outcome. An ACK, a
++batch update count or an unknown commit outcome establishes no confirmed
++PostgreSQL persistence.
++
++Permanent loss of an acknowledged event is permissible only when evidence
++establishes it cannot be recovered after unrecoverable infrastructure
++failure. Report confirmed loss through available PHI-safe diagnostics and
++expose its supporting basis, scope and qualifications as operational
++evidence for Kybernetes. Uncertain effects remain qualified. Durable
++satellite journals, exactly-once delivery and additional persistence
++infrastructure require separate architectural authority.
+ 
+ ### Incorporation standing
+ 
+diff --git a/enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md b/enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md
+--- a/enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md
++++ b/enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md
+@@ -144,7 +144,25 @@
+ 
+ ## Architectural content
+ 
+-Operational logging excludes prohibited content, including under adverse conditions.
++Operational Logging SHALL exclude PHI across all severities and
++operating conditions. Applications construct structured LogEvents using
++only explicitly permitted, contextually safe fields and representations.
++Safe technical identifiers, component, operation and event identifiers,
++timestamps, severity and predefined diagnostic classifications are eligible.
++Opaque identifiers are eligible only where their use discloses no
++prohibited information. Exclude patient-identifying MRNs, arbitrary
++object rendering, FHIR serialization and clinical payload fragments,
++unchecked exception messages, nested causes or stack-trace content,
++and unrestricted diagnostic context, parameters and metadata.
++
++Safe construction at source provides primary prevention. Independent
++controls enforce PHI exclusion at Local-Logger console output, distributed
++admission, Log-Central acceptance and governed retrieval and disclosure.
++Sanitisation and validation provide additional safeguards. Failed checks
++suppress unsafe or unchecked content without unsafe fallback or diagnostic
++echo. These duties also apply during bootstrap, failure, shutdown and
++recovery. Themis authorisation cannot override PHI exclusion. Clinical
++information and Kleio Audit remain subject to their separate authorities.
+ 
+ ### Incorporation standing
+ 
+diff --git a/AGENTS.md b/AGENTS.md
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -762,11 +762,20 @@
+ -   **Rule**: Protected Health Information (PHI) must never be emitted
+     into non-clinical log streams.
+ -   **Enforcement**:
+-    1.  Log identifiers (MRN, control IDs) only; mask or omit patient
+-        names, addresses, and clinical observation values in standard
+-        log statements.
+-    2.  Use `FhirSanitizer` or `PhiLogRouting` for diagnostic message
+-        logging.
++    1.  Construct structured operational LogEvents from explicitly
++        permitted, contextually safe fields and representations. Exclude
++        patient-identifying information, including MRNs, clinical payloads,
++        arbitrary object rendering, and unchecked exception and diagnostic
++        context content. Apply the rule across all severity levels and
++        operating conditions.
++    2.  Enforce independent PHI exclusion at console output, distributed
++        admission, Log-Central acceptance and governed disclosure.
++        Sanitisation and validation supplement safe construction.
++        Failed checks suppress unsafe or unchecked content without
++        unsafe fallback or diagnostic echo.
++
++See [LoggingPrivacyConformance](enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md)
++for the governing capability contract.
+ 
+ ### Invariant 8: Mneme / Mnemosyne State Separation
+ 

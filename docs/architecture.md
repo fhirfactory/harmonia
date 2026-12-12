@@ -5,8 +5,8 @@
 Superseded by:
 ```
 
-- [Petasos durable purpose-defined queue management](markdown/05-information-systems-architecture/component-register.md#c10)
-- [Common by-value PetasosParcel](markdown/05-information-systems-architecture/component-register.md#petasos-parcel)
+- [Petasos durable purpose-defined queue management](../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md)
+- [Common by-value PetasosParcel](../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md#petasos-parcel)
 
 ```text
 ---------------------------------------------------------
@@ -91,8 +91,8 @@ Petasos cleanly distinguishes between **Server-Side Clustering** and **HA Replic
 Superseded by:
 ```
 
-- [Petasos durable purpose-defined queue management](markdown/05-information-systems-architecture/component-register.md#c10)
-- [Common by-value PetasosParcel](markdown/05-information-systems-architecture/component-register.md#petasos-parcel)
+- [Petasos durable purpose-defined queue management](../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md)
+- [Common by-value PetasosParcel](../enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md#petasos-parcel)
 
 ```text
 ---------------------------------------------------------

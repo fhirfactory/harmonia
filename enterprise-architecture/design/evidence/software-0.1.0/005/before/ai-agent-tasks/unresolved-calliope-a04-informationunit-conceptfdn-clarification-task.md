@@ -71,4 +71,4 @@ Identify any genuine conflicts requiring Solution Architect adjudication rather 
 [g02]: ../../after/Calliope-G02-Architectural-Reconciliation-005.md#a04--iu-topic-vocabulary-and-boundary-mappings
 [release]: ../../../../../../../architecture-release.json
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md#dr-1-whole-of-calliope-scope-and-candidate
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md

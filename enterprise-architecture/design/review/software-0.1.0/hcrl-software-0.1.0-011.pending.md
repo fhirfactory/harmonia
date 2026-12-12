@@ -323,7 +323,7 @@ Both operations retain the source snapshot and its authority boundaries. As boun
 [patch-004-sha]: ../../evidence/software-0.1.0/011/after/bl-0005-calliope-informationunit-candidate-004.patch.sha256
 [patch-005]: ../../evidence/software-0.1.0/011/after/bl-0005-calliope-informationunit-candidate-005.patch
 [patch-005-sha]: ../../evidence/software-0.1.0/011/after/bl-0005-calliope-informationunit-candidate-005.patch.sha256
-[backlog]: ../../../../docs/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.004.md
+[backlog]: ../../../backlog/BacklogItem-0005-Calliope-InformationUnit.v000.004.md
 [draft]: ../../offline-design/DRP-Information-Unit-Framework.Draft.002.007.md
 [g02]: ../../offline-design/DRP-Calliope-Identity-and-Classification-Framework.Final.001.000.md
 [axioms]: ../../../governance/architectural-axioms.md

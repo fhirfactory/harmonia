@@ -201,5 +201,5 @@ and application gates for the two patches and design remain pending.
 [evidence-validator]: ../../../../../../tooling/architecture_review_evidence.py
 [findings]: ../../../../software-0.1.0/010/after/ai-agent-reports/20261124T091229Z-naming-0003-independent-review.md#findings-and-required-treatment
 [implementation-report]: ../../../../software-0.1.0/010/after/ai-agent-reports/unresolved-naming-0003-implementation-report.md
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md
-[guide]: ../../../../../../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md
+[backlog]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md
+[guide]: ../../../../../../implementation/Harmonia-Implementation-Guide-Philosophy.md

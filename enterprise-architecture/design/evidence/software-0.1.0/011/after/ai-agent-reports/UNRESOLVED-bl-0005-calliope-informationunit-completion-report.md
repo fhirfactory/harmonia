@@ -124,5 +124,5 @@ None intentional. The only additions beyond Draft §1's field list are the Solut
 [hcrl-dr5]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-011.pending.md#dr-5
 [hcrl-dr7]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-011.pending.md#dr-7
 [hcrl-dr8]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-011.pending.md#dr-8
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.001.md
+[backlog]: ../../../../../../backlog/BacklogItem-0005-Calliope-InformationUnit.v000.001.md
 [draft]: ../../../../../offline-design/DRP-Information-Unit-Framework.Draft.002.004.md

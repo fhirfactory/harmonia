@@ -2,6 +2,8 @@
 
 # Harmonia Enterprise Architecture
 
+Engineering specifications: [Backlog](backlog/), [implementation guidance](implementation/), and the [System Test Plan](testing/plans/system-test-plan.md). The [Software Development Praxis](governance/software-development-praxis.md#engineering-artefact-locations) sets their standing and evidence boundaries.
+
 The uncommitted [SolutionFacet refactoring candidate](design/review/1.1.19/hcrl-1.1.19-001.pending.md#dr-17)
 updates the former Subject classification to native Grouping / SolutionFacet,
 preserving G01–G18 and the distinction from the Capability Map. Its authored
@@ -21,6 +23,8 @@ accepts the reconciled Architecture Continuum as the current canonical
 architectural baseline and the completed RAD → Continuum transition. Existing
 unresolved, pending, historical and superseded material retains its standing;
 individual elements/assertions gain no different semantic approval.
+
+The [Legacy RAD history index](design/legacy-rad-history.md) locates original source editions, provenance and recovery instructions.
 
 Documentation is a first-class concern at [documentation/](documentation/README.md).
 The [Continuum Manifest](documentation/continuum-manifest/README.md) publishes the

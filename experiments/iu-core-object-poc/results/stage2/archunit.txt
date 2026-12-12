@@ -1,0 +1,48 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Harmonia Platform Parent                                           [pom]
+[INFO] Harmonia :: Paradeigma (HL7 v2 Reference Exemplar)                 [pom]
+[INFO] Harmonia :: Paradeigma :: Test Suite                               [jar]
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:harmonia-parent >--------------
+[INFO] Building Harmonia Platform Parent 0.1.0-SNAPSHOT                   [1/3]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:paradeigma >-----------------
+[INFO] Building Harmonia :: Paradeigma (HL7 v2 Reference Exemplar) 0.1.0-SNAPSHOT [2/3]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:paradeigma-test >--------------
+[INFO] Building Harmonia :: Paradeigma :: Test Suite 0.1.0-SNAPSHOT       [3/3]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ paradeigma-test ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/paradeigma/paradeigma-test/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ paradeigma-test ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ paradeigma-test ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/paradeigma/paradeigma-test/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ paradeigma-test ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ paradeigma-test ---
+[INFO] No tests to run.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Harmonia Platform Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] Harmonia Platform Parent ........................... SUCCESS [  0.001 s]
+[INFO] Harmonia :: Paradeigma (HL7 v2 Reference Exemplar) . SUCCESS [  0.000 s]
+[INFO] Harmonia :: Paradeigma :: Test Suite ............... SUCCESS [  0.405 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.550 s
+[INFO] Finished at: 2026-11-28T20:38:34+11:00
+[INFO] ------------------------------------------------------------------------

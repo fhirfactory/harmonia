@@ -145,6 +145,27 @@ class CurrentEaTests(unittest.TestCase):
         self.assertTrue(ea_references.historical_target(root, old))
         self.assertFalse(ea_references.historical_target(root, new))
 
+    def test_legacy_routes_prefer_maintained_sections_and_pin_historical_lines(self):
+        root = Path(self.temp.name)
+        source = 'docs/markdown/original.md'
+        successor = 'enterprise-architecture/governance/current.md'
+        authority = {'successors': {}, 'sectionSuccessors': {
+            source + '#current': successor + '#authority'}}
+        history = {'browser': 'https://example.org/project', 'browseRevision': 'a' * 40,
+                   'sources': {source: {'anchors': {'current': 10, 'history': 21}}}}
+
+        self.assertEqual(ea_references.route(root, root / source, 'current', authority, history),
+                         (root / successor, 'authority'))
+        self.assertEqual(ea_references.route(root, root / source, 'history', authority, history),
+                         ('https://example.org/project/blob/' + 'a' * 40 + '/' + source + '#L21', ''))
+        with self.assertRaisesRegex(ValueError, 'section is missing'):
+            ea_references.route(root, root / source, 'missing', authority, history)
+        with self.assertRaisesRegex(ValueError, 'path is missing'):
+            ea_references.route(root, root / 'docs/markdown/missing.md', '', authority, history)
+        with self.assertRaisesRegex(ValueError, 'history index is missing'):
+            ea_references.route(root, root / source, 'history', authority, None)
+        self.assertFalse((root / 'docs').exists())
+
     def test_standing_links_require_current_targets_and_preserve_source_citations(self):
         root = Path(self.temp.name)
         config = root / 'enterprise-architecture/governance'

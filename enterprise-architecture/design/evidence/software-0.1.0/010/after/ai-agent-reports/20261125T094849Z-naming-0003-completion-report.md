@@ -155,8 +155,8 @@ documentation changes, awaiting Solution Architect review. It is **not
 accepted** and is **not release-ready evidence of completed closure**.
 
 [task]: ../../before/ai-agent-tasks/20261125T091303Z-naming-0003-completion-task.md
-[accepted]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md
-[proposed]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md
+[accepted]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md
+[proposed]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.005.md
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.003.md
 [review]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-010.pending.md
 [candidate-patch]: ../naming-0003-completion-candidate.patch

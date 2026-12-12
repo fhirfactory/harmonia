@@ -1,0 +1,156 @@
+{
+  "release": {
+    "version": "1.1.38",
+    "previous_version": "1.1.37"
+  },
+  "isolation": {
+    "absent": [
+      "docs/markdown",
+      "scripts",
+      ".git",
+      "archive mount"
+    ],
+    "retained": [
+      "canonical inputs",
+      "governance",
+      "tooling",
+      "OpenSpec",
+      "retained evidence and current design targets",
+      "release authority",
+      "exact accepted Exchange comparison input"
+    ],
+    "method": "Disposable staged repository with explicit output destinations. No publication to the active repository."
+  },
+  "canonical": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "canonicalIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "navigation": "PASS"
+  },
+  "exchange": {
+    "status": "PASS",
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "containment": "PASS",
+    "rawComparison": "DIFFERENCES",
+    "acceptedBaselineSha256": "1e5311548166bbd1671bfacaa3128da3b711b4986056d531092b53e2a8ce8bdd",
+    "retained": {
+      "elements": {
+        "retainedIdentities": 6563,
+        "changedRecords": 2
+      },
+      "relationships": {
+        "retainedIdentities": 9427,
+        "changedRecords": 0
+      },
+      "presentation": {
+        "retainedIdentities": 1304,
+        "changedRecords": 0
+      }
+    },
+    "documentationDifferences": [
+      {
+        "xpath": "/model/elements[1]/element[id=id-c870b3bd8d3c5a1686648ec78539bd50]/documentation[1]/text()",
+        "exactLines": [
+          "--- \n",
+          "+++ \n",
+          "@@ -9 +9 @@\n",
+          "-  [canonical Calliope view](../../../../docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md).",
+          "+  [canonical Calliope view](#architectural-content).",
+          "@@ -27 +27 @@\n",
+          "-  [realisation boundary](../../../../docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md#calliope-realisation).",
+          "+  [realisation boundary](#calliope-realisation).",
+          "@@ -108 +108 @@\n",
+          "-deployment boundaries. The [realisation boundary](../../../../docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md#calliope-realisation) separates",
+          "+deployment boundaries. The [realisation boundary](#calliope-realisation) separates"
+        ]
+      },
+      {
+        "xpath": "/model/elements[1]/element[id=id-d867f2dd90255f48bd90c1c0f79492a5]/documentation[1]/text()",
+        "exactLines": [
+          "--- \n",
+          "+++ \n",
+          "@@ -133 +133 @@\n",
+          "-[Calliope](../../../../docs/markdown/05-information-systems-architecture/calliope-models-and-datasets.md);",
+          "+[Calliope](../../application/application-component/466ad8f75a954c0581b5bba090443849.md);"
+        ]
+      }
+    ]
+  },
+  "reader": {
+    "htmlGeneration": "PASS",
+    "htmlRepeatCheck": "PASS",
+    "latexGeneration": "PASS",
+    "latexRepeatCheck": "PASS",
+    "domContract": {
+      "status": "PASS",
+      "elements": 6563,
+      "checks": [
+        "initial population",
+        "identity search",
+        "selection",
+        "Feature filter",
+        "combined currentness filter"
+      ],
+      "limits": "DOM-contract smoke test; no pixel/visual browser claim"
+    }
+  },
+  "links": {
+    "status": "PASS",
+    "renderedLocalLinksChecked": 3165,
+    "promotedAuthorityLinks": 15,
+    "historicalProvenanceLinks": 0,
+    "indexedHistoricalLinks": 283,
+    "repositoryInstructionSourceCitations": 2,
+    "missingTargetFiles": [],
+    "unresolvedAnchors": [],
+    "unresolvedHistoryLinks": [],
+    "limit": "Maintained targets and indexed archive locators are checked offline. Network access and recovery of historical bytes are verified separately."
+  },
+  "scopedChecks": {
+    "canonical": "PASS",
+    "exchange": "PASS",
+    "comparison": "PASS",
+    "latex": "PASS",
+    "latex-check": "PASS",
+    "links": "PASS",
+    "release": "PASS",
+    "current-tests": "PASS",
+    "provenance-tests": "PASS",
+    "narrative-tests": "FAIL"
+  },
+  "unitTestCounts": {
+    "current": 12,
+    "provenance": 24,
+    "narrative": 6
+  },
+  "preExistingFailure": {
+    "test": "test_hierarchy_matches_canonical_coordinates_and_exchange_to_full_depth",
+    "candidate": "FAIL, 5 of 6 narrative tests passed",
+    "acceptedBaselineReproduction": "Same assertion failure in an isolated copy with the HEAD version of the renderer, route configuration, canonical hyperlink carriers and test, using accepted release authority 1.1.38",
+    "assertion": "Expects no individually represented Technology content, although the accepted model includes two Infinispan SystemSoftware elements"
+  },
+  "outputDigests": {
+    "candidate.xml": "2637e436ea28d1b31e9605afc84157ed45300c5c774832f72ef94a7943124cb1",
+    "reader/continuum.html": "d6f3e0005798c2a8ac7f44bf1d23feeff2b444e99f6f42b2d22da1059472ef9a",
+    "reader/continuum-catalogue.tex": "3dfd61e9d6a2b3d656ee9e3ddb0cb610b7457ccce889b373a9444eb8d546d0cd",
+    "reader/navigation.json": "065c241f119b9966f48c1f3f4860e62c9c5f79cf716fdcc59e3dee87a00c3cd7",
+    "rad/continuum-rad.tex": "3f733a1f3f1512b232d551ffe51d0906f0ef9d6478df542ba3b175a1852e35e2",
+    "rad/structure.json": "76fb313cebf5478bcee5f07ba71495d25ca209857b618f559755da9c120e8897",
+    "rad/parts/application.tex": "536a7aacb8c3abe8595d0dc32a35641a398dbec5bcf1f7de7ec51afab0322c1b",
+    "rad/parts/architecture-governance.tex": "427f0b881ac8e333840741dfb2e2d744200464bb718c37d3cb32c47c697bce3f",
+    "rad/parts/business.tex": "943690ff45af9f37f30a93ecc686ac283040cb71b965aa94e4e36fb2738ded32",
+    "rad/parts/cross-cutting-references.tex": "6d29364bcbccc5a69a708f81b646c9cc172d385e5572a5a48b87bef80ff24e72",
+    "rad/parts/implementation-and-migration.tex": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+    "rad/parts/motivation.tex": "fb732c1c8b4c4f2374b7cfe7bbd739823cb5a33e760e2b58f21b1c93790672ae",
+    "rad/parts/strategy.tex": "583c52881066ee885061d944256f445421751727e564f38d5dee0d0d06e951db",
+    "rad/parts/technology.tex": "1da7d1de56352cbbfe102a5946af3b6e6be2ede6917250c562c19ff99a094124"
+  },
+  "limits": [
+    "No durable accepted 1.1.38 HTML, LaTeX or Exchange comparison publication exists. Reader checks compare reproducible candidate outputs. The Exchange comparison uses exact accepted 1.1.38 closure output.",
+    "No broad tooling suite, PDF compilation, live Archi import, software suite or Solution Architect visual review performed.",
+    "Initial HTML generation exposed a local variable shadowing bug. The candidate was corrected and fresh generation, repeat comparison and DOM smoke subsequently passed."
+  ]
+}

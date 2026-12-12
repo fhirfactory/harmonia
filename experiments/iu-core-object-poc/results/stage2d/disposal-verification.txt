@@ -1,0 +1,5 @@
+1795861711 create ebb3f6b82212c6a3136697c3ee4d7ed69200a77187850d0c8dd61cadd0be6a83 {"driver":"local"}
+1795861711 mount ebb3f6b82212c6a3136697c3ee4d7ed69200a77187850d0c8dd61cadd0be6a83 {"container":"356410e9c603aaa739fd4bf641c0c44628d336373be7cdf67d8b645f3f7a9438","destination":"/var/lib/postgresql/data","driver":"local","propagation":"","read/write":"true"}
+1795863555 unmount ebb3f6b82212c6a3136697c3ee4d7ed69200a77187850d0c8dd61cadd0be6a83 {"container":"356410e9c603aaa739fd4bf641c0c44628d336373be7cdf67d8b645f3f7a9438","driver":"local"}
+1795863555 destroy ebb3f6b82212c6a3136697c3ee4d7ed69200a77187850d0c8dd61cadd0be6a83 {"driver":"local"}
+Verified absence of measured container and its anonymous volume after Docker destruction.

@@ -133,7 +133,7 @@ No separate Docker-backed integration profile was executed. Those tests are **no
 6. Performance figures come from a single local run and are indicative only.
 
 [task]: ../../before/ai-agent-tasks/unresolved-calliope-topic-topicmask-corrective-task.md
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
+[backlog]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.001.001.md
 [review]: 20261124T005629Z-calliope-topic-topicmask-independent-review.md
 [original-report]: UNRESOLVED-calliope-topic-topicmask-implementation-report.md

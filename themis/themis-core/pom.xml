@@ -33,4 +33,18 @@
     <packaging>jar</packaging>
     <name>Harmonia :: Themis Core (Policy Evaluator &amp; Engine)</name>
     <description>Deterministic default-deny policy evaluator, role-to-authority mapping, and built-in Harmonia security policies</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>net.fhirfactory.harmonia</groupId>
+            <artifactId>themis-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 </project>

@@ -1,0 +1,58 @@
+{
+  "status": "COMPLETE — exact accepted Stage 2 result verified and registered",
+  "hcrl": "1.1.29/001",
+  "registeredRecord": "enterprise-architecture/design/register/1.1.29/hcrl-1.1.29-001.complete.md",
+  "registeredRecordSha256": "51f5bbc54f344b46eabef2b497ab7c0baff90c9c64089fb439eab622a6d3448d",
+  "confirmation": {
+    "path": "enterprise-architecture/design/evidence/1.1.29/001/before/final-closure/solution-architect-confirmation.md",
+    "sha256": "7c30ba0d8ba8adaa64b0a768c792202ee9db54fb4ddcee5b5ef4ba806c23143a",
+    "instructionReceivedAt": "2026-12-05T23:22:51.328Z"
+  },
+  "pendingReview": {
+    "path": "enterprise-architecture/design/review/1.1.29/hcrl-1.1.29-001.pending.md",
+    "sha256": "203788ccc29ba258b0abd7b6a4841a203ac5b1cb1c734f4c83a8dbaddc4e4232",
+    "status": "Preserved byte for byte as pre-registration review history"
+  },
+  "release": {
+    "version": "1.1.29",
+    "previous_version": "1.1.28"
+  },
+  "releaseAuthoritySha256": "6237ca867e9acf50a7519be6b03fc30849142212d89f393e71829c675ab1ff63",
+  "stage2ValidationSha256": "07204df360c9c36ef85af97b5a408654851d5860239e555502b86c45a92e0b1c",
+  "publicationInventorySha256": "08a1f1d062106aacb711d0bb22649a54f9af1d545103eecd2a738908e1c9e930",
+  "dispositions": {
+    "DR-1": "ACCEPTED",
+    "DR-2": "ACCEPTED",
+    "DR-3": "ACCEPTED",
+    "DR-4": "ACCEPTED",
+    "DR-5": "ACCEPTED",
+    "DR-6": "ACCEPTED WITH QUALIFICATIONS",
+    "DR-7": "ACCEPTED WITH QUALIFICATIONS",
+    "DR-8": "ACCEPTED WITH QUALIFICATIONS"
+  },
+  "minutiaeAccepted": true,
+  "validation": {
+    "status": "PASS",
+    "path": "enterprise-architecture/design/evidence/1.1.29/001/after/final-closure/validation-results.json",
+    "sha256": "e933cc49b47c20b632f09aa56680b4362b4ee9f878563bb38282d35edf6183d5",
+    "publicationsVerified": 19,
+    "predecessorPublicationsVerified": 19,
+    "frozenPublicationsVerified": 19,
+    "definitionPostimagesVerified": 28
+  },
+  "changedFileInventory": {
+    "path": "enterprise-architecture/design/evidence/1.1.29/001/after/final-closure/changed-file-inventory.json",
+    "sha256": "494d670802c273a924ffb060e3d89018e013cda7492737334aee6d15976f2201",
+    "closureAddedFiles": 5,
+    "totalWorkingTreePaths": 5,
+    "totalPathsRelativeToPredecessor": 88
+  },
+  "git": {
+    "head": "c19d7f0476215077486571d1cceec88076b01469",
+    "tree": "a8a0b430f426bc209cb9c8645605af2606268d77",
+    "index": "unchanged",
+    "stage2EntriesPreserved": 83,
+    "predecessor": "ab90d7699ccb6169b4b6010681cd989335a7532c",
+    "commitPushMergeAuthority": "Separate explicit authorisation required"
+  }
+}

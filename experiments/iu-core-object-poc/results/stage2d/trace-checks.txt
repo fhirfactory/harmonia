@@ -1,0 +1,1 @@
+PASS: 27 cells, 2835 waves, 283500 initial activities, 605144 physical requests.

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /** Tests independent canonical mask grammar, delimiter escaping, and reconstruction. */
 class MaskCanonicalExpressionTest {
 

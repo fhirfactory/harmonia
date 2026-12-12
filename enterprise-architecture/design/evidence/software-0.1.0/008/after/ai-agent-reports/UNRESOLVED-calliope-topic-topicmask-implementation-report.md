@@ -8,7 +8,7 @@ Event source: The attributable system timestamp for completed Report emission wa
 
 - **Target:** Software candidate `0.1.0`; implementation iteration `008`
 - **Task:** [Topic/TopicMask implementation Task](../../before/ai-agent-tasks/UNRESOLVED-topic-topicmask-implementation-task.md)
-- **Backlog Item:** [BL-CALLIOPE-OO-01, revision 1](../../../../../../../docs/backlog/calliope-oo-01-topic-models.md)
+- **Backlog Item:** [BL-CALLIOPE-OO-01, revision 1](../../../../../../backlog/calliope-oo-01-topic-models.md)
 - **Accepted design:** [DRP-Topic-and-TopicMask.Final.001.001](../../../../../offline-design/DRP-Topic-and-TopicMask.Final.001.001.md)
 - **Design acceptance:** [HCRL.004 / DR-10](../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md#dr-10), with [Iteration 007 provenance](../../../../../review/software-0.1.0/hcrl-software-0.1.0-007.pending.md)
 - **HCRL:** [hcrl-software-0.1.0-008.pending.md](../../../../../review/software-0.1.0/hcrl-software-0.1.0-008.pending.md)

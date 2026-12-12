@@ -61,7 +61,7 @@ def outputs(root, output):
             r'\section*{Harmonia Architecture Continuum — RAD ' + tex(version) + '}',
             r'Identity and standing catalogue. Canonical architecture and navigation supply the source; publication supplies no acceptance.\par']
     pathmap = {p.resolve(): cid for cid, (_, _, p) in elements.items()}
-    successors = ea_references.successors(root)
+    authority, history = ea_references.load_routes(root)
     from lxml import html as lh
 
     def source_link(node):
@@ -95,15 +95,24 @@ def outputs(root, output):
             body.append(r'\label{element-' + cid + '}')
             kind = m['archimateType'] + (' / ' + m['specialization'] if m.get('specialization') else '')
             fragment = lh.fragment_fromstring(markdown.markdown(content, extensions=['tables', 'fenced_code']), create_parent='div')
+            rendered_anchors = {value for item in fragment.iter()
+                                for value in (item.get('id'), item.get('name')) if value}
             for a in fragment.iter('a'):
                 href = a.get('href', '')
-                if href and not re.match(r'^[a-z]+:|^#|^//', href):
-                    target = (path.parent / href.split('#')[0]).resolve()
-                    target = ea_references.current_target(root, target, successors)
-                    if target in pathmap:
+                if href.startswith('#'):
+                    if href[1:] not in rendered_anchors:
+                        a.set('href', os.path.relpath(path, output) + href)
+                    continue
+                if href and not re.match(r'^[a-z]+:|^//', href):
+                    source, _, section = href.partition('#')
+                    target = (path.parent / source).resolve()
+                    target, section = ea_references.route(root, target, section, authority, history)
+                    if isinstance(target, str):
+                        a.set('href', target)
+                    elif target in pathmap and not section:
                         a.set('data-element', pathmap[target]); a.set('href', '#' + pathmap[target])
                     else:
-                        a.set('href', os.path.relpath(target, output) + ('#' + href.split('#', 1)[1] if '#' in href else ''))
+                        a.set('href', os.path.relpath(target, output) + ('#' + section if section else ''))
             rows.append({'id': cid, 'name': m['displayName'], 'number': node['number'], 'path': node['path'],
                          'type': kind, 'standing': m['standing']['semantic'], 'currentness': m['standing']['currentness'],
                          'qualifications': m['standing'], 'classification': node.get('classificationIssue'),

@@ -12,8 +12,8 @@
 - **Starting Git HEAD:** `cd492cf1c8de3ea649aece412d1826da3ee6f6d1`
 - **Starting worktree:** The prior Calliope candidate was already present as related tracked changes when this task began; the worktree was not clean.
 - **Associated HCRL:** [`hcrl-software-0.1.0-001.pending.md`](../../../../../review/software-0.1.0/hcrl-software-0.1.0-001.pending.md)
-- **Accepted Backlog Item:** [`BL-CALLIOPE-OO-01`, revision 1](../../../../../../../docs/backlog/calliope-oo-01-topic-models.md); its historical acceptance and original narrow specification remain unchanged.
-- **Assignment scope source:** [`BacklogItem-0001-Calliope-Model-Restructure.001.md`](../../../../../../../docs/backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md), header ID `00001`, revision `001`.
+- **Accepted Backlog Item:** [`BL-CALLIOPE-OO-01`, revision 1](../../../../../../backlog/calliope-oo-01-topic-models.md); its historical acceptance and original narrow specification remain unchanged.
+- **Assignment scope source:** [`BacklogItem-0001-Calliope-Model-Restructure.001.md`](../../../../../../backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md), header ID `00001`, revision `001`.
 - **Scope authority:** The Solution Architect's explicit disposition below accepts the whole-Calliope content of the assignment scope source for this assignment only. This does not revise or replace the accepted standing of `BL-CALLIOPE-OO-01` revision 1, nor accept the software candidate.
 - **Related prior Task:** [`Task-Calliope-Model-Restructure-001`](20261116T055100Z-calliope-model-restructure-task.md).
 - **Related prior Report:** [`Report-Calliope-Model-Restructure-001`](../../after/ai-agent-reports/20261116T083000Z-calliope-model-restructure-report.md); historical results are not treated as proof of this candidate's engineering quality.

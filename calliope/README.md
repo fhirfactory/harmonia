@@ -3,7 +3,7 @@
 # Calliope Naming
 
 This document describes the supported software contract implemented under the
-accepted [Backlog Item 0003 revision 000.004](../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md)
+accepted [Backlog Item 0003 revision 000.004](../enterprise-architecture/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md)
 and [Final.003 design](../enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.003.md).
 Those governed sources remain authoritative; this README is implementation
 documentation, not an independent design decision.
@@ -182,7 +182,7 @@ Harmonia components.
 # Calliope InformationUnit
 
 This section describes the InformationUnit (IU) development candidate that
-implements [Backlog Item 0005 revision 000.004](../docs/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.004.md)
+implements [Backlog Item 0005 revision 000.004](../enterprise-architecture/backlog/BacklogItem-0005-Calliope-InformationUnit.v000.004.md)
 and the reconciled model in [Draft 002.007 §1](../enterprise-architecture/design/offline-design/DRP-Information-Unit-Framework.Draft.002.007.md).
 The Solution Architect dispositions it applies are recorded in
 [software HCRL 0.1.0/011](../enterprise-architecture/design/review/software-0.1.0/hcrl-software-0.1.0-011.pending.md).
@@ -194,7 +194,7 @@ Those sources are authoritative; this README is implementation documentation.
 | --- | --- | --- |
 | `information.entity` | The IU and its builders | `InformationUnit`, `InformationUnitBuilder`, `MinimumMetadataSuccessorBuilder` |
 | `information.entity.datatypes` | Immutable constituents | `InformationQuality`; `InformationMetadata` with `PersistenceLifecycleMetadata`, `CacheLifecycleMetadata`, `OriginMetadata`, `InformationCoordinates`, `SecurityMetadata`, `Relationships`, `InformationUnitRelationship`; `InformationRepresentation` with `ContainerMetadata`, `ContentMetadata`, `ContentDetail`(`Builder`) and `Content`; `InformationModelException`; helper `ModelChecks` |
-| `information.entity.valuesets` | Closed value sets | `RelationshipType`, `RelationshipRole`, `QualityGrade`, `InformationFailureCategory`, `FhirR4ResourceType`, `MediaTopLevelType` |
+| `information.entity.valuesets` | Closed value sets and standard Digest entry names | `RelationshipType`, `RelationshipRole`, `QualityGrade`, `InformationFailureCategory`, `FhirR4ResourceType`, `MediaTopLevelType`, `InformationUnitDigestEntryNames` |
 | `information.entity.factory` | Governed vocabulary builders | `InformationVocabulary` |
 
 Dependencies point one way (`valuesets` <- `datatypes` <- `factory` <- root)
@@ -237,7 +237,7 @@ Every change returns a new snapshot; the original is untouched.
   implement the Krites service.
 - `withRelationships` and `withDescription` replace caller-supplied values.
 - `deriveSuccessorAsClone(newId, role)` creates a complete new IU with a
-  different UUID. It copies concept, description, quality, representation,
+  different UUID. It copies concept, description, quality, representation, Digest,
   authority, coordinates, origin, security and existing relationships, then
   appends an `INTERNAL_IU` provenance link to the source. Persistence and cache
   lifecycle facts are reinitialised for the new IU; all earlier snapshots stay
@@ -251,6 +251,73 @@ Every change returns a new snapshot; the original is untouched.
   security or provenance, and a failed `build()` can be corrected and retried.
 
 No operation replaces an IU's UUID, concept, quality or representation.
+
+## Digest
+
+`InformationUnit.getDigest()` returns an immutable `InformationUnitDigest` of
+selected characteristics. `DigestEntry` retains the complete qualifier and
+value Topics. Digest keys are each qualifier's `getCanonicalNameWithVersion()`;
+this allows two versions of the same version-independent Topic identity to
+coexist and makes lookup exact. Collection construction rejects duplicate exact
+keys before collapsing them. The digest is extensible: the standard vocabulary
+is not an allow-list. The accepted functional contract is
+[BL-0008 revision 000.004](../enterprise-architecture/backlog/BacklogItem-0008-Calliope-InformationUnit-Digest.v000.004.md).
+
+The initial standard designation is `Harmonia.Ingress.Interface`, bound to
+`System=Harmonia.Scope=Ingress.DigestEntry:1=Interface`. The binding is stable
+for this software development line and includes a version on the `DigestEntry`
+path element. The resolved key's `getName()` is the developer-facing
+designation. The associated value is the ingress adapter's complete Topic;
+its qualifiers and versions remain available, and its `getName()` is a display
+projection rather than a unique identifier.
+
+```java
+Topic key = DigestEntry.standardQualifier(InformationUnitDigestEntryNames.INGRESS_INTERFACE);
+InformationUnitDigest digest = InformationUnitDigest.of(List.of(DigestEntry.of(key, ingressAdapterTopic)));
+InformationUnit unit = builder.digest(digest).build();
+Topic ingressInterface = unit.getDigest()
+        .getValue(InformationUnitDigestEntryNames.INGRESS_INTERFACE).orElseThrow();
+```
+
+`InformationUnitBuilder` and `MinimumMetadataSuccessorBuilder` default to an
+empty Digest and reject an explicitly null Digest at `build()`. Digest
+construction defensively copies its entry collection; entries and Topics are
+immutable. Null construction inputs cause `MISSING_INPUT`, and duplicate exact
+qualifiers cause `INCONSISTENT_INPUT`.
+
+`getValue` and `getEntry` accept either a Topic qualifier or the standard enum;
+both use the exact version-qualified key. An absent key, including a different
+qualifier version, returns `Optional.empty()`. `getEntriesByMask` selects
+qualifiers and `getEntriesByValueMask` selects values using existing
+`TopicMask` Boolean matching. `getEntries()` and `toReadableMap()` are immutable
+projections. Readable projections intentionally expose potentially sensitive
+values and remain subject to the consumer's access and disclosure controls;
+the Digest's diagnostic `toString()` does not expose them.
+
+`DigestMaskCriterion` ANDs a qualifier mask and value mask against the same
+entry. `InformationUnitDigestMask` ORs its named criteria; `matches()` stops at
+the first match, while `filter()` collects the full union without duplicates.
+An empty mask matches nothing, and a universal criterion still matches no
+entries in an empty Digest. The reciprocal whole-mask operations
+`digest.filter(mask)` and `mask.filter(digest)` provide the same data-selection
+contract. The separate `mask.filter(digest, qualifierMask, valueMask)` overload
+uses only the supplied pair and ignores the receiver's stored criteria. These
+selectors do not perform Themis authorization, Petasos
+subscription matching or Praxis forwarding decisions. The mask's readable
+projection distinguishes qualifier and value roles, represents universal
+masks explicitly, and includes canonical expression and containment details
+for ordinary masks; its diagnostic `toString()` is redacted.
+
+Digest `add`, `remove` and `edit` return detached immutable values. Batch
+operations validate every exact key before producing a result, reject
+duplicate targets, and return the original Digest for an empty or all-no-op
+update. IU methods `reviseDigestWithEntry`, `reviseDigestWithoutEntry` and
+`reviseDigestEntries` apply only effective changes as one same-UUID revision
+candidate, retaining the source Managed Revision as the expected revision for
+a later governed write. A no-op returns the source IU. Clone derivation carries
+the complete Digest to the new identity; minimum-metadata derivation starts
+empty for caller population. Neither operation changes authoritative persistence,
+provenance, lifecycle, security or authorization responsibilities.
 
 ## Metadata, authority and quality
 

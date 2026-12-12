@@ -1,0 +1,528 @@
+{
+  "release": "software-0.0.1",
+  "dictionary": {
+    "className": "AuthorisationDictionary",
+    "contextId": "patient.access.check",
+    "functionCorrespondence": "UNRESOLVED_WITH_CRUD_OR_TRANSPORT",
+    "functionTopic": "access",
+    "methodName": "patientInformationAccess",
+    "changeContextId": "patient.change.check",
+    "changeFunctionTopic": "change",
+    "changeMethodName": "patientInformationChange",
+    "patientConceptTopic": "patientRecord",
+    "securityRequirementsSource": "TRUSTED_EXACT_IU_REVISION",
+    "securityTopic": "confidential"
+  },
+  "fhirPatientSchema": {
+    "canonical": "Domain=Health.Owner=HealthLevelSevenInternational.Standard=FHIR.Release:4\\.0\\.1=R4.Resource=Patient",
+    "code": "Patient",
+    "codeSystem": "http://hl7.org/fhir/resource-types",
+    "display": "FHIR R4 Patient content schema",
+    "factory": "InformationVocabulary.fhirR4ResourceSchema",
+    "resourceType": "Patient",
+    "version": "4.0.1"
+  },
+  "topics": {
+    "access": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS",
+      "code": "ACCESS",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:function",
+      "display": "Themis-native ACCESS function topic; external operation mapping is unresolved",
+      "version": "000.001"
+    },
+    "change": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=CHANGE",
+      "code": "CHANGE",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:function",
+      "display": "Themis-native CHANGE function topic; external operation mapping is unresolved",
+      "version": "000.001"
+    },
+    "confidential": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.SecurityRequirement:000\\.001=Confidential",
+      "code": "Confidential",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:security-requirement",
+      "display": "Synthetic Themis confidentiality requirement for controlled example only",
+      "version": "000.001"
+    },
+    "patientRecord": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=PatientRecord",
+      "code": "PatientRecord",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:concept",
+      "display": "Synthetic managed Patient record concept for controlled FHIR R4-informed example",
+      "version": "000.001"
+    },
+    "policyRepository": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=PolicyRepository",
+      "code": "PolicyRepository",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:concept",
+      "display": "Themis authoritative policy repository",
+      "version": "000.001"
+    },
+    "roleEligibility": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=RoleEligibility",
+      "code": "RoleEligibility",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:concept",
+      "display": "Themis identity-to-Role eligibility",
+      "version": "000.001"
+    },
+    "satelliteRegistration": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=SatelliteRegistration",
+      "code": "SatelliteRegistration",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:concept",
+      "display": "Themis Satellite registration and control operation",
+      "version": "000.001"
+    },
+    "authorityCurrency": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=AuthorityCurrency",
+      "code": "AuthorityCurrency",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:concept",
+      "display": "Themis authority heartbeat and currency evidence",
+      "version": "000.001"
+    },
+    "repositorySnapshot": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=RepositorySnapshot",
+      "code": "RepositorySnapshot",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:concept",
+      "display": "Complete signed Themis repository snapshot",
+      "version": "000.001"
+    },
+    "centralStatus": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=CentralStatus",
+      "code": "CentralStatus",
+      "codeSystem": "urn:harmonia:themis:software-0.0.0:concept",
+      "display": "Themis Central readiness and operational status",
+      "version": "000.001"
+    },
+    "echoOperationalEvent": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.1=Themis.Concept:000\\.001=EchoOperationalEvent",
+      "code": "EchoOperationalEvent",
+      "codeSystem": "urn:harmonia:themis:software-0.0.1:concept",
+      "display": "Harmonia operational Logging evidence",
+      "version": "000.001"
+    }
+  },
+  "infrastructureOperations": {
+    "centralReadiness": {
+      "conceptTopic": "centralStatus",
+      "contextId": "themis.central.readiness",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-5/6; THEMIS-CENT-0003"
+    },
+    "echoSyncAdmission": {
+      "conceptTopic": "echoOperationalEvent",
+      "contextId": "echo.logging.sync-admission",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0012 revision 000.006; Software HCRL software-0.0.1/001 DR-2; Solution Architect disposition"
+    },
+    "echoAsyncAdmission": {
+      "conceptTopic": "echoOperationalEvent",
+      "contextId": "echo.logging.async-admission",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0012 revision 000.006; Software HCRL software-0.0.1/001 DR-2; Solution Architect disposition"
+    },
+    "echoAcknowledgement": {
+      "conceptTopic": "echoOperationalEvent",
+      "contextId": "echo.logging.acknowledgement",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0012 revision 000.006; Software HCRL software-0.0.1/001 DR-2; Solution Architect disposition"
+    },
+    "echoRetrieval": {
+      "conceptTopic": "echoOperationalEvent",
+      "contextId": "echo.logging.retrieval",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "BL-0012 revision 000.006; Software HCRL software-0.0.1/001 DR-2; Solution Architect disposition"
+    },
+    "passportIssue": {
+      "conceptTopic": "roleEligibility",
+      "contextId": "themis.passport.issue",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-6; Architecture 1.1.29 DR-2"
+    },
+    "passportRenew": {
+      "conceptTopic": "roleEligibility",
+      "contextId": "themis.passport.renew",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-6; Architecture 1.1.29 DR-2"
+    },
+    "passportRevoke": {
+      "conceptTopic": "roleEligibility",
+      "contextId": "themis.passport.revoke",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-6; Architecture 1.1.29 DR-2"
+    },
+    "passportSelectedRoleChange": {
+      "conceptTopic": "roleEligibility",
+      "contextId": "themis.passport.selected-role-change",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-6; Solution Architect Q1 disposition in the authorised execution plan"
+    },
+    "repositoryPolicyLoad": {
+      "conceptTopic": "policyRepository",
+      "contextId": "themis.repository.policy-load",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-5; Architecture 1.1.29 DR-2"
+    },
+    "repositorySnapshotRead": {
+      "conceptTopic": "repositorySnapshot",
+      "contextId": "themis.repository.snapshot-read",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-5/6; Architecture 1.1.29 DR-2"
+    },
+    "roleEligibilityGrant": {
+      "conceptTopic": "roleEligibility",
+      "contextId": "themis.role-eligibility.grant",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-5/6; Architecture 1.1.29 DR-2"
+    },
+    "roleEligibilityRevoke": {
+      "conceptTopic": "roleEligibility",
+      "contextId": "themis.role-eligibility.revoke",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-5/6; Architecture 1.1.29 DR-2"
+    },
+    "satelliteHeartbeat": {
+      "conceptTopic": "authorityCurrency",
+      "contextId": "themis.satellite.heartbeat",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-6; Architecture 1.1.29 DR-2"
+    },
+    "satellitePoll": {
+      "conceptTopic": "authorityCurrency",
+      "contextId": "themis.satellite.poll",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-6; Architecture 1.1.29 DR-2"
+    },
+    "satelliteRegister": {
+      "conceptTopic": "satelliteRegistration",
+      "contextId": "themis.satellite.register",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-6; Architecture 1.1.29 DR-2"
+    },
+    "satelliteSnapshotRetrieve": {
+      "conceptTopic": "repositorySnapshot",
+      "contextId": "themis.satellite.snapshot-retrieve",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "BL-0010/000.003 AC-6; Architecture 1.1.29 DR-2"
+    }
+  },
+  "policyRepository": {
+    "softwareRelease": "software-0.0.1",
+    "policies": {
+      "policy.themis-infrastructure": {
+        "id": "policy.themis-infrastructure",
+        "name": "Themis infrastructure operations"
+      },
+      "policy.patient-access": {
+        "id": "policy.patient-access",
+        "name": "Patient information access"
+      }
+    },
+    "profileItems": {
+      "item.themis-administrator": {
+        "id": "item.themis-administrator",
+        "name": "Governed Themis administration",
+        "strategy": "ADDITIVE_PRIVILEGE_GRANTING",
+        "securityConcerns": [
+          {
+            "informationEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=PolicyRepository", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=RoleEligibility", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=RepositorySnapshot", "includeContainedElements": false}
+            ],
+            "functionEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=CHANGE", "includeContainedElements": false}
+            ],
+            "temporalEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "locationEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "supportedSecurityRequirements": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.SecurityRequirement:000\\.001=Confidential", "includeContainedElements": false}
+            ]
+          }
+        ],
+        "grantedPrivileges": [
+          {
+            "informationEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=PolicyRepository", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=RoleEligibility", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=RepositorySnapshot", "includeContainedElements": false}
+            ],
+            "functionEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=CHANGE", "includeContainedElements": false}
+            ],
+            "temporalEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "locationEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null}
+          }
+        ]
+      },
+      "item.themis-operator": {
+        "id": "item.themis-operator",
+        "name": "Read Themis Central status",
+        "strategy": "ADDITIVE_PRIVILEGE_GRANTING",
+        "securityConcerns": [
+          {
+            "informationEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=CentralStatus", "includeContainedElements": false}
+            ],
+            "functionEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS", "includeContainedElements": false}
+            ],
+            "temporalEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "locationEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "supportedSecurityRequirements": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.SecurityRequirement:000\\.001=Confidential", "includeContainedElements": false}
+            ]
+          }
+        ],
+        "grantedPrivileges": [
+          {
+            "informationEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=CentralStatus", "includeContainedElements": false}
+            ],
+            "functionEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS", "includeContainedElements": false}
+            ],
+            "temporalEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "locationEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null}
+          }
+        ]
+      },
+      "item.themis-satellite-agent": {
+        "id": "item.themis-satellite-agent",
+        "name": "Themis Satellite control operations",
+        "strategy": "ADDITIVE_PRIVILEGE_GRANTING",
+        "securityConcerns": [
+          {
+            "informationEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=SatelliteRegistration", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=AuthorityCurrency", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=RepositorySnapshot", "includeContainedElements": false}
+            ],
+            "functionEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=CHANGE", "includeContainedElements": false}
+            ],
+            "temporalEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "locationEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "supportedSecurityRequirements": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.SecurityRequirement:000\\.001=Confidential", "includeContainedElements": false}
+            ]
+          }
+        ],
+        "grantedPrivileges": [
+          {
+            "informationEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=SatelliteRegistration", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=AuthorityCurrency", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=RepositorySnapshot", "includeContainedElements": false}
+            ],
+            "functionEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS", "includeContainedElements": false},
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=CHANGE", "includeContainedElements": false}
+            ],
+            "temporalEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "locationEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null}
+          }
+        ]
+      },
+      "item.echo-satellite": {
+        "id": "item.echo-satellite",
+        "name": "Harmonia Logging event delivery",
+        "strategy": "ADDITIVE_PRIVILEGE_GRANTING",
+        "securityConcerns": [
+          {
+            "informationEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.1=Themis.Concept:000\\.001=EchoOperationalEvent", "includeContainedElements": false}
+            ],
+            "functionEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=CHANGE", "includeContainedElements": false}
+            ],
+            "temporalEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "locationEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "supportedSecurityRequirements": []
+          }
+        ],
+        "grantedPrivileges": [
+          {
+            "informationEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.1=Themis.Concept:000\\.001=EchoOperationalEvent", "includeContainedElements": false}
+            ],
+            "functionEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=CHANGE", "includeContainedElements": false}
+            ],
+            "temporalEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "locationEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null}
+          }
+        ]
+      },
+      "item.echo-operator": {
+        "id": "item.echo-operator",
+        "name": "Harmonia Logging event retrieval",
+        "strategy": "ADDITIVE_PRIVILEGE_GRANTING",
+        "securityConcerns": [
+          {
+            "informationEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.1=Themis.Concept:000\\.001=EchoOperationalEvent", "includeContainedElements": false}
+            ],
+            "functionEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS", "includeContainedElements": false}
+            ],
+            "temporalEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "locationEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "supportedSecurityRequirements": []
+          }
+        ],
+        "grantedPrivileges": [
+          {
+            "informationEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.1=Themis.Concept:000\\.001=EchoOperationalEvent", "includeContainedElements": false}
+            ],
+            "functionEnvelope": [
+              {"kind": "ORDINARY", "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS", "includeContainedElements": false}
+            ],
+            "temporalEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null},
+            "locationEnvelope": {"kind": "UNIVERSAL", "opaqueDefinition": null}
+          }
+        ]
+      },
+      "item.patient-access": {
+        "id": "item.patient-access",
+        "name": "Complete Patient information access",
+        "strategy": "ADDITIVE_PRIVILEGE_GRANTING",
+        "securityConcerns": [
+          {
+            "informationEnvelope": [
+              {
+                "kind": "ORDINARY",
+                "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=PatientRecord",
+                "includeContainedElements": false
+              }
+            ],
+            "functionEnvelope": [
+              {
+                "kind": "ORDINARY",
+                "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS",
+                "includeContainedElements": false
+              }
+            ],
+            "temporalEnvelope": {
+              "kind": "UNIVERSAL",
+              "opaqueDefinition": null
+            },
+            "locationEnvelope": {
+              "kind": "UNIVERSAL",
+              "opaqueDefinition": null
+            },
+            "supportedSecurityRequirements": [
+              {
+                "kind": "ORDINARY",
+                "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.SecurityRequirement:000\\.001=Confidential",
+                "includeContainedElements": false
+              }
+            ]
+          }
+        ],
+        "grantedPrivileges": [
+          {
+            "informationEnvelope": [
+              {
+                "kind": "ORDINARY",
+                "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Concept:000\\.001=PatientRecord",
+                "includeContainedElements": false
+              }
+            ],
+            "functionEnvelope": [
+              {
+                "kind": "ORDINARY",
+                "expression": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS",
+                "includeContainedElements": false
+              }
+            ],
+            "temporalEnvelope": {
+              "kind": "UNIVERSAL",
+              "opaqueDefinition": null
+            },
+            "locationEnvelope": {
+              "kind": "UNIVERSAL",
+              "opaqueDefinition": null
+            }
+          }
+        ]
+      }
+    },
+    "profiles": {
+      "profile.themis-administrator": {
+        "id": "profile.themis-administrator",
+        "name": "Themis administrator",
+        "authorisationProfileItemIds": ["item.themis-administrator"],
+        "containedProfileIds": []
+      },
+      "profile.themis-operator": {
+        "id": "profile.themis-operator",
+        "name": "Themis operator",
+        "authorisationProfileItemIds": ["item.themis-operator", "item.echo-operator"],
+        "containedProfileIds": []
+      },
+      "profile.themis-satellite-agent": {
+        "id": "profile.themis-satellite-agent",
+        "name": "Themis Satellite agent",
+        "authorisationProfileItemIds": ["item.themis-satellite-agent", "item.echo-satellite"],
+        "containedProfileIds": []
+      },
+      "profile.patient-reader": {
+        "id": "profile.patient-reader",
+        "name": "Patient reader",
+        "authorisationProfileItemIds": [
+          "item.patient-access"
+        ],
+        "containedProfileIds": []
+      }
+    },
+    "roles": {
+      "role.themis-administrator": {
+        "id": "role.themis-administrator",
+        "name": "Themis administrator Role",
+        "authorisationProfileItemIds": [],
+        "containedProfileIds": ["profile.themis-administrator"]
+      },
+      "role.themis-operator": {
+        "id": "role.themis-operator",
+        "name": "Themis operator Role",
+        "authorisationProfileItemIds": [],
+        "containedProfileIds": ["profile.themis-operator"]
+      },
+      "role.themis-satellite-agent": {
+        "id": "role.themis-satellite-agent",
+        "name": "Themis Satellite agent Role",
+        "authorisationProfileItemIds": [],
+        "containedProfileIds": ["profile.themis-satellite-agent"]
+      },
+      "role.patient-reader": {
+        "id": "role.patient-reader",
+        "name": "Patient reader Role",
+        "authorisationProfileItemIds": [],
+        "containedProfileIds": [
+          "profile.patient-reader"
+        ]
+      }
+    }
+  }
+}

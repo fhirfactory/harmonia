@@ -1,0 +1,44 @@
+diff --git a/enterprise-architecture/implementation/harmonia-software-delivery-roadmap.md b/enterprise-architecture/implementation/harmonia-software-delivery-roadmap.md
+--- a/enterprise-architecture/implementation/harmonia-software-delivery-roadmap.md
++++ b/enterprise-architecture/implementation/harmonia-software-delivery-roadmap.md
+@@ -12,7 +12,7 @@
+ | Identity | Planning meaning |
+ | --- | --- |
+ | `software-X.Y.Z` | A planned software implementation increment or integration milestone. The authorised assignment and governed software acceptance establish the exact candidate, predecessor and accepted release identity. |
+-| Architecture `1.1.29` | Current accepted architectural baseline. Use the root release authority and the applicable accepted contracts for each assignment. |
++| Architecture baseline | Use the [root release authority][architecture] and applicable accepted contracts for each assignment. |
+ | `Harmonia-Software-R0.5.0` | The integrated target release, with acceptance based on the complete operational alpha. |
+ 
+ The order below defines intended delivery and integration dependencies.
+@@ -76,12 +76,16 @@
+ enforcement integrations, including Kybernetes processing control and Kleio
+ authoritative recovery-occurrence capture.
+ 
+-[BL-0012 revision 000.001][bl0012] is the first bounded Logging work specification. Full
+-PostgreSQL Log-Persistence with JDBC batching, Grafana retrieval and
+-operational views, complete Kybernetes integration, and deployment and
+-tuning beyond the first increment are deferred from that item. Plan their
+-required alpha scope before integrated acceptance. Production-scale
+-targets remain outside the operational-alpha baseline.
++`software-0.0.1` delivers end-to-end Logging as specified for delivery in
++[BL-0012 revision 000.006][bl0012]: structured application integration and
++independent Local-Logger, Log-Satellite and clustered Log-Central over
++the two protected JGroups domains, JDBC-batched Log-Persistence on the
++Harmonia-core PostgreSQL HA pair, and the Logging Retrieval API with
++basic Grafana viewing. Applicable Themis authorisation and PHI exclusion
++apply throughout. Logging exposes qualified operational evidence for
++full Kybernetes operational-control integration in `software-0.0.2`.
++Production-scale deployment and tuning remain outside the operational-alpha
++baseline.
+ 
+ ## Integration acceptance objectives
+ 
+@@ -148,7 +152,7 @@
+ [architecture]: ../../architecture-release.json
+ [bl0010]: ../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md
+ [bl0011]: ../backlog/BacklogItem-0011-Themis-Policy-Vocabulary.v000.003.md
+-[bl0012]: ../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.001.md
++[bl0012]: ../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md
+ [convergence]: harmonia-convergence-runtime-integration-plan.md
+ [foundation]: ../design/register/software-0.1.0/hcrl-software-0.1.0-009.complete.md
+ [digest]: ../design/register/software-0.1.0/hcrl-software-0.1.0-014.complete.md

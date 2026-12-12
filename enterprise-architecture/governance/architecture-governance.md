@@ -73,7 +73,7 @@ Architecture targets use numeric release keys; software targets use
 means that explicitly identified target. Historical adoption accounts retain their
 original Architecture-only scope. HCRL lifecycle commands dispatch by target kind;
 software-only closure does not allocate or publish an Architecture release.
-`docs/backlog/` holds the single human/agent Backlog specification source under that
+`enterprise-architecture/backlog/` holds the single human/agent Backlog specification source under that
 Praxis. Items are work-management artefacts, not Continuum/Motivation elements or
 implementation authority. Every software PR/HCRL candidate and accepted software
 baseline represents the integrated Harmonia solution, regardless of changed modules.
@@ -277,7 +277,7 @@ and group control describe the same decision, not separate approval mechanisms.
 
 ## Repository structure and migration boundary
 
-The accepted target structure is:
+The accepted repository structure is:
 
 ```text
 enterprise-architecture/
@@ -295,6 +295,10 @@ enterprise-architecture/
 │       └── after/
 │           └── ai-agent-reports/<timestamp>-<report>.md
 ├── governance/
+├── backlog/                   <work specifications and acceptance criteria>
+├── implementation/            <implementation specifications and guidance>
+├── testing/
+│   └── plans/                 <maintained system and subsystem Test Plans>
 └── tooling/
 ```
 
@@ -340,6 +344,14 @@ and publications remain at their existing paths pending that work. This
 installation creates the new common governance sources and reconciles current
 references in place; it does not move the existing corpus or certify it as a
 completed continuum.
+
+The [engineering artefact locations](software-development-praxis.md#engineering-artefact-locations)
+define the maintained engineering sources and distinguish them from executable
+implementation and tests, candidate-specific Test Reports and acceptance records.
+The intended publication destination is [docs/](../../docs/). Existing Continuum
+publication paths remain governed by their specific publication contracts.
+The [bounded reorganisation](../design/register/1.1.30/hcrl-1.1.30-001.complete.md)
+records the accepted mapping and excluded historical materials.
 
 ## Governance and architectural knowledge
 

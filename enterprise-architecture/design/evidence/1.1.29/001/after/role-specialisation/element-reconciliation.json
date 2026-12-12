@@ -1,0 +1,589 @@
+{
+  "origin": "1.1.26 / dc30cfbc",
+  "projectionStanding": "Review candidate only",
+  "elements": [
+    {
+      "canonicalId": "899d34ec491948b68aad09e507dea6d1",
+      "displayName": "Themis",
+      "path": "enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md",
+      "disposition": "Modify retained subsystem identity and qualify targeted predecessor assertions",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§2–9A and 11"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§§2–5"
+        }
+      ],
+      "beforeSha256": "cfd3f1581b692f99741e392530fdc25d9e3e879636a1ccc0fc3a0fca2c3423d6",
+      "afterSha256": "d875effebd57f28af89e2a49b05c8581732c048182c4afce80b0518569d6cddd",
+      "roleSpecialisationAmendment": {
+        "disposition": "Make selected Role the effective composition root, distinguish Policy governance and preserve pre-repository authority uncertainty",
+        "previousCandidateSha256": "288c21a15eb31668c3d6c8501ebcbda025478deaf8ed01442f06da08c181bc0d",
+        "acceptedSourceAmendment": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/unresolved-themis-role-specialisation.md"
+      }
+    },
+    {
+      "canonicalId": "284b53f4a3c54acdba9e707124e997b8",
+      "displayName": "[ArchitecturalAxiom] Passport Propagation / Availability",
+      "path": "enterprise-architecture/continuum/motivation/principle/architectural-axiom/284b53f4a3c54acdba9e707124e997b8.md",
+      "disposition": "Modify in place; retain Passport availability Principle ID and representation",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§2, 5–6.1, 9A"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§§3.2, 3.5"
+        }
+      ],
+      "beforeSha256": "1144ce2f1474e9b8a4495fc16e311fc0c236dfd803c1ee4a11fa801c0368f833",
+      "afterSha256": "074b24d5639d04261284759ebb71afe6ce26248188657bb679ead5e44bdf2d93",
+      "roleSpecialisationAmendment": {
+        "disposition": "Retain the Passport Availability Principle and remove the separate profile reference",
+        "previousCandidateSha256": "1f80b7caee1eb8ecb78c3ea88c81bbcecbe174c44ab4bfac8dd0b8152e9dc5f7",
+        "acceptedSourceAmendment": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/unresolved-themis-role-specialisation.md"
+      }
+    },
+    {
+      "canonicalId": "b5be4886ec77466e860209443a03771b",
+      "displayName": "Criterion",
+      "path": "enterprise-architecture/continuum/application/data-object/b5be4886ec77466e860209443a03771b.md",
+      "disposition": "Supersede former criterion execution unit",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§1, 4, 5.1"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§§2–3.4"
+        }
+      ],
+      "beforeSha256": "773ba207443bf31e929aa2b6b72c54350734e64181893f19753b0f9129b98a2e",
+      "afterSha256": "7ec8e325d80f58f475ffad129b553a8d731acaeb3e2ed56611d67d7c9b7c307e"
+    },
+    {
+      "canonicalId": "7e10287b7e634bce8aa2481eb481bb76",
+      "displayName": "PEP-Criteria",
+      "path": "enterprise-architecture/continuum/application/data-object/7e10287b7e634bce8aa2481eb481bb76.md",
+      "disposition": "Supersede precomputed PEP-Criteria representation",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§5.1 and 6"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§§3.2 and 5"
+        }
+      ],
+      "beforeSha256": "fbf765ddcb0eb0602204f3a977983e354d22ddfce98de3ea374d076241547c14",
+      "afterSha256": "4f95429d9be7e9262d18648267fca7078545a8edb070899c199e9df8038beeb9"
+    },
+    {
+      "canonicalId": "90c3f7e03448452baec5c425c34fd77a",
+      "displayName": "PEP-Context",
+      "path": "enterprise-architecture/continuum/application/data-object/90c3f7e03448452baec5c425c34fd77a.md",
+      "disposition": "Modify retained operational enforcement context; retire required precomputed payload",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§5–7 and 11"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§§3.2 and 5"
+        }
+      ],
+      "beforeSha256": "b96a008d0a8f7942bffa921c13e96acd93216b9aef3ae531dcb6b22aabf34137",
+      "afterSha256": "169baf3432c0cbabf5b550e5ff2ca09f64562a0791685885fbe97fc34fc9cfb0"
+    },
+    {
+      "canonicalId": "bad6431f87bd4bf59645c0962cc219a7",
+      "displayName": "AuthorisationRole",
+      "path": "enterprise-architecture/continuum/application/data-object/bad6431f87bd4bf59645c0962cc219a7.md",
+      "disposition": "Modify retained governed Role identity; retire multi-role and direct Criteria union",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§2, 5 and 9A"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§3.5"
+        }
+      ],
+      "beforeSha256": "f45f24f7dcc5e3a4889565ec79c5ad15916e26f2ca4cc08391d591f17ffad2f4",
+      "afterSha256": "0ac60cda03c09d44e0ca71aee7c23ba342cfa81845b9668d070256af71a41ae8",
+      "roleSpecialisationAmendment": {
+        "disposition": "Retain AuthorisationRole identity and make it the assignable profile specialisation",
+        "previousCandidateSha256": "2af95c2c165d3846f8e359f7f357efe4a05f0292df41d5e22a2aa65ea7fc3eff",
+        "acceptedSourceAmendment": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/unresolved-themis-role-specialisation.md"
+      }
+    },
+    {
+      "canonicalId": "f027de050273400eaac0de083b820238",
+      "displayName": "Explain Effective PEP Criteria Derivation",
+      "path": "enterprise-architecture/continuum/motivation/requirement/f027de050273400eaac0de083b820238.md",
+      "disposition": "Modify retained provenance requirement; preserve legacy name as identity locator",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§5–6.1"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§§3.2 and 3.5"
+        }
+      ],
+      "beforeSha256": "34b461618aa7463d965de294705c02a3c32d16a5c17b3db39ec5cd8c12417e9f",
+      "afterSha256": "a99cab34ae7f1294df111ff63f3361b36ee0ed00920adab845a94322b5560074",
+      "roleSpecialisationAmendment": {
+        "disposition": "Retain decision provenance and explain the selected Role composition",
+        "previousCandidateSha256": "d627901366c10a82f10065f0d4064ef15185d844584a84e39829166e8a3de591",
+        "acceptedSourceAmendment": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/unresolved-themis-role-specialisation.md"
+      }
+    },
+    {
+      "canonicalId": "d5cfaf6f8c224d1b9769b1edd7c27591",
+      "displayName": "AuthorisationRole Criteria Are Additive",
+      "path": "enterprise-architecture/continuum/motivation/constraint/d5cfaf6f8c224d1b9769b1edd7c27591.md",
+      "disposition": "Supersede additive Criteria containment assertion",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§4–5 and 9A"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§§3.4–3.5"
+        }
+      ],
+      "beforeSha256": "1a7030b56e15a25d1711396fb60b1395126d56efcfacf67b392bda40274aa976",
+      "afterSha256": "9422d2a7d922ae07de42d7d667f07bdefd51b35d24df7dd0dc8b21c75a3543f3",
+      "roleSpecialisationAmendment": {
+        "disposition": "Retain historical Criteria constraint identity and align its successor reference",
+        "previousCandidateSha256": "ac1e8967ccd852c2e2a79e84a66bc4ad05e839a0456d2007c825f6a67a856599",
+        "acceptedSourceAmendment": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/unresolved-themis-role-specialisation.md"
+      }
+    },
+    {
+      "canonicalId": "5a6285eb1a1646e1badd693b8c175f01",
+      "displayName": "Valid Context Permits Enforcement During PDP Unavailability",
+      "path": "enterprise-architecture/continuum/motivation/constraint/5a6285eb1a1646e1badd693b8c175f01.md",
+      "disposition": "Modify retained continuity constraint; supersede old precomputed context premise",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§6.1"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§3.5"
+        }
+      ],
+      "beforeSha256": "56e1375a33f697920e574c3ebff63864898766b52aa4fa757e503223757746c6",
+      "afterSha256": "834487848b8889a73fad62d0739d553cfffa94561d71bc31dcda500fd2867797"
+    },
+    {
+      "canonicalId": "80629d4c229e4b7095d011bf77d704aa",
+      "displayName": "New Policy Context Requires Authoritative PDP Processing",
+      "path": "enterprise-architecture/continuum/motivation/constraint/80629d4c229e4b7095d011bf77d704aa.md",
+      "disposition": "Modify retained authoritative-establishment constraint; preserve unresolved issuance rules",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§5, 6.1 and 11"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§§3.2 and 3.5"
+        }
+      ],
+      "beforeSha256": "745a6f9745a9eb882ee8b3644aeb309d7bc665b88b28d1269d251195d4c721c1",
+      "afterSha256": "d8411b33343fb9090f7109d13cfd4179d1470a30cc6f9c36ffa0459a325e0b36"
+    },
+    {
+      "canonicalId": "e01dc2cb39e94febac2f525ab54aca18",
+      "displayName": "[CT3] Operational Passport Currency",
+      "path": "enterprise-architecture/continuum/strategy/capability/e01dc2cb39e94febac2f525ab54aca18.md",
+      "disposition": "Modify scoped realisation of existing currency capability",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§6.1"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§3.5"
+        }
+      ],
+      "beforeSha256": "525128c3e100ac4070447b66087c99ef6672f4d16ae0f3ca5365be43095d2274",
+      "afterSha256": "ce53f19b320635ea79e3617418f7eac3a97a92fdd6ccefa5dfc9a6bdb83bb052"
+    },
+    {
+      "canonicalId": "5de2ae2c3b794c2d9f3a14efd51d564f",
+      "displayName": "[ArchitecturalAxiom] AX-07 Security Is Intrinsic to Managed Operations",
+      "path": "enterprise-architecture/continuum/motivation/principle/architectural-axiom/5de2ae2c3b794c2d9f3a14efd51d564f.md",
+      "disposition": "Modify bounded bootstrap/recovery qualification; retain AX-07 and normal mandatory Kleio capture",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§9.1"
+        },
+        {
+          "file": "DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md",
+          "sections": "§§4–5.1"
+        }
+      ],
+      "beforeSha256": "fa5b3e42197eba43545466833532ce5471a1e28d20bfb51bc14f6ad589bc89be",
+      "afterSha256": "3547f29f6ef9a4079a5afd150ee4c20988182001e51bd9708fa08fbf52d954db"
+    },
+    {
+      "canonicalId": "fefda110e2274884ad58906733606efd",
+      "displayName": "Kleio",
+      "path": "enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md",
+      "disposition": "Modify retained Kleio identity and supersede the foundational delegated persistence allocation",
+      "acceptedSources": [
+        {
+          "file": "DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md",
+          "sections": "§§1–7"
+        },
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§9.1"
+        }
+      ],
+      "beforeSha256": "2e30b25c813539030a2e6ae894478e89f8ffb8b88cefb1f34b3c1582b54db6de",
+      "afterSha256": "529527cbb34c073ca956b81b09f4c40ba83ab96059086e89a52d4d9195f727bd"
+    },
+    {
+      "canonicalId": "e84fc7e020474eda99a0e32def0a6371",
+      "displayName": "Independent Audit Targets Are Not Assumed Replicas",
+      "path": "enterprise-architecture/continuum/motivation/constraint/e84fc7e020474eda99a0e32def0a6371.md",
+      "disposition": "Modify scope: keep substantive independent-target constraint; exclude HA replicas of one store",
+      "acceptedSources": [
+        {
+          "file": "DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md",
+          "sections": "§5"
+        }
+      ],
+      "beforeSha256": "9034925bc8f2c08bed393b6dced5e38610bd0eed8991a3167bdf0e0aed5f5f28",
+      "afterSha256": "16f92972e0ccdc0f7bec8d954074e4e0b67e056e6f884ac57d1732b83cd81b68"
+    },
+    {
+      "canonicalId": "6c5d5f1d872642f2b7770248d4e1e1f4",
+      "displayName": "Unavailable Authoritative Audit Capture Fails Closed",
+      "path": "enterprise-architecture/continuum/motivation/constraint/6c5d5f1d872642f2b7770248d4e1e1f4.md",
+      "disposition": "Modify bounded scope; normal fail-closed rule retained",
+      "acceptedSources": [
+        {
+          "file": "DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md",
+          "sections": "§§4, 5.1–5.2"
+        },
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§9.1"
+        }
+      ],
+      "beforeSha256": "690bac76179b4c7467c1dc3af5029c0a103f22c70c55572c7542ac97bd6122fb",
+      "afterSha256": "633ac6814526202b450fc821f21451ffdee16600553d1beda952f1582956d14b"
+    },
+    {
+      "canonicalId": "7985e647bf9e4ca3ba70faf9e3e4ae02",
+      "displayName": "Mnemosyne",
+      "path": "enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md",
+      "disposition": "Modify bounded infrastructure allocation; retain domain semantics and IU persistence",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§9.2"
+        },
+        {
+          "file": "DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md",
+          "sections": "§5"
+        },
+        {
+          "file": "DRP-Kybernetes-Reference-Architecture.Draft.000.007.md",
+          "sections": "§2"
+        },
+        {
+          "file": "DRP-Harmonia-Logging-Architecture.Draft.000.005.md",
+          "sections": "§2"
+        }
+      ],
+      "beforeSha256": "34c35e29fd0583c82f107777a21cee6e11ff32980a2c9268f5a0bef3586ba788",
+      "afterSha256": "edad13c843636160c4945cf6307c46f8a0989ae54b8591b972b049876ba37ca3"
+    },
+    {
+      "canonicalId": "195e5f10db8e419391354197b5d7a8cc",
+      "displayName": "Petasos",
+      "path": "enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md",
+      "disposition": "Modify audit boundary; preserve routing ownership and retire proposed audit-staging requirement",
+      "acceptedSources": [
+        {
+          "file": "DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md",
+          "sections": "§§5.2 and 6"
+        }
+      ],
+      "beforeSha256": "8a8290798af1fd4ced4be4a239c22b37a47bde15e4722ecc3b88a1c0987b8b7e",
+      "afterSha256": "0c985ad44dafad6cd6cf88d898589238cab7ead0e1d6d80280573cbb998e79a3"
+    },
+    {
+      "canonicalId": "f0a88f05a0cb438cb42572ec07fb8513",
+      "displayName": "PetasosParcel Topic",
+      "path": "enterprise-architecture/continuum/application/data-object/f0a88f05a0cb438cb42572ec07fb8513.md",
+      "disposition": "Modify prior precomputed PEP reference and preserve by-value transport",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§5–7"
+        },
+        {
+          "file": "DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md",
+          "sections": "§5.2"
+        }
+      ],
+      "beforeSha256": "e4ee18e58a97518a5f40560fb82ba77cc398e695934cef5d2555500b494249fb",
+      "afterSha256": "93c9a99ae735ddc82501b3e51ffbf73c6335c2ea1bf2a938e3908ba954be07ef"
+    },
+    {
+      "canonicalId": "c05b7e37278141488ecc90b9a9ef96eb",
+      "displayName": "Information Unit Metadata",
+      "path": "enterprise-architecture/continuum/application/data-object/c05b7e37278141488ecc90b9a9ef96eb.md",
+      "disposition": "Modify covered security requirement representation; preserve other IU metadata and Krites boundary",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§3A.2, 4 and 9A"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§§2 and 3.4"
+        }
+      ],
+      "beforeSha256": "f677bd5950e4ec8daca1c9a55600541199058559413efbb43d0bb507e98aac28",
+      "afterSha256": "8f4440304f7a943bd7b6532e49944ddcf35cf27560cd2ad7244ec3f03e8a8ebd"
+    },
+    {
+      "canonicalId": "008f622bf9ce4d40b8a85024748bd485",
+      "displayName": "PractitionerCapacity",
+      "path": "enterprise-architecture/continuum/application/data-object/008f622bf9ce4d40b8a85024748bd485.md",
+      "disposition": "Modify operational correspondence only; retain PractitionerCapacity semantic identity",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§2, 5 and 9A"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§3.5"
+        }
+      ],
+      "beforeSha256": "ae608e9c1e667d4593a600ff6e2adefa5456dcd71df397f8fdf0d34a2eae4ce0",
+      "afterSha256": "059598c966cc39dfc199b88868e5e6e39ac505b5543722ffd4262695d868a973",
+      "roleSpecialisationAmendment": {
+        "disposition": "Retain PractitionerCapacity distinction and align authority reference",
+        "previousCandidateSha256": "39e583b3b346ea71e71b9ff43234ef6956474c187aa1e46b667750cee2f11d95",
+        "acceptedSourceAmendment": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/unresolved-themis-role-specialisation.md"
+      }
+    },
+    {
+      "canonicalId": "ab05af1086b44ee3a866ff1beff76a5a",
+      "displayName": "[CT3] Controlled Service Recovery",
+      "path": "enterprise-architecture/continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md",
+      "disposition": "Modify selected realisation of Controlled Service Recovery; retain capability ID without creating a new component",
+      "acceptedSources": [
+        {
+          "file": "DRP-Kybernetes-Reference-Architecture.Draft.000.007.md",
+          "sections": "§§2–5 and 8–11"
+        },
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§9.2"
+        }
+      ],
+      "beforeSha256": "0745a40662449bf8908bce9249d70d4bdd5b0f294104997d29921bc524ed3e1f",
+      "afterSha256": "f1e5fcdc8abf807ba4c0057222cebfee83910151671a256879ffcf6d9262e6f5"
+    },
+    {
+      "canonicalId": "5201fc52992d4eaba0cd2e8efbc2c3f2",
+      "displayName": "[Feature] Service Dependency Awareness",
+      "path": "enterprise-architecture/continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md",
+      "disposition": "Modify shared physical infrastructure realisation in existing Service Dependency Awareness",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§9.2"
+        },
+        {
+          "file": "DRP-Kybernetes-Reference-Architecture.Draft.000.007.md",
+          "sections": "§§2–3.1"
+        },
+        {
+          "file": "DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md",
+          "sections": "§5"
+        },
+        {
+          "file": "DRP-Harmonia-Logging-Architecture.Draft.000.005.md",
+          "sections": "§§2–4"
+        }
+      ],
+      "beforeSha256": "d12604405f4dfd096028756518334e6fa19e078fe288b8be63648c2c2ab08d30",
+      "afterSha256": "010331f536f0fec22b1782454c74af96647e94789b278cf5bc5333d2dc5c3c87"
+    },
+    {
+      "canonicalId": "ef724d5bd6514f2694c8303370f108cb",
+      "displayName": "[CT3] Log Server & Persistence Independence",
+      "path": "enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md",
+      "disposition": "Modify existing log service capability with accepted architecture realisation",
+      "acceptedSources": [
+        {
+          "file": "DRP-Harmonia-Logging-Architecture.Draft.000.005.md",
+          "sections": "§§1–6 and 10"
+        },
+        {
+          "file": "DRP-Kybernetes-Reference-Architecture.Draft.000.007.md",
+          "sections": "§5"
+        }
+      ],
+      "beforeSha256": "5233c03bdfb10514040f934de04912ba4821abee85079bfb4cb6f4b139f5bd24",
+      "afterSha256": "927b2d251e21462e58759dd0646ea094565ce1897b7513fa01bc38c137663f9d"
+    },
+    {
+      "canonicalId": "659d34c0e1194cdeaf5c555b58f48100",
+      "displayName": "[CT3] Operational Log Satellite & Receipt",
+      "path": "enterprise-architecture/continuum/strategy/capability/659d34c0e1194cdeaf5c555b58f48100.md",
+      "disposition": "Modify scoped delivery realisation; retain satellite capability identity",
+      "acceptedSources": [
+        {
+          "file": "DRP-Harmonia-Logging-Architecture.Draft.000.005.md",
+          "sections": "§§2–3.2"
+        }
+      ],
+      "beforeSha256": "a2985b07683775b235e9b886c124eda5250d65e333c31231253da89a336764c3",
+      "afterSha256": "6b3977fa035372789ddc9d4980ad8358cfae7bfb6a43750ea6d588be1a7f2bf9"
+    },
+    {
+      "canonicalId": "de02ea131665454f9bad1775e4911864",
+      "displayName": "[Feature] LogServerAckDistinct",
+      "path": "enterprise-architecture/continuum/strategy/capability/feature/de02ea131665454f9bad1775e4911864.md",
+      "disposition": "Modify scoped acknowledgement realisation; retain distinction",
+      "acceptedSources": [
+        {
+          "file": "DRP-Harmonia-Logging-Architecture.Draft.000.005.md",
+          "sections": "§3"
+        }
+      ],
+      "beforeSha256": "fcdd7aa33a83d57aef48ed6e4a6882333c5263987809acbeff48b2713d2b058c",
+      "afterSha256": "58d3b9d34211633a55496e73839b6f55a9b1eaa6301de87423cabe13493401c2"
+    },
+    {
+      "canonicalId": "dc834220d641479583cddcba215507df",
+      "displayName": "[Feature] LogStoreIndependent",
+      "path": "enterprise-architecture/continuum/strategy/capability/feature/dc834220d641479583cddcba215507df.md",
+      "disposition": "Modify scoped shared-pair realisation without changing store ownership",
+      "acceptedSources": [
+        {
+          "file": "DRP-Harmonia-Logging-Architecture.Draft.000.005.md",
+          "sections": "§§2–6"
+        }
+      ],
+      "beforeSha256": "50e34df802aa58311f3eb6871935c08fcf220c62fa95d4e1e30de6b02a503855",
+      "afterSha256": "573733f12757e4e267baf1cf7a2d252164113577f034ff053da675463486c98d"
+    },
+    {
+      "canonicalId": "e3e4147fea3640198dc251ed41ee854d",
+      "displayName": "Pylai",
+      "path": "enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md",
+      "disposition": "Modify retained Pylai enforcement boundary; supersede runtime Criteria and PEP-Criteria correspondence",
+      "acceptedSources": [
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§§2, 5–7"
+        },
+        {
+          "file": "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+          "sections": "§3.2"
+        }
+      ],
+      "beforeSha256": "6a8adb4aad0ae5cf0eabb96983f9caff799ec95f6f4454b25a510d7d5047a6a5",
+      "afterSha256": "c1304ccae98b9b67accb58e2970ba321a6d6cb3235675a62b50834b1cf49d96e",
+      "roleSpecialisationAmendment": {
+        "disposition": "Preserve the Pylai boundary and distinguish external claims from Role authority",
+        "previousCandidateSha256": "2bf1944f1367921aa1c43a7b17e867f00a0287f8439dd2f51461b4620d36501b",
+        "acceptedSourceAmendment": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/unresolved-themis-role-specialisation.md"
+      }
+    },
+    {
+      "canonicalId": "359b901df27f4b43b5a2ff14a8484e34",
+      "displayName": "Journey",
+      "path": "enterprise-architecture/continuum/application/data-object/359b901df27f4b43b5a2ff14a8484e34.md",
+      "disposition": "Retain Journey accountability and clarify historical PEP-Criteria wording",
+      "acceptedSources": [
+        {
+          "file": "DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md",
+          "sections": "§§4–5.1"
+        },
+        {
+          "file": "DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+          "sections": "§9.1"
+        }
+      ],
+      "beforeSha256": "ad71121fe026beaca80b5cbabac55632a0b83cf7bd30836c30954edba31b7a85",
+      "afterSha256": "f577e5c95de7522720fff72c2378b95da390c54fe2467a18b6242e0d4765ce07"
+    }
+  ],
+  "roleSpecialisationAmendment": {
+    "authority": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/unresolved-themis-role-specialisation.md",
+    "previousCandidate": "enterprise-architecture/design/evidence/1.1.29/001/after/infrastructure-continuum.proposed.patch",
+    "affectedExistingElements": {
+      "Themis": {
+        "canonicalId": "899d34ec491948b68aad09e507dea6d1",
+        "previousCandidateSha256": "288c21a15eb31668c3d6c8501ebcbda025478deaf8ed01442f06da08c181bc0d",
+        "amendedCandidateSha256": "d875effebd57f28af89e2a49b05c8581732c048182c4afce80b0518569d6cddd",
+        "disposition": "Make selected Role the effective composition root, distinguish Policy governance and preserve pre-repository authority uncertainty"
+      },
+      "AuthorisationRole": {
+        "canonicalId": "bad6431f87bd4bf59645c0962cc219a7",
+        "previousCandidateSha256": "2af95c2c165d3846f8e359f7f357efe4a05f0292df41d5e22a2aa65ea7fc3eff",
+        "amendedCandidateSha256": "0ac60cda03c09d44e0ca71aee7c23ba342cfa81845b9668d070256af71a41ae8",
+        "disposition": "Retain AuthorisationRole identity and make it the assignable profile specialisation"
+      },
+      "[ArchitecturalAxiom] Passport Propagation / Availability": {
+        "canonicalId": "284b53f4a3c54acdba9e707124e997b8",
+        "previousCandidateSha256": "1f80b7caee1eb8ecb78c3ea88c81bbcecbe174c44ab4bfac8dd0b8152e9dc5f7",
+        "amendedCandidateSha256": "074b24d5639d04261284759ebb71afe6ce26248188657bb679ead5e44bdf2d93",
+        "disposition": "Retain the Passport Availability Principle and remove the separate profile reference"
+      },
+      "AuthorisationRole Criteria Are Additive": {
+        "canonicalId": "d5cfaf6f8c224d1b9769b1edd7c27591",
+        "previousCandidateSha256": "ac1e8967ccd852c2e2a79e84a66bc4ad05e839a0456d2007c825f6a67a856599",
+        "amendedCandidateSha256": "9422d2a7d922ae07de42d7d667f07bdefd51b35d24df7dd0dc8b21c75a3543f3",
+        "disposition": "Retain historical Criteria constraint identity and align its successor reference"
+      },
+      "Explain Effective PEP Criteria Derivation": {
+        "canonicalId": "f027de050273400eaac0de083b820238",
+        "previousCandidateSha256": "d627901366c10a82f10065f0d4064ef15185d844584a84e39829166e8a3de591",
+        "amendedCandidateSha256": "a99cab34ae7f1294df111ff63f3361b36ee0ed00920adab845a94322b5560074",
+        "disposition": "Retain decision provenance and explain the selected Role composition"
+      },
+      "Pylai": {
+        "canonicalId": "e3e4147fea3640198dc251ed41ee854d",
+        "previousCandidateSha256": "2bf1944f1367921aa1c43a7b17e867f00a0287f8439dd2f51461b4620d36501b",
+        "amendedCandidateSha256": "c1304ccae98b9b67accb58e2970ba321a6d6cb3235675a62b50834b1cf49d96e",
+        "disposition": "Preserve the Pylai boundary and distinguish external claims from Role authority"
+      },
+      "PractitionerCapacity": {
+        "canonicalId": "008f622bf9ce4d40b8a85024748bd485",
+        "previousCandidateSha256": "39e583b3b346ea71e71b9ff43234ef6956474c187aa1e46b667750cee2f11d95",
+        "amendedCandidateSha256": "059598c966cc39dfc199b88868e5e6e39ac505b5543722ffd4262695d868a973",
+        "disposition": "Retain PractitionerCapacity distinction and align authority reference"
+      }
+    }
+  }
+}

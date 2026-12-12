@@ -176,7 +176,7 @@ Use targeted repository inspection and bounded excerpts. Avoid unnecessary re-an
 **Stop for Solution Architect review.**
 ~~~
 
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md#dr-1-whole-of-calliope-scope-and-candidate
 [groups]: ../../after/Calliope-Architectural-Issue-Groups-005.md
 [g02]: ../../after/Calliope-G02-Architectural-Reconciliation-005.md

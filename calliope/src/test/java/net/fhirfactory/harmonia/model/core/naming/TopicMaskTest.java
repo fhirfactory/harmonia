@@ -12,6 +12,7 @@ import net.fhirfactory.harmonia.model.core.naming.validation.NamingLimits;
 import net.fhirfactory.harmonia.model.core.naming.valuesets.NamingOperation;
 import org.junit.jupiter.api.Test;
 
+import net.fhirfactory.harmonia.model.core.security.policy.Role;
 /** Verifies ordinary and universal mask semantics, ordering, helpers, and immutability. */
 class TopicMaskTest {
 

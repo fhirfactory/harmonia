@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "release": {
+    "previous_version": "1.1.40",
+    "version": "1.1.41"
+  },
+  "registration": "enterprise-architecture/design/register/1.1.41/hcrl-1.1.41-001.complete.md",
+  "registeredHcrlSha256": "59ea281d066da3d772632c3f954c2fe3fcb47e73f845c0ce481cd62f6618ed8e",
+  "preservedPendingHcrlSha256": "34d9cc4117af9b32b9f8d3563752682f53e05bbdf13c23bf9408d204ffc92fac",
+  "head": "131240d49d6782917bb6b639db694c255d66b1d9",
+  "indexSha256": "af56778cbb8a128aa706d1c96df8f1326db9dc531186ffebcdabc031c74793ce",
+  "existingIndexEntries": [
+    "A\tenterprise-architecture/backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.002.md"
+  ],
+  "gitCommitCorrespondence": "Outstanding; no Git authorisation",
+  "softwareHcrl": "Separate and pending",
+  "temporalQualification": "Unavailable instruction-entry times and filename prefixes carried forward under DR-6 and final confirmation"
+}

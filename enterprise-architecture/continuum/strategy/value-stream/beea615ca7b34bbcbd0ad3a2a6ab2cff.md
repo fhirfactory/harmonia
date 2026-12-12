@@ -294,7 +294,7 @@ graph LR
 
 #### Decoupling Note: Execution Constructs Below the Value Stream
 
-Digital Twin activity is demand-driven and coordinated through the established activity-execution architecture; Digital Twin identity does not imply a dedicated or permanently active execution thread, process or runtime engine. The Twin remains the [entity-centred coordination construct](../../../../docs/markdown/02-strategy/strategic-views/logical-component-responsibilities.md#component-7-digital-twin-entity-centred-operational-coordination-construct).
+Digital Twin activity is demand-driven and coordinated through the established activity-execution architecture; Digital Twin identity does not imply a dedicated or permanently active execution thread, process or runtime engine. The Twin remains the [entity-centred coordination construct](../course-of-action/f601fe1f39a3447f8e9fb2cc4ffe9dee.md#entity-specific-operational-coordination).
 
 Activity execution constructs and downstream mechanisms (illustratively, worker pools, messaging queues and FHIR Tasks) remain **below** the Value Stream. Their names are not stage names or technology choices made by this Strategy view.
 

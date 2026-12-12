@@ -73,6 +73,6 @@ Escalate only if repository naming governance requires an actual Backlog Item id
 
 [dr3]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-008.pending.md#dr-3-backlog-compatibility-and-historical-migration
 [preparation]: ../../after/ai-agent-reports/20261124T010622Z-calliope-backlog-revision-2-preparation.md
-[rev1]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
-[current-backlog]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
+[rev1]: ../../../../../../backlog/calliope-oo-01-topic-models.md
+[current-backlog]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md
 [identity-correction]: unresolved-calliope-backlog-identity-correction.md

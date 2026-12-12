@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "hcrl": "1.1.29/001",
+  "release": {
+    "version": "1.1.29",
+    "previous_version": "1.1.28"
+  },
+  "head": "c19d7f0476215077486571d1cceec88076b01469",
+  "tree": "a8a0b430f426bc209cb9c8645605af2606268d77",
+  "index": "unchanged",
+  "committedStage2Inventory": "enterprise-architecture/design/evidence/1.1.29/001/after/stage-2/changed-file-inventory.json",
+  "committedStage2InventorySha256": "e13b0ae31443ae5f0042d6f625eb8339653d19bfd71f376c1a3297ab489fca9a",
+  "committedStage2PathsVerifiedRelativeToPredecessor": 83,
+  "closureAddedFiles": [
+    "enterprise-architecture/design/evidence/1.1.29/001/after/final-closure/changed-file-inventory.json",
+    "enterprise-architecture/design/evidence/1.1.29/001/after/final-closure/closure-receipt.json",
+    "enterprise-architecture/design/evidence/1.1.29/001/after/final-closure/validation-results.json",
+    "enterprise-architecture/design/evidence/1.1.29/001/before/final-closure/solution-architect-confirmation.md",
+    "enterprise-architecture/design/register/1.1.29/hcrl-1.1.29-001.complete.md"
+  ],
+  "closureModifiedFiles": [],
+  "workingTreePathsRelativeToHead": 5,
+  "totalPathsRelativeToPredecessor": 88,
+  "workingTreeRelativeToHead": [
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/final-closure/changed-file-inventory.json",
+      "gitStatus": "untracked (final closure addition)",
+      "sha256": null,
+      "hashNote": "Inventory digest is in the closure receipt. Circular receipt and self digests are omitted here."
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/final-closure/closure-receipt.json",
+      "gitStatus": "untracked (final closure addition)",
+      "sha256": null,
+      "hashNote": "Inventory digest is in the closure receipt. Circular receipt and self digests are omitted here."
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/after/final-closure/validation-results.json",
+      "gitStatus": "untracked (final closure addition)",
+      "sha256": "e933cc49b47c20b632f09aa56680b4362b4ee9f878563bb38282d35edf6183d5"
+    },
+    {
+      "path": "enterprise-architecture/design/evidence/1.1.29/001/before/final-closure/solution-architect-confirmation.md",
+      "gitStatus": "untracked (final closure addition)",
+      "sha256": "7c30ba0d8ba8adaa64b0a768c792202ee9db54fb4ddcee5b5ef4ba806c23143a"
+    },
+    {
+      "path": "enterprise-architecture/design/register/1.1.29/hcrl-1.1.29-001.complete.md",
+      "gitStatus": "untracked (final closure addition)",
+      "sha256": "51f5bbc54f344b46eabef2b497ab7c0baff90c9c64089fb439eab622a6d3448d"
+    }
+  ]
+}

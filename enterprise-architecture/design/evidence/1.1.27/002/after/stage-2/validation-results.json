@@ -1,0 +1,181 @@
+{
+  "stage": "Architecture 1.1.27 / HCRL 002 — Stage 2 increment verified, pending final confirmation",
+  "entryHcrlSha256": "850765935a80627795c9fd4a387a0a3f053859372bb1a731ded377a3b0c03bcf",
+  "stage1": {
+    "status": "PASS",
+    "acceptance": "Solution Architect accepted Stage 1 with its recorded qualifications",
+    "validationEvidenceSha256": "bce413d81f7c9af0dc4e2a208a8718f13692d00f8f2e3ff0d6a49fac58b4741c",
+    "approvedSourceDeltaSha256": "b1ef69bf7c7829fcce956a0cb3eabf6a43c72024f99f487ebe2ca816ba85cd83",
+    "preservedPostimagesSha256": {
+      "AGENTS.md": "1dac702fa5445c0c6bd3f56baeba7ebb3bf36ed3f9f60dbd553d70517362ffcb",
+      "enterprise-architecture/governance/README.md": "45f8d6635460e742f51712a45668cf1ba41b6cffb980e6f18db551c42291a996",
+      "README.md": "a918434ac1e12414bad405794771d054666cbf93817c6c526a80b8dea89dd3e0",
+      "docs/getting-started/build.md": "c421c84cbd83b1b27355fa756ad93e614e2d6b1f616be6eed5cc6313f3171808",
+      "docs/operations/verification-runbook.md": "3b9c8c5f8ab74603db028c55ff3fe2838fde45d031ccea45df9694465d3683e4",
+      "enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md": "2f06b9e9e2f05b191974c3482c98e7878ce1a8e977724109c1862c6b61fa9607",
+      "enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md": "045e22fadfb223c409a1de2d3b5d80e52934cdacf68951968ae899b99e4338ae"
+    }
+  },
+  "releaseIncrement": {
+    "status": "PASS",
+    "invocations": 1,
+    "command": "python3 -B enterprise-architecture/tooling/architecture_release.py bump --expect 1.1.26",
+    "before": {
+      "version": "1.1.26",
+      "previous_version": "1.1.25"
+    },
+    "after": {
+      "version": "1.1.27",
+      "previous_version": "1.1.26"
+    },
+    "beforeFileSha256": "2d8fe3d62e328efa18284fd0261ba50c2f635e10fd739c5714e476bb42735d53",
+    "afterFileSha256": "43727fd0f627c9f8021d80705cd547d3b38b294723c95515f657877374a89f8f",
+    "receipt": "release-increment.json",
+    "outputCheck": "The initial scratch assertion expected plain text. Rechecking the actual JSON output, release file and governed check confirmed the authorised result without rerunning the increment."
+  },
+  "changedFileInventory": {
+    "stage2ReleaseAuthority": [
+      "architecture-release.json"
+    ],
+    "retainedStage1SourcePaths": [
+      "AGENTS.md",
+      "README.md",
+      "docs/getting-started/build.md",
+      "docs/operations/verification-runbook.md",
+      "enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md",
+      "enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md",
+      "enterprise-architecture/governance/README.md"
+    ],
+    "stage2ReviewRecord": "enterprise-architecture/design/review/1.1.27/hcrl-1.1.27-002.pending.md"
+  },
+  "comparisonWithAcceptedStage1": {
+    "status": "PASS",
+    "exchange": "Only the model-level Baseline / Architecture Release value differs.",
+    "manifest": "Only the generated release heading differs. The live frozen manifest bytes are preserved.",
+    "identityAndViewCounts": {
+      "status": "PASS",
+      "elementCanonicalAndExchangeIdentityBindings": 6563,
+      "relationshipRecordsEqual": 9427,
+      "authoredViewRecordsEqual": 1304,
+      "reference": "enterprise-architecture/design/archimate/published/1.1.25/Harmonia-Architecture.xml",
+      "referenceSha256": "cb04e5d14392641e2368c6e4b9d3493b5d5d2e655b9fa9a3d1420031dcf05ab7",
+      "navigationSource": "Byte-identical to preflight"
+    }
+  },
+  "frozenPublications": {
+    "status": "PASS",
+    "trees": {
+      "enterprise-architecture/design/archimate/published/1.1.25": "3d287ff1ac71388a0860de8225eb71098ef0b882",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25": "2d305e39fbb4357726bcc20922c1bc5bc0d5c930",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25": "3310554e230df12690e597ba65b43197b11eef18"
+    },
+    "filesSha256": {
+      "enterprise-architecture/design/archimate/published/1.1.25/Harmonia-Architecture.xml": "cb04e5d14392641e2368c6e4b9d3493b5d5d2e655b9fa9a3d1420031dcf05ab7",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/Harmonia-Architecture.xml": "cb04e5d14392641e2368c6e4b9d3493b5d5d2e655b9fa9a3d1420031dcf05ab7",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/README.md": "ffcf36858f8b1a467324d1b575c193e68e2ee17ca203ec4e7f832bfc65a78b6f",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/continuum-catalogue.tex": "237caf411737c15f80ac0542d1c140e48a81924c24c901d618a223e7e2249d0b",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/continuum.html": "28deff22ea33e5ee8601b99a96b098726bb12cf32bf0d2eb3a3f72cb62b8690f",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/navigation.json": "15466f65a59552cefc3926bca452d9e3641404f44e1c68a8ef6042bbf3741c19",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.25/publication.json": "8b301a2c4ae121375f70399f481d79a05b5d453210cca48f580f04c4f460f6ff",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/README.md": "8dd3c367b54cc4941eaa5eeb26bea9b2c46ea9956fc39f465aa8d092246ae93e",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/continuum-rad.tex": "09e58da57be093ca79a5c1c4d7bcaeec0c861f13ef2962e72e1f38d9ba61012c",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/application.tex": "15585667e02e1847704e8bd109fa43ee7f482876279b0e33d64b709b91cabc82",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/architecture-governance.tex": "bb8b35a7b23d47c22c5d0ef8eaf7ac926f2f4f2ddc5c082cb7eaf4a350e13821",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/business.tex": "2f2e702b39d69d35168077b344e22525f7d1a20fe325e409d60270450fd47635",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/cross-cutting-references.tex": "75bf79e567c6609d96ccf3ea5965e1ee00739e4e26577e664181150142657248",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/implementation-and-migration.tex": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/motivation.tex": "df249ba78174e2f5acb09ac6e75f109007cd880da41d6a5b2c5e0527e4692229",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/strategy.tex": "a89d73b285afffdd69bedfc5e1039899946597311ce1d344c28add92c084c809",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/parts/technology.tex": "a87c87047219e0a44ad3f04382c5ad534ae99da21a5bfd37595dc3bf0c09869d",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/publication.json": "b1e6cd37eca5f37c28acbf2b89153596ea453e11b57a11e6ac3f97e0f5441bc7",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.25/structure.json": "bd5690abba4decb68da059d70b70c78890360c3ed694a7c009111f38a8fe33d0"
+    }
+  },
+  "archUnit": {
+    "status": "UNRESOLVED",
+    "testsExecuted": 0,
+    "scope": "Retained qualified observation on identical delivery HEAD before the approved docs and locators amendment.",
+    "detail": "Suite sources absent. No new test or transport result claimed."
+  },
+  "repositoryBoundary": {
+    "deliveryHead": "32e4acc318a7fbe8bbc2da4ea1389e7eeec450df",
+    "index": "Preserved",
+    "existingWorkspaceChanges": "All entry hashes match before the Stage 2 HCRL update",
+    "hcrl": "Pending",
+    "nextArchitectureIncrement": "1.1.28 remains separate and pending"
+  },
+  "canonical": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8459,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+  },
+  "exchange": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8459,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+    "archiCatalogue": {
+      "elementEntries": 6563,
+      "nativeTypeDirectories": 28,
+      "relationshipEntries": 9427,
+      "sourceDirectories": 2518
+    },
+    "containment": "PASS",
+    "informationNaming": {
+      "information_elements": 101,
+      "native_types": {
+        "DataObject": 88,
+        "BusinessObject": 13
+      },
+      "classifications": {
+        "Topic": 70,
+        "BusinessObject": 13,
+        "UNRESOLVED": 17,
+        "Class": 1
+      },
+      "fully_derived": 84,
+      "unresolved": 17,
+      "contextual": 60,
+      "preserved_identity": 101,
+      "absent_identity": 0,
+      "canonical_ids_allocated": 0,
+      "metadata_changes": {}
+    },
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "outputSha256": "325e693d8c9a68d1272af5f4c422675f1ab0b4e0e3476c8608e5986bb7754729",
+    "publicationAllocatedIdentities": 0,
+    "actualArchiTransport": "NOT_PERFORMED"
+  },
+  "navigationManifest": {
+    "status": "PASS",
+    "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+    "check": true,
+    "sha256": "cc75bef8eb0ac84412415e490a913df177ecc00fc990a378dd98e7529018de9d"
+  },
+  "links": {
+    "status": "PASS",
+    "renderedLocalLinksChecked": 3047,
+    "promotedAuthorityLinks": 5,
+    "historicalProvenanceLinks": 354,
+    "repositoryInstructionSourceCitations": 2,
+    "missingTargetFiles": [],
+    "unresolvedAnchors": [],
+    "limit": "Current EA local targets/anchors only. Historical source/evidence and repository-instruction citations remain locators and are not prerequisites; external network targets and code examples are not dereferenced."
+  }
+}

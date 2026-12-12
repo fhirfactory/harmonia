@@ -16,7 +16,7 @@
 - **Candidate Parent:** `da16614dd832c70257405b0bf312f7fba542f1a3`
 - **Starting Git State:** Task issuance was against `cd492cf1c8de3ea649aece412d1826da3ee6f6d1` with the related 312-file working-tree candidate recorded in the Task. During the active assignment, the candidate was committed as `da16614d` by Mark Hunter; this was treated as an implementation candidate, not Solution Architect acceptance. The corrective commit above is the exact source submitted by this Report.
 - **HCRL:** [`hcrl-software-0.1.0-001.pending.md`](../../../../../review/software-0.1.0/hcrl-software-0.1.0-001.pending.md)
-- **Backlog sources:** Accepted [`BL-CALLIOPE-OO-01`, revision 1](../../../../../../../docs/backlog/calliope-oo-01-topic-models.md) remains unchanged. Whole-Calliope execution scope is the assignment-specific disposition against [`BacklogItem-0001-Calliope-Model-Restructure.001.md`](../../../../../../../docs/backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md), header ID `00001`, revision `001`; see Task §2.
+- **Backlog sources:** Accepted [`BL-CALLIOPE-OO-01`, revision 1](../../../../../../backlog/calliope-oo-01-topic-models.md) remains unchanged. Whole-Calliope execution scope is the assignment-specific disposition against [`BacklogItem-0001-Calliope-Model-Restructure.001.md`](../../../../../../backlog/BacklogItem-0001-Calliope-Model-Restructure.001.md), header ID `00001`, revision `001`; see Task §2.
 
 ## 1. Outcome
 

@@ -211,7 +211,7 @@ acceptance.
   mechanism was introduced.
 
 [task]: ../../before/ai-agent-tasks/20261125T014336Z-naming-0003-v000004-implementation-task.md
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md
+[backlog]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.004.md
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.003.md
 [dr6]: ../../../../../review/1.1.28/hcrl-1.1.28-001.pending.md#dr-6
 [software-hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-010.pending.md

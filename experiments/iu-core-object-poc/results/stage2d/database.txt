@@ -1,0 +1,28 @@
+                                         version                                          
+------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+
+              name              |  setting  | unit 
+--------------------------------+-----------+------
+ checkpoint_completion_target   | 0.9       | 
+ checkpoint_timeout             | 300       | s
+ deadlock_timeout               | 5         | ms
+ fsync                          | on        | 
+ full_page_writes               | on        | 
+ log_checkpoints                | on        | 
+ log_lock_waits                 | on        | 
+ log_parameter_max_length       | 0         | B
+ log_statement                  | all       | 
+ max_connections                | 128       | 
+ max_wal_size                   | 512       | MB
+ shared_buffers                 | 12288     | 8kB
+ superuser_reserved_connections | 3         | 
+ synchronous_commit             | on        | 
+ synchronous_standby_names      |           | 
+ track_io_timing                | on        | 
+ track_wal_io_timing            | on        | 
+ wal_level                      | replica   | 
+ wal_sync_method                | fdatasync | 
+(19 rows)
+

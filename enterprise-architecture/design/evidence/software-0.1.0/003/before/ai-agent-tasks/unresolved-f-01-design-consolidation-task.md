@@ -8,7 +8,7 @@ Event source: The Codex interaction did not expose the attributable instruction-
 
 - **Attribution** · User-issued instruction in the Harmonia Codex interaction. The instruction identifies the Solution Architect as authority. The supplied continuation is the decision input.
 - **Evidence boundary** · `software-0.1.0/003`, bounded documentation preparation and analysis.
-- **Related backlog source** · [BL-CALLIOPE-OO-01 revision 1](../../../../../../../docs/backlog/calliope-oo-01-topic-models.md), Git blob `3c93558550da6a140a8668e120638efb8e9a368d`.
+- **Related backlog source** · [BL-CALLIOPE-OO-01 revision 1](../../../../../../backlog/calliope-oo-01-topic-models.md), Git blob `3c93558550da6a140a8668e120638efb8e9a368d`.
 - **Inputs** · [Continuation adjudications](../F-01-Topic-TopicMask-Adjudications-Continuation.md) · [Initial adjudications](../../../002/before/F-01-Topic-TopicMask-Adjudications.md).
 
 ## Operative instruction as issued

@@ -1,0 +1,202 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "harmonia-logging"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "eventId",
+              "text": "Event ID",
+              "type": "string"
+            },
+            {
+              "selector": "originatingNodeId",
+              "text": "Originating Node",
+              "type": "string"
+            },
+            {
+              "selector": "occurredAt",
+              "text": "Occurred At",
+              "type": "time"
+            },
+            {
+              "selector": "severity",
+              "text": "Severity",
+              "type": "string"
+            },
+            {
+              "selector": "component",
+              "text": "Component",
+              "type": "string"
+            },
+            {
+              "selector": "operation",
+              "text": "Operation",
+              "type": "string"
+            },
+            {
+              "selector": "classification",
+              "text": "Classification",
+              "type": "string"
+            },
+            {
+              "selector": "sourceProvenance",
+              "text": "Source Provenance",
+              "type": "string"
+            }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "$.events",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/logevents?from=${__from:date:iso}&to=${__to:date:iso}",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "Authorized Logging Events — all Role-authorized origins",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "harmonia-logging"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "eventId",
+              "text": "Event ID",
+              "type": "string"
+            },
+            {
+              "selector": "originatingNodeId",
+              "text": "Originating Node",
+              "type": "string"
+            },
+            {
+              "selector": "occurredAt",
+              "text": "Occurred At",
+              "type": "time"
+            },
+            {
+              "selector": "severity",
+              "text": "Severity",
+              "type": "string"
+            },
+            {
+              "selector": "component",
+              "text": "Component",
+              "type": "string"
+            },
+            {
+              "selector": "operation",
+              "text": "Operation",
+              "type": "string"
+            },
+            {
+              "selector": "classification",
+              "text": "Classification",
+              "type": "string"
+            },
+            {
+              "selector": "sourceProvenance",
+              "text": "Source Provenance",
+              "type": "string"
+            }
+          ],
+          "format": "table",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "$.events",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/logevents?origin=${origin}&from=${__from:date:iso}&to=${__to:date:iso}",
+          "url_options": {
+            "method": "GET"
+          }
+        }
+      ],
+      "title": "Authorized Logging Events — optional origin filter",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 41,
+  "tags": [
+    "harmonia",
+    "logging"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "label": "Origin filter (UUIDv4, optional)",
+        "name": "origin",
+        "options": [],
+        "query": "",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Harmonia Logging",
+  "uid": "harmonia-logging",
+  "version": 1
+}

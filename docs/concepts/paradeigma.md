@@ -69,7 +69,7 @@ Paradeigma is organized across seven decoupled modules under `paradeigma/`:
 Superseded by:
 ```
 
-- [C21 — Simulation and production isolation](../markdown/05-information-systems-architecture/component-register.md#c21)
+- [C21 — Simulation and production isolation](https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/component-register.md#L1780)
 
 ```text
 ---------------------------------------------------------

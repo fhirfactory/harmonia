@@ -52,3 +52,27 @@ The decision arose from the common question exposed by CR-016–CR-021 in
 those review findings are traceability evidence, while this subsection establishes
 the durable metamodel authority. Realization-to-Feature logical context is outside
 this decision.
+
+## B2 care-context independence
+
+> **Accepted source succession:** [HCRL 1.1.34/001, DR-1](../design/register/1.1.34/hcrl-1.1.34-001.complete.md#dr-1).
+
+These two rules preserve the adjudicated test for Business Capability identity.
+They do not allocate a catalogue entry, tier, Feature, or relationship. Current
+capability identities and scope follow [Architecture 1.1.20, DR-4](../design/register/1.1.20/hcrl-1.1.20-001.complete.md#dr-4).
+
+<a id="b2-r05"></a>
+
+### B2-R05 — Capability Is Independent of Care Delivery Context
+
+Setting, delivery mode, temporal pattern and organisational arrangement do not
+by themselves establish separate Business Capabilities.
+
+<a id="b2-r06"></a>
+
+### B2-R06 — Context Independence Test
+
+If changing setting, mode or time context does not materially change the business
+ability, it remains the same Capability. Acute, Planned/Scheduled and Longitudinal
+Care are not Individual Care Delivery's CT2 decomposition. Inpatient, ambulatory,
+community, home, virtual, emergency and elective remain illustrative contexts.

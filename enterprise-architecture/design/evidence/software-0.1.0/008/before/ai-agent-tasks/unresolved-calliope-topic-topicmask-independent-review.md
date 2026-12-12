@@ -220,6 +220,6 @@ The objective is to identify the minimum necessary work to make Calliope Topic/T
 
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-008.pending.md
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.001.001.md
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [implementation-task]: UNRESOLVED-topic-topicmask-implementation-task.md
 [implementation-report]: ../../after/ai-agent-reports/UNRESOLVED-calliope-topic-topicmask-implementation-report.md

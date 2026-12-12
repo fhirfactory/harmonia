@@ -10,7 +10,7 @@ Event source: Codex session 01a20cce-a661-7381-ac8c-d6a611826bd0, attributable r
 
 **Assignee** · Codex.
 
-**Backlog** · [Item 0003 revision 000.003](../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md), SHA-256 `6c5b7bf1612105d8043e62becadb8923d66d74cbf9151130567dd030dba5947b`.
+**Backlog** · [Item 0003 revision 000.003](../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md), SHA-256 `6c5b7bf1612105d8043e62becadb8923d66d74cbf9151130567dd030dba5947b`.
 
 **Candidate locator** · [Implementation Report](../../after/ai-agent-reports/unresolved-naming-0003-implementation-report.md) and [exact patch](../../after/naming-0003-candidate.patch), SHA-256 bound by the issued instruction. Source commit `f1d3c4a896731e05c40b1f21e4bf1b96bdcf3adb`, tree `1846199b36bbfb07c87746c1367c059698b7120d`.
 

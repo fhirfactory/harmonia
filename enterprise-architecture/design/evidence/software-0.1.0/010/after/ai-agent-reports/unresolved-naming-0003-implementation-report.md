@@ -17,7 +17,7 @@ approved Task source SHA-256 is
 `af6fb43230877c0ff49a2fd1cb969c9c060759807e88ebbbe435becc9a8d1578`.
 
 **Originating work** · Backlog Item 0003, revision `000.003`,
-[`source`](../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md),
+[`source`](../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md),
 SHA-256 `6c5b7bf1612105d8043e62becadb8923d66d74cbf9151130567dd030dba5947b`.
 
 **Accepted design** ·

@@ -1,0 +1,69 @@
+# Copy to an owner-controlled file and replace every example endpoint and path.
+# This template contains no secret values and is not runnable until deployment-specific services are installed.
+# The writer database, signing material and both event channels are essential to receipt and persistence.
+# The retrieval.* and themis.* settings below are viewer-only; if they or their credentials are unavailable,
+# essential Logging starts independently while Retrieval remains fail-closed and retries recovery.
+
+central.nodeId=123e4567-e89b-42d3-a456-426614174002
+retrieval.bindAddress=127.0.0.1
+retrieval.port=8098
+
+database.jdbcUrl=jdbc:postgresql://postgres.example.internal:5432/harmonia
+database.username=echo_log_writer
+database.passwordFile=/run/secrets/echo-central-db-password
+
+# Retrieval is an optional viewer and uses a distinct database principal with SELECT-only access to committed rows.
+retrieval.database.jdbcUrl=jdbc:postgresql://postgres.example.internal:5432/harmonia
+retrieval.database.username=echo_log_reader
+retrieval.database.passwordFile=/run/secrets/echo-central-readonly-db-password
+retrieval.maximumResults=1000
+retrieval.maximumTimeRangeSeconds=86400
+
+persistence.capacity=4096
+persistence.batchSize=128
+persistence.writers=2
+persistence.retryDelayMillis=1000
+
+signing.keyStore=/run/secrets/echo-central-signing.p12
+signing.keyStoreType=PKCS12
+signing.passwordFile=/run/secrets/echo-central-signing-password
+signing.keyAlias=123e4567-e89b-42d3-a456-426614174002
+signing.satelliteTrustAnchors=123e4567-e89b-42d3-a456-426614174001=/run/trust/echo-satellite-001-public.pem
+# Optional: retired Ed25519 public keys are for persisted verification only; current admission uses trustAnchors above.
+# signing.satelliteHistoricalVerificationKeys=123e4567-e89b-42d3-a456-426614174001=/run/trust/echo-satellite-001-retired-public.pem
+# Optional: lowercase SHA-256 fingerprints of compromised encoded public keys; current-key compromise fails startup.
+# signing.satelliteCompromisedKeyFingerprints=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+
+jgroups.synchronous.clusterName=Log-Event-Synchronous
+jgroups.synchronous.bindAddress=0.0.0.0
+jgroups.synchronous.bindPort=7801
+jgroups.synchronous.initialHosts=10.20.0.11[7801]
+jgroups.synchronous.allowedMemberHosts=10.20.0.11/7801
+jgroups.synchronous.keyStore=/run/secrets/echo-jgroups-sync.jceks
+jgroups.synchronous.keyStoreType=JCEKS
+jgroups.synchronous.passwordFile=/run/secrets/echo-jgroups-sync-password
+jgroups.synchronous.keyAlias=echo-jgroups-sync
+
+jgroups.asynchronous.clusterName=Log-Event-Asynchronous
+jgroups.asynchronous.bindAddress=0.0.0.0
+jgroups.asynchronous.bindPort=7802
+jgroups.asynchronous.initialHosts=10.20.0.11[7802]
+jgroups.asynchronous.allowedMemberHosts=10.20.0.11/7802
+jgroups.asynchronous.keyStore=/run/secrets/echo-jgroups-async.jceks
+jgroups.asynchronous.keyStoreType=JCEKS
+jgroups.asynchronous.passwordFile=/run/secrets/echo-jgroups-async-password
+jgroups.asynchronous.keyAlias=echo-jgroups-async
+
+themis.memberId=echo-central-retrieval
+themis.centralNodeId=themis-central-001
+themis.clusterName=Themis-Central-Management
+themis.requestTimeoutMillis=3000
+themis.operatorPassportLifetimeSeconds=120
+themis.transport.bindAddress=0.0.0.0
+themis.transport.bindPort=7901
+themis.transport.initialHosts=10.30.0.10[7901]
+themis.transport.allowedMemberHosts=10.30.0.10/7901
+themis.transport.keyStore=/run/secrets/themis-management.jceks
+themis.transport.keyStoreType=JCEKS
+themis.transport.passwordFile=/run/secrets/themis-management-password
+themis.transport.keyAlias=themis-management

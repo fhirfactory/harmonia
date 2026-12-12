@@ -1,0 +1,238 @@
+{
+  "status": "PASS",
+  "approvedPatchSha256": "d88489c80785cc147f672645628b0d8728a2c6d7b75206c50ab18c8817b64da9",
+  "canonicalDefinitionsVerified": 28,
+  "regeneratedManifestVerified": true,
+  "paths": {
+    "enterprise-architecture/continuum/application/data-object/008f622bf9ce4d40b8a85024748bd485.md": {
+      "sha256": "ae608e9c1e667d4593a600ff6e2adefa5456dcd71df397f8fdf0d34a2eae4ce0",
+      "expectedPostimageSha256": "ce32ee10f3cdce7c46aab5de1e8c66e7ebf97d5930852dc47ea9bc0ae6906d0b",
+      "canonicalId": "008f622bf9ce4d40b8a85024748bd485",
+      "displayName": "PractitionerCapacity",
+      "workingTreePostimageSha256": "ce32ee10f3cdce7c46aab5de1e8c66e7ebf97d5930852dc47ea9bc0ae6906d0b",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/application-component/195e5f10db8e419391354197b5d7a8cc.md": {
+      "sha256": "8a8290798af1fd4ced4be4a239c22b37a47bde15e4722ecc3b88a1c0987b8b7e",
+      "expectedPostimageSha256": "8dbcfc459f682362365d1d4a9c088749c9f71f95f3f1202dec58a702c6c1e001",
+      "canonicalId": "195e5f10db8e419391354197b5d7a8cc",
+      "displayName": "Petasos",
+      "workingTreePostimageSha256": "8dbcfc459f682362365d1d4a9c088749c9f71f95f3f1202dec58a702c6c1e001",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/motivation/principle/architectural-axiom/284b53f4a3c54acdba9e707124e997b8.md": {
+      "sha256": "1144ce2f1474e9b8a4495fc16e311fc0c236dfd803c1ee4a11fa801c0368f833",
+      "expectedPostimageSha256": "02568e957fe268046a649bf4215a88bcd91c18f63f7d893ed795712b82ba4797",
+      "canonicalId": "284b53f4a3c54acdba9e707124e997b8",
+      "displayName": "[ArchitecturalAxiom] Passport Propagation / Availability",
+      "workingTreePostimageSha256": "02568e957fe268046a649bf4215a88bcd91c18f63f7d893ed795712b82ba4797",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/data-object/359b901df27f4b43b5a2ff14a8484e34.md": {
+      "sha256": "ad71121fe026beaca80b5cbabac55632a0b83cf7bd30836c30954edba31b7a85",
+      "expectedPostimageSha256": "8b97f1d29a18a3a3148c56f62b1ee7e65c29bf0975acae1045122c409536f482",
+      "canonicalId": "359b901df27f4b43b5a2ff14a8484e34",
+      "displayName": "Journey",
+      "workingTreePostimageSha256": "8b97f1d29a18a3a3148c56f62b1ee7e65c29bf0975acae1045122c409536f482",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md": {
+      "sha256": "d12604405f4dfd096028756518334e6fa19e078fe288b8be63648c2c2ab08d30",
+      "expectedPostimageSha256": "df405dc29dbf0e141598a3572e93f50d1e8daf273dd4a7f4501e8bda2ba5145b",
+      "canonicalId": "5201fc52992d4eaba0cd2e8efbc2c3f2",
+      "displayName": "[Feature] Service Dependency Awareness",
+      "workingTreePostimageSha256": "df405dc29dbf0e141598a3572e93f50d1e8daf273dd4a7f4501e8bda2ba5145b",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/motivation/constraint/5a6285eb1a1646e1badd693b8c175f01.md": {
+      "sha256": "56e1375a33f697920e574c3ebff63864898766b52aa4fa757e503223757746c6",
+      "expectedPostimageSha256": "f7e41370fc2f4367e585ca7c863a553c9b8fc86eb412510347fa27a5f3f27577",
+      "canonicalId": "5a6285eb1a1646e1badd693b8c175f01",
+      "displayName": "Valid Context Permits Enforcement During PDP Unavailability",
+      "workingTreePostimageSha256": "f7e41370fc2f4367e585ca7c863a553c9b8fc86eb412510347fa27a5f3f27577",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/motivation/principle/architectural-axiom/5de2ae2c3b794c2d9f3a14efd51d564f.md": {
+      "sha256": "fa5b3e42197eba43545466833532ce5471a1e28d20bfb51bc14f6ad589bc89be",
+      "expectedPostimageSha256": "cca665da467bebc2cc74f173c42a124becc432a30d1965393e7e93b7111ec4e4",
+      "canonicalId": "5de2ae2c3b794c2d9f3a14efd51d564f",
+      "displayName": "[ArchitecturalAxiom] AX-07 Security Is Intrinsic to Managed Operations",
+      "workingTreePostimageSha256": "cca665da467bebc2cc74f173c42a124becc432a30d1965393e7e93b7111ec4e4",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/strategy/capability/659d34c0e1194cdeaf5c555b58f48100.md": {
+      "sha256": "a2985b07683775b235e9b886c124eda5250d65e333c31231253da89a336764c3",
+      "expectedPostimageSha256": "82360c8fd613d044da822cd93a819f332652607d7fa30669b0dd1603c61f2fbb",
+      "canonicalId": "659d34c0e1194cdeaf5c555b58f48100",
+      "displayName": "[CT3] Operational Log Satellite & Receipt",
+      "workingTreePostimageSha256": "82360c8fd613d044da822cd93a819f332652607d7fa30669b0dd1603c61f2fbb",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/motivation/constraint/6c5d5f1d872642f2b7770248d4e1e1f4.md": {
+      "sha256": "690bac76179b4c7467c1dc3af5029c0a103f22c70c55572c7542ac97bd6122fb",
+      "expectedPostimageSha256": "53c74902692066b819fc447db0d3a12532cf3659f31dd692eba758a7aac202eb",
+      "canonicalId": "6c5d5f1d872642f2b7770248d4e1e1f4",
+      "displayName": "Unavailable Authoritative Audit Capture Fails Closed",
+      "workingTreePostimageSha256": "53c74902692066b819fc447db0d3a12532cf3659f31dd692eba758a7aac202eb",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md": {
+      "sha256": "34c35e29fd0583c82f107777a21cee6e11ff32980a2c9268f5a0bef3586ba788",
+      "expectedPostimageSha256": "505d1f2d1777b2247df3ff4b42256d96f2edbf683268e073edf0150eb6745f6f",
+      "canonicalId": "7985e647bf9e4ca3ba70faf9e3e4ae02",
+      "displayName": "Mnemosyne",
+      "workingTreePostimageSha256": "505d1f2d1777b2247df3ff4b42256d96f2edbf683268e073edf0150eb6745f6f",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/data-object/7e10287b7e634bce8aa2481eb481bb76.md": {
+      "sha256": "fbf765ddcb0eb0602204f3a977983e354d22ddfce98de3ea374d076241547c14",
+      "expectedPostimageSha256": "82969f4a3a59fde5e0fbeab58c5e3da6f527bbca550e16243002a64f12551af6",
+      "canonicalId": "7e10287b7e634bce8aa2481eb481bb76",
+      "displayName": "PEP-Criteria",
+      "workingTreePostimageSha256": "82969f4a3a59fde5e0fbeab58c5e3da6f527bbca550e16243002a64f12551af6",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/motivation/constraint/80629d4c229e4b7095d011bf77d704aa.md": {
+      "sha256": "745a6f9745a9eb882ee8b3644aeb309d7bc665b88b28d1269d251195d4c721c1",
+      "expectedPostimageSha256": "9febc219b46b19414c71412170128c53853fb75fe145b0b172b69272a8bb20c9",
+      "canonicalId": "80629d4c229e4b7095d011bf77d704aa",
+      "displayName": "New Policy Context Requires Authoritative PDP Processing",
+      "workingTreePostimageSha256": "9febc219b46b19414c71412170128c53853fb75fe145b0b172b69272a8bb20c9",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md": {
+      "sha256": "cfd3f1581b692f99741e392530fdc25d9e3e879636a1ccc0fc3a0fca2c3423d6",
+      "expectedPostimageSha256": "0455ff2fe2e78eb62c6d5820d050e5dcc20cf0c112c4402045642a3898abcbec",
+      "canonicalId": "899d34ec491948b68aad09e507dea6d1",
+      "displayName": "Themis",
+      "workingTreePostimageSha256": "0455ff2fe2e78eb62c6d5820d050e5dcc20cf0c112c4402045642a3898abcbec",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/data-object/90c3f7e03448452baec5c425c34fd77a.md": {
+      "sha256": "b96a008d0a8f7942bffa921c13e96acd93216b9aef3ae531dcb6b22aabf34137",
+      "expectedPostimageSha256": "549df7f5054690854c02d6fe132313dbdc0daa985b8d5e386ec04f8f64a21da5",
+      "canonicalId": "90c3f7e03448452baec5c425c34fd77a",
+      "displayName": "PEP-Context",
+      "workingTreePostimageSha256": "549df7f5054690854c02d6fe132313dbdc0daa985b8d5e386ec04f8f64a21da5",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md": {
+      "sha256": "0745a40662449bf8908bce9249d70d4bdd5b0f294104997d29921bc524ed3e1f",
+      "expectedPostimageSha256": "e39e7cf9fe953525e0fe4e61e8cadddd08b4cdedbe79e301feafc292a57e7f6d",
+      "canonicalId": "ab05af1086b44ee3a866ff1beff76a5a",
+      "displayName": "[CT3] Controlled Service Recovery",
+      "workingTreePostimageSha256": "e39e7cf9fe953525e0fe4e61e8cadddd08b4cdedbe79e301feafc292a57e7f6d",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/data-object/b5be4886ec77466e860209443a03771b.md": {
+      "sha256": "773ba207443bf31e929aa2b6b72c54350734e64181893f19753b0f9129b98a2e",
+      "expectedPostimageSha256": "12e26a3c449f1a9a67111a15a3f937f07ba4adf9baf40c01fdddbc02150f60ec",
+      "canonicalId": "b5be4886ec77466e860209443a03771b",
+      "displayName": "Criterion",
+      "workingTreePostimageSha256": "12e26a3c449f1a9a67111a15a3f937f07ba4adf9baf40c01fdddbc02150f60ec",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/data-object/bad6431f87bd4bf59645c0962cc219a7.md": {
+      "sha256": "f45f24f7dcc5e3a4889565ec79c5ad15916e26f2ca4cc08391d591f17ffad2f4",
+      "expectedPostimageSha256": "9034b9cf8ce8418cf2f6ff790621cc72ee4e1ee6b8266320477ccfc82bdf3470",
+      "canonicalId": "bad6431f87bd4bf59645c0962cc219a7",
+      "displayName": "AuthorisationRole",
+      "workingTreePostimageSha256": "9034b9cf8ce8418cf2f6ff790621cc72ee4e1ee6b8266320477ccfc82bdf3470",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/data-object/c05b7e37278141488ecc90b9a9ef96eb.md": {
+      "sha256": "f677bd5950e4ec8daca1c9a55600541199058559413efbb43d0bb507e98aac28",
+      "expectedPostimageSha256": "23c94d1a9b913d7141eddb7a9d4df230fe32e03de651985441b78b71dab13c7d",
+      "canonicalId": "c05b7e37278141488ecc90b9a9ef96eb",
+      "displayName": "Information Unit Metadata",
+      "workingTreePostimageSha256": "23c94d1a9b913d7141eddb7a9d4df230fe32e03de651985441b78b71dab13c7d",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/motivation/constraint/d5cfaf6f8c224d1b9769b1edd7c27591.md": {
+      "sha256": "1a7030b56e15a25d1711396fb60b1395126d56efcfacf67b392bda40274aa976",
+      "expectedPostimageSha256": "a74faf4a4b8493d57251b6c546086dad7190bc1c203d90005286cbf8b01fdc3b",
+      "canonicalId": "d5cfaf6f8c224d1b9769b1edd7c27591",
+      "displayName": "AuthorisationRole Criteria Are Additive",
+      "workingTreePostimageSha256": "a74faf4a4b8493d57251b6c546086dad7190bc1c203d90005286cbf8b01fdc3b",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/strategy/capability/feature/dc834220d641479583cddcba215507df.md": {
+      "sha256": "50e34df802aa58311f3eb6871935c08fcf220c62fa95d4e1e30de6b02a503855",
+      "expectedPostimageSha256": "40ffd66c6e7bd4e224e861faac96714577c0cc840e45100f895f3d26ddcdbbb1",
+      "canonicalId": "dc834220d641479583cddcba215507df",
+      "displayName": "[Feature] LogStoreIndependent",
+      "workingTreePostimageSha256": "40ffd66c6e7bd4e224e861faac96714577c0cc840e45100f895f3d26ddcdbbb1",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/strategy/capability/feature/de02ea131665454f9bad1775e4911864.md": {
+      "sha256": "fcdd7aa33a83d57aef48ed6e4a6882333c5263987809acbeff48b2713d2b058c",
+      "expectedPostimageSha256": "b6f1ec1d424408072f03cb3b7734c10cf5eb27b58e95dd3d13b38a8548d31625",
+      "canonicalId": "de02ea131665454f9bad1775e4911864",
+      "displayName": "[Feature] LogServerAckDistinct",
+      "workingTreePostimageSha256": "b6f1ec1d424408072f03cb3b7734c10cf5eb27b58e95dd3d13b38a8548d31625",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/strategy/capability/e01dc2cb39e94febac2f525ab54aca18.md": {
+      "sha256": "525128c3e100ac4070447b66087c99ef6672f4d16ae0f3ca5365be43095d2274",
+      "expectedPostimageSha256": "37565cd55cb4839f2e30815e4f72d1d5b2ed676a45d4fe99c35520b11c41c97f",
+      "canonicalId": "e01dc2cb39e94febac2f525ab54aca18",
+      "displayName": "[CT3] Operational Passport Currency",
+      "workingTreePostimageSha256": "37565cd55cb4839f2e30815e4f72d1d5b2ed676a45d4fe99c35520b11c41c97f",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/application-component/e3e4147fea3640198dc251ed41ee854d.md": {
+      "sha256": "6a8adb4aad0ae5cf0eabb96983f9caff799ec95f6f4454b25a510d7d5047a6a5",
+      "expectedPostimageSha256": "5f5c9355dec5adc0c8c0b958a73871e1cbe65b54549d1cc3bcfa6720479bf6df",
+      "canonicalId": "e3e4147fea3640198dc251ed41ee854d",
+      "displayName": "Pylai",
+      "workingTreePostimageSha256": "5f5c9355dec5adc0c8c0b958a73871e1cbe65b54549d1cc3bcfa6720479bf6df",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/motivation/constraint/e84fc7e020474eda99a0e32def0a6371.md": {
+      "sha256": "9034925bc8f2c08bed393b6dced5e38610bd0eed8991a3167bdf0e0aed5f5f28",
+      "expectedPostimageSha256": "417a8a818d797bf971f53ce911fe08d7035b7a0d378ef4ee3a63e44addfbe5e0",
+      "canonicalId": "e84fc7e020474eda99a0e32def0a6371",
+      "displayName": "Independent Audit Targets Are Not Assumed Replicas",
+      "workingTreePostimageSha256": "417a8a818d797bf971f53ce911fe08d7035b7a0d378ef4ee3a63e44addfbe5e0",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md": {
+      "sha256": "5233c03bdfb10514040f934de04912ba4821abee85079bfb4cb6f4b139f5bd24",
+      "expectedPostimageSha256": "f8bddec933acae07f697d313b99f013527ba2bacd8f157f347990ce47288e6a1",
+      "canonicalId": "ef724d5bd6514f2694c8303370f108cb",
+      "displayName": "[CT3] Log Server & Persistence Independence",
+      "workingTreePostimageSha256": "f8bddec933acae07f697d313b99f013527ba2bacd8f157f347990ce47288e6a1",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/motivation/requirement/f027de050273400eaac0de083b820238.md": {
+      "sha256": "34b461618aa7463d965de294705c02a3c32d16a5c17b3db39ec5cd8c12417e9f",
+      "expectedPostimageSha256": "d5e915065e905dabfbcbd85bf9da9f681182c0d76179bb21e40220d7f9110b70",
+      "canonicalId": "f027de050273400eaac0de083b820238",
+      "displayName": "Explain Effective PEP Criteria Derivation",
+      "workingTreePostimageSha256": "d5e915065e905dabfbcbd85bf9da9f681182c0d76179bb21e40220d7f9110b70",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/data-object/f0a88f05a0cb438cb42572ec07fb8513.md": {
+      "sha256": "e4ee18e58a97518a5f40560fb82ba77cc398e695934cef5d2555500b494249fb",
+      "expectedPostimageSha256": "ab0e21a26f4e94fe6f3bc88cf3714b1c200b71d9bce1cfde9f8dd2092f5e605d",
+      "canonicalId": "f0a88f05a0cb438cb42572ec07fb8513",
+      "displayName": "PetasosParcel Topic",
+      "workingTreePostimageSha256": "ab0e21a26f4e94fe6f3bc88cf3714b1c200b71d9bce1cfde9f8dd2092f5e605d",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md": {
+      "sha256": "2e30b25c813539030a2e6ae894478e89f8ffb8b88cefb1f34b3c1582b54db6de",
+      "expectedPostimageSha256": "6c6201986378bbbec164c6a54071d1140a58668372bbd6b6f5362140d130de34",
+      "canonicalId": "fefda110e2274884ad58906733606efd",
+      "displayName": "Kleio",
+      "workingTreePostimageSha256": "6c6201986378bbbec164c6a54071d1140a58668372bbd6b6f5362140d130de34",
+      "status": "PASS"
+    },
+    "enterprise-architecture/continuum/MANIFEST.md": {
+      "sha256": "58d90a89c00d127418cfeeb4c452318f268913efe37b0f8d2824e7895dae94a1",
+      "expectedPostimageSha256": "8c7d858edc5c32e8f5b733433d6179717c5f01d0a6db6564a12b4a32e2d08c4e",
+      "workingTreePostimageSha256": "8c7d858edc5c32e8f5b733433d6179717c5f01d0a6db6564a12b4a32e2d08c4e",
+      "status": "PASS"
+    }
+  }
+}

@@ -60,7 +60,7 @@ The activity reached the Solution Architect review boundary. HCRL 004 and Draft.
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md
 [review]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md#dr-10
 [previous-hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-001.pending.md
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [delta]: ../F-01-Decision-Delta.md
 [architecture]: ../F-01-Architecture-Reconciliation.md
 [gaps]: ../F-01-Implementation-Gap-Analysis.md

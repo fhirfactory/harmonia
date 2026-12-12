@@ -81,8 +81,8 @@ from that HCRL. Preserve the snapshots with their original links.
 | Carrier relative to repository root | Entry line(s) |
 | --- | --- |
 | [.junie/plans/naming-0003-implementation-task.proposed.md](../../../../../../.junie/plans/naming-0003-implementation-task.proposed.md) | 75 |
-| [docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md](../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md) | 152, 153, 154, 155, 156 |
-| [docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md](../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md) | 272, 274, 275 |
+| [docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md](../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md) | 152, 153, 154, 155, 156 |
+| [docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md](../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.003.md) | 272, 274, 275 |
 | [docs/backlog/evidence/0003/000.003-reviewed.md.gz [decompressed]](../../../../../../docs/backlog/evidence/0003/000.003-reviewed.md.gz) | 243, 245, 246 |
 | [enterprise-architecture/continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md](../../../../../continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md) | 37, 40, 51 |
 | [enterprise-architecture/continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md](../../../../../continuum/application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md) | 37, 40, 51 |

@@ -105,6 +105,10 @@ You can compile specific subprojects and automatically resolve required upstream
 
 ## 4. Architecture Verification Tests `[IMPLEMENTED]`
 
+> Historical verification for the exploratory implementation at
+> `718fc278be5b89b6138d4341feddefce1269eaa6`. The foundation's current
+> verification is governed by the Architecture Review Praxis.
+
 Harmonia uses ArchUnit to enforce architectural invariants across all modules at compile time.
 
 To run the full architecture validation suite:

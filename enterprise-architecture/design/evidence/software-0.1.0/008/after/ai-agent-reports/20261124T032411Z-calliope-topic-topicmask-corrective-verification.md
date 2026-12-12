@@ -98,7 +98,7 @@ The review added the verification Task and this Report under Iteration 008. The 
 The logs came from `/tmp/junie-session-261124-122157-1jqz/`. The original Surefire XML was read from each test module's `target/surefire-reports/`. Those generated XML files and temporary logs have local, transient retention. The bounded reconciliation above is the durable evidence of their review.
 
 [task]: ../../before/ai-agent-tasks/unresolved-calliope-topic-topicmask-corrective-verification.md
-[backlog]: ../../../../../../../docs/backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md#acceptance-criteria
+[backlog]: ../../../../../../backlog/BacklogItem-0003-Calliope-Topic-and-TopicMask.v000.002.md#acceptance-criteria
 [design]: ../../../../../offline-design/DRP-Topic-and-TopicMask.Final.001.001.md
 [original]: 20261124T005629Z-calliope-topic-topicmask-independent-review.md
 [correction]: 20261124T031123Z-calliope-topic-topicmask-corrective-implementation.md
@@ -121,7 +121,7 @@ The logs came from `/tmp/junie-session-261124-122157-1jqz/`. The original Surefi
 [evaluator-test]: ../../../../../../../calliope/src/test/java/net/fhirfactory/harmonia/model/core/naming/TopicMaskEvaluatorTest.java
 [mask]: ../../../../../../../calliope/src/main/java/net/fhirfactory/harmonia/model/core/naming/TopicMask.java
 [topic]: ../../../../../../../calliope/src/main/java/net/fhirfactory/harmonia/model/core/naming/Topic.java
-[guide]: ../../../../../../../docs/implementation/Harmonia-Implementation-Guide-Philosophy.md
+[guide]: ../../../../../../implementation/Harmonia-Implementation-Guide-Philosophy.md
 [builder]: ../../../../../../../calliope/src/main/java/net/fhirfactory/harmonia/model/core/naming/factory/TopicBuilder.java
 [iu-mask]: ../../../../../../../calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/InformationUnitMask.java
 [v001-reader]: ../../../../../../../hestia/mnemosyne-operations/src/main/java/net/fhirfactory/harmonia/hestia/mnemosyne/information/InformationUnitConstructor.java

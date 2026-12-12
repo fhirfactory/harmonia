@@ -7,17 +7,53 @@ sessionId: session-260916-123726-eb2h
 ### Overview & Goals
 The Harmonia platform processes sensitive healthcare integration data spanning HL7 v2.x messages, FHIR R5 resources, and workflow task payloads across multiple distributed tiers. To maximize patient privacy and compliance with healthcare data protection standards (HIPAA, GDPR, Australian Privacy Principles) while optimizing system maintainability and diagnostic capability, Harmonia requires a centralized, architectural control mechanism for logging Patient Health Information (PHI).
 
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
+- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
+
+The proposed level-gated exception for PHI in DEBUG/TRACE does not apply to non-clinical operational Logging.
+---------------------------------------------------------
+
 The goal is to implement a reusable, platform-wide PHI-aware logging capability using the existing SLF4J 2.x and Logback infrastructure. This capability enforces a strict separation: operational logging (`INFO`, `WARN`, `ERROR`) must be guaranteed PHI-free, while diagnostic logging (`DEBUG`, `TRACE`) conditionally permits PHI only when an explicit global switch (`harmonia.logging.phi-enabled=true`) is active alongside appropriate log levels.
+
+------- Legacy Content - Superseded ------- Finish ----
+
 
 ### Scope
 - **In Scope**:
   - Centralized PHI logging abstraction (`PhiLogger`, `PhiLoggerFactory`) in the foundational `calliope` module.
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
+- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
+
+These flags, namespace and severity gates supply no exception to the zero-PHI rule for operational Logging.
+---------------------------------------------------------
+
   - Configuration property `harmonia.logging.phi-enabled` (default `false`) and environment variable `HARMONIA_LOGGING_PHI_ENABLED`.
   - Dedicated SLF4J logger namespace `org.harmonia.phi` and mandatory SLF4J marker `PHI`.
   - Dual-gate security evaluation (`phi-enabled == true && isDebugEnabled()/isTraceEnabled()`).
+
+------- Legacy Content - Superseded ------- Finish ----
+
   - Lazy evaluation support via suppliers to eliminate runtime overhead and avoid serialization when disabled.
   - One-time prominent non-PHI startup warning when PHI diagnostic mode is enabled.
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
+- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
+
+A dedicated PHI console appender is outside the non-clinical operational Logging allocation.
+---------------------------------------------------------
+
   - Dedicated Logback appender configurations (`PHI_DIAGNOSTIC`) with disabled additivity (`additivity="false"`).
+
+------- Legacy Content - Superseded ------- Finish ----
+
   - Remediation of existing logging statements across all Harmonia submodules (`pylai`, `energeia`, `hestia`, `iris`, `themis`, `petasos`) to eliminate PHI from operational logs.
   - Comprehensive automated test suite verifying all 25+ required security and behavioral test scenarios.
   - Complete architectural and operational documentation in `docs/security/logging.md`.
@@ -34,6 +70,15 @@ The goal is to implement a reusable, platform-wide PHI-aware logging capability 
 - **As an Operations Specialist**, I want PHI diagnostic log streams to be routed to isolated appenders with independent access control and retention policies without impacting normal operational logging.
 
 ### Functional Requirements
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
+- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
+
+The severity matrix and runtime gating do not permit PHI in operational Logging at any level or in any configuration.
+---------------------------------------------------------
+
 1. **Logging Policy Matrix**:
    - `TRACE`: PHI conditionally permitted (requires `phi-enabled=true` AND `isTraceEnabled()`).
    - `DEBUG`: PHI conditionally permitted (requires `phi-enabled=true` AND `isDebugEnabled()`).
@@ -44,6 +89,9 @@ The goal is to implement a reusable, platform-wide PHI-aware logging capability 
    - The default value for `harmonia.logging.phi-enabled` MUST be `false`.
    - Enabling `DEBUG` or `TRACE` logger levels alone MUST NOT emit PHI.
    - Setting `harmonia.logging.phi-enabled=true` alone MUST NOT emit PHI if the logger level is set to `INFO` or above.
+
+------- Legacy Content - Superseded ------- Finish ----
+
 3. **API Design & Safety**:
    - `PhiLogger` must expose only `debug(...)` and `trace(...)` methods (with standard message formatting, exception arguments, and supplier-based lazy arguments).
    - `PhiLogger` must NOT provide `info(...)`, `warn(...)`, or `error(...)` methods.
@@ -100,6 +148,15 @@ Existing configuration patterns rely on environment variables (e.g., `TASK_BROKE
   - `HapiFhirRestClient`, `OperationsRestClient`: Sanitize error logs on HTTP failures to prevent raw response body leakage when PHI is present.
   - `FhirStorageService`: Maintain clean operational logs (resource type and ID only).
 
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
+- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
+
+This console routing proposal does not apply to non-clinical operational Logging.
+---------------------------------------------------------
+
 #### 3. Logback Configuration & Appender Routing
 - Configure `logback.xml` files with:
   ```xml
@@ -113,6 +170,9 @@ Existing configuration patterns rely on environment variables (e.g., `TASK_BROKE
       <appender-ref ref="PHI_DIAGNOSTIC" />
   </logger>
   ```
+
+------- Legacy Content - Superseded ------- Finish ----
+
 
 ### Data Models / Contracts
 

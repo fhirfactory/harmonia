@@ -40,7 +40,7 @@ This establishes target 1.1.27 for this preparation review; unused iteration 001
 
 Inspected source: `dc30cfbcc7ad4113b29e3710904453c023df4dc1`, branch `Mneme-and-Mnemosyne-Build`, initially clean. Accepted Architecture release 1.1.26, previous 1.1.25. Existing software is an inspectable source state, not an accepted software release. Completed HCRL 1.1.26/001 is preserved.
 
-This authoring task creates [BL-CALLIOPE-OO-01 revision 1](../../../../../../../docs/backlog/calliope-oo-01-topic-models.md); it does not delegate that item's implementation. The pending [HCRL 1.1.27/001](../../../../../review/1.1.27/hcrl-1.1.27-001.pending.md) and corresponding Report retain findings, checks and review requests. Future implementation Tasks must reference the reviewed item ID, revision and exact source rather than copy its complete specification.
+This authoring task creates [BL-CALLIOPE-OO-01 revision 1](../../../../../../backlog/calliope-oo-01-topic-models.md); it does not delegate that item's implementation. The pending [HCRL 1.1.27/001](../../../../../review/1.1.27/hcrl-1.1.27-001.pending.md) and corresponding Report retain findings, checks and review requests. Future implementation Tasks must reference the reviewed item ID, revision and exact source rather than copy its complete specification.
 
 
 ## Solution Architect disposition and reconciliation follow-up

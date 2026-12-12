@@ -1,0 +1,126 @@
+{
+  "candidate": {
+    "baseline": "1.1.26 / dc30cfbc",
+    "review": "1.1.29/001 pending and unallocated",
+    "existingElementsAmended": 1,
+    "cumulativeElementChanges": 28,
+    "patchReconstruction": "PASS",
+    "patchSha256": "4f734820ffd42268633c292d9f3de017c638f8092211598bdb43f8b0b7cec8cd",
+    "unchangedExchangeSections": [
+      "documentation",
+      "name",
+      "organizations",
+      "properties",
+      "propertyDefinitions",
+      "relationships",
+      "views"
+    ],
+    "amendedDrpCorrespondence": {
+      "DRP-Authentication-Authorisation-Framework.Draft.000.010.md": {
+        "preAmendmentSha256": "fa854338673173dea6e39b2c69b96d1cd8166d312f996dbfff6494118d45ca6f",
+        "amendedSha256": "25ea29914d0c8f5fa67528af7e4460cb84ec1d02c705f0de62acb0ad6c798988"
+      },
+      "DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md": {
+        "preAmendmentSha256": "db72f53372fe7db7e6a0fcc17951a2f88fe8b895d8da889078b4e4480e20614d",
+        "amendedSha256": "6c053655e834a8beb432735c1a15e813776dc447987bf1451d7227cc8b74d668"
+      }
+    },
+    "bootstrapRoleAndPreservedContractSourceChecks": "PASS"
+  },
+  "canonical": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8459,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+  },
+  "manifest": {
+    "status": "PASS",
+    "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+    "check": true,
+    "sha256": "67c1b582cedc7c7a935f16f5b96048c18db32203d6dfe9c3d3e2f9685e8b29cc"
+  },
+  "exchange": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8459,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+    "archiCatalogue": {
+      "elementEntries": 6563,
+      "nativeTypeDirectories": 28,
+      "relationshipEntries": 9427,
+      "sourceDirectories": 2518
+    },
+    "containment": "PASS",
+    "informationNaming": {
+      "information_elements": 101,
+      "native_types": {
+        "DataObject": 88,
+        "BusinessObject": 13
+      },
+      "classifications": {
+        "Topic": 70,
+        "BusinessObject": 13,
+        "UNRESOLVED": 17,
+        "Class": 1
+      },
+      "fully_derived": 84,
+      "unresolved": 17,
+      "contextual": 60,
+      "preserved_identity": 101,
+      "absent_identity": 0,
+      "canonical_ids_allocated": 0,
+      "metadata_changes": {}
+    },
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "outputSha256": "9cb7d0b948a2cd66d546aa7599c64751ada2505895f7fee2210f942a949d0fb3",
+    "publicationAllocatedIdentities": 0,
+    "actualArchiTransport": "NOT_PERFORMED"
+  },
+  "localLinks": {
+    "status": "PASS",
+    "renderedLocalLinksChecked": 3445,
+    "promotedAuthorityLinks": 0,
+    "historicalProvenanceLinks": 0,
+    "repositoryInstructionSourceCitations": 0,
+    "missingTargetFiles": [],
+    "unresolvedAnchors": [],
+    "limit": "Current EA local targets/anchors only. Historical source/evidence and repository-instruction citations remain locators and are not prerequisites; external network targets and code examples are not dereferenced."
+  },
+  "reader": {
+    "status": "PASS",
+    "artifacts": 5,
+    "check": true
+  },
+  "narrative": {
+    "status": "PASS",
+    "artifacts": 12,
+    "check": true
+  },
+  "focusedToolingTests": {
+    "status": "PASS",
+    "tests": 27,
+    "scope": "24 evidence and 3 release tests"
+  },
+  "archUnit": {
+    "status": "UNRESOLVED",
+    "testsExecuted": 0,
+    "scope": "Maven found no test sources in this checkout"
+  },
+  "archiTransport": "NOT_PERFORMED",
+  "reviewEvidence": "UNRESOLVED for Task issuance timestamps; Report emission recorded"
+}

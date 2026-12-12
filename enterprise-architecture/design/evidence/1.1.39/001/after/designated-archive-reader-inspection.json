@@ -1,0 +1,183 @@
+{
+  "status": "PASS",
+  "artifactDigestsMatch": 14,
+  "readerRelease": {
+    "version": "1.1.38",
+    "previous_version": "1.1.37"
+  },
+  "matchingHierarchyEntries": 7103,
+  "canonicalRecords": 6563,
+  "maximumHierarchyDepth": 6,
+  "domains": [
+    "G",
+    "I",
+    "II",
+    "III",
+    "IV",
+    "V",
+    "VI",
+    "R"
+  ],
+  "businessContextEntries": 180,
+  "historicalSuccessorEntries": 841,
+  "samples": {
+    "motivation": {
+      "number": "I.1.1",
+      "title": "24/7 Availability",
+      "path": [
+        "Motivation",
+        "Drivers",
+        "24/7 Availability"
+      ],
+      "canonicalId": "782f53e2190f4a8a8d0dc0a33cd6fbb3",
+      "occurrence": "architectural",
+      "pdfPage": 62,
+      "pdfBookmark": "I.1.1 24/7 Availability",
+      "pdfDestination": "section*.35"
+    },
+    "strategy": {
+      "number": "II.1.1.1.1.1.1",
+      "title": "[Feature] UnderstoodNextStep",
+      "path": [
+        "Strategy",
+        "Capabilities",
+        "Business and Business Enabling Capabilities",
+        "[CT1] Care Participation & Access",
+        "[CT2] Health Needs & Service Navigation",
+        "[CT3] Health Need Recognition Support",
+        "[Feature] UnderstoodNextStep"
+      ],
+      "canonicalId": "38a0391d4052441981555e97132c7476",
+      "occurrence": "architectural",
+      "pdfPage": 569,
+      "pdfBookmark": "II.1.1.1.1.1.1 [Feature] UnderstoodNextStep",
+      "pdfDestination": "section*.1145"
+    },
+    "businessContext": {
+      "number": "III.4.1",
+      "title": "[CT1] Governed Information Custody",
+      "path": [
+        "Business",
+        "Business Behaviour",
+        "[CT1] Governed Information Custody"
+      ],
+      "contextCanonicalId": "a5176cd813924b329691ab8ba528467e",
+      "canonicalReference": {
+        "canonicalId": "a5176cd813924b329691ab8ba528467e",
+        "number": "II.1.2.1",
+        "title": "[CT1] Governed Information Custody",
+        "locator": "enterprise-architecture/continuum/navigation.json#/II.1.2.1",
+        "standing": {
+          "semantic": "Accepted replacement model — Pass3/014; implementation unverified",
+          "currentness": "current",
+          "incorporationReview": "Accepted by Solution Architect — 1.1.20 closure disposition"
+        }
+      },
+      "occurrence": "contextual",
+      "pdfPage": 1491,
+      "pdfBookmark": "III.4.1 [CT1] Governed Information Custody — Capability context",
+      "pdfDestination": "section*.5024"
+    },
+    "application": {
+      "number": "IV.3.2.1.1",
+      "title": "Calliope",
+      "path": [
+        "Application",
+        "Applications",
+        "Calliope",
+        "Application Overview",
+        "Calliope"
+      ],
+      "canonicalId": "466ad8f75a954c0581b5bba090443849",
+      "occurrence": "architectural",
+      "pdfPage": 1643,
+      "pdfBookmark": "IV.3.2.1.1 Calliope",
+      "pdfDestination": "section*.5928"
+    },
+    "historicalSuccessor": {
+      "number": "R.2.1",
+      "title": "[Feature] Governance Requirement Version Publication",
+      "path": [
+        "Cross-Cutting References",
+        "Historical Capability Identities",
+        "[Feature] Governance Requirement Version Publication"
+      ],
+      "canonicalId": "001a067a4b3b46bebfe945f1bef541ce",
+      "successorReference": {
+        "canonicalId": "f6b2243e410b4cd49f8784f2c64bc192",
+        "number": "II.1.1.11.5.1",
+        "title": "[CT3] Regulatory Obligation Interpretation",
+        "locator": "enterprise-architecture/continuum/navigation.json#/II.1.1.11.5.1",
+        "standing": {
+          "semantic": "Accepted replacement model — Pass3/014; implementation unverified",
+          "currentness": "current",
+          "incorporationReview": "Accepted by Solution Architect — 1.1.20 closure disposition"
+        }
+      },
+      "occurrence": "historical",
+      "pdfPage": 1715,
+      "pdfBookmark": "R.2.1 [Feature] Governance Requirement Version Publication — Historical identity [superseded]",
+      "pdfDestination": "section*.6067"
+    }
+  },
+  "pdf": {
+    "pages": 2108,
+    "pdfSha256": "5070e1e5d52e3d8bcedc51b411ff1ee18ead82d887cc7dc0faf8a184db43e808",
+    "resolvedCoordinateBookmarks": 7103,
+    "samplePages": {
+      "cover": 1,
+      "guide": 56,
+      "motivation": 62,
+      "strategy": 569,
+      "businessContext": 1491,
+      "application": 1643,
+      "historicalSuccessor": 1715
+    },
+    "renderer": "XeLaTeX with makeindex and three passes",
+    "diagnostics": {
+      "overfullHorizontalBoxes": 32,
+      "undefinedHyperReferences": 0,
+      "missingCharacters": 0,
+      "glueShrinkageDiagnostics": 97
+    },
+    "allOutlineDestinationsPresent": 7105,
+    "renderedHistoricalLinkSamples": [
+      "https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/sources.md#L163",
+      "https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/05-information-systems-architecture/sources.md#L139"
+    ],
+    "visualInspection": "Seven rendered sample pages inspected for visible numbering, labels, text and layout. The samples retained contextual and superseded distinctions. Compiler box diagnostics remain recorded."
+  },
+  "htmlDom": {
+    "status": "PASS",
+    "elements": 6563,
+    "checks": [
+      "initial population",
+      "identity search",
+      "selection",
+      "Feature filter",
+      "combined currentness filter"
+    ],
+    "limits": "DOM-contract smoke test; no pixel/visual browser claim"
+  },
+  "readerRoutes": {
+    "status": "PASS",
+    "maintainedCallers": 47,
+    "remediatedOccurrences": {
+      "Current authority": 222,
+      "Historical navigation": 106
+    },
+    "recoveredBrowseSources": 179,
+    "anchorsVerifiedAgainstRecoveredBytes": 5019,
+    "connectorSample": "https://github.com/fhirfactory/harmonia/blob/d7e0a14f6901585bb2ef06a672dec329792ee8c9/docs/markdown/governance/architectural-axioms.md#L82",
+    "connectorLineMatchesRecoveredEdition": "## 2. Architectural Axioms",
+    "limit": "Authenticated GitHub connector samples and full offline path/section verification. Organisation-wide reader permissions are unverified.",
+    "htmlMaintainedSectionSamples": {
+      "canonical Calliope view": "../enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#architectural-content",
+      "realisation boundary": "#calliope-realisation"
+    },
+    "htmlUniqueHistoricalUrls": 116,
+    "htmlRenderedRecords": 6563,
+    "latexUniqueHistoricalUrls": 76
+  },
+  "htmlBrowserVisualInspection": "UNAVAILABLE: the installed Firefox Snap launcher refused execution in this environment. Embedded data, HTML fragments, link destinations and JavaScript DOM behavior were inspected."
+}

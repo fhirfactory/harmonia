@@ -1,0 +1,118 @@
+{
+  "reviewTarget": "1.1.27/002 pending and unallocated",
+  "standing": "Isolated review preparation",
+  "acceptedOrigin": {
+    "acceptedRelease": "1.1.26",
+    "acceptedContinuumCommit": "dc30cfbc",
+    "acceptedContinuumTree": "787ca1cc5c7fb5658ccebdf7c17335a5b41b74d9",
+    "exactReplayBranchCommit": "32e4acc318a7fbe8bbc2da4ea1389e7eeec450df",
+    "fiveGovernanceInputsMatchReviewedCheckpoint": true
+  },
+  "replay": {
+    "reviewedPatchSha256": {
+      "enterprise-architecture/design/evidence/1.1.27/002/after/proposed-archunit-retirement.patch": "0688f79f99750bef2c8afcec6c8d9cab91052e201f290152ecf43b03ece14254",
+      "enterprise-architecture/design/evidence/1.1.28/001/after/01-retained-topic-input-locator.patch": "f29779bd8b8b0000442d5413293b157c84de4446239b5031980364f534a49418",
+      "enterprise-architecture/design/evidence/1.1.28/001/after/final-003-incorporation.proposed.patch": "e92f13ff2a2945350f376a5854e9b225534ebe40b78e3ce21ccbd6d186034cc7",
+      "enterprise-architecture/design/evidence/1.1.28/001/after/software-development-praxis-pre-1-0-0.proposed.patch": "7909b8d2c294b1d8e50b82f31a67682d651cb3ccff373077228b3d7bf4b203ca"
+    },
+    "whitespaceErrorCheck": "PASS",
+    "locatorPlacement": "DR-5 applied once in isolated 1.1.27 candidate",
+    "proposedModelEffect": "Two retained input locators. Differences against accepted Continuum are the two branch provenance spellings and a generated manifest release heading.",
+    "immediatePredecessor": "Accepted Architecture 1.1.26 with pinned branch correspondence"
+  },
+  "canonical": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8459,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+  },
+  "manifest": {
+    "status": "PASS",
+    "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+    "check": true,
+    "sha256": "83778db40172d3a8dea37aa6377670bc4a53ee27a9569c95eb9b4225d327fdbf",
+    "entryCheck": "FAIL: frozen 1.1.25 heading; candidate-local regeneration and fresh check passed"
+  },
+  "links": {
+    "status": "PASS",
+    "renderedLocalLinksChecked": 3401,
+    "promotedAuthorityLinks": 0,
+    "historicalProvenanceLinks": 0,
+    "repositoryInstructionSourceCitations": 2,
+    "missingTargetFiles": [],
+    "unresolvedAnchors": [],
+    "limit": "Current EA local targets/anchors only. Historical source/evidence and repository-instruction citations remain locators and are not prerequisites; external network targets and code examples are not dereferenced."
+  },
+  "exchange": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8459,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+    "archiCatalogue": {
+      "elementEntries": 6563,
+      "nativeTypeDirectories": 28,
+      "relationshipEntries": 9427,
+      "sourceDirectories": 2518
+    },
+    "containment": "PASS",
+    "informationNaming": {
+      "information_elements": 101,
+      "native_types": {
+        "DataObject": 88,
+        "BusinessObject": 13
+      },
+      "classifications": {
+        "Topic": 70,
+        "BusinessObject": 13,
+        "UNRESOLVED": 17,
+        "Class": 1
+      },
+      "fully_derived": 84,
+      "unresolved": 17,
+      "contextual": 60,
+      "preserved_identity": 101,
+      "absent_identity": 0,
+      "canonical_ids_allocated": 0,
+      "metadata_changes": {}
+    },
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "outputSha256": "45ba0e10ec66e95635e9d926de043e38ac208ce2077bb6ac8551c87d4b0a0968",
+    "publicationAllocatedIdentities": 0,
+    "actualArchiTransport": "NOT_PERFORMED",
+    "deterministicCheck": "PASS"
+  },
+  "focusedTooling": {
+    "status": "PASS",
+    "tests": 27,
+    "scope": "Evidence and release tests in the isolated 1.1.28 replay using identical tooling"
+  },
+  "archunit": {
+    "status": "UNRESOLVED",
+    "testsExecuted": 0,
+    "basis": "Previous command on identical HEAD, corroborated by missing suite sources",
+    "reference": "enterprise-architecture/design/evidence/1.1.29/001/after/final-review/validation-results.json",
+    "requestedTreatment": "Explicit disposition for the 1.1.27 pre-retirement gate and verification of its applicability to 1.1.28"
+  },
+  "transport": {
+    "mode": "Retained accepted-release evidence reused",
+    "relationshipSourceRecordsEqualToAcceptedReference": 9427,
+    "authoredViewSourceRecordsEqualToAcceptedReference": 1304,
+    "reference": "enterprise-architecture/design/evidence/1.1.25/001/after/predecessor-transport-correspondence.json",
+    "proposedPublicationTreatment": "Confirm continued frozen model publications for this governance and locator-only transition"
+  }
+}

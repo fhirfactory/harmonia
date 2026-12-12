@@ -1,0 +1,8 @@
+Service process at end of measurement
+    PID     ELAPSED     TIME   RSS    VSZ
+ 662397       02:16 00:00:22 264604 7852944
+662397:
+ garbage-first heap   total 264192K, used 53879K [0x00000000e0000000, 0x0000000100000000)
+  region size 1024K, 49 young (50176K), 2 survivors (2048K)
+ Metaspace       used 6796K, committed 6976K, reserved 1114112K
+  class space    used 634K, committed 704K, reserved 1048576K

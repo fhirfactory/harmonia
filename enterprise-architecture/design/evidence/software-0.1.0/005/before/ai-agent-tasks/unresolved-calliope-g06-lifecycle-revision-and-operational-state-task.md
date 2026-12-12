@@ -304,5 +304,5 @@ The initial G06 deliverable must remain a working draft pending Solution Archite
 ~~~
 
 [hcrl]: ../../../../../review/software-0.1.0/hcrl-software-0.1.0-004.pending.md
-[backlog]: ../../../../../../../docs/backlog/calliope-oo-01-topic-models.md
+[backlog]: ../../../../../../backlog/calliope-oo-01-topic-models.md
 [groups]: ../../after/Calliope-Architectural-Issue-Groups-005.md#g06--lifecycle-authoritative-revisions-and-operational-metadata
