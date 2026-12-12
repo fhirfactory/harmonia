@@ -10,6 +10,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.security.KeyStore;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -34,6 +36,7 @@ import net.fhirfactory.harmonia.echo.api.valuesets.LogSeverity;
 import net.fhirfactory.harmonia.echo.api.wire.LogWireCodec;
 import net.fhirfactory.harmonia.echo.satellite.transport.DomainChannelConfiguration;
 import net.fhirfactory.harmonia.echo.satellite.transport.JGroupsEventSender;
+import net.fhirfactory.harmonia.themis.core.signature.TrustAnchors;
 import net.fhirfactory.harmonia.themis.core.distribution.JGroupsTransportConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -53,6 +56,10 @@ class JGroupsLogCentralReceiverTest {
         int centralAsyncPort = availablePort(ports);
         int satelliteAsyncPort = availablePort(ports);
         Path keyStore = createSharedKeyStore(directory.resolve("echo-jgroups-secret.jceks"));
+        KeyPair satelliteKeys = signingKeys();
+        KeyPair centralKeys = signingKeys();
+        TrustAnchors centralTrust = new TrustAnchors(Map.of(CENTRAL_ID.toString(), centralKeys.getPublic()));
+        TrustAnchors satelliteTrust = new TrustAnchors(Map.of(SATELLITE_ID.toString(), satelliteKeys.getPublic()));
         JGroupsTransportConfiguration centralSync = transport(centralSyncPort, satelliteSyncPort, keyStore);
         JGroupsTransportConfiguration satelliteSync = transport(satelliteSyncPort, centralSyncPort, keyStore);
         JGroupsTransportConfiguration centralAsync = transport(centralAsyncPort, satelliteAsyncPort, keyStore);
@@ -65,9 +72,10 @@ class JGroupsLogCentralReceiverTest {
                                 new CentralDomainChannelConfiguration(centralSync, "Log-Event-Synchronous"),
                         DeliveryDomain.ASYNCHRONOUS,
                                 new CentralDomainChannelConfiguration(centralAsync, "Log-Event-Asynchronous")),
-                new LogWireCodec(), Clock.fixed(NOW, ZoneOffset.UTC), (domain, event, source) -> {
+                new LogWireCodec(), Clock.fixed(NOW, ZoneOffset.UTC), centralKeys.getPrivate(), satelliteTrust,
+                (domain, event, source) -> {
                     admissionCalls.incrementAndGet();
-                    if (!SATELLITE_ID.equals(source) || event.severity().deliveryDomain() != domain) {
+                    if (!SATELLITE_ID.equals(source.signerNodeId()) || event.severity().deliveryDomain() != domain) {
                         return false;
                     }
                     received.add(new ReceivedEvent(domain, event));
@@ -78,7 +86,7 @@ class JGroupsLogCentralReceiverTest {
                                 new DomainChannelConfiguration(satelliteSync, "Log-Event-Synchronous"),
                         DeliveryDomain.ASYNCHRONOUS,
                                 new DomainChannelConfiguration(satelliteAsync, "Log-Event-Asynchronous")),
-                new LogWireCodec());
+                new LogWireCodec(), satelliteKeys.getPrivate(), centralTrust);
         try {
             receiver.start();
             sender.start((receivedOn, ack, source) ->
@@ -94,13 +102,15 @@ class JGroupsLogCentralReceiverTest {
             int outsiderSyncPort = availablePort(ports);
             int outsiderAsyncPort = availablePort(ports);
             UUID outsiderId = UUID.fromString("123e4567-e89b-42d3-a456-426614174003");
+            KeyPair outsiderKeys = signingKeys();
             JGroupsEventSender outsider = new JGroupsEventSender(outsiderId,
                     Map.of(DeliveryDomain.SYNCHRONOUS,
                                     new DomainChannelConfiguration(transport(outsiderSyncPort, centralSyncPort, keyStore),
                                             "Log-Event-Synchronous"),
                             DeliveryDomain.ASYNCHRONOUS,
                                     new DomainChannelConfiguration(transport(outsiderAsyncPort, centralAsyncPort, keyStore),
-                                            "Log-Event-Asynchronous")), new LogWireCodec());
+                                            "Log-Event-Asynchronous")), new LogWireCodec(),
+                    outsiderKeys.getPrivate(), centralTrust);
             try {
                 try {
                     outsider.start((receivedOn, ack, source) ->
@@ -166,6 +176,10 @@ class JGroupsLogCentralReceiverTest {
         }
         Files.setPosixFilePermissions(path, PosixFilePermissions.fromString("rw-------"));
         return path;
+    }
+
+    private static KeyPair signingKeys() throws Exception {
+        return KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
     }
 
     private static int availablePort(Set<Integer> ports) throws Exception {

@@ -37,6 +37,10 @@ import net.fhirfactory.harmonia.echo.api.valuesets.LogOperation;
 import net.fhirfactory.harmonia.echo.api.valuesets.LogSeverity;
 import net.fhirfactory.harmonia.echo.central.retrieval.LogEventQuery;
 import net.fhirfactory.harmonia.echo.central.retrieval.LogEventQueryService;
+import net.fhirfactory.harmonia.echo.central.retrieval.RetrievedLogEvent;
+import net.fhirfactory.harmonia.echo.central.retrieval.SourceProvenanceStatus;
+import net.fhirfactory.harmonia.echo.central.testing.TestSatelliteAttestations;
+import net.fhirfactory.harmonia.model.core.security.policy.RoleRetrievalScope;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -46,6 +50,7 @@ import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.utility.MountableFile;
 
 /** Live synchronous primary/standby PostgreSQL evidence using the repository's existing Testcontainers topology. */
 class LogCentralPostgreSQLHaLiveIT {
@@ -74,6 +79,7 @@ class LogCentralPostgreSQLHaLiveIT {
             configureReplication(primary);
             DataSource administrative = dataSource(primary, ADMIN_USER, ADMIN_PASSWORD);
             applySchema(administrative);
+            applyProvenanceMigration(primary);
             createLeastPrivilegeRoles(administrative);
 
             standby = standbyContainer(network);
@@ -89,7 +95,7 @@ class LogCentralPostgreSQLHaLiveIT {
                     Clock.fixed(NOW, ZoneOffset.UTC), attempt -> {
                         observerCalls.incrementAndGet();
                         attempts.add(attempt);
-                    }, evidence -> false);
+                    }, (evidence, state) -> java.util.Optional.empty());
             persistence.start();
 
             UUID nodeId = UUID.fromString("123e4567-e89b-42d3-a456-426614174001");
@@ -98,23 +104,29 @@ class LogCentralPostgreSQLHaLiveIT {
                     LogOperation.APPLICATION_EVENT, LogClassification.APPLICATION_EVENT);
             LogEvent second = factory.create(LogSeverity.INFO, LogComponent.ECHO_SATELLITE,
                     LogOperation.EVENT_FORWARD, LogClassification.DELIVERY_PENDING);
-            assertTrue(persistence.admit(first));
-            assertTrue(persistence.admit(second));
+            assertTrue(TestSatelliteAttestations.admit(persistence, first));
+            assertTrue(TestSatelliteAttestations.admit(persistence, second));
             awaitCommitted(attempts, Set.of(first.eventId(), second.eventId()), persistence,
                     readerPrimary, observerCalls);
             awaitPendingCount(persistence, 0);
 
-            LogEventQueryService primaryQueries = new LogEventQueryService(readerPrimary, 10, Duration.ofDays(1));
-            LogEventQueryService standbyQueries = new LogEventQueryService(readerStandby, 10, Duration.ofDays(1));
-            LogEventQuery byOrigin = new LogEventQuery(nodeId, null, null);
-            LogEventQuery byTime = new LogEventQuery(null, NOW.minusSeconds(1), NOW.plusSeconds(1));
-            LogEventQuery combined = new LogEventQuery(nodeId, NOW.minusSeconds(1), NOW.plusSeconds(1));
-            assertEquals(2, primaryQueries.query(byOrigin).size());
-            assertEquals(2, primaryQueries.query(byTime).size());
-            List<LogEvent> replicated = standbyQueries.query(combined);
+            LogEventQueryService primaryQueries = new LogEventQueryService(readerPrimary, 10, Duration.ofDays(1),
+                    TestSatelliteAttestations.verifier(nodeId));
+            LogEventQueryService standbyQueries = new LogEventQueryService(readerStandby, 10, Duration.ofDays(1),
+                    TestSatelliteAttestations.verifier(nodeId));
+            RoleRetrievalScope retrievalScope = new RoleRetrievalScope(
+                    Set.of(nodeId), NOW.minusSeconds(1), NOW.plusSeconds(1));
+            LogEventQuery byOrigin = new LogEventQuery(Set.of(nodeId), NOW.minusSeconds(1), NOW.plusSeconds(1));
+            LogEventQuery byTime = new LogEventQuery(Set.of(nodeId), NOW, NOW.plusSeconds(1));
+            LogEventQuery combined = new LogEventQuery(Set.of(nodeId), NOW.minusSeconds(1), NOW.plusSeconds(1));
+            assertEquals(2, primaryQueries.query(byOrigin, retrievalScope).size());
+            assertEquals(2, primaryQueries.query(byTime, retrievalScope).size());
+            List<RetrievedLogEvent> replicated = standbyQueries.query(combined, retrievalScope);
             assertEquals(2, replicated.size());
-            assertTrue(replicated.stream().anyMatch(event -> event.eventId().equals(first.eventId())));
-            assertTrue(replicated.stream().anyMatch(event -> event.eventId().equals(second.eventId())));
+            assertTrue(replicated.stream().allMatch(
+                    event -> event.sourceProvenance() == SourceProvenanceStatus.VERIFIED));
+            assertTrue(replicated.stream().anyMatch(event -> event.event().eventId().equals(first.eventId())));
+            assertTrue(replicated.stream().anyMatch(event -> event.event().eventId().equals(second.eventId())));
 
             SwitchableDataSource activeWriter = writer;
             assertThrows(SQLException.class, () -> verifyWriterCannotRead(activeWriter));
@@ -124,7 +136,7 @@ class LogCentralPostgreSQLHaLiveIT {
                     LogOperation.PERSISTENCE_WRITE, LogClassification.DEPENDENCY_UNAVAILABLE);
             primary.stop();
             primary = null;
-            assertTrue(persistence.admit(recovered));
+            assertTrue(TestSatelliteAttestations.admit(persistence, recovered));
             awaitOutcome(attempts, recovered.eventId(), DeliveryOutcome.PENDING, Duration.ofSeconds(15));
 
             promoteStandby(standby);
@@ -134,9 +146,11 @@ class LogCentralPostgreSQLHaLiveIT {
             awaitCommitted(attempts, Set.of(recovered.eventId()), persistence, readerStandby, observerCalls);
             awaitPendingCount(persistence, 0);
 
-            List<LogEvent> afterPromotion = standbyQueries.query(combined);
+            List<RetrievedLogEvent> afterPromotion = standbyQueries.query(combined, retrievalScope);
             assertEquals(3, afterPromotion.size());
-            assertTrue(afterPromotion.stream().anyMatch(event -> event.eventId().equals(recovered.eventId())));
+            assertTrue(afterPromotion.stream().allMatch(
+                    event -> event.sourceProvenance() == SourceProvenanceStatus.VERIFIED));
+            assertTrue(afterPromotion.stream().anyMatch(event -> event.event().eventId().equals(recovered.eventId())));
             assertThrows(SQLException.class, () -> verifyReaderCannotWrite(readerStandby));
         } finally {
             if (primary == null && standby != null && writer != null) {
@@ -231,6 +245,18 @@ class LogCentralPostgreSQLHaLiveIT {
         executeSql(administrative, "GRANT USAGE, SELECT ON SEQUENCE logging.log_event_storage_sequence_seq TO "
                 + WRITER_USER);
         executeSql(administrative, "GRANT SELECT ON logging.log_event TO " + READER_USER);
+        executeSql(administrative, "GRANT SELECT ON logging.log_event_provenance_epoch, "
+                + "logging.log_event_provenance_cutover TO " + READER_USER);
+        executeSql(administrative, "GRANT EXECUTE ON FUNCTION logging.log_event_historical_digest(BIGINT, BIGINT) "
+                + "TO " + READER_USER);
+    }
+
+    private static void applyProvenanceMigration(GenericContainer<?> container) throws Exception {
+        container.copyFileToContainer(MountableFile.forClasspathResource(
+                "db/log-event-migration-001-source-provenance.sql"),
+                "/tmp/log-event-migration-001-source-provenance.sql");
+        run(container, "psql", "-U", ADMIN_USER, "-d", DATABASE, "-v", "ON_ERROR_STOP=1", "-f",
+                "/tmp/log-event-migration-001-source-provenance.sql");
     }
 
     private static void awaitSynchronousStandby(DataSource dataSource) throws Exception {
@@ -347,9 +373,10 @@ class LogCentralPostgreSQLHaLiveIT {
         try (Connection connection = reader.getConnection();
              var statement = connection.prepareStatement("INSERT INTO logging.log_event "
                      + "(event_id, originating_node_id, occurred_at, severity, component, operation, "
-                     + "classification, correlation_id) VALUES (gen_random_uuid(), gen_random_uuid(), "
-                     + "CURRENT_TIMESTAMP, 'INFO', 'APPLICATION', 'APPLICATION_EVENT', 'APPLICATION_EVENT', "
-                     + "gen_random_uuid())")) {
+                     + "classification, source_signature, source_signature_format, source_provenance) "
+                     + "SELECT event_id, originating_node_id, occurred_at, severity, component, operation, "
+                     + "classification, source_signature, source_signature_format, source_provenance "
+                     + "FROM logging.log_event LIMIT 1")) {
             statement.executeUpdate();
         }
     }

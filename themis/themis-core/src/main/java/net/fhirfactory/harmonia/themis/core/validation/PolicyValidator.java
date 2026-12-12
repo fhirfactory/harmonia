@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
@@ -13,17 +14,42 @@ import net.fhirfactory.harmonia.model.core.security.policy.SecurityContext;
 import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 /**
- * Validates complete policy-repository structure before signing, activation or adjudication. It checks populated
- * collections, map-key identity, complete items, references, profile cycles, Role containment and supported
- * R1/R2 strategy/boundary semantics, returning safe paths rather than policy payloads. A structurally valid
- * result does not itself authorize a management operation or publish a repository revision.
+ * Validates complete policy-repository structure before signing, activation or adjudication. The configured
+ * restricted Roles may exist in a repository but cannot be granted Echo retrieval scope; this keeps bootstrap
+ * authority separate from operational retrieval authority. Validation also checks populated collections, key
+ * identity, complete items, references, profile cycles, Role containment and supported R1/R2 semantics, returning
+ * safe paths rather than policy payloads. A valid result is structural evidence only: it neither authorizes a
+ * management operation nor publishes a repository revision.
  */
 public final class PolicyValidator {
+    private final Set<String> restrictedRoleIds;
+
+    /**
+     * Creates a validator without additional Role restrictions. This is appropriate for contexts that do not own
+     * the deployment's restricted Bootstrap Role identity; Central configures that identity explicitly.
+     */
+    public PolicyValidator() {
+        this(Set.of());
+    }
+
+    /**
+     * Creates a validator that rejects Echo retrieval scopes assigned to any listed restricted Role. The restriction
+     * is applied to the complete repository before it can be signed, activated or used for adjudication, preventing
+     * a valid scope object from elevating a bootstrap-only Role into operational retrieval authority.
+     *
+     * @param restrictedRoleIds Role identifiers prohibited from owning retrieval scope
+     * @throws NullPointerException if the set or any member is null
+     */
+    public PolicyValidator(Set<String> restrictedRoleIds) {
+        this.restrictedRoleIds = Set.copyOf(Objects.requireNonNull(restrictedRoleIds, "restrictedRoleIds"));
+    }
+
     /**
      * Runs every whole-repository check and returns a deterministic set of safe findings.
      *
      * @param content full candidate content to validate
-     * @return validation result; only an empty issue list is valid
+     * @return validation result; only an empty issue list is valid, and issues contain safe repository paths rather
+     * than policy payload data
      */
     public PolicyValidationResult validate(PolicyRepositoryContent content) {
         List<PolicyValidationIssue> issues = new ArrayList<>();
@@ -40,6 +66,12 @@ public final class PolicyValidator {
         checkProfileReferences(content, issues);
         checkCycles(content.profiles(), issues);
         checkRoleReferences(content, issues);
+        content.roleRetrievalScopes().keySet().forEach(roleId -> {
+            if (!content.roles().containsKey(roleId) || restrictedRoleIds.contains(roleId)) {
+                issues.add(issue(PolicyValidationIssue.Code.INVALID_RETRIEVAL_SCOPE,
+                        "roleRetrievalScopes/" + roleId));
+            }
+        });
         return new PolicyValidationResult(issues);
     }
 

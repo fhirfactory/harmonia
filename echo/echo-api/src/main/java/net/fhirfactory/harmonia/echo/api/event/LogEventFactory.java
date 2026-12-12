@@ -5,14 +5,15 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
+import net.fhirfactory.harmonia.echo.api.privacy.OpaqueIdentifierPolicy;
 import net.fhirfactory.harmonia.echo.api.valuesets.LogClassification;
 import net.fhirfactory.harmonia.echo.api.valuesets.LogComponent;
 import net.fhirfactory.harmonia.echo.api.valuesets.LogOperation;
 import net.fhirfactory.harmonia.echo.api.valuesets.LogSeverity;
 
 /**
- * Creates source-safe LogEvents from bounded classifications and host-established node identity. Event and correlation
- * identifiers are generated locally; callers cannot supply arbitrary message, object, exception or context content.
+ * Creates source-safe LogEvents from bounded classifications and host-established node identity. Event identities are
+ * generated locally; callers cannot supply arbitrary message, object, exception or context content.
  */
 public final class LogEventFactory {
     private final UUID originatingNodeId;
@@ -28,13 +29,13 @@ public final class LogEventFactory {
     public LogEventFactory(UUID originatingNodeId, Clock clock) {
         this.originatingNodeId = Objects.requireNonNull(originatingNodeId, "originatingNodeId");
         this.clock = Objects.requireNonNull(clock, "clock");
-        if (originatingNodeId.version() != 4) {
-            throw new IllegalArgumentException("originatingNodeId must be a provisioned opaque UUIDv4");
+        if (!OpaqueIdentifierPolicy.isSafe(originatingNodeId)) {
+            throw new IllegalArgumentException("originatingNodeId must be a safe provisioned opaque UUIDv4");
         }
     }
 
     /**
-     * Constructs one event using only allowlisted typed diagnostics and fresh opaque identifiers.
+     * Constructs one event using only allowlisted typed diagnostics and a fresh opaque event identity.
      *
      * @param severity supported level determining its delivery contract
      * @param component allowlisted subsystem label
@@ -44,8 +45,10 @@ public final class LogEventFactory {
      */
     public LogEvent create(LogSeverity severity, LogComponent component, LogOperation operation,
                            LogClassification classification) {
-        return new LogEvent(UUID.randomUUID(), originatingNodeId, clock.instant(), severity, component,
-                operation, classification, UUID.randomUUID(), true);
+        UUID eventId = OpaqueIdentifierPolicy.generate();
+        return new LogEvent(eventId, originatingNodeId,
+                LogEventTimePrecision.truncateToMicroseconds(clock.instant()), severity, component,
+                operation, classification, true);
     }
 
     /**
@@ -54,8 +57,8 @@ public final class LogEventFactory {
      */
     public static LogEvent restoreTrusted(UUID eventId, UUID originatingNodeId, Instant occurredAt,
                                           LogSeverity severity, LogComponent component, LogOperation operation,
-                                          LogClassification classification, UUID correlationId) {
+                                          LogClassification classification) {
         return new LogEvent(eventId, originatingNodeId, occurredAt, severity, component, operation,
-                classification, correlationId, false);
+                classification, false);
     }
 }

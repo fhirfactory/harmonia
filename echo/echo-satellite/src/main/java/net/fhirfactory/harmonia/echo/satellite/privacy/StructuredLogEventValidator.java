@@ -8,8 +8,8 @@ import net.fhirfactory.harmonia.echo.api.privacy.LogEventValidator;
 import net.fhirfactory.harmonia.echo.api.privacy.PrivacyValidation;
 
 /**
- * Boundary validator for the closed LogEvent model. It rejects absent events and mismatched transport provenance;
- * event construction already excludes text, Throwable, FHIR payload and caller-rendered object fields.
+ * Boundary validator for the closed LogEvent model. It rejects absent events, mismatched transport provenance and
+ * implausible event time; event construction already excludes text, Throwable, FHIR payload and caller-rendered fields.
  */
 public final class StructuredLogEventValidator implements LogEventValidator {
     private final ContextualLogEventValidator validator;
@@ -25,7 +25,7 @@ public final class StructuredLogEventValidator implements LogEventValidator {
         validator = new ContextualLogEventValidator(expectedOriginatingNodeId);
     }
 
-    /** Independently rejects absent or foreign-origin events without retaining unsafe candidate data. */
+    /** Independently rejects absent, foreign-origin or implausibly timed events without retaining candidate data. */
     @Override
     public PrivacyValidation validate(LogEvent event) {
         return validator.validate(event);

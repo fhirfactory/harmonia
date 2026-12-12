@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.naming.TopicMask;
@@ -23,6 +24,7 @@ import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivileg
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
+import net.fhirfactory.harmonia.model.core.security.policy.RoleRetrievalScope;
 import net.fhirfactory.harmonia.model.core.security.policy.SecurityContext;
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.LocationBoundary;
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
@@ -79,6 +81,52 @@ class ThemisPolicyCoreTest {
 
         assertTrue(result.issues().stream().anyMatch(issue -> issue.code() == PolicyValidationIssue.Code.ROLE_CONTAINMENT));
         assertTrue(result.issues().stream().anyMatch(issue -> issue.code() == PolicyValidationIssue.Code.UNSUPPORTED_STRATEGY));
+    }
+
+    @Test
+    void validatorRejectsRetrievalScopeWithoutRoleRoot() {
+        PolicyRepositoryContent base = content(validItem(List.of(concern(List.of(TopicMask.all())))),
+                Map.of(), new Role("role", "Role", List.of(), List.of()));
+        PolicyRepositoryContent invalid = new PolicyRepositoryContent(base.softwareRelease(), base.policies(),
+                base.profileItems(), base.profiles(), base.roles(), Map.of("missing-role",
+                        new RoleRetrievalScope(Set.of(UUID.fromString("123e4567-e89b-42d3-a456-426614174001")),
+                                DECISION_TIME.minusSeconds(1), DECISION_TIME.plusSeconds(60))));
+
+        var result = new PolicyValidator().validate(invalid);
+
+        assertFalse(result.valid());
+        assertTrue(result.issues().stream()
+                .anyMatch(issue -> issue.code() == PolicyValidationIssue.Code.INVALID_RETRIEVAL_SCOPE));
+    }
+
+    @Test
+    void validatorRejectsRetrievalScopeAssignedToRestrictedBootstrapRole() {
+        Role bootstrapRole = new Role("bootstrap-role", "Bootstrap", List.of(), List.of("profile"));
+        PolicyRepositoryContent base = content(validItem(List.of(concern(List.of(TopicMask.all())))),
+                Map.of("profile", new AuthorisationProfile("profile", "Profile", List.of("grant"), List.of())),
+                bootstrapRole);
+        PolicyRepositoryContent scoped = withRetrievalScope(base, bootstrapRole.id());
+
+        var result = new PolicyValidator(Set.of(bootstrapRole.id())).validate(scoped);
+
+        assertFalse(result.valid());
+        assertTrue(result.issues().stream()
+                .anyMatch(issue -> issue.code() == PolicyValidationIssue.Code.INVALID_RETRIEVAL_SCOPE));
+    }
+
+    @Test
+    void validatorAllowsRetrievalScopeForOrdinaryRoleWhenBootstrapRoleIsRestricted() {
+        Role operatorRole = new Role("operator-role", "Operator", List.of(), List.of("profile"));
+        PolicyRepositoryContent base = content(validItem(List.of(concern(List.of(TopicMask.all())))),
+                Map.of("profile", new AuthorisationProfile("profile", "Profile", List.of("grant"), List.of())),
+                operatorRole);
+        PolicyRepositoryContent scoped = withRetrievalScope(base, operatorRole.id());
+
+        var restrictedValidatorResult = new PolicyValidator(Set.of("bootstrap-role")).validate(scoped);
+        var defaultValidatorResult = new PolicyValidator().validate(scoped);
+
+        assertTrue(restrictedValidatorResult.valid(), restrictedValidatorResult.issues().toString());
+        assertTrue(defaultValidatorResult.valid(), defaultValidatorResult.issues().toString());
     }
 
     @Test
@@ -271,6 +319,13 @@ class ThemisPolicyCoreTest {
                                                    Role role) {
         return new PolicyRepositoryContent("software-0.0.0", Map.of("policy", new NamedPolicy("policy", "Policy")),
                 Map.of("grant", item), profiles, Map.of(role.id(), role));
+    }
+
+    private static PolicyRepositoryContent withRetrievalScope(PolicyRepositoryContent content, String roleId) {
+        return new PolicyRepositoryContent(content.softwareRelease(), content.policies(), content.profileItems(),
+                content.profiles(), content.roles(), Map.of(roleId, new RoleRetrievalScope(
+                        Set.of(UUID.fromString("123e4567-e89b-42d3-a456-426614174001")),
+                        DECISION_TIME.minusSeconds(1), DECISION_TIME.plusSeconds(60))));
     }
 
     static TopicMask mask(String expression) {

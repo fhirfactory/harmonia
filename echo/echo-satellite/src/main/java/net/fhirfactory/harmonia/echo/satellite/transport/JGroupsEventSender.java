@@ -4,6 +4,7 @@ package net.fhirfactory.harmonia.echo.satellite.transport;
 import java.io.ByteArrayInputStream;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
+import java.security.PrivateKey;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
@@ -15,28 +16,30 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import net.fhirfactory.harmonia.echo.api.delivery.ApplicationAcknowledgement;
 import net.fhirfactory.harmonia.echo.api.event.LogEvent;
 import net.fhirfactory.harmonia.echo.api.valuesets.DeliveryDomain;
-import net.fhirfactory.harmonia.echo.api.wire.ApplicationAcknowledgementMessage;
 import net.fhirfactory.harmonia.echo.api.wire.LogEventMessage;
 import net.fhirfactory.harmonia.echo.api.wire.LogWireCodec;
 import net.fhirfactory.harmonia.echo.api.wire.LogWireMessage;
-import org.jgroups.Address;
+import net.fhirfactory.harmonia.echo.api.wire.SignedApplicationAcknowledgementMessage;
+import net.fhirfactory.harmonia.echo.api.wire.SignedLogEventMessage;
+import net.fhirfactory.harmonia.themis.core.signature.TrustAnchors;
 import org.jgroups.BytesMessage;
 import org.jgroups.JChannel;
 import org.jgroups.Message;
 import org.jgroups.Receiver;
 import org.jgroups.auth.FixedMembershipToken;
 import org.jgroups.protocols.AUTH;
-import org.jgroups.util.NameCache;
 
 /**
  * Owns separate authenticated/encrypted JGroups channels for synchronous and asynchronous event domains. Only the
- * bounded typed wire codec crosses the transport; ACK provenance is bound to the member name authenticated by JGroups.
+ * bounded signed wire codec crosses the transport; event and ACK identities are verified from deployment trust anchors,
+ * independently of JGroups member naming.
  */
 public final class JGroupsEventSender implements EventTransport {
-    private static final int MAX_WIRE_BYTES = 256;
+    private static final int MAX_WIRE_BYTES = LogWireCodec.MAX_MESSAGE_BYTES;
     private final UUID localNodeId;
     private final Map<DeliveryDomain, DomainChannelConfiguration> configurations;
     private final LogWireCodec codec;
+    private final SatelliteLogMessageProvenance provenance;
     private final ConcurrentMap<DeliveryDomain, JChannel> channels = new ConcurrentHashMap<>();
     private final AtomicBoolean closed = new AtomicBoolean();
     private volatile AcknowledgementListener listener;
@@ -44,17 +47,20 @@ public final class JGroupsEventSender implements EventTransport {
     /**
      * Configures exactly one protected cluster for each independent delivery domain.
      *
-     * @param localNodeId provisioned opaque UUIDv4 used as the authenticated member name
+     * @param localNodeId provisioned opaque UUIDv4 identity for the Satellite signing key
      * @param configurations separate authenticated/encrypted channel settings for both domains
      * @param codec bounded event and ACK wire codec
+     * @param signingKey deployment-provisioned Ed25519 Satellite private key
+     * @param centralTrustAnchors immutable keys for authorised Central signers, keyed by node UUID
      * @throws NullPointerException if a required configuration is absent
      * @throws IllegalArgumentException if either domain configuration is missing or the member identity is not UUIDv4
      */
     public JGroupsEventSender(UUID localNodeId, Map<DeliveryDomain, DomainChannelConfiguration> configurations,
-                              LogWireCodec codec) {
+                              LogWireCodec codec, PrivateKey signingKey, TrustAnchors centralTrustAnchors) {
         this.localNodeId = Objects.requireNonNull(localNodeId, "localNodeId");
         this.configurations = Map.copyOf(Objects.requireNonNull(configurations, "configurations"));
         this.codec = Objects.requireNonNull(codec, "codec");
+        this.provenance = new SatelliteLogMessageProvenance(localNodeId, signingKey, centralTrustAnchors, codec);
         if (localNodeId.version() != 4 || !this.configurations.keySet().containsAll(
                 java.util.Set.of(DeliveryDomain.SYNCHRONOUS, DeliveryDomain.ASYNCHRONOUS))) {
             throw new IllegalArgumentException("both protected domains and an opaque UUIDv4 identity are required");
@@ -76,7 +82,6 @@ public final class JGroupsEventSender implements EventTransport {
                 JChannel channel = new JChannel(new ByteArrayInputStream(configuration.transport().stackXml()
                         .getBytes(StandardCharsets.UTF_8)));
                 installMembershipToken(channel, configuration);
-                channel.setName(localNodeId.toString());
                 channel.setReceiver(new Receiver() {
                     @Override
                     public void receive(Message message) {
@@ -107,7 +112,8 @@ public final class JGroupsEventSender implements EventTransport {
             throw new IllegalStateException("Echo protected channel is not available");
         }
         try {
-            channel.send(new BytesMessage(null, codec.encode(new LogEventMessage(event))));
+            SignedLogEventMessage signed = provenance.signEvent(domain, event);
+            channel.send(new BytesMessage(null, codec.encode(signed)));
         } catch (Exception unavailable) {
             throw new IllegalStateException("Echo event could not be submitted to its protected domain");
         }
@@ -129,7 +135,6 @@ public final class JGroupsEventSender implements EventTransport {
                 || message.getLength() <= 0 || message.getLength() > MAX_WIRE_BYTES) {
             return;
         }
-        Address source = message.getSrc();
         long end = (long) message.getOffset() + message.getLength();
         if (message.getOffset() < 0 || end > message.getArray().length) {
             return;
@@ -138,19 +143,20 @@ public final class JGroupsEventSender implements EventTransport {
                 (int) end);
         try {
             LogWireMessage decoded = codec.decode(payload);
-            if (!(decoded instanceof ApplicationAcknowledgementMessage ackMessage)) {
+            if (!(decoded instanceof SignedApplicationAcknowledgementMessage signedAcknowledgement)) {
                 return;
             }
-            if (ackMessage.acknowledgement().domain() != receivedOn) {
+            SatelliteLogMessageProvenance.VerifiedAcknowledgement verified = provenance.verifyAcknowledgement(
+                    signedAcknowledgement, receivedOn);
+            if (verified == null) {
                 return;
             }
-            UUID centralNodeId = UUID.fromString(Objects.requireNonNull(NameCache.get(source), "memberName"));
             AcknowledgementListener current = listener;
             if (current != null) {
-                current.onAcknowledgement(receivedOn, ackMessage.acknowledgement(), centralNodeId);
+                current.onAcknowledgement(receivedOn, verified.acknowledgement(), verified.signerNodeId());
             }
         } catch (RuntimeException invalidOrUnregistered) {
-            // Uncorrelated, malformed or unnamed member traffic cannot complete an application operation.
+            // Uncorrelated, malformed or untrusted signed traffic cannot complete an application operation.
         }
     }
 

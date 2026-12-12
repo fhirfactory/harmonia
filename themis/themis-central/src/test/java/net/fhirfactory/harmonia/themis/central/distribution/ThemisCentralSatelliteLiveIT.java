@@ -3,6 +3,7 @@ package net.fhirfactory.harmonia.themis.central.distribution;
 
 import static net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteSupport.*;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -32,6 +33,7 @@ import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.Informati
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
 import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.DecisionOutcome;
+import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.ReasonCode;
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
 import net.fhirfactory.harmonia.model.core.security.passport.SignedPassport;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationConcern;
@@ -39,6 +41,7 @@ import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivileg
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
+import net.fhirfactory.harmonia.model.core.security.policy.RoleRetrievalScope;
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.LocationBoundary;
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
 import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
@@ -121,6 +124,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 /** Live two-Central JGroups registration, signed snapshot, local PDP and Passport revocation flow. */
 class ThemisCentralSatelliteLiveIT {
+    private static final UUID LOGGING_ORIGIN = UUID.fromString("123e4567-e89b-42d3-a456-426614174099");
+    private static final Instant SCOPE_START = Instant.parse("2020-01-01T00:00:00Z");
+    private static final Instant SCOPE_END = Instant.parse("2035-01-01T00:00:00Z");
 
     @Test
     @DisplayName("THEMIS-CENT-0001, THEMIS-SATL-0001.01/.02/.03, THEMIS-SATL-0002.01-.05, "
@@ -295,6 +301,11 @@ class ThemisCentralSatelliteLiveIT {
                             .map(Decision -> Decision.reason().name()).toList()
                             + ", stateAfter=" + authorityState.state() + ", revisionAfter="
                             + authorityState.activeRevision());
+            var missingScope = localAuthoriser.authoriseWithRetrievalScope(
+                    signedPatientPassport, fixture.request());
+            assertEquals(DecisionOutcome.DENY, missingScope.decision().outcome());
+            assertEquals(ReasonCode.NO_ROLE_RETRIEVAL_SCOPE, missingScope.decision().reason());
+            assertTrue(missingScope.retrievalScope().isEmpty());
             assertEquals(DecisionOutcome.DENY,
                     activeSatellite.authorise(signedPatientPassport, fixture.request(CHANGE)).outcome());
             Instant expiredAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
@@ -333,7 +344,8 @@ class ThemisCentralSatelliteLiveIT {
                     Duration.ofSeconds(30), "Satellite reactivation after authoritative bytes are restored");
             assertEquals(DecisionOutcome.PERMIT,
                     activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
-            PolicyRepositoryContent changed = withChangeGrant(loadFoundationPolicyRepository());
+            PolicyRepositoryContent changed = withRoleRetrievalScope(
+                    withChangeGrant(loadFoundationPolicyRepository()));
             UUID pendingReleaseOperation = UUID.randomUUID();
             withholdNextReleaseAcknowledgement.set(true);
             JGroupsCentralManagementClient activeManagementClient = managementClient;
@@ -352,6 +364,9 @@ class ThemisCentralSatelliteLiveIT {
                     "Satellite currency and distribution must remain on revision 1");
             assertEquals(DecisionOutcome.PERMIT,
                     activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
+            assertEquals(ReasonCode.NO_ROLE_RETRIEVAL_SCOPE,
+                    localAuthoriser.authoriseWithRetrievalScope(signedPatientPassport, fixture.request())
+                            .decision().reason(), "unconfirmed revision 2 scope must not become effective");
 
             assertEquals(2, managementClient.load(changed, pendingReleaseOperation, 1,
                     signedAdministratorPassport).number());
@@ -375,17 +390,67 @@ class ThemisCentralSatelliteLiveIT {
                     activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
             assertEquals(DecisionOutcome.PERMIT,
                     activeSatellite.authorise(signedPatientPassport, fixture.request(CHANGE)).outcome());
+            var activatedScope = localAuthoriser.authoriseWithRetrievalScope(
+                    signedPatientPassport, fixture.request());
+            assertEquals(DecisionOutcome.PERMIT, activatedScope.decision().outcome());
+            assertEquals(Set.of(LOGGING_ORIGIN), activatedScope.retrievalScope().orElseThrow().originatingNodeIds());
+            assertEquals(SCOPE_START, activatedScope.retrievalScope().orElseThrow().fromInclusive());
+            assertEquals(SCOPE_END, activatedScope.retrievalScope().orElseThrow().toExclusive());
+            assertEquals(authorityState.activeRevision(), activatedScope.decision().repositoryRevision());
+            byte[] revisionTwoCanonicalContent = fixture.store.current().orElseThrow().canonicalContent();
+
+            PolicyRepositoryContent intervalChanged = withRoleRetrievalScope(changed, Set.of(LOGGING_ORIGIN),
+                    SCOPE_START.plus(Duration.ofDays(30)), SCOPE_END);
+            UUID intervalChangeOperation = UUID.randomUUID();
+            withholdNextReleaseAcknowledgement.set(true);
+            assertThrows(CentralManagementFailureException.class, () -> activeManagementClient.load(intervalChanged,
+                    intervalChangeOperation, 2, signedAdministratorPassport));
+            assertEquals(3, fixture.store.latestCommitted().orElseThrow().revision().number());
+            assertEquals(2, fixture.store.current().orElseThrow().revision().number());
+            var beforeIntervalActivation = localAuthoriser.authoriseWithRetrievalScope(
+                    signedPatientPassport, fixture.request());
+            assertEquals(DecisionOutcome.PERMIT, beforeIntervalActivation.decision().outcome());
+            assertEquals(SCOPE_START, beforeIntervalActivation.retrievalScope().orElseThrow().fromInclusive());
+            assertEquals(2, beforeIntervalActivation.decision().repositoryRevision().number());
+            assertEquals(3, managementClient.load(intervalChanged, intervalChangeOperation, 2,
+                    signedAdministratorPassport).number());
+            await(() -> authorityState.state() == AuthorityState.OPERATIONAL
+                            && authorityState.activeRevision() != null
+                            && authorityState.activeRevision().number() == 3,
+                    Duration.ofSeconds(30), "Satellite activation of the revised Role time interval");
+            var afterIntervalActivation = localAuthoriser.authoriseWithRetrievalScope(
+                    signedPatientPassport, fixture.request());
+            assertEquals(DecisionOutcome.PERMIT, afterIntervalActivation.decision().outcome());
+            assertEquals(SCOPE_START.plus(Duration.ofDays(30)),
+                    afterIntervalActivation.retrievalScope().orElseThrow().fromInclusive());
+            assertEquals(3, afterIntervalActivation.decision().repositoryRevision().number());
+            byte[] supersededRevisionBytes;
+            try (var connection = fixture.dataSource.getConnection();
+                 var statement = connection.prepareStatement(
+                         "SELECT canonical_content FROM themis_policy_revision WHERE revision_number = ?")) {
+                statement.setLong(1, 2);
+                try (var rows = statement.executeQuery()) {
+                    assertTrue(rows.next(), "superseded policy revision 2 must remain retained");
+                    supersededRevisionBytes = rows.getBytes("canonical_content");
+                    assertFalse(rows.next(), "revision number is unique");
+                }
+            }
+            assertArrayEquals(revisionTwoCanonicalContent, supersededRevisionBytes,
+                    "activating revision 3 must not rewrite superseded revision 2 bytes");
+            assertEquals(SCOPE_START, fixture.repositoryCodec.decode(supersededRevisionBytes)
+                    .roleRetrievalScopes().get("role.patient-reader").fromInclusive());
+
             auditUnavailable.set(true);
             assertThrows(CentralManagementFailureException.class,
                     () -> activeManagementClient.currentSnapshot(signedAdministratorPassport));
-            assertEquals(2, fixture.store.current().orElseThrow().revision().number(),
+            assertEquals(3, fixture.store.current().orElseThrow().revision().number(),
                     "loss of new audit capture must not invalidate previously eligible authority");
-            assertEquals(2, authorityState.activeRevision().number(),
+            assertEquals(3, authorityState.activeRevision().number(),
                     "Satellite currency must retain its already verified eligible revision");
             assertEquals(DecisionOutcome.PERMIT,
                     activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
             auditUnavailable.set(false);
-            assertEquals(2, activeManagementClient.currentSnapshot(signedAdministratorPassport).revision().number());
+            assertEquals(3, activeManagementClient.currentSnapshot(signedAdministratorPassport).revision().number());
             SignedSnapshot obsoleteSnapshot = fixture.snapshotSigner.sign(loadFoundationPolicyRepository(), 1);
             assertFalse(authorityState.activateSnapshot(obsoleteSnapshot, snapshotVerifier));
             assertEquals(AuthorityState.BLOCKED, authorityState.state());
@@ -394,11 +459,11 @@ class ThemisCentralSatelliteLiveIT {
             while (System.nanoTime() < reactivationDeadline
                     && (authorityState.state() != AuthorityState.OPERATIONAL
                     || authorityState.activeRevision() == null
-                    || authorityState.activeRevision().number() != 2)) {
+                    || authorityState.activeRevision().number() != 3)) {
                 Thread.sleep(100);
             }
             if (authorityState.state() != AuthorityState.OPERATIONAL
-                    || authorityState.activeRevision() == null || authorityState.activeRevision().number() != 2) {
+                    || authorityState.activeRevision() == null || authorityState.activeRevision().number() != 3) {
                 throw new IllegalStateException("Current snapshot handover remained blocked: registered="
                         + authorityState.registered() + ", lastKnown=" + authorityState.lastKnownRevision()
                         + ", activeRevision=" + authorityState.activeRevision()
@@ -409,7 +474,7 @@ class ThemisCentralSatelliteLiveIT {
 
             PolicyRepositoryContent withoutSatelliteAccess = ThemisCentralSatelliteSupport
                     .withoutSatelliteAccess(changed);
-            assertEquals(3, managementClient.load(withoutSatelliteAccess, UUID.randomUUID(), 2,
+            assertEquals(4, managementClient.load(withoutSatelliteAccess, UUID.randomUUID(), 3,
                     signedAdministratorPassport).number());
             await(() -> authorityState.state() == AuthorityState.UNREGISTERED
                             && deniedControlOperations.get() > 0,
@@ -417,11 +482,11 @@ class ThemisCentralSatelliteLiveIT {
             assertTrue(fixture.eligibility.isEligible(satelliteIdentity, "role.themis-satellite-agent",
                     fixture.repositoryCodec.decode(fixture.store.current().orElseThrow().canonicalContent())));
 
-            assertEquals(4, managementClient.load(changed, UUID.randomUUID(), 3,
+            assertEquals(5, managementClient.load(intervalChanged, UUID.randomUUID(), 4,
                     signedAdministratorPassport).number());
             await(() -> authorityState.state() == AuthorityState.OPERATIONAL
                             && authorityState.activeRevision() != null
-                            && authorityState.activeRevision().number() == 4,
+                            && authorityState.activeRevision().number() == 5,
                     Duration.ofSeconds(30), "Satellite re-registration after policy permission restoration");
             assertEquals(DecisionOutcome.PERMIT,
                     activeSatellite.authorise(signedPatientPassport, fixture.request(CHANGE)).outcome());
@@ -517,6 +582,19 @@ class ThemisCentralSatelliteLiveIT {
             database.stop();
             keycloak.close();
         }
+    }
+
+    private static PolicyRepositoryContent withRoleRetrievalScope(PolicyRepositoryContent source) {
+        return withRoleRetrievalScope(source, Set.of(LOGGING_ORIGIN), SCOPE_START, SCOPE_END);
+    }
+
+    private static PolicyRepositoryContent withRoleRetrievalScope(PolicyRepositoryContent source,
+                                                                  Set<UUID> origins,
+                                                                  Instant fromInclusive,
+                                                                  Instant toExclusive) {
+        return new PolicyRepositoryContent(source.softwareRelease(), source.policies(), source.profileItems(),
+                source.profiles(), source.roles(), Map.of("role.patient-reader", new RoleRetrievalScope(
+                        origins, fromInclusive, toExclusive)));
     }
 
 

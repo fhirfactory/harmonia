@@ -6,4 +6,9 @@ package net.fhirfactory.harmonia.echo.central.persistence;
 public interface PersistenceAttemptListener {
     /** Receives one attempt outcome; implementations must not echo exception details or event payloads. */
     void onAttempt(PersistenceAttempt attempt);
+
+    /** Emits one qualified loss report through the primary operational channel when available. */
+    default boolean onLossReport(LossReport report) {
+        return false;
+    }
 }

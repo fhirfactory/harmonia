@@ -2,13 +2,13 @@
 
 # Logging Implementation Test Plan
 
-- Revision · **000.005**
-- Predecessor · [Exact reviewed revision 000.004 source][prior-plan]
+- Revision · **000.006**
+- Predecessor · [Exact reviewed revision 000.005 source][prior-plan]
 - Parent · [Harmonia System Test Plan][system]
 - Initial applicability · [BL-0012 revision 000.006][backlog], [software-0.0.1/001][review]
 - Originating review basis · Architecture 1.1.40
 - Subsequently accepted Logging authority · [Architecture 1.1.41, completed HCRL 1.1.41/001][accepted-logging]
-- Standing · Candidate maintained verification specification for Solution Architect review.
+- Standing · Maintained verification specification updated under [Software HCRL DR-8][scope-review]. Execution evidence and candidate acceptance remain pending.
 - Conventions · [Test Identification Convention][ids] · [Themis Test Plan][themis-plan]
 
 ## Authority and test levels
@@ -222,6 +222,55 @@ may add new bindings under unused numbers in a later plan revision.
 | LOGGING-VIEW-0002 | Live Integration · Governed retrieval | Vectors .01 valid scoped operator, .02 denied operator, .03 invalid or missing context, .04 required authority unavailable, .05 store unavailable with applicable policy still established, .06 authority/store restored. The live API enforces the decision before disclosure. Observe both API and Grafana. Disclosure occurs only within live policy and intended scope. Distinguish denial, unavailable authority and unavailable storage from an authorised empty result. | Decision/source observations, actual returned content or error, no prohibited disclosure. |
 | LOGGING-VIEW-0003 | Live Integration · Governed retrieval | Stop Grafana under representative application traffic. Observe continued application acceptance and PostgreSQL commit. Restore Grafana and show authorised retrieval of the events committed during the outage. | Fault and recovery timeline, ACK, commits and later view results. |
 
+### DR-8 Echo Retrieval Role scope
+
+Preserve the existing case and vector bindings. The new vectors below
+apply to the absolute historical interval, with an inclusive start and
+an exclusive end. Use distinct identities and synthetic origin and event
+IDs. Observe the exact Role, adjudication and scope revision, API outcome
+and committed results without exposing credentials or policy contents.
+Establish a permitted positive control before testing each authority
+failure. Report API and Grafana observations separately.
+
+| Vector | Procedure and PASS conditions |
+| --- | --- |
+| LOGGING-VIEW-0001.05 | Request a partially overlapping historical interval. Return only the committed records within the intersection, including its start and excluding its end. |
+| LOGGING-VIEW-0001.06 | Issue identical queries from two distinct authorised operators holding the same Role under the same revision. Both receive the same scoped records. |
+| LOGGING-VIEW-0001.07 | Through deployed Grafana request a wider origin/time range than the Role allows. The API releases only the intersection. Compare Grafana output with committed records and observe the API release. |
+| LOGGING-VIEW-0001.08 | Omit origin and time filters through a supported query path. Use the Role's origin set and absolute interval, subject to existing query and response bounds. |
+| LOGGING-VIEW-0002.07 | Select an otherwise authorised Role with no retrieval scope. The API denies the query without a store read or a successful empty response. |
+| LOGGING-VIEW-0002.08 | Advertise a required newer revision before the Satellite can activate it. While the existing replica is stale, the API fails closed even for a query with disjoint filters. |
+| LOGGING-VIEW-0002.09 | Present an expired Passport against a previously working scope. Return the applicable authority failure with zero disclosure. |
+| LOGGING-VIEW-0002.10 | Present a retained copy of a Passport after its revocation becomes known. Return the applicable authority failure with zero disclosure. |
+| LOGGING-VIEW-0002.11 | Supply an invalid scope in a candidate revision. Verify rejection without partial activation. If that revision is required for currency, the retrieval path fails closed. |
+| LOGGING-VIEW-0002.12 | Make the required scope-bearing revision unverifiable. Verify rejection and the applicable fail-closed response with zero disclosure. |
+
+For LOGGING-VIEW-0001.04, use a valid permit and a verified Role scope with
+disjoint requested filters. Assert a successful empty response and no store
+read. A missing or invalid authority uses its established denial or
+unavailable outcome, including when filters would have been disjoint.
+
+| Case | Level and environment | Procedure and PASS conditions | Minimum evidence |
+| --- | --- | --- | --- |
+| LOGGING-AUTH-0003 | Component and Live Integration · Governed retrieval | Vectors .01–.06 below verify the scope contract at the Themis and Echo boundaries. | Canonical byte and digest comparisons, revision and Role attribution, verified activation and observed API result as applicable. |
+
+| Vector | Level | Procedure and PASS conditions |
+| --- | --- | --- |
+| LOGGING-AUTH-0003.01 | Component | Decode and re-encode a retained scope-less revision. Verify byte-identical canonical content, unchanged digest and continued verification by existing consumers. |
+| LOGGING-AUTH-0003.02 | Component | Verify a scope belongs directly to the selected root Role. Composed profiles confer no retrieval scope. Reject invalid and bootstrap attachments through the existing validation path. |
+| LOGGING-AUTH-0003.03 | Component | Force a revision replacement during adjudication. A permit and its scope come from one verified revision and selected Role. A mismatched or unverified pair releases no data. |
+| LOGGING-AUTH-0003.04 | Live Integration | Distribute a signed scope-bearing revision from real Themis Central to a real Satellite. Change the origin set and verify the change takes effect only after the new governed revision activates. Verify the superseded revision and stored representation are preserved. |
+| LOGGING-AUTH-0003.05 | Component | Feed the Retrieval API an otherwise valid query result with an out-of-scope row. Release no rows and distinguish the disclosure validation failure from an authorised empty response. |
+| LOGGING-AUTH-0003.06 | Live Integration | Change the absolute interval through the governed repository path and verify the change takes effect only after a new signed revision activates. Verify the superseded revision and stored representation are preserved. |
+
+Retain component coverage for malformed scope values and canonical
+encoding, unregistered contexts, heartbeat expiry, rejected client
+identity and claim inputs, and the distinction between authority failure
+and store failure. Execute the affected query and privacy vectors at the
+live API boundary with Keycloak OIDC, the real Passport service and
+PostgreSQL. The live Grafana cases require OAuth pass-through and TLS
+ingress. Record unavailable live boundaries as UNRESOLVED.
+
 ### Zero-PHI enforcement
 
 | Case | Level and environment | Procedure and PASS conditions | Minimum evidence |
@@ -261,12 +310,12 @@ scope and prerequisites.
 | AC-3 | LOGGING-ASYNC-0001, LOGGING-ASYNC-0002, LOGGING-RESILIENCE-0001 | Bounded admission, pressure and observed progress. |
 | AC-4 | LOGGING-CENTRAL-0001, LOGGING-CENTRAL-0002, LOGGING-CENTRAL-0003, LOGGING-SYNC-0002 | Responsibility transfer, retransmission, replay and clustered recovery. |
 | AC-5 | LOGGING-DIAG-0001, LOGGING-RESILIENCE-0001, LOGGING-SHUTDOWN-0001, LOGGING-PRIVACY-0001, LOGGING-PRIVACY-0002 | Independent, governed diagnostic emission and recovery. |
-| AC-6 | LOGGING-AUTH-0001, LOGGING-SECURITY-0001, LOGGING-SECURITY-0002, LOGGING-ACK-0001, LOGGING-PRIVACY-0001, LOGGING-PRIVACY-0002, LOGGING-PRIVACY-0004 | Trusted context, transport protection, structured source prevention, ingestion and console PHI exclusion, denial and integrity. |
+| AC-6 | LOGGING-AUTH-0001, LOGGING-AUTH-0003, LOGGING-SECURITY-0001, LOGGING-SECURITY-0002, LOGGING-ACK-0001, LOGGING-PRIVACY-0001, LOGGING-PRIVACY-0002, LOGGING-PRIVACY-0004 | Trusted context, transport protection, structured source prevention, ingestion and console PHI exclusion, denial and integrity. |
 | AC-7 | LOGGING-VERIFY-0001 and applicable suite results | Reproduction, traceability, guide conformance and solution-wide verification. |
 | AC-8 | LOGGING-BOUNDARY-0001, LOGGING-STORE-0006, LOGGING-SYSTEM-0001 where applicable, LOGGING-SYSTEM-0003 in its owning increment | Foundational independence and preservation of authority. |
 | AC-9 | LOGGING-HEALTH-0001, LOGGING-STORE-0005, LOGGING-STORE-0006, LOGGING-STORE-0007, LOGGING-SYSTEM-0002 in its owning increment | Qualified operational evidence, confirmed-loss reporting and observed functional recovery. |
 | AC-10 | LOGGING-STORE-0001, LOGGING-STORE-0002, LOGGING-STORE-0003, LOGGING-STORE-0004, LOGGING-STORE-0005, LOGGING-STORE-0006, LOGGING-STORE-0007, LOGGING-CENTRAL-0001, LOGGING-CENTRAL-0003, LOGGING-PRIVACY-0001 | Transaction phases, authoritative durable result, recoverable impairment, uncertainty and confirmed loss. |
-| AC-11 | LOGGING-AUTH-0002, LOGGING-VIEW-0001, LOGGING-VIEW-0002, LOGGING-VIEW-0003, LOGGING-SECURITY-0002, LOGGING-PRIVACY-0003, LOGGING-SYSTEM-0001 where applicable | API enforcement and independent disclosure validation, Grafana result and isolation from the authoritative tables. |
+| AC-11 | LOGGING-AUTH-0002, LOGGING-AUTH-0003, LOGGING-VIEW-0001, LOGGING-VIEW-0002, LOGGING-VIEW-0003, LOGGING-SECURITY-0002, LOGGING-PRIVACY-0003, LOGGING-SYSTEM-0001 where applicable | API enforcement and independent disclosure validation, Grafana result and isolation from the authoritative tables. |
 
 ## Adjudication and testability
 
@@ -316,7 +365,8 @@ scope and prerequisites.
 [guide]: ../../implementation/Harmonia-Implementation-Guide-Philosophy.md
 [praxis]: ../../governance/software-development-praxis.md#6-solution-wide-candidate-submission-and-evidence
 [axioms]: ../../governance/architectural-axioms.md
-[prior-plan]: ../../design/evidence/software-0.0.1/001/before/logging-test-plan-000.004-reviewed-source.patch
+[prior-plan]: ../../design/evidence/software-0.0.1/001/before/logging-test-plan-000.005-reviewed-source.patch
 [accepted-logging]: ../../design/register/1.1.41/hcrl-1.1.41-001.complete.md
 [privacy-review]: ../../design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md#dr-6
 [lifecycle-review]: ../../design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md#dr-3
+[scope-review]: ../../design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md#dr-8

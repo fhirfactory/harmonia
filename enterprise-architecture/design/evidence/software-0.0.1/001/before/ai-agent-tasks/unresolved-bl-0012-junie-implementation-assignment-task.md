@@ -263,3 +263,20 @@ The existing Software HCRL `software-0.0.1/001` remains pending.
 [praxis]: ../../../../../../governance/software-development-praxis.md
 [guide]: ../../../../../../implementation/Harmonia-Implementation-Guide-Philosophy.md
 [entry-condition]: unresolved-bl-0012-junie-guardrails-entry-task.md
+
+
+## Governance reconciliation addendum
+
+The [Solution Architect closure instruction](20261210T085224.207Z-bl-0012-dr8-governance-reconciliation-closure-task.md) accepts the bounded factual reconciliation. The [retained Junie interaction extract](../../after/bl-0012-dr8-junie-interaction-extract.json)
+records the combined implementation issue at `2026-12-09T09:08:21.204Z`
+(J1 record 2). The first continuation entered at `2026-12-09T20:07:30.742Z`
+(J1 4344). The intervening response at `2026-12-09T23:15:33.716Z` (J1 11643)
+repeated the earlier Themis authority. The two retained qualified-continuation
+blocks correspond to the one identifiable qualifying response at
+`2026-12-09T23:16:14.110Z` (J1 11664).
+
+Junie claimed completion before implementation and later withdrew the claim.
+The file views establish access to selected sources. Full coverage, understanding
+and the exact later completion event remain unestablished. The earlier
+UNRESOLVED annotations, continuation wording and filename are preserved.
+The separately issued guardrail follow-up time remains unresolved. See the [Provenance Correction Record](../../after/bl-0012-dr8-provenance-correction-record.md).

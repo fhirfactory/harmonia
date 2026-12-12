@@ -6,9 +6,11 @@ import net.fhirfactory.harmonia.echo.api.event.LogEventWireCodec;
 
 /**
  * Bounded versioned binary codec for the closed Logging message family. The format has no string payload for caller
- * messages, exceptions, PHI, credentials or arbitrary metadata; only enums, UUIDs and timestamps cross the wire.
+ * messages, exceptions, PHI, credentials or arbitrary metadata; only typed event fields and fixed provenance bytes
+ * cross the wire.
  */
 public final class LogWireCodec {
+    public static final int MAX_MESSAGE_BYTES = 1_024;
     private final LogEventWireCodec delegate = new LogEventWireCodec();
 
     /** Encodes one closed typed event or acceptance acknowledgement. */

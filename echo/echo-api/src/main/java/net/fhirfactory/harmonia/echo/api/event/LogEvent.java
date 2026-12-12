@@ -23,13 +23,12 @@ public final class LogEvent {
     private final LogComponent component;
     private final LogOperation operation;
     private final LogClassification classification;
-    private final UUID correlationId;
     private final boolean sourceCreated;
 
     /** Package-only construction for the safe source factory and the bounded wire decoder. */
     LogEvent(UUID eventId, UUID originatingNodeId, Instant occurredAt, LogSeverity severity,
              LogComponent component, LogOperation operation, LogClassification classification,
-             UUID correlationId, boolean sourceCreated) {
+             boolean sourceCreated) {
         this.eventId = Objects.requireNonNull(eventId, "eventId");
         this.originatingNodeId = Objects.requireNonNull(originatingNodeId, "originatingNodeId");
         this.occurredAt = Objects.requireNonNull(occurredAt, "occurredAt");
@@ -37,18 +36,15 @@ public final class LogEvent {
         this.component = Objects.requireNonNull(component, "component");
         this.operation = Objects.requireNonNull(operation, "operation");
         this.classification = Objects.requireNonNull(classification, "classification");
-        this.correlationId = Objects.requireNonNull(correlationId, "correlationId");
         this.sourceCreated = sourceCreated;
         requireOpaqueUuid(eventId, "eventId");
         requireOpaqueUuid(originatingNodeId, "originatingNodeId");
-        requireOpaqueUuid(correlationId, "correlationId");
-        if (eventId.equals(originatingNodeId) || eventId.equals(correlationId)
-                || originatingNodeId.equals(correlationId)) {
-            throw new IllegalArgumentException("LogEvent identifiers must be distinct");
+        if (eventId.equals(originatingNodeId)) {
+            throw new IllegalArgumentException("LogEvent and source identities must be distinct");
         }
     }
 
-    /** Returns the factory-generated event identity used for ACK and persistence correlation. */
+    /** Returns the factory-generated event identity used for acknowledgement matching and persistence. */
     public UUID eventId() {
         return eventId;
     }
@@ -83,17 +79,13 @@ public final class LogEvent {
         return classification;
     }
 
-    /** Returns the factory-generated opaque correlation identity. */
-    public UUID correlationId() {
-        return correlationId;
-    }
 
     /** Identifies records created at application source rather than restored from trusted transport or storage. */
     public boolean sourceCreated() {
         return sourceCreated;
     }
 
-    /** Compares only the eight typed, permitted event fields. */
+    /** Compares the seven typed, permitted event fields; source-construction state is not event content. */
     @Override
     public boolean equals(Object other) {
         if (this == other) {
@@ -104,15 +96,14 @@ public final class LogEvent {
         }
         return eventId.equals(event.eventId) && originatingNodeId.equals(event.originatingNodeId)
                 && occurredAt.equals(event.occurredAt) && severity == event.severity && component == event.component
-                && operation == event.operation && classification == event.classification
-                && correlationId.equals(event.correlationId);
+                && operation == event.operation && classification == event.classification;
     }
 
-    /** Hashes only the eight typed, permitted event fields. */
+    /** Hashes the seven typed, permitted event fields; source-construction state is not event content. */
     @Override
     public int hashCode() {
         return Objects.hash(eventId, originatingNodeId, occurredAt, severity, component, operation,
-                classification, correlationId);
+                classification);
     }
 
     /** Produces a safe typed-field representation with no free text, exception or caller-rendered object data. */
@@ -121,7 +112,7 @@ public final class LogEvent {
         return "LogEvent[eventId=" + eventId + ", originatingNodeId=" + originatingNodeId
                 + ", occurredAt=" + occurredAt + ", severity=" + severity.name()
                 + ", component=" + component.name() + ", operation=" + operation.name()
-                + ", classification=" + classification.name() + ", correlationId=" + correlationId + "]";
+                + ", classification=" + classification.name() + "]";
     }
 
     /** Restricts identifiers to random UUIDv4 values rather than deterministic encodings of business data. */

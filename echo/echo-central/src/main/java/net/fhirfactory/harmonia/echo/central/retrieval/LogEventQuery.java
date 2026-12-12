@@ -2,25 +2,46 @@
 package net.fhirfactory.harmonia.echo.central.retrieval;
 
 import java.time.Instant;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
-/** Bounded optional origin and half-open time filters for committed Logging events. */
-public record LogEventQuery(UUID originatingNodeId, Instant fromInclusive, Instant toExclusive) {
-    /** Requires at least one bounded filter and a complete non-empty time interval when time is selected. */
+/**
+ * Canonical effective query created only after intersecting untrusted request filters with a verified Role scope.
+ * Every query has a bounded non-empty UUIDv4 origin set and one absolute half-open interval, so persistence always
+ * receives explicit limits rather than interpreting missing client fields as authority. This value selects records;
+ * it does not carry or create the Themis permit that authorises retrieval.
+ */
+public record LogEventQuery(Set<UUID> originatingNodeIds, Instant fromInclusive, Instant toExclusive) {
+    /**
+     * Canonicalises the node set and rejects values that cannot safely represent a bounded effective query.
+     *
+     * @throws NullPointerException if a required query field or node is null
+     * @throws IllegalArgumentException if nodes are not a non-empty UUIDv4 set of at most 256 entries or the interval
+     * is not a non-empty start-inclusive/end-exclusive interval
+     */
     public LogEventQuery {
-        if (originatingNodeId == null && fromInclusive == null && toExclusive == null) {
-            throw new IllegalArgumentException("at least one origin or time filter is required");
+        Objects.requireNonNull(originatingNodeIds, "originatingNodeIds");
+        TreeSet<UUID> sorted = new TreeSet<>(Comparator.comparing(UUID::toString));
+        for (UUID originatingNodeId : originatingNodeIds) {
+            Objects.requireNonNull(originatingNodeId, "originatingNodeId");
+            if (originatingNodeId.version() != 4) {
+                throw new IllegalArgumentException("originating node identity must be an opaque UUIDv4");
+            }
+            sorted.add(originatingNodeId);
         }
-        if ((fromInclusive == null) != (toExclusive == null)) {
-            throw new IllegalArgumentException("time filtering requires both inclusive start and exclusive end");
+        if (sorted.isEmpty() || sorted.size() > 256) {
+            throw new IllegalArgumentException("effective query requires a bounded non-empty authorized node set");
         }
-        if (originatingNodeId != null && originatingNodeId.version() != 4) {
-            throw new IllegalArgumentException("originatingNodeId must be an opaque UUIDv4");
-        }
-        if (fromInclusive != null && !Objects.requireNonNull(fromInclusive, "fromInclusive")
-                .isBefore(Objects.requireNonNull(toExclusive, "toExclusive"))) {
+        originatingNodeIds = Collections.unmodifiableSet(sorted);
+        Objects.requireNonNull(fromInclusive, "fromInclusive");
+        Objects.requireNonNull(toExclusive, "toExclusive");
+        if (!fromInclusive.isBefore(toExclusive)) {
             throw new IllegalArgumentException("time interval must be non-empty and ordered");
         }
     }
+
 }

@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 import net.fhirfactory.harmonia.echo.api.delivery.ApplicationAcknowledgement;
+import net.fhirfactory.harmonia.echo.api.provenance.LogMessageProvenance;
 import net.fhirfactory.harmonia.echo.api.valuesets.DeliveryDomain;
 import net.fhirfactory.harmonia.echo.api.valuesets.DeliveryOutcome;
 import net.fhirfactory.harmonia.echo.api.valuesets.LogClassification;
@@ -20,14 +21,18 @@ import net.fhirfactory.harmonia.echo.api.valuesets.LogSeverity;
 import net.fhirfactory.harmonia.echo.api.wire.ApplicationAcknowledgementMessage;
 import net.fhirfactory.harmonia.echo.api.wire.LogEventMessage;
 import net.fhirfactory.harmonia.echo.api.wire.LogWireMessage;
+import net.fhirfactory.harmonia.echo.api.wire.SignedApplicationAcknowledgementMessage;
+import net.fhirfactory.harmonia.echo.api.wire.SignedLogEventMessage;
 
 /** Package-level bounded decoder used only by the public transport facade to construct typed wire records. */
 public final class LogEventWireCodec {
     private static final int MAGIC = 0x4543484f;
-    private static final int VERSION = 1;
+    private static final int VERSION = 3;
     private static final int EVENT = 1;
     private static final int ACKNOWLEDGEMENT = 2;
-    private static final int MAX_MESSAGE_BYTES = 256;
+    private static final int SIGNED_EVENT = 3;
+    private static final int SIGNED_ACKNOWLEDGEMENT = 4;
+    private static final int MAX_MESSAGE_BYTES = 1_024;
 
     /** Encodes exactly one known event or acceptance acknowledgement. */
     public byte[] encode(LogWireMessage message) {
@@ -42,6 +47,19 @@ public final class LogEventWireCodec {
                     writeEvent(output, eventMessage.event());
                 } else if (message instanceof ApplicationAcknowledgementMessage ackMessage) {
                     output.writeByte(ACKNOWLEDGEMENT);
+                    writeAcknowledgement(output, ackMessage.acknowledgement());
+                } else if (message instanceof SignedLogEventMessage eventMessage) {
+                    output.writeByte(SIGNED_EVENT);
+                    writeUuid(output, eventMessage.signerNodeId());
+                    output.writeUTF(eventMessage.domain().name());
+                    writeBytes(output, eventMessage.contentDigest());
+                    writeBytes(output, eventMessage.signature());
+                    writeEvent(output, eventMessage.event());
+                } else if (message instanceof SignedApplicationAcknowledgementMessage ackMessage) {
+                    output.writeByte(SIGNED_ACKNOWLEDGEMENT);
+                    writeUuid(output, ackMessage.signerNodeId());
+                    writeBytes(output, ackMessage.contentDigest());
+                    writeBytes(output, ackMessage.signature());
                     writeAcknowledgement(output, ackMessage.acknowledgement());
                 } else {
                     throw new IllegalArgumentException("wire message type is not supported");
@@ -70,6 +88,8 @@ public final class LogEventWireCodec {
             LogWireMessage result = switch (kind) {
                 case EVENT -> new LogEventMessage(readEvent(input));
                 case ACKNOWLEDGEMENT -> new ApplicationAcknowledgementMessage(readAcknowledgement(input));
+                case SIGNED_EVENT -> readSignedEvent(input);
+                case SIGNED_ACKNOWLEDGEMENT -> readSignedAcknowledgement(input);
                 default -> throw new IllegalArgumentException("wire message type is unsupported");
             };
             if (input.available() != 0) {
@@ -89,13 +109,12 @@ public final class LogEventWireCodec {
         output.writeUTF(event.component().name());
         output.writeUTF(event.operation().name());
         output.writeUTF(event.classification().name());
-        writeUuid(output, event.correlationId());
     }
 
     private static LogEvent readEvent(DataInputStream input) throws IOException {
         return new LogEvent(readUuid(input), readUuid(input), readInstant(input), enumValue(LogSeverity.class, input),
                 enumValue(LogComponent.class, input), enumValue(LogOperation.class, input),
-                enumValue(LogClassification.class, input), readUuid(input), false);
+                enumValue(LogClassification.class, input), false);
     }
 
     private static void writeAcknowledgement(DataOutputStream output, ApplicationAcknowledgement ack)
@@ -112,6 +131,24 @@ public final class LogEventWireCodec {
                 readUuid(input), readInstant(input), enumValue(DeliveryOutcome.class, input));
     }
 
+    private static SignedLogEventMessage readSignedEvent(DataInputStream input) throws IOException {
+        UUID signerNodeId = readUuid(input);
+        DeliveryDomain domain = enumValue(DeliveryDomain.class, input);
+        byte[] contentDigest = readFixed(input, LogMessageProvenance.DIGEST_BYTES);
+        byte[] signature = readFixed(input, 64);
+        LogEvent event = readEvent(input);
+        return new SignedLogEventMessage(signerNodeId, domain, event, contentDigest, signature);
+    }
+
+    private static SignedApplicationAcknowledgementMessage readSignedAcknowledgement(DataInputStream input)
+            throws IOException {
+        UUID signerNodeId = readUuid(input);
+        byte[] contentDigest = readFixed(input, LogMessageProvenance.DIGEST_BYTES);
+        byte[] signature = readFixed(input, 64);
+        ApplicationAcknowledgement acknowledgement = readAcknowledgement(input);
+        return new SignedApplicationAcknowledgementMessage(signerNodeId, acknowledgement, contentDigest, signature);
+    }
+
     private static void writeUuid(DataOutputStream output, UUID value) throws IOException {
         output.writeLong(value.getMostSignificantBits());
         output.writeLong(value.getLeastSignificantBits());
@@ -119,6 +156,23 @@ public final class LogEventWireCodec {
 
     private static UUID readUuid(DataInputStream input) throws IOException {
         return new UUID(input.readLong(), input.readLong());
+    }
+
+    private static void writeBytes(DataOutputStream output, byte[] value) throws IOException {
+        output.writeByte(value.length);
+        output.write(value);
+    }
+
+    private static byte[] readFixed(DataInputStream input, int expectedLength) throws IOException {
+        int length = input.readUnsignedByte();
+        if (length != expectedLength) {
+            throw new IllegalArgumentException("wire provenance field has an invalid length");
+        }
+        byte[] value = input.readNBytes(length);
+        if (value.length != expectedLength) {
+            throw new IllegalArgumentException("wire provenance field is truncated");
+        }
+        return value;
     }
 
     private static void writeInstant(DataOutputStream output, Instant value) throws IOException {

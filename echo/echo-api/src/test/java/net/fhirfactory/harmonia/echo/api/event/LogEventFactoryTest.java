@@ -17,7 +17,7 @@ import net.fhirfactory.harmonia.echo.api.valuesets.LogOperation;
 import net.fhirfactory.harmonia.echo.api.valuesets.LogSeverity;
 import org.junit.jupiter.api.Test;
 
-/** Verifies that source event construction uses fixed host identity/time and generated opaque correlations. */
+/** Verifies that source event construction uses fixed host identity/time and a locally generated event identity. */
 class LogEventFactoryTest {
     @Test
     void ordinarySourceApiCannotSupplyIdentifiersOrFreeText() throws Exception {
@@ -32,9 +32,9 @@ class LogEventFactoryTest {
     }
 
     @Test
-    void createsTypedEventWithHostIdentityAndFreshEventIdentifiers() {
+    void createsTypedEventWithHostIdentityAndFreshEventIdentity() {
         UUID nodeId = UUID.fromString("123e4567-e89b-42d3-a456-426614174001");
-        Instant occurredAt = Instant.parse("2026-12-09T20:08:00Z");
+        Instant occurredAt = Instant.parse("2026-12-09T20:08:00.123456789Z");
         LogEventFactory factory = new LogEventFactory(nodeId, Clock.fixed(occurredAt, ZoneOffset.UTC));
 
         LogEvent first = factory.create(LogSeverity.ERROR, LogComponent.APPLICATION, LogOperation.APPLICATION_EVENT,
@@ -43,9 +43,10 @@ class LogEventFactoryTest {
                 LogClassification.APPLICATION_EVENT);
 
         assertEquals(nodeId, first.originatingNodeId());
-        assertEquals(occurredAt, first.occurredAt());
+        assertEquals(occurredAt.truncatedTo(java.time.temporal.ChronoUnit.MICROS), first.occurredAt());
         assertTrue(first.sourceCreated());
-        assertNotEquals(first.eventId(), first.correlationId());
         assertNotEquals(first.eventId(), second.eventId());
+        assertTrue(Arrays.stream(LogEvent.class.getDeclaredFields())
+                .noneMatch(field -> field.getName().equals("correlationId")));
     }
 }

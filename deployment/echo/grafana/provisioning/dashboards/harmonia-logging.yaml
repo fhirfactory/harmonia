@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: Harmonia Logging
+    orgId: 1
+    folder: Harmonia
+    type: file
+    disableDeletion: true
+    editable: false
+    options:
+      path: /etc/grafana/dashboards/harmonia

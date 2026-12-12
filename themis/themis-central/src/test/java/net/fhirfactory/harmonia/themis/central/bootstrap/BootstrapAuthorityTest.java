@@ -27,6 +27,7 @@ import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivileg
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
+import net.fhirfactory.harmonia.model.core.security.policy.RoleRetrievalScope;
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.LocationBoundary;
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
 import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
@@ -249,6 +250,14 @@ class BootstrapAuthorityTest {
                                          net.fhirfactory.harmonia.themis.central.control.ControlSignalSink signalSink,
                                          PolicyRepositoryStore store,
                                          IdentityEvidenceVerifier identityVerifier) {
+        return authority(journal, processingAllowed, signalSink, store, identityVerifier, bootstrapPolicy);
+    }
+
+    private BootstrapAuthority authority(OccurrenceJournal journal, AtomicBoolean processingAllowed,
+                                         net.fhirfactory.harmonia.themis.central.control.ControlSignalSink signalSink,
+                                         PolicyRepositoryStore store,
+                                         IdentityEvidenceVerifier identityVerifier,
+                                         PolicyRepositoryContent policy) {
         TrustedInformationUnitFacts iuFacts = reference ->
                 new InformationUnitFacts(FactsStatus.VERIFIED, IU, List.of());
         TrustedRequestContextFactsProvider requestFacts = (contextId, item) ->
@@ -258,7 +267,7 @@ class BootstrapAuthorityTest {
         PolicyAdjudicator adjudicator = new PolicyAdjudicator(policyValidator,
                 new RoleCompositionResolver(policyValidator), requestValidator,
                 new CompleteItemAdjudicator(), Clock.fixed(NOW, ZoneOffset.UTC));
-        return new BootstrapAuthority(identityVerifier, Set.of(eligibleIdentity.identityId()), bootstrapPolicy,
+        return new BootstrapAuthority(identityVerifier, Set.of(eligibleIdentity.identityId()), policy,
                 "bootstrap-role", adjudicator, store, codec, policyValidator, journal, signalSink,
                 processingAllowed::get, Clock.fixed(NOW, ZoneOffset.UTC));
     }
@@ -282,6 +291,20 @@ class BootstrapAuthorityTest {
                 new NamedPolicy("bootstrap-policy", "Bootstrap")), Map.of(item.id(), item),
                 Map.of("ordinary-profile", new AuthorisationProfile("ordinary-profile", "Ordinary", List.of(), List.of())),
                 Map.of("bootstrap-role", new Role("bootstrap-role", "Bootstrap Role", List.of(item.id()), List.of())));
+    }
+
+    @Test
+    void bootstrapPolicyCannotCarryEchoRetrievalScope(@TempDir java.nio.file.Path directory) {
+        PolicyRepositoryContent base = bootstrapPolicy;
+        PolicyRepositoryContent invalid = new PolicyRepositoryContent(base.softwareRelease(), base.policies(),
+                base.profileItems(), base.profiles(), base.roles(), Map.of("bootstrap-role",
+                        new RoleRetrievalScope(Set.of(UUID.fromString("123e4567-e89b-42d3-a456-426614174001")),
+                                NOW.minusSeconds(60), NOW.plusSeconds(60))));
+
+        assertThrows(IllegalArgumentException.class, () -> authority(
+                new FileOccurrenceJournal(directory.resolve("bootstrap-scope.jsonl"), new byte[32],
+                        new CanonicalJsonCodec()), new AtomicBoolean(false), (signal, reason) -> { },
+                new BootstrapStore(invalid, codec), evidence -> new VerifiedIdentity("issuer", evidence, NOW), invalid));
     }
 
     private static final class BootstrapStore implements PolicyRepositoryStore {

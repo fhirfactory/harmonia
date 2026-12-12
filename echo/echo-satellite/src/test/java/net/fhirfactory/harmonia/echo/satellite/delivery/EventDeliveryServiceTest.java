@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -23,6 +24,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fhirfactory.harmonia.echo.api.delivery.ApplicationAcknowledgement;
@@ -134,6 +136,126 @@ class EventDeliveryServiceTest {
     }
 
     @Test
+    void synchronousCallerWaitingForPermitAtShutdownReturnsUnconfirmed() throws Exception {
+        CountDownLatch bothCallsAuthorised = new CountDownLatch(2);
+        EventDeliveryService delivery = start(operationId -> bothCallsAuthorised.countDown(), 1, 1,
+                Duration.ofMillis(20), Duration.ofMillis(80));
+        callers = Executors.newFixedThreadPool(2);
+
+        Future<DeliveryOutcome> active = callers.submit(() -> delivery.forward(event(LogSeverity.ERROR)));
+        SentEvent activeSent = transport.sent.poll(2, TimeUnit.SECONDS);
+        assertNotNull(activeSent);
+        Future<DeliveryOutcome> waiting = callers.submit(() -> delivery.forward(event(LogSeverity.WARN)));
+        assertTrue(bothCallsAuthorised.await(1, TimeUnit.SECONDS));
+        assertThrows(TimeoutException.class, () -> waiting.get(40, TimeUnit.MILLISECONDS));
+
+        delivery.close();
+
+        assertEquals(DeliveryOutcome.UNCONFIRMED, active.get(2, TimeUnit.SECONDS));
+        assertEquals(DeliveryOutcome.UNCONFIRMED, waiting.get(2, TimeUnit.SECONDS));
+    }
+
+    @Test
+    void validCorrelatedAcknowledgementDuringShutdownGraceStillCompletesSuccessfully() throws Exception {
+        EventDeliveryService delivery = start(new ListBackedAuthoriser(), 1, 1,
+                Duration.ofMillis(20), Duration.ofSeconds(2));
+        callers = Executors.newFixedThreadPool(2);
+        Future<DeliveryOutcome> result = callers.submit(() -> delivery.forward(event(LogSeverity.ERROR)));
+        SentEvent sent = transport.sent.poll(2, TimeUnit.SECONDS);
+        assertNotNull(sent);
+        CountDownLatch closeInvoked = new CountDownLatch(1);
+        AtomicReference<Thread> shutdownThread = new AtomicReference<>();
+        Future<?> shutdown = callers.submit(() -> {
+            shutdownThread.set(Thread.currentThread());
+            closeInvoked.countDown();
+            delivery.close();
+        });
+        assertTrue(closeInvoked.await(1, TimeUnit.SECONDS));
+        awaitThreadState(shutdownThread.get(), Thread.State.TIMED_WAITING, Duration.ofSeconds(1));
+
+        transport.acknowledge(sent, DeliveryDomain.SYNCHRONOUS, DeliveryDomain.SYNCHRONOUS,
+                CENTRAL_ID, CENTRAL_ID);
+
+        assertEquals(DeliveryOutcome.ACCEPTED, result.get(1, TimeUnit.SECONDS));
+        shutdown.get(1, TimeUnit.SECONDS);
+    }
+
+    @Test
+    void interruptedPermitWaiterReturnsUnconfirmedAndRestoresInterruptionAfterGrace() throws Exception {
+        CountDownLatch bothCallsAuthorised = new CountDownLatch(2);
+        EventDeliveryService delivery = start(operationId -> bothCallsAuthorised.countDown(), 1, 1,
+                Duration.ofMillis(20), Duration.ofMillis(100));
+        callers = Executors.newFixedThreadPool(2);
+        Future<DeliveryOutcome> active = callers.submit(() -> delivery.forward(event(LogSeverity.ERROR)));
+        assertNotNull(transport.sent.poll(2, TimeUnit.SECONDS));
+        AtomicReference<Thread> waitingThread = new AtomicReference<>();
+        AtomicBoolean interruptionRestored = new AtomicBoolean();
+        Future<DeliveryOutcome> waiting = callers.submit(() -> {
+            waitingThread.set(Thread.currentThread());
+            DeliveryOutcome outcome = delivery.forward(event(LogSeverity.WARN));
+            interruptionRestored.set(Thread.currentThread().isInterrupted());
+            return outcome;
+        });
+        assertTrue(bothCallsAuthorised.await(1, TimeUnit.SECONDS));
+        assertThrows(TimeoutException.class, () -> waiting.get(40, TimeUnit.MILLISECONDS));
+        waitingThread.get().interrupt();
+
+        delivery.close();
+
+        assertEquals(DeliveryOutcome.UNCONFIRMED, active.get(1, TimeUnit.SECONDS));
+        assertEquals(DeliveryOutcome.UNCONFIRMED, waiting.get(1, TimeUnit.SECONDS));
+        assertTrue(interruptionRestored.get());
+    }
+
+    @Test
+    void interruptedOutstandingCallRemainsPendingUntilShutdownGraceExpires() throws Exception {
+        EventDeliveryService delivery = start(new ListBackedAuthoriser(), 1, 1,
+                Duration.ofMillis(20), Duration.ofMillis(100));
+        callers = Executors.newSingleThreadExecutor();
+        AtomicReference<Thread> callerThread = new AtomicReference<>();
+        AtomicBoolean interruptionRestored = new AtomicBoolean();
+        Future<DeliveryOutcome> result = callers.submit(() -> {
+            callerThread.set(Thread.currentThread());
+            DeliveryOutcome outcome = delivery.forward(event(LogSeverity.ERROR));
+            interruptionRestored.set(Thread.currentThread().isInterrupted());
+            return outcome;
+        });
+        assertNotNull(transport.sent.poll(2, TimeUnit.SECONDS));
+        callerThread.get().interrupt();
+        assertThrows(TimeoutException.class, () -> result.get(30, TimeUnit.MILLISECONDS));
+
+        delivery.close();
+
+        assertEquals(DeliveryOutcome.UNCONFIRMED, result.get(1, TimeUnit.SECONDS));
+        assertTrue(interruptionRestored.get());
+    }
+
+    @Test
+    void ordinaryInterruptedWaitContinuesPastGraceLengthUntilCorrelatedAck() throws Exception {
+        EventDeliveryService delivery = start(new ListBackedAuthoriser(), 1, 1,
+                Duration.ofMillis(20), Duration.ofMillis(50));
+        callers = Executors.newSingleThreadExecutor();
+        AtomicReference<Thread> callerThread = new AtomicReference<>();
+        AtomicBoolean interruptionRestored = new AtomicBoolean();
+        Future<DeliveryOutcome> result = callers.submit(() -> {
+            callerThread.set(Thread.currentThread());
+            DeliveryOutcome outcome = delivery.forward(event(LogSeverity.WARN));
+            interruptionRestored.set(Thread.currentThread().isInterrupted());
+            return outcome;
+        });
+        SentEvent sent = transport.sent.poll(2, TimeUnit.SECONDS);
+        assertNotNull(sent);
+        callerThread.get().interrupt();
+        assertThrows(TimeoutException.class, () -> result.get(150, TimeUnit.MILLISECONDS));
+
+        transport.acknowledge(sent, DeliveryDomain.SYNCHRONOUS, DeliveryDomain.SYNCHRONOUS,
+                CENTRAL_ID, CENTRAL_ID);
+
+        assertEquals(DeliveryOutcome.ACCEPTED, result.get(1, TimeUnit.SECONDS));
+        assertTrue(interruptionRestored.get());
+    }
+
+    @Test
     void orderlyShutdownWaitsForAcknowledgementOfAdmittedAsyncEvents() throws Exception {
         EventDeliveryService delivery = start(new ListBackedAuthoriser(), 1, 1,
                 Duration.ofMillis(20), Duration.ofMillis(60));
@@ -223,11 +345,40 @@ class EventDeliveryServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> delivery.forward(event(LogSeverity.INFO, UUID.randomUUID())));
         LogEvent restored = LogEventFactory.restoreTrusted(UUID.randomUUID(), NODE_ID, NOW, LogSeverity.INFO,
-                LogComponent.APPLICATION, LogOperation.APPLICATION_EVENT, LogClassification.APPLICATION_EVENT,
-                UUID.randomUUID());
+                LogComponent.APPLICATION, LogOperation.APPLICATION_EVENT, LogClassification.APPLICATION_EVENT);
         assertThrows(IllegalArgumentException.class, () -> delivery.forward(restored));
         assertEquals(0, delivery.pendingCount());
         assertEquals(0, transport.sent.size());
+    }
+
+    @Test
+    void satelliteAdmissionRejectsImplausiblyFutureEventTime() {
+        EventDeliveryService delivery = start(new ListBackedAuthoriser(), 1, 1,
+                Duration.ofMillis(20), Duration.ofMillis(60));
+        LogEvent future = new LogEventFactory(NODE_ID,
+                Clock.fixed(Instant.now().plus(Duration.ofDays(2)), ZoneOffset.UTC)).create(LogSeverity.INFO,
+                LogComponent.APPLICATION, LogOperation.APPLICATION_EVENT, LogClassification.APPLICATION_EVENT);
+
+        assertThrows(IllegalArgumentException.class, () -> delivery.forward(future));
+        assertEquals(0, delivery.pendingCount());
+        assertTrue(transport.sent.isEmpty());
+    }
+
+    @Test
+    void satelliteAdmissionRejectsRestoredClinicalIdentifierBeforeAuthorizationOrTransport() {
+        ListBackedAuthoriser authoriser = new ListBackedAuthoriser();
+        EventDeliveryService delivery = start(authoriser, 1, 1, Duration.ofMillis(20), Duration.ofMillis(60));
+        UUID unsafeEventId = UUID.fromString("00000000-0000-4000-8000-009876543210");
+        LogEvent unsafeEvent = LogEventFactory.restoreTrusted(unsafeEventId, NODE_ID, NOW, LogSeverity.INFO,
+                LogComponent.APPLICATION, LogOperation.APPLICATION_EVENT, LogClassification.APPLICATION_EVENT);
+
+        IllegalArgumentException eventFailure = assertThrows(IllegalArgumentException.class,
+                () -> delivery.forward(unsafeEvent));
+
+        assertFalse(eventFailure.getMessage().contains(unsafeEventId.toString()));
+        assertTrue(authoriser.operations.isEmpty());
+        assertEquals(0, delivery.pendingCount());
+        assertTrue(transport.sent.isEmpty());
     }
 
     private EventDeliveryService start(EchoOperationAuthoriser authoriser,
@@ -270,6 +421,18 @@ class EventDeliveryServiceTest {
             }
         }
         throw new TimeoutException("second async event was not sent");
+    }
+
+    private static void awaitThreadState(Thread thread, Thread.State expected, Duration timeout)
+            throws InterruptedException, TimeoutException {
+        long deadline = System.nanoTime() + timeout.toNanos();
+        while (System.nanoTime() < deadline) {
+            if (thread.getState() == expected) {
+                return;
+            }
+            TimeUnit.MILLISECONDS.sleep(1);
+        }
+        throw new TimeoutException("shutdown thread did not reach the expected lifecycle state");
     }
 
     private static final class TestTransport implements EventTransport {

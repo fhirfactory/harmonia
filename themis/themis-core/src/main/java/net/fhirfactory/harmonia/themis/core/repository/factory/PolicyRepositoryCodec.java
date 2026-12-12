@@ -16,6 +16,7 @@ import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivileg
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
+import net.fhirfactory.harmonia.model.core.security.policy.RoleRetrievalScope;
 import net.fhirfactory.harmonia.model.core.security.policy.SecurityContext;
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.LocationBoundary;
 import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
@@ -33,6 +34,9 @@ import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
  */
 public final class PolicyRepositoryCodec {
     private static final String[] ROOT_KEYS = {"policies", "profileItems", "profiles", "roles", "softwareRelease"};
+    private static final String[] SCOPED_ROOT_KEYS = {
+        "policies", "profileItems", "profiles", "roleRetrievalScopes", "roles", "softwareRelease"
+    };
     private final CanonicalJsonCodec json;
 
     /**
@@ -61,6 +65,9 @@ public final class PolicyRepositoryCodec {
                 "profileItems", encodeMap(content.profileItems(), this::encodeItem),
                 "profiles", encodeMap(content.profiles(), this::encodeProfile),
                 "roles", encodeMap(content.roles(), this::encodeProfile));
+        if (!content.roleRetrievalScopes().isEmpty()) {
+            root.put("roleRetrievalScopes", encodeMap(content.roleRetrievalScopes(), this::encodeRetrievalScope));
+        }
         return json.encode(root);
     }
 
@@ -74,13 +81,23 @@ public final class PolicyRepositoryCodec {
      */
     public PolicyRepositoryContent decode(byte[] canonicalContent) {
         Map<String, Object> root = asObject(json.decodeCanonical(canonicalContent));
-        requireKeys(root, ROOT_KEYS);
+        if (root.containsKey("roleRetrievalScopes")) {
+            requireKeys(root, SCOPED_ROOT_KEYS);
+            if (asObject(root.get("roleRetrievalScopes")).isEmpty()) {
+                throw new IllegalArgumentException("role retrieval scope section must not be empty");
+            }
+        } else {
+            requireKeys(root, ROOT_KEYS);
+        }
         return new PolicyRepositoryContent(
                 asText(root.get("softwareRelease")),
                 decodeMap(root.get("policies"), this::decodePolicy),
                 decodeMap(root.get("profileItems"), this::decodeItem),
                 decodeMap(root.get("profiles"), this::decodeProfile),
-                decodeMap(root.get("roles"), this::decodeRole));
+                decodeMap(root.get("roles"), this::decodeRole),
+                root.containsKey("roleRetrievalScopes")
+                        ? decodeMap(root.get("roleRetrievalScopes"), this::decodeRetrievalScope)
+                        : Map.of());
     }
 
     /**
@@ -253,6 +270,54 @@ public final class PolicyRepositoryCodec {
         requireKeys(fields, "id", "name", "authorisationProfileItemIds", "containedProfileIds");
         return new Role(asText(fields.get("id")), asText(fields.get("name")),
                 asTextList(fields.get("authorisationProfileItemIds")), asTextList(fields.get("containedProfileIds")));
+    }
+
+    private Map<String, Object> encodeRetrievalScope(RoleRetrievalScope scope) {
+        return object("originatingNodeIds", scope.originatingNodeIds().stream()
+                        .map(java.util.UUID::toString).toList(),
+                "fromInclusive", scope.fromInclusive().toString(),
+                "toExclusive", scope.toExclusive().toString());
+    }
+
+    private RoleRetrievalScope decodeRetrievalScope(Object value) {
+        Map<String, Object> fields = asObject(value);
+        requireKeys(fields, "originatingNodeIds", "fromInclusive", "toExclusive");
+        List<String> nodeTexts = asTextList(fields.get("originatingNodeIds"));
+        if (nodeTexts.size() > RoleRetrievalScope.MAX_ORIGINATING_NODES) {
+            throw new IllegalArgumentException("originating node identity set exceeds its supported bound");
+        }
+        List<String> sortedNodeTexts = nodeTexts.stream().sorted().toList();
+        if (nodeTexts.isEmpty() || !nodeTexts.equals(sortedNodeTexts)
+                || nodeTexts.stream().distinct().count() != nodeTexts.size()) {
+            throw new IllegalArgumentException("originating node identities must be non-empty, unique and sorted");
+        }
+        List<java.util.UUID> nodeIds = nodeTexts.stream().map(text -> {
+            java.util.UUID id;
+            try {
+                id = java.util.UUID.fromString(text);
+            } catch (IllegalArgumentException invalid) {
+                throw new IllegalArgumentException("invalid originating node identity");
+            }
+            if (!id.toString().equals(text) || id.version() != 4) {
+                throw new IllegalArgumentException("originating node identity must be canonical UUIDv4");
+            }
+            return id;
+        }).toList();
+        return new RoleRetrievalScope(new java.util.LinkedHashSet<>(nodeIds),
+                decodeInstant(fields.get("fromInclusive")), decodeInstant(fields.get("toExclusive")));
+    }
+
+    private static java.time.Instant decodeInstant(Object value) {
+        String text = asText(value);
+        try {
+            java.time.Instant instant = java.time.Instant.parse(text);
+            if (!instant.toString().equals(text)) {
+                throw new IllegalArgumentException("retrieval scope instants must be canonical ISO-8601");
+            }
+            return instant;
+        } catch (java.time.DateTimeException invalid) {
+            throw new IllegalArgumentException("invalid retrieval scope instant");
+        }
     }
 
     private <T> Map<String, Object> encodeMap(Map<String, T> values,

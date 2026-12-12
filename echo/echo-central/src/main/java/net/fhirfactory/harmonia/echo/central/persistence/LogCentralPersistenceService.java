@@ -2,10 +2,7 @@
 package net.fhirfactory.harmonia.echo.central.persistence;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -28,6 +25,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import javax.sql.DataSource;
 import net.fhirfactory.harmonia.echo.api.event.LogEvent;
+import net.fhirfactory.harmonia.echo.api.event.LogEventTimePrecision;
+import net.fhirfactory.harmonia.echo.api.privacy.OpaqueIdentifierPolicy;
+import net.fhirfactory.harmonia.echo.api.provenance.LogEventSourceAttestation;
 import net.fhirfactory.harmonia.echo.api.valuesets.DeliveryOutcome;
 
 /**
@@ -36,21 +36,19 @@ import net.fhirfactory.harmonia.echo.api.valuesets.DeliveryOutcome;
  * transaction attempts separately from later replay outcomes.
  */
 public final class LogCentralPersistenceService implements AutoCloseable {
-    private static final String INSERT_SQL = "INSERT INTO logging.log_event (event_id, originating_node_id, "
-            + "occurred_at, severity, component, operation, classification, correlation_id) "
-            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
     private static final int MAX_CAPACITY = 65_536;
     private static final int MAX_WRITERS = 32;
     private final DataSource dataSource;
     private final BlockingQueue<PendingWrite> queue;
     private final ConcurrentMap<UUID, PendingWrite> accepted = new ConcurrentHashMap<>();
     private final Semaphore capacity;
+    private final LossDispositionGate dispositionGate;
     private final int batchSize;
     private final int writerCount;
     private final Duration retryDelay;
     private final Clock clock;
     private final PersistenceAttemptListener attemptListener;
-    private final LossEvidenceVerifier lossEvidenceVerifier;
+    private final PermanentLossCoordinator permanentLossCoordinator;
     private final AtomicBoolean accepting = new AtomicBoolean();
     private final AtomicBoolean closed = new AtomicBoolean();
     private final AtomicLong connectionCloseFailures = new AtomicLong();
@@ -80,7 +78,9 @@ public final class LogCentralPersistenceService implements AutoCloseable {
         this.retryDelay = Objects.requireNonNull(retryDelay, "retryDelay");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.attemptListener = Objects.requireNonNull(attemptListener, "attemptListener");
-        this.lossEvidenceVerifier = Objects.requireNonNull(lossEvidenceVerifier, "lossEvidenceVerifier");
+        this.permanentLossCoordinator = new PermanentLossCoordinator(
+                Objects.requireNonNull(lossEvidenceVerifier, "lossEvidenceVerifier"), this.attemptListener,
+                new EssentialLossReportConsoleChannel(), new BoundedLossReportRegister(256), this.clock);
         for (DeliveryOutcome outcome : DeliveryOutcome.values()) {
             observedOutcomes.put(outcome, new AtomicLong());
         }
@@ -91,6 +91,7 @@ public final class LogCentralPersistenceService implements AutoCloseable {
         }
         this.queue = new ArrayBlockingQueue<>(capacity, true);
         this.capacity = new Semaphore(capacity, true);
+        this.dispositionGate = new LossDispositionGate(accepted, queue, this.capacity, lifecycleMonitor);
         this.batchSize = batchSize;
         this.writerCount = writerCount;
     }
@@ -124,9 +125,15 @@ public final class LogCentralPersistenceService implements AutoCloseable {
      * @param event already validated and Themis-authorised event from a secured JGroups participant
      * @return true if this event is already owned or was newly admitted; false if capacity or shutdown prevents acceptance
      */
-    public boolean admit(LogEvent event) {
+    public boolean admit(LogEvent event, LogEventSourceAttestation sourceAttestation) {
         Objects.requireNonNull(event, "event");
-        if (!accepting.get() || closed.get()) {
+        Objects.requireNonNull(sourceAttestation, "sourceAttestation");
+        if (!accepting.get() || closed.get() || sourceAttestation.domain() != event.severity().deliveryDomain()
+                || !sourceAttestation.signerNodeId().equals(event.originatingNodeId())
+                || !LogEventTimePrecision.isMicrosecondAligned(event.occurredAt())
+                || !OpaqueIdentifierPolicy.isSafe(event.eventId())
+                || !OpaqueIdentifierPolicy.isSafe(event.originatingNodeId())
+                || event.eventId().equals(event.originatingNodeId())) {
             return false;
         }
         PendingWrite existing = accepted.get(event.eventId());
@@ -142,7 +149,7 @@ public final class LogCentralPersistenceService implements AutoCloseable {
                 if (!accepting.get()) {
                     return false;
                 }
-                PendingWrite candidate = new PendingWrite(event);
+                PendingWrite candidate = new PendingWrite(event, sourceAttestation);
                 existing = accepted.putIfAbsent(event.eventId(), candidate);
                 if (existing != null) {
                     return existing.event.equals(event);
@@ -172,7 +179,6 @@ public final class LogCentralPersistenceService implements AutoCloseable {
         return write == null ? Optional.empty() : Optional.of(write.snapshot());
     }
 
-
     /** Returns bounded aggregate outcome and capacity observations without event or exception content. */
     public PersistenceStatistics statistics() {
         EnumMap<DeliveryOutcome, Long> outcomes = new EnumMap<>(DeliveryOutcome.class);
@@ -180,6 +186,8 @@ public final class LogCentralPersistenceService implements AutoCloseable {
         return new PersistenceStatistics(accepted.size(), capacity.availablePermits(), Map.copyOf(outcomes),
                 attemptObserverFailures.get(), connectionCloseFailures.get());
     }
+    /** Returns the bounded register of qualified PHI-safe permanent-loss evidence. */
+    public List<LossReport> lossReports() { return permanentLossCoordinator.reports(); }
 
     /**
      * Releases a pending event only after an independent verifier establishes permanent irrecoverability.
@@ -193,37 +201,27 @@ public final class LogCentralPersistenceService implements AutoCloseable {
         if (write == null) {
             return false;
         }
-        boolean removedFromQueue;
-        synchronized (write) {
-            if (write.terminal || write.processing || accepted.get(evidence.eventId()) != write) {
-                return false;
-            }
-            write.processing = true;
-            removedFromQueue = queue.remove(write);
-        }
-        boolean confirmed;
-        try {
-            confirmed = lossEvidenceVerifier.confirmsPermanentLoss(evidence);
-        } catch (RuntimeException unavailable) {
-            confirmed = false;
-        }
-        if (!confirmed) {
-            synchronized (write) {
-                write.processing = false;
-                if (removedFromQueue && !write.terminal && accepted.get(evidence.eventId()) == write) {
-                    enqueueWhileLocked(write);
-                }
-                write.notifyAll();
-            }
+        PersistenceEventStatus currentState;
+        Boolean removedFromQueue = dispositionGate.claimExplicit(write);
+        if (removedFromQueue == null) {
             return false;
         }
-        PersistenceAttempt report = write.record(evidence.evidenceId(), DeliveryOutcome.CONFIRMED_LOSS,
-                evidence.observedAt());
-        notifyAttempt(report);
+        synchronized (write) {
+            currentState = write.snapshot();
+        }
+        LossReport report = permanentLossCoordinator.confirm(evidence, currentState, false);
+        if (report == null) {
+            dispositionGate.abandonExplicit(write, removedFromQueue);
+            return false;
+        }
+        PersistenceAttempt confirmed = dispositionGate.recordTerminalLoss(write, report);
+        if (confirmed == null) {
+            return false;
+        }
+        notifyAttempt(confirmed);
         release(write);
         return true;
     }
-
     /** Stops new acceptance and drains all owned work; it does not discard an event to bound shutdown time. */
     @Override
     public synchronized void close() {
@@ -294,19 +292,48 @@ public final class LogCentralPersistenceService implements AutoCloseable {
                 .toList();
         reports.forEach(this::notifyAttempt);
         if (outcome == DeliveryOutcome.COMMITTED) {
+            batch.forEach(write -> permanentLossCoordinator.forgetUnemitted(write.event.eventId()));
             batch.forEach(this::release);
             return;
         }
         batch.forEach(write -> {
-            synchronized (write) {
-                if (!write.terminal) {
-                    write.processing = false;
-                }
-                write.notifyAll();
-            }
+            reconcilePotentialLoss(write);
         });
         pauseBeforeRetry();
         batch.forEach(this::enqueueForRetry);
+    }
+
+    private void reconcilePotentialLoss(PendingWrite write) {
+        PersistenceEventStatus currentState;
+        synchronized (write) {
+            if (write.terminal || accepted.get(write.event.eventId()) != write) {
+                return;
+            }
+            currentState = write.snapshot();
+        }
+        LossReport report = null;
+        try {
+            LossEvidence evidence = new LossEvidence(write.event.eventId(),
+                    OpaqueIdentifierPolicy.generateDistinctFrom(write.event.eventId()), clock.instant());
+            report = permanentLossCoordinator.confirm(evidence, currentState, true);
+        } catch (RuntimeException unavailable) {
+            // Evidence-generation or reconciliation failure retains responsibility and follows the retry path.
+        }
+        if (report != null) {
+            PersistenceAttempt confirmed = dispositionGate.recordTerminalLoss(write, report);
+            if (confirmed == null) {
+                return;
+            }
+            notifyAttempt(confirmed);
+            release(write);
+            return;
+        }
+        synchronized (write) {
+            if (!write.terminal) {
+                write.processing = false;
+            }
+            write.notifyAll();
+        }
     }
 
     private DeliveryOutcome writeBatch(UUID transactionId, List<PendingWrite> batch) {
@@ -319,21 +346,7 @@ public final class LogCentralPersistenceService implements AutoCloseable {
             connection = dataSource.getConnection();
             connection.setAutoCommit(false);
             transactionStarted = true;
-            try (PreparedStatement statement = connection.prepareStatement(INSERT_SQL)) {
-                for (PendingWrite write : batch) {
-                    bind(statement, write.event);
-                    statement.addBatch();
-                }
-                int[] results = statement.executeBatch();
-                if (results.length != batch.size()) {
-                    throw new SQLException("batch result count did not match submitted event count");
-                }
-                for (int result : results) {
-                    if (result == Statement.EXECUTE_FAILED) {
-                        throw new SQLException("batch statement reported failure");
-                    }
-                }
-            }
+            LogEventJdbcBatch.write(connection, batch);
             commitAttempted = true;
             connection.commit();
             commitConfirmed = true;
@@ -360,16 +373,6 @@ public final class LogCentralPersistenceService implements AutoCloseable {
         return outcome;
     }
 
-    private static void bind(PreparedStatement statement, LogEvent event) throws SQLException {
-        statement.setObject(1, event.eventId());
-        statement.setObject(2, event.originatingNodeId());
-        statement.setTimestamp(3, Timestamp.from(event.occurredAt()));
-        statement.setString(4, event.severity().name());
-        statement.setString(5, event.component().name());
-        statement.setString(6, event.operation().name());
-        statement.setString(7, event.classification().name());
-        statement.setObject(8, event.correlationId());
-    }
 
     private static DeliveryOutcome rollback(Connection connection) {
         try {
@@ -381,20 +384,7 @@ public final class LogCentralPersistenceService implements AutoCloseable {
     }
 
     private void release(PendingWrite write) {
-        synchronized (write) {
-            if (write.terminal) {
-                return;
-            }
-            write.terminal = true;
-            write.processing = false;
-            write.notifyAll();
-        }
-        accepted.remove(write.event.eventId(), write);
-        queue.remove(write);
-        capacity.release();
-        synchronized (lifecycleMonitor) {
-            lifecycleMonitor.notifyAll();
-        }
+        dispositionGate.release(write);
     }
 
     private boolean claim(PendingWrite write) {

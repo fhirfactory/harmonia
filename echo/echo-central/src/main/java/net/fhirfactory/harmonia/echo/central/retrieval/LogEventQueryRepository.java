@@ -2,11 +2,21 @@
 package net.fhirfactory.harmonia.echo.central.retrieval;
 
 import java.util.List;
-import net.fhirfactory.harmonia.echo.api.event.LogEvent;
+import net.fhirfactory.harmonia.model.core.security.policy.RoleRetrievalScope;
 
-/** Read-only Retrieval boundary returning only committed structured LogEvents. */
+/**
+ * Read-only persistence boundary for committed structured LogEvents. Implementations must treat the effective query
+ * and verified Role scope as independent limits, return no uncommitted/raw storage values, and fail the whole request
+ * if any candidate cannot be validated for disclosure; this repository is not an authorisation decision point.
+ */
 @FunctionalInterface
 public interface LogEventQueryRepository {
-    /** Executes one already-authorised, bounded query. */
-    List<LogEvent> query(LogEventQuery query);
+    /**
+     * Executes an already-intersected query and independently verifies each result against both supplied limits.
+     *
+     * @param query effective origin/time bounds derived from untrusted filters and Themis scope
+     * @param scope verified root-Role boundary from the permitting Themis revision
+     * @return safe immutable events with explicit source provenance; empty means no authorised row matched
+     */
+    List<RetrievedLogEvent> query(LogEventQuery query, RoleRetrievalScope scope);
 }

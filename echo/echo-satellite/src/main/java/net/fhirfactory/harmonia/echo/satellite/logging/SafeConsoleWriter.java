@@ -69,8 +69,7 @@ public final class SafeConsoleWriter {
                 + " operation=" + event.operation().name()
                 + " classification=" + event.classification().name()
                 + " eventId=" + event.eventId()
-                + " originNodeId=" + event.originatingNodeId()
-                + " correlationId=" + event.correlationId();
+                + " originNodeId=" + event.originatingNodeId();
     }
 
     /** Separates safe-event validation from the independent health of the local console sink. */

@@ -2,6 +2,7 @@
 package net.fhirfactory.harmonia.echo.api.wire;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,10 +32,23 @@ class LogWireCodecTest {
     @Test
     void eventRoundTripsOnlyTypedPermittedFields() {
         LogEvent event = event();
+        byte[] encoded = codec.encode(new LogEventMessage(event));
 
-        LogWireMessage decoded = codec.decode(codec.encode(new LogEventMessage(event)));
+        LogWireMessage decoded = codec.decode(encoded);
 
+        assertEquals(3, Byte.toUnsignedInt(encoded[4]));
         assertEquals(new LogEventMessage(event), decoded);
+    }
+
+    @Test
+    void currentWireRepresentationDoesNotExposeTheRemovedCorrelationIdentity() {
+        byte[] encoded = codec.encode(new LogEventMessage(event()));
+
+        assertEquals(3, Byte.toUnsignedInt(encoded[4]));
+        assertTrue(Arrays.stream(LogEvent.class.getDeclaredFields())
+                .noneMatch(field -> field.getName().equals("correlationId")));
+        assertTrue(Arrays.stream(LogEvent.class.getDeclaredMethods())
+                .noneMatch(method -> method.getName().equals("correlationId")));
     }
 
     @Test
@@ -49,9 +63,39 @@ class LogWireCodecTest {
     }
 
     @Test
+    void signedEventAndAcknowledgementEnvelopesRoundTripBoundedProvenance() {
+        LogEvent event = event();
+        byte[] eventDigest = new byte[32];
+        byte[] eventSignature = new byte[64];
+        SignedLogEventMessage signedEvent = new SignedLogEventMessage(event.originatingNodeId(),
+                DeliveryDomain.SYNCHRONOUS, event, eventDigest, eventSignature);
+        SignedLogEventMessage decodedEvent = assertInstanceOf(SignedLogEventMessage.class,
+                codec.decode(codec.encode(signedEvent)));
+        assertEquals(signedEvent.signerNodeId(), decodedEvent.signerNodeId());
+        assertEquals(signedEvent.domain(), decodedEvent.domain());
+        assertEquals(signedEvent.event(), decodedEvent.event());
+        assertArrayEquals(eventDigest, decodedEvent.contentDigest());
+        assertArrayEquals(eventSignature, decodedEvent.signature());
+
+        UUID centralNodeId = UUID.fromString("123e4567-e89b-42d3-a456-426614174002");
+        ApplicationAcknowledgement acknowledgement = new ApplicationAcknowledgement(event.eventId(),
+                DeliveryDomain.SYNCHRONOUS, centralNodeId, Instant.parse("2026-12-09T20:08:00Z"),
+                DeliveryOutcome.ACCEPTED);
+        byte[] ackDigest = new byte[32];
+        byte[] ackSignature = new byte[64];
+        SignedApplicationAcknowledgementMessage signedAcknowledgement =
+                new SignedApplicationAcknowledgementMessage(centralNodeId, acknowledgement, ackDigest, ackSignature);
+        SignedApplicationAcknowledgementMessage decodedAcknowledgement = assertInstanceOf(
+                SignedApplicationAcknowledgementMessage.class, codec.decode(codec.encode(signedAcknowledgement)));
+        assertEquals(acknowledgement, decodedAcknowledgement.acknowledgement());
+        assertArrayEquals(ackDigest, decodedAcknowledgement.contentDigest());
+        assertArrayEquals(ackSignature, decodedAcknowledgement.signature());
+    }
+
+    @Test
     void rejectsMissingOversizedAndTrailingPayloads() {
         assertThrows(IllegalArgumentException.class, () -> codec.decode(null));
-        assertThrows(IllegalArgumentException.class, () -> codec.decode(new byte[257]));
+        assertThrows(IllegalArgumentException.class, () -> codec.decode(new byte[LogWireCodec.MAX_MESSAGE_BYTES + 1]));
         byte[] trailing = codec.encode(new LogEventMessage(event()));
         byte[] withTrailing = Arrays.copyOf(trailing, trailing.length + 1);
         assertThrows(IllegalArgumentException.class, () -> codec.decode(withTrailing));
@@ -76,7 +120,7 @@ class LogWireCodecTest {
         LogEvent restored = assertInstanceOf(LogEventMessage.class, decoded).event();
         assertFalse(restored.sourceCreated());
         assertEquals(List.of("eventId", "originatingNodeId", "occurredAt", "severity", "component", "operation",
-                        "classification", "correlationId", "sourceCreated"),
+                        "classification", "sourceCreated"),
                 Arrays.stream(restored.getClass().getDeclaredFields()).filter(field -> !field.isSynthetic())
                         .map(field -> field.getName()).toList());
         assertTrue(Arrays.stream(restored.getClass().getDeclaredFields()).filter(field -> !field.isSynthetic())

@@ -1,0 +1,516 @@
+{
+  "session": "session-261210-195526-fz85",
+  "task": "task-261210-195527-vh6f",
+  "sourcePath": "/home/mhunter/.junie/sessions/session-261210-195526-fz85/events.jsonl",
+  "sourceSha256": "85a20e5bd10e50557d11bdfde951d9f6b799cbb89f5409d77c4b76b1cba6f17b",
+  "sourceNote": "One-based original JSONL lines. Completed file views record access and explicit ranges where present. Completed terminal records include commands and exit status; selected outputs preserve repository state, hashes and document locators. Final UI replay events are deduplicated by step ID.",
+  "issued": {
+    "line": 2,
+    "requestId": "prompt-261210-195527-2n4s",
+    "utc": "2026-12-10T08:55:27.703Z",
+    "promptSha256": "e706d0798a9ccf7e19ae1242e8ca169faad18248d99237ac52892959c0f93c9d"
+  },
+  "report": {
+    "firstResultLine": 982,
+    "firstResultUtc": "2026-12-10T09:02:29.569Z",
+    "completedResultLine": 1042,
+    "completedResultUtc": "2026-12-10T09:02:29.703Z",
+    "resultSha256": "ff8340f9f9377e6c3173658116274273b30edff64b4356df34eb522ce9eec1bf"
+  },
+  "sessionPatch": {
+    "line": 981,
+    "stats": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesChanged": 0
+    }
+  },
+  "operations": [
+    {
+      "line": 49,
+      "utc": "2026-12-10T08:55:37.111Z",
+      "stepId": "5d4751d7-4d68-417a-abef-b0385605e513",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/design/evidence/software-0.0.1/001/after/echo-retrieval-scope-implementation-instruction.md"
+        }
+      ]
+    },
+    {
+      "line": 82,
+      "utc": "2026-12-10T08:55:43.071Z",
+      "stepId": "c4c73104-7b3e-466e-8cf1-9f26bfc11598",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "AGENTS.md"
+        }
+      ]
+    },
+    {
+      "line": 88,
+      "utc": "2026-12-10T08:55:45.377Z",
+      "stepId": "112c22fb-659e-4947-a776-7da26820daca",
+      "kind": "TerminalBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "command": "git branch --show-current; git rev-parse HEAD; git log --oneline -5; git status --porcelain=v1 | head -100; git status --porcelain=v1 | wc -l",
+      "exitCode": 0,
+      "output": "feature/BL-0012-Logging-Initial-Implementation\n074dc04a120a5bff83d166931df834b02f3f028b\n074dc04a Echo Candidate Implementation - I\nb03fe3d7 Record Logging software preparation for review\n1f009f06 Publish Architecture 1.1.41 and close HCRL 1.1.41/001\n131240d4 Merge pull request #7 from fhirfactory/feature/BL-0010-Themis-Policy-Repository-Framework\nd323b610 Release software/v0.0.0 — Themis Foundation (accepted with qualifications)\n M calliope/src/main/java/net/fhirfactory/harmonia/model/core/security/authorisation/valuesets/ReasonCode.java\n M calliope/src/main/java/net/fhirfactory/harmonia/model/core/security/repository/PolicyRepositoryContent.java\n M echo/echo-api/src/main/java/net/fhirfactory/harmonia/echo/api/event/LogEventWireCodec.java\n M echo/echo-api/src/main/java/net/fhirfactory/harmonia/echo/api/privacy/ContextualLogEventValidator.java\n M echo/echo-api/src/main/java/net/fhirfactory/harmonia/echo/api/privacy/PermittedLogEventValidator.java\n M echo/echo-api/src/main/java/net/fhirfactory/harmonia/echo/api/wire/LogWireCodec.java\n M echo/echo-api/src/main/java/net/fhirfactory/harmonia/echo/api/wire/LogWireMessage.java\n M echo/echo-api/src/test/java/net/fhirfactory/harmonia/echo/api/wire/LogWireCodecTest.java\n M echo/echo-central/pom.xml\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/LogCentralRuntime.java\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/LogCentralPersistenceService.java\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/LossEvidenceVerifier.java\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/PendingWrite.java\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/PersistenceAttemptListener.java\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/PersistenceEventStatus.java\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventQuery.java\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventQueryRepository.java\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventQueryService.java\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogRetrievalHttpServer.java\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/security/ThemisOperationGate.java\n M echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/transport/JGroupsLogCentralReceiver.java\n M echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/persistence/LogCentralPersistenceServiceTest.java\n M echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/persistence/LogCentralPostgreSQLHaLiveIT.java\n M echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/LogRetrievalHttpServerTest.java\n M echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/transport/JGroupsLogCentralReceiverTest.java\n M echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/transport/LogCentralEventAdmissionTest.java\n M echo/echo-satellite/pom.xml\n M echo/echo-satellite/src/main/java/net/fhirfactory/harmonia/echo/satellite/delivery/EventDeliveryService.java\n M echo/echo-satellite/src/main/java/net/fhirfactory/harmonia/echo/satellite/privacy/StructuredLogEventValidator.java\n M echo/echo-satellite/src/main/java/net/fhirfactory/harmonia/echo/satellite/transport/JGroupsEventSender.java\n M echo/echo-satellite/src/test/java/net/fhirfactory/harmonia/echo/satellite/delivery/EventDeliveryServiceTest.java\n M echo/echo-satellite/src/test/java/net/fhirfactory/harmonia/echo/satellite/logging/LocalLoggerAppenderTest.java\n M enterprise-architecture/design/evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-bl-0012-junie-implementation-assignment-task.md\n M enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md\n M enterprise-architecture/testing/plans/logging-test-plan.md\n M themis/themis-central/pom.xml\n M themis/themis-central/src/main/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthority.java\n M themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java\n M themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/distribution/ThemisCentralSatelliteLiveIT.java\n M themis/themis-core/src/main/java/net/fhirfactory/harmonia/themis/core/repository/factory/PolicyRepositoryCodec.java\n M themis/themis-core/src/main/java/net/fhirfactory/harmonia/themis/core/validation/PolicyValidationIssue.java\n M themis/themis-core/src/main/java/net/fhirfactory/harmonia/themis/core/validation/PolicyValidator.java\n M themis/themis-core/src/test/java/net/fhirfactory/harmonia/themis/core/adjudication/ThemisPolicyCoreTest.java\n M themis/themis-core/src/test/java/net/fhirfactory/harmonia/themis/core/repository/factory/PolicyRepositoryCodecTest.java\n M themis/themis-satellite/src/main/java/net/fhirfactory/harmonia/themis/satellite/SatelliteLocalAuthoriser.java\n M themis/themis-satellite/src/test/java/net/fhirfactory/harmonia/themis/satellite/authority/SatelliteAuthorityStateTest.java\n?? calliope/src/main/java/net/fhirfactory/harmonia/model/core/security/authorisation/ScopedAuthorisationDecision.java\n?? calliope/src/main/java/net/fhirfactory/harmonia/model/core/security/policy/RoleRetrievalScope.java\n?? calliope/src/test/java/net/fhirfactory/harmonia/model/core/security/RoleRetrievalScopeTest.java\n?? deployment/echo/\n?? echo/echo-api/src/main/java/net/fhirfactory/harmonia/echo/api/privacy/LogEventTimeWindow.java\n?? echo/echo-api/src/main/java/net/fhirfactory/harmonia/echo/api/provenance/\n?? echo/echo-api/src/main/java/net/fhirfactory/harmonia/echo/api/wire/SignedApplicationAcknowledgementMessage.java\n?? echo/echo-api/src/main/java/net/fhirfactory/harmonia/echo/api/wire/SignedLogEventMessage.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/launch/\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/BoundedLossReportRegister.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/EssentialLossReportConsoleChannel.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/LogEventJdbcBatch.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/LossBasis.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/LossEvidenceAssessment.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/LossReport.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/LossReportChannel.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/persistence/PermanentLossCoordinator.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventCandidateDisclosureValidator.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventDisclosureException.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventJsonWriter.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/RequestedLogEventFilters.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/RetrievalScopeIntersection.java\n?? echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/transport/CentralLogMessageProvenance.java\n?? echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/LogCentralRuntimeTest.java\n?? echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/launch/\n?? echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/persistence/FixtureRecoveryWitness.java\n?? echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/persistence/LogCentralDuplicateReplayTest.java\n?? echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/persistence/LogCentralPermanentLossTest.java\n?? echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventQueryServiceTest.java\n?? echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/LogRetrievalThemisPostgreSQLLiveIT.java\n?? echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/LogRetrievalThemisPostgreSQLLiveSupport.java\n?? echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/RetrievalScopeIntersectionTest.java\n?? echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/transport/CentralLogMessageProvenanceTest.java\n?? echo/echo-satellite/src/main/java/net/fhirfactory/harmonia/echo/satellite/transport/SatelliteLogMessageProvenance.java\n?? echo/echo-satellite/src/test/java/net/fhirfactory/harmonia/echo/satellite/transport/\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/20261210T033714Z-bl-0012-echo-corrective-candidate.patch\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/ai-agent-reports/20261210T000544Z-bl-0012-echo-independent-implementation-review-report.md\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/ai-agent-reports/20261210T033941Z-bl-0012-echo-corrective-implementation-report.md\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/ai-agent-reports/20261210T035859Z-bl-0012-echo-retrieval-scope-direction-report.md\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/ai-agent-reports/20261210T042748Z-bl-0012-echo-dr8-disposition-report.md\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/ai-agent-reports/20261210T084943.947Z-bl-0012-dr8-governance-reconciliation-report.md\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/ai-agent-reports/20261210T085352.375Z-bl-0012-dr8-governance-reconciliation-closure-report.md\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-candidate-preservation-inventory.tsv\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-junie-interaction-extract.json\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-junie-restart-prerequisites.md\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-proposed-hcrl-corrections.md\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-provenance-correction-record.md\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/echo-corrective-executions.tsv\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/echo-corrective-test-reconciliation-matrix.tsv\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/echo-executed-junit-results.tsv\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/echo-independent-executions.tsv\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/echo-retrieval-scope-implementation-instruction.md\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/echo-retrieval-scope-implementation-instruction.proposed.md\n?? enterprise-architecture/design/evidence/software-0.0.1/001/after/echo-review-source-integrity.json\n111"
+    },
+    {
+      "line": 125,
+      "utc": "2026-12-10T08:55:52.195Z",
+      "stepId": "2902bf97-aa10-414b-93d7-75bea477b4c5",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": ".junie/guidelines.md"
+        }
+      ]
+    },
+    {
+      "line": 128,
+      "utc": "2026-12-10T08:55:52.249Z",
+      "stepId": "7541e4de-24be-4281-a765-ad279c378dbb",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "/tmp/junie-session-261210-195526-fz85/.output.txt"
+        }
+      ]
+    },
+    {
+      "line": 157,
+      "utc": "2026-12-10T08:55:57.462Z",
+      "stepId": "0a512f21-885a-4c65-a719-8e23bc70dfa5",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-candidate-preservation-inventory.tsv"
+        }
+      ]
+    },
+    {
+      "line": 160,
+      "utc": "2026-12-10T08:55:57.595Z",
+      "stepId": "c6252733-8216-437f-a8f2-c41a600a5de1",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-junie-restart-prerequisites.md"
+        }
+      ]
+    },
+    {
+      "line": 185,
+      "utc": "2026-12-10T08:56:11.506Z",
+      "stepId": "0689729d-58dc-40dd-ac96-39b602298dc5",
+      "kind": "TerminalBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "command": "INV=enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-candidate-preservation-inventory.tsv; echo \"changed rows: $(awk -F'\\t' 'NR>1 && $12==\"changed\"' $INV | wc -l)\"; awk -F'\\t' 'NR>1 {print $3\"\\t\"$10\"\\t\"$12}' $INV | while IFS=$'\\t' read p h s; do if [ -f \"$p\" ]; then a=$(sha256sum \"$p\" | cut -d\" \" -f1); [ \"$a\" = \"$h\" ] || echo \"MISMATCH $s $p\"; else echo \"MISSING $p\"; fi; done; echo \"--- hash check done\"; echo \"--- worktree paths not in inventory:\"; git status --porcelain=v1 -uall | cut -c4- | while read p; do grep -qF \"$(printf '\\t%s\\t' \"$p\")\" $INV || echo \"NOT-IN-INVENTORY $p\"; done; sha256sum enterprise-architecture/design/evidence/software-0.0.1/001/after/echo-retrieval-scope-implementation-instruction.md enterprise-architecture/design/evidence/software-0.0.1/001/after/20261210T033714Z-bl-0012-echo-corrective-candidate.patch; git diff --cached --stat | tail -1",
+      "exitCode": 0,
+      "output": "changed rows: 37\nMISMATCH n/a enterprise-architecture/design/evidence/software-0.0.1/001/before/ai-agent-tasks/UNRESOLVED-bl-0012-echo-retrieval-scope-implementation-task.md\nMISMATCH n/a enterprise-architecture/design/evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-bl-0012-echo-corrective-implementation-task.md\nMISMATCH n/a enterprise-architecture/design/evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-bl-0012-echo-retrieval-scope-direction-task.md\nMISMATCH n/a enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md\n--- hash check done\n--- worktree paths not in inventory:\nNOT-IN-INVENTORY enterprise-architecture/design/evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-bl-0012-junie-implementation-assignment-task.md\nNOT-IN-INVENTORY enterprise-architecture/design/evidence/software-0.0.1/001/after/ai-agent-reports/20261210T084943.947Z-bl-0012-dr8-governance-reconciliation-report.md\nNOT-IN-INVENTORY enterprise-architecture/design/evidence/software-0.0.1/001/after/ai-agent-reports/20261210T085352.375Z-bl-0012-dr8-governance-reconciliation-closure-report.md\nNOT-IN-INVENTORY enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-candidate-preservation-inventory.tsv\nNOT-IN-INVENTORY enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-junie-interaction-extract.json\nNOT-IN-INVENTORY enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-junie-restart-prerequisites.md\nNOT-IN-INVENTORY enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-proposed-hcrl-corrections.md\nNOT-IN-INVENTORY enterprise-architecture/design/evidence/software-0.0.1/001/after/bl-0012-dr8-provenance-correction-record.md\nNOT-IN-INVENTORY enterprise-architecture/design/evidence/software-0.0.1/001/before/ai-agent-tasks/20261210T084626.567Z-bl-0012-dr8-governance-reconciliation-task.md\nNOT-IN-INVENTORY enterprise-architecture/design/evidence/software-0.0.1/001/before/ai-agent-tasks/20261210T085224.207Z-bl-0012-dr8-governance-reconciliation-closure-task.md\n883ee609b510aa681dbc575782f30e3b0975127de4e52a7b4b5032828efa4a37  enterprise-architecture/design/evidence/software-0.0.1/001/after/echo-retrieval-scope-implementation-instruction.md\ne0fe0403ab08610be0939830ba0dbc263330a90327d3303545a28b6b440c6c07  enterprise-architecture/design/evidence/software-0.0.1/001/after/20261210T033714Z-bl-0012-echo-corrective-candidate.patch"
+    },
+    {
+      "line": 222,
+      "utc": "2026-12-10T08:56:24.801Z",
+      "stepId": "fce9630c-7887-4bba-938c-ba8e0ee32e7b",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/design/evidence/software-0.0.1/001/after/ai-agent-reports/20261210T085352.375Z-bl-0012-dr8-governance-reconciliation-closure-report.md"
+        }
+      ]
+    },
+    {
+      "line": 225,
+      "utc": "2026-12-10T08:56:25.011Z",
+      "stepId": "287a040b-0a9c-46da-acab-6bbf185481f6",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/design/evidence/software-0.0.1/001/after/ai-agent-reports/20261210T084943.947Z-bl-0012-dr8-governance-reconciliation-report.md"
+        }
+      ]
+    },
+    {
+      "line": 249,
+      "utc": "2026-12-10T08:56:32.784Z",
+      "stepId": "9d6acf2d-b03a-4e37-8059-af2557ef030b",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md"
+        }
+      ]
+    },
+    {
+      "line": 270,
+      "utc": "2026-12-10T08:56:54.616Z",
+      "stepId": "52d868bf-e383-4cfd-adef-864ecd73994b",
+      "kind": "TerminalBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "command": "cd enterprise-architecture && wc -l governance/software-development-praxis.md implementation/Harmonia-Implementation-Guide-Philosophy.md backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md testing/plans/logging-test-plan.md design/register/1.1.41/hcrl-1.1.41-001.complete.md continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md design/register/software-0.0.0/hcrl-software-0.0.0-001.complete.md && sha256sum backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md testing/plans/logging-test-plan.md && grep -n \"^Revision\\|revision 000\\|^\\*\\*Revision\" testing/plans/logging-test-plan.md | head -5",
+      "exitCode": 0,
+      "output": "   334 governance/software-development-praxis.md\n   487 implementation/Harmonia-Implementation-Guide-Philosophy.md\n   942 backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md\n   566 design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md\n   372 testing/plans/logging-test-plan.md\n   261 design/register/1.1.41/hcrl-1.1.41-001.complete.md\n  4961 continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md\n   319 design/register/software-0.0.0/hcrl-software-0.0.0-001.complete.md\n  8242 total\nb692c69e7b5728c6e5e7e09de9e1ef5f8f4e69af7840de6edd75af165d1ed829  backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md\n818103782cc85866d1a79709cc9945f6e11332e28fdc5ba1d8158c5dba653a34  design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md\ne385959bc3c8a23f798d6a8dffb835c062231a48dd78bcc9b59c1df157c8c3bf  testing/plans/logging-test-plan.md\n6:- Predecessor · [Exact reviewed revision 000.005 source][prior-plan]\n8:- Initial applicability · [BL-0012 revision 000.006][backlog], [software-0.0.1/001][review]\n302:The table maps to the exact [BL-0012 revision 000.006][backlog]. System cases"
+    },
+    {
+      "line": 309,
+      "utc": "2026-12-10T08:57:04.196Z",
+      "stepId": "69bbcde4-4f27-4d38-8da1-2e44f546e734",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/governance/software-development-praxis.md"
+        }
+      ]
+    },
+    {
+      "line": 312,
+      "utc": "2026-12-10T08:57:04.341Z",
+      "stepId": "42c77a03-d0ad-4ec2-8495-41d8f27e85be",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/implementation/Harmonia-Implementation-Guide-Philosophy.md"
+        }
+      ]
+    },
+    {
+      "line": 341,
+      "utc": "2026-12-10T08:57:11.608Z",
+      "stepId": "1ebccadb-60d4-4ba9-917d-59b2faefe76f",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/testing/plans/logging-test-plan.md"
+        }
+      ]
+    },
+    {
+      "line": 344,
+      "utc": "2026-12-10T08:57:11.721Z",
+      "stepId": "b0ef3668-78fd-4d61-ad0b-5f9bb17432a3",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/design/register/1.1.41/hcrl-1.1.41-001.complete.md"
+        }
+      ]
+    },
+    {
+      "line": 392,
+      "utc": "2026-12-10T08:57:30.114Z",
+      "stepId": "38f50148-9bf5-4b78-bce6-c352a2c65f37",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/design/offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md",
+          "lineFrom": 259,
+          "lineTo": 379
+        }
+      ]
+    },
+    {
+      "line": 420,
+      "utc": "2026-12-10T08:57:37.722Z",
+      "stepId": "e6ed7ed9-fb09-4ac7-82fb-6750dbde5c40",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md",
+          "lineFrom": 812,
+          "lineTo": 932
+        }
+      ]
+    },
+    {
+      "line": 423,
+      "utc": "2026-12-10T08:57:38.289Z",
+      "stepId": "b0422290-33d3-460e-b034-e6dd9208e4d6",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md",
+          "lineFrom": 653,
+          "lineTo": 773
+        }
+      ]
+    },
+    {
+      "line": 446,
+      "utc": "2026-12-10T08:57:46.011Z",
+      "stepId": "1675cda7-ee9a-4885-bc8f-f31d98849aab",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md",
+          "lineFrom": 3043,
+          "lineTo": 3163
+        }
+      ]
+    },
+    {
+      "line": 475,
+      "utc": "2026-12-10T08:57:52.381Z",
+      "stepId": "13e57909-6024-45bc-bbdf-d83c318106d4",
+      "kind": "TerminalBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "command": "sed -n '3065p;3067p' continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md | fold -w 200",
+      "exitCode": 0
+    },
+    {
+      "line": 511,
+      "utc": "2026-12-10T08:58:01.436Z",
+      "stepId": "0bc855f4-5ee6-4080-96d1-a5636a0c0473",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "calliope/src/main/java/net/fhirfactory/harmonia/model/core/security/authorisation/ScopedAuthorisationDecision.java"
+        }
+      ]
+    },
+    {
+      "line": 514,
+      "utc": "2026-12-10T08:58:01.463Z",
+      "stepId": "9d75f1fd-3580-4d03-be8a-6c539978c904",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "calliope/src/main/java/net/fhirfactory/harmonia/model/core/security/policy/RoleRetrievalScope.java"
+        }
+      ]
+    },
+    {
+      "line": 517,
+      "utc": "2026-12-10T08:58:01.568Z",
+      "stepId": "b63f3bf1-6eb0-4d89-98a2-a5a0f9d6f56d",
+      "kind": "TerminalBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "command": "cd /usr/vm/devel/code/projects/github/harmonia && git --no-optional-locks diff -- calliope/src/main/java/net/fhirfactory/harmonia/model/core/security/repository/PolicyRepositoryContent.java calliope/src/main/java/net/fhirfactory/harmonia/model/core/security/authorisation/valuesets/ReasonCode.java",
+      "exitCode": 0
+    },
+    {
+      "line": 546,
+      "utc": "2026-12-10T08:58:16.304Z",
+      "stepId": "0ec98042-f1b1-47b6-bb71-ea868251fd8d",
+      "kind": "TerminalBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "command": "git --no-optional-locks diff -- themis/themis-core/src/main/java themis/themis-satellite/src/main/java themis/themis-central/src/main/java themis/themis-central/pom.xml; echo ======; cat themis/themis-api/src/main/java/net/fhirfactory/harmonia/themis/api/authorisation/ScopedLocalAuthoriser.java",
+      "exitCode": 0
+    },
+    {
+      "line": 577,
+      "utc": "2026-12-10T08:58:23.671Z",
+      "stepId": "91c62c69-9c17-4556-9961-967e1d2ba206",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "/tmp/junie-session-261210-195526-fz85/.output.txt"
+        }
+      ]
+    },
+    {
+      "line": 636,
+      "utc": "2026-12-10T08:58:59.573Z",
+      "stepId": "63e7a6df-3146-4d84-ab34-9aee9fd7a235",
+      "kind": "TerminalBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "command": "cd echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central && git --no-optional-locks diff 074dc04a -- security/ThemisOperationGate.java retrieval/LogEventQuery.java retrieval/LogEventQueryRepository.java > /tmp/junie-session-261210-195526-fz85/echo1.diff; wc -l /tmp/junie-session-261210-195526-fz85/echo1.diff retrieval/*.java security/*.java",
+      "exitCode": 0
+    },
+    {
+      "line": 690,
+      "utc": "2026-12-10T08:59:06.687Z",
+      "stepId": "b6b66c09-2ded-4b5f-9197-c44384c80979",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventQueryRepository.java"
+        }
+      ]
+    },
+    {
+      "line": 693,
+      "utc": "2026-12-10T08:59:06.812Z",
+      "stepId": "d058d831-8a32-437d-a7c0-87d175ae6412",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/RequestedLogEventFilters.java"
+        }
+      ]
+    },
+    {
+      "line": 696,
+      "utc": "2026-12-10T08:59:06.823Z",
+      "stepId": "98df5671-0008-4196-9f13-9898ef657deb",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventQueryService.java"
+        }
+      ]
+    },
+    {
+      "line": 699,
+      "utc": "2026-12-10T08:59:06.980Z",
+      "stepId": "c58e2c23-7907-4cc2-bbfa-a8e1112ba22b",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/RetrievalScopeIntersection.java"
+        }
+      ]
+    },
+    {
+      "line": 702,
+      "utc": "2026-12-10T08:59:07.771Z",
+      "stepId": "8d2bcf94-d5ea-4acd-8156-d259a7561f0a",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/security/ThemisOperationGate.java"
+        }
+      ]
+    },
+    {
+      "line": 705,
+      "utc": "2026-12-10T08:59:07.958Z",
+      "stepId": "4b736831-a2d1-422e-a3d4-0c77be65320a",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventQuery.java"
+        }
+      ]
+    },
+    {
+      "line": 729,
+      "utc": "2026-12-10T08:59:28.563Z",
+      "stepId": "1317a6c4-8a43-44fd-acf7-fbca2604c57a",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogRetrievalHttpServer.java"
+        }
+      ]
+    },
+    {
+      "line": 754,
+      "utc": "2026-12-10T08:59:50.095Z",
+      "stepId": "0860e78a-3738-4f7e-9ad4-3e7f2e76e777",
+      "kind": "TerminalBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "command": "cd /usr/vm/devel/code/projects/github/harmonia && git --no-optional-locks show 074dc04a:echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogRetrievalHttpServer.java | grep -n \"themis.central\\|OPERATOR_SCOPE_UNRESOLVED\\|Retrieval remains closed\" ; echo ---corrective-patch-has-central-import?; grep -n \"themis.central.access\\|themis.central.management\" enterprise-architecture/design/evidence/software-0.0.1/001/after/20261210T033714Z-bl-0012-echo-corrective-candidate.patch | head; echo ---pom; git --no-optional-locks diff 074dc04a -- echo/echo-central/pom.xml",
+      "exitCode": 0
+    },
+    {
+      "line": 800,
+      "utc": "2026-12-10T09:00:15.722Z",
+      "stepId": "ab7da126-5b0e-47d4-bc47-ee0e07a3abbb",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "deployment/echo/grafana/dashboards/harmonia-logging.json"
+        }
+      ]
+    },
+    {
+      "line": 828,
+      "utc": "2026-12-10T09:00:26.764Z",
+      "stepId": "3b93ac2d-2cc4-4370-9fae-fd7effafd5a1",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventJsonWriter.java"
+        }
+      ]
+    },
+    {
+      "line": 853,
+      "utc": "2026-12-10T09:00:42.841Z",
+      "stepId": "4fbf53c6-712a-44ae-afc9-b5e32ccdc53c",
+      "kind": "TerminalBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "command": "for f in calliope/src/test/java/net/fhirfactory/harmonia/model/core/security/RoleRetrievalScopeTest.java echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/RetrievalScopeIntersectionTest.java echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventQueryServiceTest.java echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/LogRetrievalThemisPostgreSQLLiveIT.java; do echo \"== $f\"; awk '/@Test/{getline; while($0 ~ /^\\s*@/) getline; print \"  \" $0}' \"$f\"; done; for f in themis/themis-core/src/test/java/net/fhirfactory/harmonia/themis/core/repository/factory/PolicyRepositoryCodecTest.java themis/themis-core/src/test/java/net/fhirfactory/harmonia/themis/core/adjudication/ThemisPolicyCoreTest.java themis/themis-satellite/src/test/java/net/fhirfactory/harmonia/themis/satellite/authority/SatelliteAuthorityStateTest.java themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/distribution/ThemisCentralSatelliteLiveIT.java echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/LogRetrievalHttpServerTest.java; do echo \"== DIFF-added tests $f\"; git --no-optional-locks diff 074dc04a -- \"$f\" | awk '/^\\+.*@Test/{getline; sub(/^\\+/,\"\"); print \"  \" $0}'; git --no-optional-locks diff --stat 074dc04a -- \"$f\" | tail -1; done",
+      "exitCode": 0
+    },
+    {
+      "line": 877,
+      "utc": "2026-12-10T09:00:51.753Z",
+      "stepId": "439facb7-6a76-4b27-a6eb-f78ca67be0bf",
+      "kind": "TerminalBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "command": "git --no-optional-locks diff 074dc04a -- themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/distribution/ThemisCentralSatelliteLiveIT.java | grep '^[+-]' | grep -iv '^[+-]\\s*import' | head -60; echo ====; grep -n -i \"sha256\\|digest\\|byteidentical\\|assertArrayEquals\\|retained\" themis/themis-core/src/test/java/net/fhirfactory/harmonia/themis/core/repository/factory/PolicyRepositoryCodecTest.java | head -20",
+      "exitCode": 0
+    },
+    {
+      "line": 928,
+      "utc": "2026-12-10T09:01:15.223Z",
+      "stepId": "b1ccc9ca-ab13-4a45-ba39-dc12e71fec68",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/LogRetrievalThemisPostgreSQLLiveSupport.java",
+          "lineFrom": 15,
+          "lineTo": 135
+        }
+      ]
+    },
+    {
+      "line": 931,
+      "utc": "2026-12-10T09:01:15.360Z",
+      "stepId": "e5a919d0-aa28-43ee-8173-ee24a2027619",
+      "kind": "ViewFilesBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "files": [
+        {
+          "relativePath": "echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/LogRetrievalThemisPostgreSQLLiveIT.java",
+          "lineFrom": 145,
+          "lineTo": 265
+        }
+      ]
+    },
+    {
+      "line": 952,
+      "utc": "2026-12-10T09:01:36.463Z",
+      "stepId": "3be0185a-4442-4f44-81bc-1fcff22ac068",
+      "kind": "TerminalBlockUpdatedEvent",
+      "status": "COMPLETED",
+      "command": "wc -l themis/themis-core/src/main/java/net/fhirfactory/harmonia/themis/core/repository/factory/PolicyRepositoryCodec.java themis/themis-core/src/main/java/net/fhirfactory/harmonia/themis/core/validation/PolicyValidator.java themis/themis-satellite/src/main/java/net/fhirfactory/harmonia/themis/satellite/SatelliteLocalAuthoriser.java themis/themis-central/src/main/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthority.java; git --no-optional-locks show 074dc04a:themis/themis-core/src/main/java/net/fhirfactory/harmonia/themis/core/repository/factory/PolicyRepositoryCodec.java | wc -l",
+      "exitCode": 0
+    }
+  ]
+}

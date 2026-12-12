@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -18,7 +20,9 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -32,6 +36,7 @@ import net.fhirfactory.harmonia.echo.api.valuesets.LogClassification;
 import net.fhirfactory.harmonia.echo.api.valuesets.LogComponent;
 import net.fhirfactory.harmonia.echo.api.valuesets.LogOperation;
 import net.fhirfactory.harmonia.echo.api.valuesets.LogSeverity;
+import net.fhirfactory.harmonia.echo.central.testing.TestSatelliteAttestations;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -52,10 +57,10 @@ class LogCentralPersistenceServiceTest {
     @Test
     void confirmedRollbackAndLaterCommitRemainSeparateAttempts() throws Exception {
         TestDataSource dataSource = new TestDataSource(new Fault(false, true, false, false));
-        persistence = start(dataSource, 2, 1, Duration.ofMillis(10), evidence -> false);
+        persistence = start(dataSource, 2, 1, Duration.ofMillis(10), (evidence, state) -> Optional.empty());
         LogEvent event = event();
 
-        assertTrue(persistence.admit(event));
+        assertTrue(TestSatelliteAttestations.admit(persistence, event));
 
         PersistenceAttempt rollback = attempts.poll(2, TimeUnit.SECONDS);
         PersistenceAttempt commit = attempts.poll(2, TimeUnit.SECONDS);
@@ -74,10 +79,10 @@ class LogCentralPersistenceServiceTest {
     @Test
     void uncertainCommitIsNotRewrittenWhenASeparateReplayCommits() throws Exception {
         TestDataSource dataSource = new TestDataSource(new Fault(false, false, false, true));
-        persistence = start(dataSource, 1, 1, Duration.ofMillis(10), evidence -> false);
+        persistence = start(dataSource, 1, 1, Duration.ofMillis(10), (evidence, state) -> Optional.empty());
         LogEvent event = event();
 
-        assertTrue(persistence.admit(event));
+        assertTrue(TestSatelliteAttestations.admit(persistence, event));
 
         PersistenceAttempt uncertain = attempts.poll(2, TimeUnit.SECONDS);
         PersistenceAttempt replay = attempts.poll(2, TimeUnit.SECONDS);
@@ -95,10 +100,10 @@ class LogCentralPersistenceServiceTest {
     @Test
     void unavailableConnectionStaysPendingAndRecoversWithoutFalseRollback() throws Exception {
         TestDataSource dataSource = new TestDataSource(new Fault(true, false, false, false));
-        persistence = start(dataSource, 1, 1, Duration.ofMillis(10), evidence -> false);
+        persistence = start(dataSource, 1, 1, Duration.ofMillis(10), (evidence, state) -> Optional.empty());
         LogEvent event = event();
 
-        assertTrue(persistence.admit(event));
+        assertTrue(TestSatelliteAttestations.admit(persistence, event));
 
         PersistenceAttempt unavailable = attempts.poll(2, TimeUnit.SECONDS);
         PersistenceAttempt committed = attempts.poll(2, TimeUnit.SECONDS);
@@ -116,18 +121,18 @@ class LogCentralPersistenceServiceTest {
         CountDownLatch allowCommit = new CountDownLatch(1);
         TestDataSource dataSource = new TestDataSource(new Fault(false, false, false, false),
                 commitEntered, allowCommit);
-        persistence = start(dataSource, 1, 1, Duration.ofMillis(10), evidence -> false);
+        persistence = start(dataSource, 1, 1, Duration.ofMillis(10), (evidence, state) -> Optional.empty());
         LogEvent first = event();
 
-        assertTrue(persistence.admit(first));
+        assertTrue(TestSatelliteAttestations.admit(persistence, first));
         assertTrue(commitEntered.await(2, TimeUnit.SECONDS));
-        assertFalse(persistence.admit(event()));
+        assertFalse(TestSatelliteAttestations.admit(persistence, event()));
         allowCommit.countDown();
         PersistenceAttempt committed = attempts.poll(2, TimeUnit.SECONDS);
         assertNotNull(committed);
         assertEquals(DeliveryOutcome.COMMITTED, committed.outcome());
         awaitPendingCount(0);
-        assertTrue(persistence.admit(event()));
+        assertTrue(TestSatelliteAttestations.admit(persistence, event()));
         assertNotNull(attempts.poll(2, TimeUnit.SECONDS));
         awaitPendingCount(0);
     }
@@ -135,9 +140,9 @@ class LogCentralPersistenceServiceTest {
     @Test
     void rollbackFailureRemainsIndeterminateUntilASeparateCommit() throws Exception {
         TestDataSource dataSource = new TestDataSource(new Fault(false, true, true, false));
-        persistence = start(dataSource, 1, 1, Duration.ofMillis(10), evidence -> false);
+        persistence = start(dataSource, 1, 1, Duration.ofMillis(10), (evidence, state) -> Optional.empty());
 
-        assertTrue(persistence.admit(event()));
+        assertTrue(TestSatelliteAttestations.admit(persistence, event()));
 
         PersistenceAttempt uncertain = attempts.poll(2, TimeUnit.SECONDS);
         PersistenceAttempt committed = attempts.poll(2, TimeUnit.SECONDS);
@@ -150,30 +155,69 @@ class LogCentralPersistenceServiceTest {
 
     @Test
     void permanentLossRequiresIndependentPositiveEvidence() throws Exception {
-        TestDataSource dataSource = new TestDataSource(true);
-        persistence = start(dataSource, 1, 1, Duration.ofSeconds(1), evidence -> evidence.evidenceId()
-                .equals(UUID.fromString("123e4567-e89b-42d3-a456-426614174099")));
+        TestDataSource dataSource = new TestDataSource(new Fault(false, true, false, false));
+        UUID positiveEvidenceId = UUID.fromString("123e4567-e89b-42d3-a456-426614174099");
         LogEvent event = event();
+        FixtureRecoveryWitness witness = new FixtureRecoveryWitness(new FixtureRecoveryWitness.Facts(event.eventId(),
+                event.originatingNodeId(), positiveEvidenceId, NOW, NOW, true, true, true,
+                false, false, false, false, 1));
+        LossEvidenceVerifier verifier = (evidence, state) -> evidence.evidenceId().equals(positiveEvidenceId)
+                ? witness.assess(evidence, state) : Optional.empty();
+        ByteArrayOutputStream console = new ByteArrayOutputStream();
+        PrintStream originalError = System.err;
+        System.setErr(new PrintStream(console, true, StandardCharsets.UTF_8));
+        PersistenceAttemptListener primaryChannel = new PersistenceAttemptListener() {
+            @Override
+            public void onAttempt(PersistenceAttempt attempt) {
+                attempts.add(attempt);
+            }
 
-        assertTrue(persistence.admit(event));
-        assertNotNull(attempts.poll(2, TimeUnit.SECONDS));
-        awaitNotWriting(event.eventId());
-        assertFalse(persistence.confirmPermanentLoss(new LossEvidence(event.eventId(),
-                UUID.fromString("123e4567-e89b-42d3-a456-426614174098"), NOW)));
-        assertEquals(1, persistence.pendingCount());
-        assertTrue(persistence.confirmPermanentLoss(new LossEvidence(event.eventId(),
-                UUID.fromString("123e4567-e89b-42d3-a456-426614174099"), NOW)));
+            @Override
+            public boolean onLossReport(LossReport report) {
+                throw new IllegalStateException("SYNTHETIC_MRN_MARKER");
+            }
+        };
+        persistence = start(dataSource, 1, 1, Duration.ofSeconds(1), verifier, primaryChannel);
 
-        PersistenceAttempt loss = attempts.poll(2, TimeUnit.SECONDS);
-        assertNotNull(loss);
-        assertEquals(DeliveryOutcome.CONFIRMED_LOSS, loss.outcome());
-        awaitPendingCount(0);
+        try {
+            assertTrue(TestSatelliteAttestations.admit(persistence, event));
+            PersistenceAttempt rollback = attempts.poll(2, TimeUnit.SECONDS);
+            assertNotNull(rollback);
+            assertEquals(DeliveryOutcome.ROLLED_BACK, rollback.outcome());
+            awaitNotWriting(event.eventId());
+            assertFalse(persistence.confirmPermanentLoss(new LossEvidence(event.eventId(),
+                    UUID.fromString("123e4567-e89b-42d3-a456-426614174098"), NOW)));
+            assertEquals(1, persistence.pendingCount());
+            assertTrue(persistence.confirmPermanentLoss(new LossEvidence(event.eventId(), positiveEvidenceId, NOW)));
+
+            PersistenceAttempt loss = attempts.poll(2, TimeUnit.SECONDS);
+            assertNotNull(loss);
+            assertEquals(DeliveryOutcome.CONFIRMED_LOSS, loss.outcome());
+            awaitPendingCount(0);
+            assertEquals(1, persistence.lossReports().size());
+            LossReport report = persistence.lossReports().getFirst();
+            assertEquals(event.eventId(), report.eventId());
+            assertEquals(event.originatingNodeId(), report.originatingNodeId());
+            assertEquals(LossBasis.VERIFIED_NO_RECOVERABLE_COPY, report.basis());
+            assertTrue(report.observedOutcomes().contains(DeliveryOutcome.ROLLED_BACK));
+            assertTrue(console.toString(StandardCharsets.UTF_8).contains("HARMONIA_ECHO_CONFIRMED_LOSS"));
+            assertFalse(console.toString(StandardCharsets.UTF_8).contains("SYNTHETIC_MRN_MARKER"));
+        } finally {
+            System.setErr(originalError);
+        }
     }
+
 
     private LogCentralPersistenceService start(TestDataSource dataSource, int capacity, int batchSize,
                                                Duration retryDelay, LossEvidenceVerifier lossVerifier) {
+        return start(dataSource, capacity, batchSize, retryDelay, lossVerifier, attempts::add);
+    }
+
+    private LogCentralPersistenceService start(TestDataSource dataSource, int capacity, int batchSize,
+                                               Duration retryDelay, LossEvidenceVerifier lossVerifier,
+                                               PersistenceAttemptListener listener) {
         LogCentralPersistenceService service = new LogCentralPersistenceService(dataSource, capacity, batchSize, 1,
-                retryDelay, Clock.fixed(NOW, ZoneOffset.UTC), attempts::add, lossVerifier);
+                retryDelay, Clock.fixed(NOW, ZoneOffset.UTC), listener, lossVerifier);
         service.start();
         return service;
     }
@@ -206,11 +250,10 @@ class LogCentralPersistenceServiceTest {
         throw new AssertionError("pending event count did not reach its expected value");
     }
 
-    private record Fault(boolean connectionFailure, boolean executeFailure, boolean rollbackFailure,
-                         boolean commitUnknown) {
+    record Fault(boolean connectionFailure, boolean executeFailure, boolean rollbackFailure, boolean commitUnknown) {
     }
 
-    private static final class TestDataSource implements DataSource {
+    static final class TestDataSource implements DataSource {
         private final List<Fault> faults;
         private final boolean alwaysConnectionFailure;
         private final AtomicInteger connectionCalls = new AtomicInteger();
@@ -219,20 +262,20 @@ class LogCentralPersistenceServiceTest {
         private final CountDownLatch commitEntered;
         private final CountDownLatch allowCommit;
 
-        private TestDataSource(Fault... faults) {
+        TestDataSource(Fault... faults) {
             this(List.of(faults), false, new CountDownLatch(0), new CountDownLatch(0));
         }
 
-        private TestDataSource(boolean alwaysConnectionFailure) {
+        TestDataSource(boolean alwaysConnectionFailure) {
             this(List.of(), alwaysConnectionFailure, new CountDownLatch(0), new CountDownLatch(0));
         }
 
-        private TestDataSource(Fault fault, CountDownLatch commitEntered, CountDownLatch allowCommit) {
+        TestDataSource(Fault fault, CountDownLatch commitEntered, CountDownLatch allowCommit) {
             this(List.of(fault), false, commitEntered, allowCommit);
         }
 
-        private TestDataSource(List<Fault> faults, boolean alwaysConnectionFailure,
-                               CountDownLatch commitEntered, CountDownLatch allowCommit) {
+        TestDataSource(List<Fault> faults, boolean alwaysConnectionFailure,
+                       CountDownLatch commitEntered, CountDownLatch allowCommit) {
             this.faults = new ArrayList<>(faults);
             this.alwaysConnectionFailure = alwaysConnectionFailure;
             this.commitEntered = commitEntered;
@@ -344,7 +387,7 @@ class LogCentralPersistenceServiceTest {
             @Override
             public Object invoke(Object proxy, Method method, Object[] arguments) throws Throwable {
                 return switch (method.getName()) {
-                    case "setObject", "setTimestamp", "setString", "close" -> null;
+                    case "setObject", "setTimestamp", "setString", "setBytes", "setInt", "close" -> null;
                     case "addBatch" -> {
                         batchSize++;
                         yield null;

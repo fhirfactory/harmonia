@@ -2,5 +2,6 @@
 package net.fhirfactory.harmonia.echo.api.wire;
 
 /** Closed wire-message family; implementations carry only typed event or event-specific acceptance data. */
-public sealed interface LogWireMessage permits LogEventMessage, ApplicationAcknowledgementMessage {
+public sealed interface LogWireMessage permits LogEventMessage, ApplicationAcknowledgementMessage,
+        SignedLogEventMessage, SignedApplicationAcknowledgementMessage {
 }

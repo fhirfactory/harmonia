@@ -60,7 +60,7 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
      * @param validator independent satellite-admission privacy validator
      * @param authoriser existing Themis operation gate
      * @param transport protected dual-domain sender
-     * @param centralNodeIds eligible Central UUIDv4 identities resolved from authenticated JGroups membership
+     * @param centralNodeIds eligible Central UUIDv4 identities independently allowlisted after signed-ACK verification
      * @param synchronousCapacity maximum simultaneously retained synchronous events
      * @param asynchronousCapacity maximum simultaneously retained async queued/in-flight events
      * @param retryInterval retry scheduling interval for unacknowledged sends
@@ -135,25 +135,49 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
         authoriser.requirePermit(operationId);
 
         Semaphore permits = domain == DeliveryDomain.SYNCHRONOUS ? synchronousPermits : asynchronousPermits;
-        Acquisition acquisition = acquire(permits);
+        Acquisition acquisition = acquire(permits, domain);
+        if (!acquisition.acquired()) {
+            shutdownUnconfirmed.incrementAndGet();
+            if (acquisition.interrupted()) {
+                Thread.currentThread().interrupt();
+            }
+            return DeliveryOutcome.UNCONFIRMED;
+        }
         boolean interrupted = acquisition.interrupted();
         boolean ownershipTransferred = false;
+        boolean permitReleased = false;
         try {
             if (closing.get()) {
+                if (domain == DeliveryDomain.SYNCHRONOUS) {
+                    permits.release();
+                    permitReleased = true;
+                    interrupted |= awaitShutdownDeadline();
+                    shutdownUnconfirmed.incrementAndGet();
+                    return DeliveryOutcome.UNCONFIRMED;
+                }
                 throw new IllegalStateException("Echo delivery service began shutdown before local admission");
             }
             if (acquisition.waited()) {
                 authoriser.requirePermit(operationId);
             }
             PendingEvent candidate = new PendingEvent(event, domain);
+            boolean admitted;
             synchronized (pendingMonitor) {
-                if (closing.get()) {
-                    throw new IllegalStateException("Echo delivery service began shutdown before local admission");
-                }
-                if (pending.putIfAbsent(event.eventId(), candidate) != null) {
+                admitted = !closing.get();
+                if (admitted && pending.putIfAbsent(event.eventId(), candidate) != null) {
                     throw new IllegalArgumentException("Echo event identity is already pending");
                 }
-                ownershipTransferred = true;
+                ownershipTransferred = admitted;
+            }
+            if (!admitted) {
+                if (domain == DeliveryDomain.SYNCHRONOUS) {
+                    permits.release();
+                    permitReleased = true;
+                    interrupted |= awaitShutdownDeadline();
+                    shutdownUnconfirmed.incrementAndGet();
+                    return DeliveryOutcome.UNCONFIRMED;
+                }
+                throw new IllegalStateException("Echo delivery service began shutdown before local admission");
             }
             dispatch(candidate);
             if (domain == DeliveryDomain.ASYNCHRONOUS) {
@@ -161,7 +185,7 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
             }
             return awaitAcknowledgement(candidate, interrupted);
         } finally {
-            if (!ownershipTransferred) {
+            if (!ownershipTransferred && !permitReleased) {
                 permits.release();
             }
             if (interrupted) {
@@ -189,11 +213,12 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
     public void close() {
         long deadline;
         synchronized (pendingMonitor) {
-            if (!closing.compareAndSet(false, true)) {
+            if (closing.get()) {
                 return;
             }
             deadline = System.nanoTime() + shutdownGrace.toNanos();
             synchronousShutdownDeadlineNanos = deadline;
+            closing.set(true);
         }
         boolean interrupted = false;
         synchronized (pendingMonitor) {
@@ -235,9 +260,6 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
     }
 
     private void requireSafeEvent(LogEvent event) {
-        if (!event.sourceCreated()) {
-            throw new IllegalArgumentException("satellite admission requires a source-factory LogEvent");
-        }
         PrivacyValidation validation;
         try {
             validation = validator.validate(event);
@@ -246,6 +268,9 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
         }
         if (validation == null || !validation.safe()) {
             throw new IllegalArgumentException("Echo satellite privacy validation rejected the event");
+        }
+        if (!event.sourceCreated()) {
+            throw new IllegalArgumentException("satellite admission requires a source-factory LogEvent");
         }
     }
 
@@ -278,16 +303,18 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
                 || ack.outcome() != DeliveryOutcome.ACCEPTED) {
             return;
         }
-        PendingEvent event = pending.get(ack.eventId());
-        if (event == null || event.domain != receivedOn) {
-            return;
+        synchronized (pendingMonitor) {
+            PendingEvent event = pending.get(ack.eventId());
+            if (event == null || event.domain != receivedOn) {
+                return;
+            }
+            if (event.domain == DeliveryDomain.SYNCHRONOUS && closing.get()
+                    && System.nanoTime() >= synchronousShutdownDeadlineNanos) {
+                complete(event, DeliveryOutcome.UNCONFIRMED);
+                return;
+            }
+            complete(event, DeliveryOutcome.ACCEPTED);
         }
-        if (event.domain == DeliveryDomain.SYNCHRONOUS && closing.get()
-                && System.nanoTime() >= synchronousShutdownDeadlineNanos) {
-            complete(event, DeliveryOutcome.UNCONFIRMED);
-            return;
-        }
-        complete(event, DeliveryOutcome.ACCEPTED);
     }
 
     private void complete(PendingEvent event, DeliveryOutcome outcome) {
@@ -335,19 +362,45 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
         }
     }
 
-    private static Acquisition acquire(Semaphore permits) {
+    private Acquisition acquire(Semaphore permits, DeliveryDomain domain) {
         boolean interrupted = false;
+        boolean waited = false;
         try {
             if (permits.tryAcquire(0, TimeUnit.NANOSECONDS)) {
-                return new Acquisition(false, false);
+                return new Acquisition(false, false, true);
             }
         } catch (InterruptedException stopped) {
             interrupted = true;
         }
         while (true) {
+            long waitNanos = TimeUnit.MILLISECONDS.toNanos(25);
+            if (domain == DeliveryDomain.SYNCHRONOUS && closing.get()) {
+                long remaining = synchronousShutdownDeadlineNanos - System.nanoTime();
+                if (remaining <= 0) {
+                    return new Acquisition(waited, interrupted, false);
+                }
+                waitNanos = Math.min(waitNanos, remaining);
+            }
             try {
-                permits.acquire();
-                return new Acquisition(true, interrupted);
+                if (permits.tryAcquire(waitNanos, TimeUnit.NANOSECONDS)) {
+                    return new Acquisition(true, interrupted, true);
+                }
+                waited = true;
+            } catch (InterruptedException stopped) {
+                interrupted = true;
+            }
+        }
+    }
+
+    private boolean awaitShutdownDeadline() {
+        boolean interrupted = false;
+        while (true) {
+            long remaining = synchronousShutdownDeadlineNanos - System.nanoTime();
+            if (remaining <= 0) {
+                return interrupted;
+            }
+            try {
+                TimeUnit.NANOSECONDS.sleep(remaining);
             } catch (InterruptedException stopped) {
                 interrupted = true;
             }
@@ -382,7 +435,7 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
                                      int synchronousPermitsAvailable, int asynchronousPermitsAvailable) {
     }
 
-    private record Acquisition(boolean waited, boolean interrupted) {
+    private record Acquisition(boolean waited, boolean interrupted, boolean acquired) {
     }
 
     private static final class PendingEvent {

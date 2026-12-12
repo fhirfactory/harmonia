@@ -35,6 +35,19 @@
         </dependency>
         <dependency>
             <groupId>net.fhirfactory.harmonia</groupId>
+            <artifactId>themis-central</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
+            <classifier>tests</classifier>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.fhirfactory.harmonia</groupId>
+            <artifactId>themis-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.fhirfactory.harmonia</groupId>
             <artifactId>echo-satellite</artifactId>
             <version>${project.version}</version>
             <scope>test</scope>

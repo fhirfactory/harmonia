@@ -20,7 +20,8 @@ public record PolicyValidationIssue(Code code, String path) {
         PROFILE_CYCLE,
         EMPTY_ITEM,
         UNSUPPORTED_STRATEGY,
-        UNSUPPORTED_BOUNDARY
+        UNSUPPORTED_BOUNDARY,
+        INVALID_RETRIEVAL_SCOPE
     }
 
     /**

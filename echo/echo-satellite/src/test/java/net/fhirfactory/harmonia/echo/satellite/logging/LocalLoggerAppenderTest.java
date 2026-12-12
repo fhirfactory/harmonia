@@ -128,7 +128,7 @@ class LocalLoggerAppenderTest {
     void restoredNonSourceEventCannotReachLocalConsole() {
         LogEvent restored = LogEventFactory.restoreTrusted(UUID.randomUUID(), NODE_ID,
                 Instant.parse("2026-12-09T20:08:00Z"), LogSeverity.INFO, LogComponent.APPLICATION,
-                LogOperation.APPLICATION_EVENT, LogClassification.APPLICATION_EVENT, UUID.randomUUID());
+                LogOperation.APPLICATION_EVENT, LogClassification.APPLICATION_EVENT);
         SafeLogRecord record = new SafeLogRecord(restored);
 
         applicationLogger.info(EchoLogger.SAFE_MESSAGE_TEMPLATE, record);
@@ -137,6 +137,15 @@ class LocalLoggerAppenderTest {
         assertFalse(record.mayForward());
         assertFalse(output.contains(restored.eventId().toString()));
         assertTrue(output.contains("HARMONIA_LOG_EVENT_SUPPRESSED"));
+    }
+
+    @Test
+    void sourceBoundaryRejectsImplausiblyFutureEventTime() {
+        Instant future = Instant.now().plus(java.time.Duration.ofDays(2));
+        LogEvent event = new LogEventFactory(NODE_ID, Clock.fixed(future, ZoneOffset.UTC)).create(LogSeverity.INFO,
+                LogComponent.APPLICATION, LogOperation.APPLICATION_EVENT, LogClassification.APPLICATION_EVENT);
+
+        assertFalse(new StructuredLogEventValidator(NODE_ID).validate(event).safe());
     }
 
     @Test
