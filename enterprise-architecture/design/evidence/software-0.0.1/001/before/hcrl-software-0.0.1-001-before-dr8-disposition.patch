@@ -1,0 +1,365 @@
+diff --git a/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md b/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
+index 1bab958ed1aaab9d5bbd8711ce5cc08d1190b5a5..ffd1e9ed798f1e67c1c2e1910ba9ab93ddba2a24 100644
+--- a/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
++++ b/enterprise-architecture/design/review/software-0.0.1/hcrl-software-0.0.1-001.pending.md
+@@ -413,6 +413,70 @@ retrospective claims of compliance. Original evidence and unresolved
+ timestamps remain unchanged; this software HCRL remains pending and no software
+ acceptance or Git-write authority is granted.
+ 
++### Corrective-assignment entry-condition deviation and disposition
++
++The new corrective assignment required completion of its listed guardrail,
++governance, work-specification, accepted Architecture, HCRL and independent
++review readings before implementation. Junie created the corrective Task record
++and modified three existing test classes before completing that required review:
++`EventDeliveryServiceTest`, `LogCentralPersistenceServiceTest` and
++`LogRetrievalHttpServerTest`. The first focused Maven attempt used the active JDK
++25 and stopped before test execution because the reactor requires Java release
++21. After selecting the installed JDK 21, a test-compilation failure caused by a
++missing `assertTrue` static import was corrected. The subsequent focused run
++compiled the test sources and confirmed that
++`synchronousCallerWaitingForPermitAtShutdownReturnsUnconfirmed` fails: the
++waiting synchronous caller received `IllegalStateException` instead of the
++required `UNCONFIRMED`. The reactor stopped at Echo Satellite; Echo Central and
++the other new tests did not execute. No production source was changed before the
++disposition.
++
++After disclosing the sequencing breach, Junie stopped corrective implementation
++and requested Solution Architect disposition. The attributable continuation
++instruction is preserved in the [corrective assignment Task][corrective-task].
++It explicitly authorises continuation despite the breach, requires preservation
++of the test edits/evidence and recording the breach here, and requires completion
++of all outstanding mandatory entry conditions before further implementation.
++It states that this is an acknowledged process deviation, not a waiver; it
++grants no additional architectural authority or software acceptance and
++authorises no Git staging, commit, merge, tag or push. The remaining required
++readings were completed after the disposition and before further corrective
++implementation. The disposition timestamp and Task filename prefix remain
++explicitly unresolved; no replacement time was inferred. The JDK-21 red test
++result is evidence of the reproduced B6 defect only, not a candidate-wide
++verification result or software acceptance.
++
++### Correction — second entry-condition sequencing breach
++
++The preceding statement that the remaining required readings were completed
++after the first continuation disposition and before further implementation is
++preserved as originally recorded; it is inaccurate. The exact correction and
++affected file/test chronology are recorded in the [corrective assignment
++Task][corrective-task]. The assignment required the repository, governance,
++specification, accepted Architecture and independent-review materials to be
++read before implementation. They were not actually opened and read until after
++the second continuation disposition below. Before that completion, the
++corrective Task and three test classes were edited, the shutdown reproducer was
++run, and production changes were made to `EventDeliveryService`, the event-time
++validators and `LogRetrievalHttpServer`; 10/10 delivery and 9/9 Retrieval tests
++then passed. Those results remain historical, not evidence that the entry
++condition was met. The initial focused-run environment/compiler results and
++the shutdown red test are preserved above. The exact time of the second
++disposition and the actual reading-completion event remains unresolved.
++
++**Solution Architect disposition — CONTINUATION AUTHORISED WITH CORRECTIVE
++CONDITIONS.** The exact follow-up is retained in the [corrective assignment
++Task][corrective-task]. The Solution Architect acknowledges the second
++sequencing breach and inaccurate statements; authorises continuation from the
++preserved working tree only after actual completion of the mandatory readings;
++requires correction of the Task and HCRL while preserving the original
++assertions and recording their inaccuracy; requires reassessment of the named
++code/tests against the guardrails and rerunning applicable verification; and
++retains all seven blockers and Test Plan obligations. The disposition does not
++waive guardrails or establish acceptance. No staging, commit, merge, tag or
++push is authorised. No further disposition is required for this same recorded
++breach unless new material circumstances arise.
++
+ <a id="dr-6"></a>
+ ## DR-6 — Structured, zero-PHI Logging and governance reconciliation
+ 
+@@ -519,6 +583,281 @@ implementation design must document permitted fields and representations
+ for reviewed call paths. Escalate any proposed governed public contract,
+ new authority or dependency beyond the existing allocation.
+ 
++<a id="dr-7"></a>
++## DR-7 — Corrective implementation candidate (independent-review blockers B1–B7)
++
++**Status: PENDING independent Solution Architect review. Not accepted.** This
++record adds the corrective candidate as a distinct candidate within iteration
++`001`. It does not rewrite the initial candidate, its verification outcomes,
++the [independent review][independent-review] or any prior disposition.
++
++**Candidate identity.** The candidate is the unstaged working tree on
++`feature/BL-0012-Logging-Initial-Implementation` at HEAD
++`074dc04a120a5bff83d166931df834b02f3f028b`, captured as the
++[corrective candidate patch][corrective-patch] (SHA-256
++`e0fe0403ab08610be0939830ba0dbc263330a90327d3303545a28b6b440c6c07`, 62 file
++diffs; it applies cleanly to that HEAD). No staging, commit, merge, tag or
++push was performed.
++
++**Solution Architect dispositions applied (recorded in the adopted corrective
++plan; their event times are not separately attributable and are UNRESOLVED).**
++
++- **B2 — refer and fail closed.** Themis establishes identity and Role only.
++  Query parameters and forwarded identity cannot widen scope. The operator
++  origin/time scope remains UNRESOLVED. Themis Topics and the adjudicator are
++  unchanged. Retrieval therefore returns `OPERATOR_SCOPE_UNRESOLVED` after a
++  Themis permit and releases no rows.
++- **B4 — per-node Ed25519 provenance.** Deployment-provisioned node keys use
++  the existing Themis `Ed25519SignatureService` and immutable `TrustAnchors`.
++  Signatures bind event, domain, node identity and content digest, and ACK
++  receiver, domain and acceptance time. Identity no longer comes from JGroups
++  logical names. JGroups native authentication and encryption are retained.
++
++**Incorporated corrective facts.** See the [corrective Implementation
++Report][corrective-report] for per-blocker detail.
++
++- B3 viewer startup isolation, B5 independent boundary validation (including
++  raw disclosure-candidate validation), B6 orderly-shutdown grace semantics
++  and B7 evidence-qualified permanent-loss reporting with an essential
++  alternate channel are corrected at Component level.
++- B4 is corrected at Component level and over real protected loopback JGroups.
++- B1 is NOT closed. Grafana provisioning, a launch host and a configuration
++  template were added, but no Grafana, OAuth provider, TLS ingress or
++  `LogCentralThemisProvider` exists to execute the path.
++- An intermediate idempotent-insert design was withdrawn after a live
++  PostgreSQL privilege probe returned `permission denied` for the INSERT-only
++  writer. The writer remains INSERT-only and duplicate-tolerant.
++
++**Verification.** Recorded in the [corrective executions][corrective-executions]:
++
++- C3: focused Echo tests plus `LogCentralPostgreSQLHaLiveIT`, 15/15 PASS.
++- C4: full-reactor `mvn -B verify` PASS, including 7 Themis Failsafe live
++  ITs.
++- C0: the pre-fix B6 reproducer FAIL.
++- C1: historical runs that predate the readings.
++- C6: the privilege probe.
++- An earlier focused run that hit its command timeout (TIMEOUT).
++
++The [corrective reconciliation][corrective-matrix] covers all 36 cases and
++103 vectors: baseline 10 PASS / 129 UNRESOLVED, corrective 12 PASS / 127
++UNRESOLVED. The only changes are `LOGGING-STORE-0007.02` and `.05`
++(Component, fixture-limited). No Component or fixture evidence is recorded
++as a live Integration or System PASS. **AC-1 through AC-11 remain
++UNRESOLVED.**
++
++**Carried matters and obligations.**
++
++1. **Referral for adjudication (B2).** An authoritative operator origin/time
++   scope source. Without it, Retrieval cannot release rows.
++2. **Unavailable live dependencies.** Deployed Grafana with OAuth and TLS
++   ingress; a Themis runtime provider with a production
++   `LossEvidenceVerifier`; provisioned node keys; a deployed secured
++   multi-host JGroups topology; a PostgreSQL HA controller; a representative
++   application; an integrated environment for `LOGGING-SYSTEM-0001`.
++3. **Remaining verification gaps.** SYNC-0001 per-vector barriers;
++   ASYNC-0001 TRACE gating; STORE-0007 `.01`/`.03`/`.04` through Central
++   admission; process-level SHUTDOWN-0001 including `.09`.
++4. **Downstream deferrals retained.** `LOGGING-SYSTEM-0002` →
++   `software-0.0.2` (Kybernetes); `LOGGING-SYSTEM-0003` → `software-0.0.3`
++   (Kleio).
++
++The two corrective-assignment entry-condition deviations and their
++dispositions are recorded in DR-5. This HCRL remains pending; no software
++acceptance, completion or Git-write authority is claimed.
++
++**Subsequent adjudication of carried matter 1.** The Solution Architect
++subsequently issued the B2 retrieval-scope direction recorded in [DR-8](#dr-8).
++The DR-7 text above is preserved as recorded at that time. The candidate is
++unchanged by DR-8, and Retrieval still returns `OPERATOR_SCOPE_UNRESOLVED`
++until a confirmed DR-8 implementation is delivered and reviewed.
++
++<a id="dr-8"></a>
++## DR-8 — Echo Retrieval Role scope (B2 adjudication)
++
++**Status · Solution Architect decisions RECORDED; derived contract,
++obligations and implementation instruction PROPOSED for Solution Architect
++confirmation; referrals R-1 and R-2 OPEN.** No software was changed. The
++HCRL is not completed, and no Git write was performed.
++[Operative direction][scope-task] · [Proposed implementation instruction][scope-instruction] ·
++[Preparation Report][scope-report]
++
++### Recorded Solution Architect decisions
++
++The [operative direction][scope-task] establishes the following as a
++bounded extension of the existing Themis authorisation contract:
++
++1. Themis owns Logging retrieval-scope policy.
++2. Retrieval scope is defined by the operator's active Themis Role, not by
++   individual operator identity.
++3. Operators holding the same Role have the same authorised retrieval scope,
++   subject to applicable policy conditions and revision.
++4. Each Role's Echo retrieval scope comprises an authorised set of Echo
++   originating nodes and one continuous absolute historical time interval.
++5. The historical interval has an inclusive start and an exclusive end.
++6. Themis's existing temporal authorisation boundaries remain independent of
++   the historical interval being queried.
++7. Themis.Satellite provides the authorised Role scope following Passport
++   verification and local authorisation.
++8. Echo.Retrieval enforces the intersection of the authorised Role scope and
++   the operator's requested filters.
++9. Missing, stale, invalid or unverifiable scope fails closed.
++10. Grafana supplies requested filters only. It has no authority to
++    determine or expand retrieval scope.
++
++**Constraints.** The direction preserves:
++
++- Themis Central/Satellite responsibilities;
++- the Passport lifecycle;
++- the Role model;
++- policy authority.
++
++It does not permit operator-specific scope overrides, an independent Echo
++policy repository or artificial Information Units. It supersedes the
++interim "refer and fail closed" B2 disposition recorded in DR-7 only once
++implemented and accepted; until then that interim behaviour stands.
++
++### Rationale
++
++- **Themis already owns the policy.** The accepted [Themis
++  element][themis-design] resolves effective authority along Identity →
++  Selected Role → composed profiles → items. Each Satellite holds a
++  complete signed policy replica and adjudicates locally. Making the Role
++  the scope root therefore reuses the existing authority, replication,
++  revision, currency and revocation machinery. No identity-specific data,
++  Echo-held policy or new trust path is introduced. This is consistent
++  with AX-07 and with Invariants 3, 6 and 8.
++- **The interval is a data-selection scope, not an authorisation time
++  bound.** Keeping it separate from `TemporalBoundary` (decision 6) leaves
++  the accepted R1/R2 rule untouched: only explicit universal
++  temporal/location bounds execute. Trusted current time continues to
++  govern Passport expiry and heartbeat separately.
++- **Intersection keeps Grafana and request content out of authority.** It
++  directly answers the B2 finding that authenticated operators could widen
++  scope through parameters or client claims.
++
++### Minimum Themis contract changes identified (PROPOSED)
++
++- **T1 Calliope value.** An immutable Role retrieval-scope value: a
++  non-empty, bounded set of opaque UUIDv4 originating-node identities and
++  one absolute half-open interval. There is no null, wildcard,
++  open-ended or relative form.
++- **T2 Repository content.** A Role-keyed section of
++  `PolicyRepositoryContent`, at most one scope per Role, inside the signed
++  full replica and its revision digest. Scope binds to the Role root only
++  and is not composed through profiles, which avoids union semantics that
++  could break the single continuous interval.
++- **T3 Codec.** `PolicyRepositoryCodec` omits an empty section. Existing
++  revisions' canonical bytes and stored `content_sha256` values therefore
++  stay byte-identical. Central persists `canonical_content` and every
++  consumer re-verifies its digest, so no PostgreSQL schema change is
++  needed.
++- **T4 Validation.** `PolicyValidator` checks Role reference,
++  non-bootstrap attachment, value constraints and bounds. An invalid scope
++  invalidates the revision through the existing non-activation path.
++- **T5 Reason code.** One new `ReasonCode` for "selected Role has no
++  retrieval scope", with outcome `DENY`. Stale, unverifiable and
++  unavailable authority keep their existing codes.
++- **T6 `themis-api`.** An additive scoped local-authorisation contract;
++  `LocalAuthoriser.authorise` is unchanged. The scope is returned only with
++  an aggregate `PERMIT`, from the same captured revision and selected Role
++  as the decision.
++- **T7 `themis-satellite`.** `SatelliteLocalAuthoriser` implements T6 behind
++  the existing registration, OPERATIONAL, Passport, heartbeat and
++  revocation gates, with no Central round trip.
++
++Themis Central needs no new protocol, Topic or Passport field. Echo
++changes (E1–E5) are confined to `ThemisOperationGate`,
++`LogRetrievalHttpServer`, the query/disclosure path and Grafana
++provisioning. They are specified in the [proposed
++instruction][scope-instruction].
++
++### Acceptance and verification obligations (PROPOSED)
++
++- **Acceptance criteria are unchanged.** BL-0012 AC-6 and AC-11 remain
++  the governing criteria.
++- **Test Plan revision 000.005 vectors.** VIEW-0001.01–.04, VIEW-0002.01–.06,
++  VIEW-0003, AUTH-0002.01/.03 and PRIVACY-0003.01–.04 become executable
++  once the scope exists. Each needs evidence at its stated boundary. Grafana-mediated
++  execution stays UNRESOLVED without a deployed Grafana with OAuth
++  pass-through and TLS ingress.
++- **Component obligations:**
++  - T3 digest preservation for an existing revision;
++  - T4 negatives;
++  - T6/T7 outcomes: permit with scope, no scope, stale, expired, revoked,
++    unregistered, atomic revision replacement, and same-Role equivalence;
++  - Echo intersection edges, widening attempts and a post-query scope
++    re-check.
++- **Integration obligations:**
++  - real Central → Satellite distribution of a scope-bearing signed revision;
++  - an Echo live IT with Keycloak OIDC, a real `PassportService` and
++    PostgreSQL.
++- **Regression:** full-reactor and Themis regression.
++- **Candidate supplementary vectors (not applied).** A Role without scope;
++  revision narrowing and stale-replica fail-closed behaviour; same-Role
++  equivalence; partial-overlap truncation; Grafana-originated widening.
++  Adding them to the maintained Test Plan requires a separately accepted
++  plan revision.
++
++### Referrals for separate disposition (OPEN)
++
++- **R-1 — accepted Themis R1/R2 deferral.** The accepted [Themis
++  element][themis-design] and [RAD 1.1.29][rad-1129] state: "R1/R2 executes
++  explicit universal temporal/location policy bounds only. Contextual Client
++  Policy Filtering and richer temporal/location policy evaluation remain
++  R3". The H2/H4 dispositions in [Policy Encapsulation Draft
++  000.009][policy-draft] and [Temporal and Location Boundaries Draft
++  000.007][boundary-draft] describe that deferred filtering as including
++  client trust and temporal/location restriction.
++
++  The Role scope is Role-bound rather than contextual or client-trust based,
++  and decision 6 keeps it outside temporal authorisation boundaries. Junie
++  reads it as compatible. The accepted text does not, however, establish
++  whether a Themis-supplied, PEP-enforced origin/time result restriction
++  is "Client Policy Filtering". Confirm compatibility, or direct the
++  required Architecture-target treatment.
++- **R-2 — Architecture 1.1.41 DR-2.** [Accepted DR-2][accepted-retrieval]
++  states that "the retrieval contract requires no new model, physical
++  deployment boundary or native element" and that "new trust or authority
++  returns for adjudication". T1/T2 add a policy-model value to Themis
++  repository content. They add no native element and no deployment
++  boundary.
++
++  Confirm whether this software-level model extension is within DR-2.
++  Also confirm whether the Themis element's "Policy and profile model"
++  description requires an Architecture-target HCRL and patch release under
++  Software Development Praxis §5 before dependent finalisation.
++
++No other conflict was identified:
++
++- The scope lookup is not a separate privilege-selection step.
++- The full-replica rule is preserved.
++- No precomputed permission map is introduced.
++
++### Interpretations for confirmation
++
++- **Q-1:** an empty intersection returns a successful empty result, distinct
++  from denial and unavailability (consistent with VIEW-0001.04), rather than
++  a distinct out-of-scope refusal.
++- **Q-2:** scope attaches to the Role root only and is not composed through
++  profiles.
++- **Q-3:** because the interval is absolute, extending it requires a new
++  governed policy revision. There is no relative "until now" end.
++
++**Carried matters.** All DR-7 carried matters 2–4 and the DR-5
++qualifications remain open. AC-1 through AC-11 remain UNRESOLVED.
++
++[independent-review]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261210T000544Z-bl-0012-echo-independent-implementation-review-report.md
++[corrective-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261210T033941Z-bl-0012-echo-corrective-implementation-report.md
++[corrective-patch]: ../../evidence/software-0.0.1/001/after/20261210T033714Z-bl-0012-echo-corrective-candidate.patch
++[corrective-executions]: ../../evidence/software-0.0.1/001/after/echo-corrective-executions.tsv
++[corrective-matrix]: ../../evidence/software-0.0.1/001/after/echo-corrective-test-reconciliation-matrix.tsv
++[scope-task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-bl-0012-echo-retrieval-scope-direction-task.md
++[scope-instruction]: ../../evidence/software-0.0.1/001/after/echo-retrieval-scope-implementation-instruction.proposed.md
++[scope-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261210T035859Z-bl-0012-echo-retrieval-scope-direction-report.md
++[rad-1129]: ../../register/1.1.29/hcrl-1.1.29-001.complete.md
++[policy-draft]: ../../offline-design/DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md
++[boundary-draft]: ../../offline-design/DRP-Harmonia-Temporal-and-Location-Boundaries.Draft.000.007.md
++
+ [prior-bl]: ../../evidence/software-0.0.1/001/before/bl-0012-000.002-worktree-source.patch
+ [bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md
+ [prior-draft]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.005.md
+@@ -601,6 +940,7 @@ new authority or dependency beyond the existing allocation.
+ [git-correspondence-predecessor]: ../../evidence/software-0.0.1/001/before/hcrl-software-0.0.1-001-before-accepted-architecture-correspondence.patch
+ [specification-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261209T090331Z-logging-specification-disposition-preparation-report.md
+ [junie-assignment]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-bl-0012-junie-implementation-assignment-task.md
++[corrective-task]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-bl-0012-echo-corrective-implementation-task.md
+ [pre-confirmation]: ../../evidence/software-0.0.1/001/before/hcrl-software-0.0.1-001-before-specification-confirmation.patch
+ [confirmation-report]: ../../evidence/software-0.0.1/001/after/ai-agent-reports/20261209T090512Z-logging-specification-confirmation-and-assignment-report.md
+ [junie-entry-condition]: ../../evidence/software-0.0.1/001/before/ai-agent-tasks/unresolved-bl-0012-junie-guardrails-entry-task.md

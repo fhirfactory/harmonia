@@ -1,0 +1,20 @@
+<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
+
+# Proposed HCRL additions for Solution Architect disposition
+
+Apply only on explicit authorisation. Append the passages at the indicated DRs and preserve the earlier statements in place. Link the [correction record] and [interaction extract] from both additions. DR-5 contains the detailed procedural correspondence. DR-8 records the consequence for this candidate.
+
+## DR-5 — After the first DR-8 continuation entry
+
+> **Proposed factual correction and later stop.** The earlier text incorrectly states that the exact implementation instruction was first opened after DR-8 edits and verification. Junie's event history records completed views of the exact path at 2026-12-10T04:29:20.414Z and 05:03:54.445Z. The first observed source edit completed at 04:36:09.585Z. The Solution Architect's continuation entered the interaction at 06:25:45.776Z and required full reading of the instruction and outstanding sources, plus review and correction of existing changes, before further development. A further exact-path view completed at 06:26:00.742Z, followed by Task/HCRL edits and then further implementation and testing. The earlier full-reading assurance exceeds the retained evidence. Junie's later report of a further sequencing breach disputed the assurance and incorrectly denied the post-disposition view. Full reading and satisfaction of the existing-change review condition before further implementation remain UNRESOLVED. The Solution Architect stopped the session at 08:04:23.655Z, directed preservation and withheld further continuation in that session. The process dispositions and original assertions remain in the history.
+>
+> **Prior corrective chronology and timestamp correspondence.** The preserved corrective Task and DR-5 correction correctly withdraw the original claim that the complete entry review preceded the first resumed edits. Their blanket description of the required documents first being opened only after the second continuation is too broad. The logs record selected views both before and after the first continuation and a further recorded reading batch after the second. Exact full-reading completion is unestablished. The provenance correction record identifies which previously unresolved issue and disposition times are now attributable to original interaction events. Earlier unresolved annotations remain in the history. The remaining unresolved times and filename treatment are for Solution Architect disposition.
+
+## DR-8 — After “Carried matters”
+
+> **Preserved candidate and stop.** Implementation and testing took place after the DR-8 instruction was issued. The delta is preserved in the unstaged working tree on `feature/BL-0012-Logging-Initial-Implementation` at `074dc04a120a5bff83d166931df834b02f3f028b`. The candidate inventory identifies the exact observed bytes, including untracked implementation files. DR-5 records the conditional continuation, corrected view chronology and subsequent Solution Architect stop. The earlier 708-test focused build and earlier PostgreSQL live result are historical. The last targeted Echo–Themis–PostgreSQL test produced one passing result. It did not exercise the full reactor or deployed Grafana. Full solution verification for the preserved DR-8 candidate remains outstanding. AC-1 through AC-11 retain their existing standing. The candidate is unaccepted and the HCRL remains pending. The stop directs continuation through a newly controlled session under applicable authority.
+
+For DR-7's last paragraph, append a link to the later DR-8 candidate status so “The candidate is unchanged by DR-8” remains clearly scoped to the historical DR-7 candidate. Leave DR-8 R-1, R-2 and Q-1 through Q-3 in their recorded standing. No proposal here changes BL-0012, its acceptance criteria, B1/Grafana or other outstanding obligations.
+
+[correction record]: bl-0012-dr8-provenance-correction-record.md
+[interaction extract]: bl-0012-dr8-junie-interaction-extract.json

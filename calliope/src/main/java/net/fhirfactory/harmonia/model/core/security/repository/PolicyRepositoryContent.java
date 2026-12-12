@@ -8,6 +8,7 @@ import java.util.TreeMap;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
 import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
+import net.fhirfactory.harmonia.model.core.security.policy.RoleRetrievalScope;
 /**
  * Immutable full-repository content candidate for one software release, containing policy definitions,
  * complete profile items, ordinary profiles and Role roots. Maps are copied into key-sorted snapshots so
@@ -20,7 +21,17 @@ public record PolicyRepositoryContent(
         Map<String, NamedPolicy> policies,
         Map<String, AuthorisationProfileItem> profileItems,
         Map<String, AuthorisationProfile> profiles,
-        Map<String, Role> roles) {
+        Map<String, Role> roles,
+        Map<String, RoleRetrievalScope> roleRetrievalScopes) {
+    /** Retains source compatibility for repository revisions with no Role retrieval scopes. */
+    public PolicyRepositoryContent(
+            String softwareRelease,
+            Map<String, NamedPolicy> policies,
+            Map<String, AuthorisationProfileItem> profileItems,
+            Map<String, AuthorisationProfile> profiles,
+            Map<String, Role> roles) {
+        this(softwareRelease, policies, profileItems, profiles, roles, Map.of());
+    }
     /**
      * Captures every repository collection as an immutable, key-sorted snapshot for canonical serialization.
      *
@@ -29,6 +40,7 @@ public record PolicyRepositoryContent(
      * @param profileItems complete authorisation items keyed by identifier
      * @param profiles ordinary profile compositions keyed by identifier
      * @param roles selectable identity-authority composition roots keyed by identifier
+     * @param roleRetrievalScopes optional retrieval scope keyed by Role identifier
      * @throws NullPointerException if a map or map value is {@code null}
      * @throws IllegalArgumentException if the release or any map key is blank
      */
@@ -38,6 +50,7 @@ public record PolicyRepositoryContent(
         profileItems = immutableSorted(profileItems, "profileItems");
         profiles = immutableSorted(profiles, "profiles");
         roles = immutableSorted(roles, "roles");
+        roleRetrievalScopes = immutableSorted(roleRetrievalScopes, "roleRetrievalScopes");
     }
 
     private static <T> Map<String, T> immutableSorted(Map<String, T> source, String field) {

@@ -91,7 +91,7 @@ public final class CentralAssembly {
         java.util.Objects.requireNonNull(configuration, "configuration");
         CanonicalJsonCodec json = new CanonicalJsonCodec();
         PolicyRepositoryCodec repositoryCodec = new PolicyRepositoryCodec(json);
-        PolicyValidator policyValidator = new PolicyValidator();
+        PolicyValidator policyValidator = new PolicyValidator(java.util.Set.of(configuration.bootstrapRoleId()));
         DataSource dataSource = dataSource(configuration);
         JdbcPolicyRepositoryStore repositoryStore = new JdbcPolicyRepositoryStore(dataSource);
         JdbcPassportLedger passportLedger = new JdbcPassportLedger(dataSource);

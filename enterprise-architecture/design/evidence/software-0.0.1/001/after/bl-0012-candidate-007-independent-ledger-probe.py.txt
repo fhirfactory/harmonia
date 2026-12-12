@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Exercise unmodified portable SQL predicates against synthetic ledger rows."""
+from pathlib import Path
+import re
+import sqlite3
+
+central = Path("echo/echo-central")
+java = (central / "src/main/java/net/fhirfactory/harmonia/echo/central/retrieval/HistoricalProvenanceEpochs.java").read_text()
+db_source = central / "src/main/resources/db"
+migration = (db_source / "log-event-migration-001-source-provenance.sql").read_text()
+restore = (db_source / "log-event-restore-verification.sql").read_text()
+load = "".join(re.findall(r'"([^"]*)"', java.split("LOAD_EPOCHS_SQL =", 1)[1].split(";", 1)[0]))
+cutover_guard = re.compile(r"SELECT 1\s+FROM \(SELECT (?:cutover\.)?cutover_kind,.*?previous_boundary\)\)", re.S)
+range_guard = re.compile(r"\(SELECT count\(\*\)\s+FROM logging.log_event_provenance_cutover cutover.*?boundary_sequence >= \w+\.last_storage_sequence\)", re.S)
+
+with sqlite3.connect(":memory:") as db:
+    db.executescript("""
+        ATTACH DATABASE ':memory:' AS logging;
+        CREATE TABLE logging.log_event_provenance_epoch (
+            epoch_id INTEGER, first_storage_sequence INTEGER, last_storage_sequence INTEGER,
+            historical_row_count INTEGER, historical_sha256 BLOB
+        );
+        CREATE TABLE logging.log_event_provenance_cutover (
+            cutover_id INTEGER, cutover_kind TEXT, boundary_sequence INTEGER, epoch_id INTEGER
+        );
+        INSERT INTO logging.log_event_provenance_epoch VALUES
+            (1, 1, 1, 1, zeroblob(32)), (2, 7, 7, 1, zeroblob(32));
+        INSERT INTO logging.log_event_provenance_cutover VALUES
+            (1, 'INITIAL', 5, 1), (2, 'ROLLBACK', 8, 1), (3, 'REENTRY', 10, 2);
+    """)
+    for case, rollback in (("valid control", 6), ("invalid re-entry interval", 8)):
+        db.execute("UPDATE logging.log_event_provenance_cutover SET boundary_sequence = ? WHERE cutover_id = 2",
+                   (rollback,))
+        print(f"{case}: rollback boundary={rollback}")
+        tuples = [(row[0], row[1], row[2], row[5], row[6]) for row in db.execute(load)]
+        assert tuples == [(1, 1, 1, 1, 5), (2, 7, 7, 1, 10)]
+        print("  Retrieval [epoch, first, last, establishing count, establishing boundary]:", tuples)
+        for label, script, alias in (("migration", migration, "existing"), ("restore", restore, "epoch")):
+            order_check = cutover_guard.search(script).group()
+            epoch_check = range_guard.search(script).group()
+            assert not list(db.execute(order_check)), (case, label, "cutover order guard rejected")
+            assert not list(db.execute(f"SELECT 1 FROM logging.log_event_provenance_epoch {alias} WHERE {epoch_check}"))
+            print(f"  {label}: order and establishing-range guards both accept")
+
+# Inspect the fragment-based post-cutover constraint test without executing PostgreSQL DDL.
+for label, script in (("migration", migration), ("restore", restore)):
+    fragments = [fragment.replace("''", "'") for fragment in
+                 re.findall(r"position\('((?:''|[^'])*)' IN constraint_definition\)", script)]
+    assert len(fragments) == 5
+    normal_definition = "CHECK ((" + " AND ".join(fragments) + ")) NOT VALID"
+    weakened_definition = "CHECK ((" + " AND ".join(fragments) + ") OR correlation_id IS NULL) NOT VALID"
+    assert all(token in normal_definition and token in weakened_definition for token in fragments)
+    with sqlite3.connect(":memory:") as db:
+        unsigned = (None, None, None, None)
+        base = "signature IS NOT NULL AND length(signature) = 64 AND format IS 3 AND provenance IS 'SIGNED'"
+        assert db.execute(f"SELECT ({base} AND correlation IS NULL), "
+                          f"(({base} AND correlation IS NULL) OR correlation IS NULL) "
+                          "FROM (SELECT ? signature, ? format, ? provenance, ? correlation)", unsigned).fetchone() == (0, 1)
+    print(f"{label}: fragment check accepts the OR-weakened constraint text; an unsigned null-correlation row satisfies it")

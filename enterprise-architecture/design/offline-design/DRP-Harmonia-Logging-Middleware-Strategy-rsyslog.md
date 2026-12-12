@@ -62,7 +62,18 @@ The Log-Satellite is **in the application's JVM**, not a sidecar or per-node dae
 
 - **Log-Persistence is OUTSIDE Mnemosyne.** It is independent logging infrastructure, not a Mnemosyne `PersistenceServiceInstance`.
 - Log-Persistence and Mnemosyne **may use the same underlying FOSS storage technology**, without sharing architectural responsibility or necessarily sharing service instances or data.
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [LoggingPrivacyConformance](../../continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
+
+The permission to include PHI is superseded for non-clinical operational LogEvents. General privacy and operational governance still applies.
+---------------------------------------------------------
+
 - Logging infrastructure remains subject to applicable security, privacy, operations, recovery and deployment governance. LogEvents may contain PHI; their protection cannot be presumed unnecessary.
+
+------- Legacy Content - Superseded ------- Finish ----
+
 - FOSS is mandatory. Harmonia itself is GPL-3.0-or-later; copyleft licensing is **not** intrinsically a disadvantage.
 - Linux/Ubuntu and container-based deployments matter; affinity, discovery and failover are first-class evaluation concerns.
 - The messaging fabric is **not selected**. JGroups is a candidate, not a decision. Efficient binary/persistent-connection transport is strongly preferred; HTTP ingestion is not the preferred internal logging transport. Unix-domain sockets are interesting for co-located peers but not sufficient by themselves for cross-host communication. HTTP may still be suitable for management or external export.

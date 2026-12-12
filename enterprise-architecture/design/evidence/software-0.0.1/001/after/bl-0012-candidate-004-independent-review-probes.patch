@@ -1,0 +1,132 @@
+--- a/echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventQueryServiceTest.java
++++ b/echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/retrieval/LogEventQueryServiceTest.java
+@@ -152,6 +152,29 @@
+         assertThrows(LogEventDisclosureException.class, () -> service.query(query(), SCOPE));
+     }
+ 
++    @Test
++    void independentReviewValidSignatureDoesNotEstablishTheSyntheticCorrelationReferent() {
++        UUID syntheticClinicalRecordId = UUID.fromString("c8dfce44-74cf-4af2-ac14-2ef69708a59f");
++        var signedFixtureRow = candidate("INFO", NOW, syntheticClinicalRecordId);
++
++        assertEquals(syntheticClinicalRecordId, service(signedFixtureRow).query(query(), SCOPE)
++                .getFirst().correlationId());
++    }
++
++    @Test
++    void independentReviewMissingWrongLengthInvalidAndMismatchedProofBlockDisclosure() {
++        var signedFixtureRow = candidate("INFO", NOW, UUID.randomUUID());
++        byte[][] invalidProofs = { null, new byte[63], new byte[64],
++                sourceSignature(candidate("INFO", NOW, UUID.randomUUID())) };
++        for (byte[] invalidProof : invalidProofs) {
++            var retrieval = new LogEventQueryService(dataSource(signedFixtureRow, invalidProof), 10,
++                    Duration.ofDays(1), new LogEventCandidateDisclosureValidator(Clock.fixed(NOW, ZoneOffset.UTC)),
++                    new PermittedLogEventValidator(Clock.fixed(NOW, ZoneOffset.UTC)),
++                    TestSatelliteAttestations.verifier(ORIGIN));
++            assertThrows(LogEventDisclosureException.class, () -> retrieval.query(query(), SCOPE));
++        }
++    }
++
+     private static LogEventQueryService service(LogEventCandidateDisclosureValidator.Candidate candidate) {
+         return new LogEventQueryService(dataSource(candidate), 10, Duration.ofDays(1),
+                 new LogEventCandidateDisclosureValidator(Clock.fixed(NOW, ZoneOffset.UTC)),
+@@ -174,6 +197,10 @@
+     }
+ 
+     private static DataSource dataSource(LogEventCandidateDisclosureValidator.Candidate candidate) {
++        return dataSource(candidate, sourceSignature(candidate));
++    }
++
++    private static DataSource dataSource(LogEventCandidateDisclosureValidator.Candidate candidate, byte[] proof) {
+         ResultSet rows = proxy(ResultSet.class, (proxy, method, arguments) -> switch (method.getName()) {
+             case "getObject" -> switch ((Integer) arguments[0]) {
+                 case 1 -> candidate.eventId();
+@@ -190,7 +217,7 @@
+                 case 7 -> candidate.classification();
+                 default -> throw new SQLException("unsupported fixture column");
+             };
+-            case "getBytes" -> sourceSignature(candidate);
++            case "getBytes" -> proof;
+             case "close" -> null;
+             default -> throw new UnsupportedOperationException(method.getName());
+         });
+--- a/echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/persistence/LogCentralProductionLossReportingTest.java
++++ b/echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/persistence/LogCentralProductionLossReportingTest.java
+@@ -247,6 +247,26 @@
+         assertTrue(persistence.lossReports().size() <= 256);
+     }
+ 
++    @Test
++    void independentReviewReplayAfterLossAndServiceRecreationHasNoPriorDisposition() throws Exception {
++        RecordingWitness witness = new RecordingWitness(state -> LossBasis.VERIFIED_NO_RECOVERABLE_COPY, 0);
++        LogEvent event = event();
++        persistence = start(witness, true, 1);
++        assertTrue(TestSatelliteAttestations.admit(persistence, event));
++        await(() -> persistence.statistics().capacityAvailable() == 1, "first capacity release was not observed");
++        assertEquals(1, persistence.lossReports().size());
++        persistence.close();
++
++        persistence = start(witness, true, 1);
++        assertTrue(persistence.lossReports().isEmpty());
++        assertTrue(TestSatelliteAttestations.admit(persistence, event));
++        await(() -> persistence.statistics().capacityAvailable() == 1, "replay capacity release was not observed");
++        assertEquals(2, primaryReports.size());
++        assertEquals(event.eventId(), primaryReports.getFirst().eventId());
++        assertEquals(event.eventId(), primaryReports.getLast().eventId());
++        assertFalse(primaryReports.getFirst().reportId().equals(primaryReports.getLast().reportId()));
++    }
++
+     private LogCentralPersistenceService start(LossEvidenceVerifier witness, boolean primaryEmits, int capacity) {
+         return start(witness, primaryEmits, capacity, attempt -> { });
+     }
+--- a/echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/launch/LogCentralViewerStartupIsolationTest.java
++++ b/echo/echo-central/src/test/java/net/fhirfactory/harmonia/echo/central/launch/LogCentralViewerStartupIsolationTest.java
+@@ -38,6 +38,48 @@
+  * must not prevent loading the essential Echo Central receipt/persistence configuration.
+  */
+ class LogCentralViewerStartupIsolationTest {
++    @Test
++    void independentReviewReaderRejectionAndReplacementUseOnlySafeState() throws Exception {
++        var initialFailure = new java.util.concurrent.atomic.AtomicBoolean(true);
++        var replacementFailure = new java.util.concurrent.atomic.AtomicBoolean(false);
++        var reader = new RecoverableReaderDataSource(independentReviewReader(initialFailure),
++                () -> independentReviewReader(replacementFailure));
++
++        var rejection = org.junit.jupiter.api.Assertions.assertThrows(java.sql.SQLException.class, reader::verifyLogin);
++        org.junit.jupiter.api.Assertions.assertEquals("28000", rejection.getSQLState());
++        org.junit.jupiter.api.Assertions.assertNull(rejection.getCause());
++        org.junit.jupiter.api.Assertions.assertFalse(rejection.getMessage().contains("synthetic driver detail"));
++        org.junit.jupiter.api.Assertions.assertFalse(reader.functional());
++
++        reader.refreshCredential();
++        org.junit.jupiter.api.Assertions.assertTrue(reader.functional());
++        try (var connection = reader.getConnection()) {
++            org.junit.jupiter.api.Assertions.assertNotNull(connection);
++        }
++
++        replacementFailure.set(true);
++        org.junit.jupiter.api.Assertions.assertThrows(java.sql.SQLException.class, reader::getConnection);
++        org.junit.jupiter.api.Assertions.assertFalse(reader.functional());
++        replacementFailure.set(false);
++        reader.refreshCredential();
++        org.junit.jupiter.api.Assertions.assertTrue(reader.functional());
++    }
++
++    private static org.postgresql.ds.PGSimpleDataSource independentReviewReader(
++            java.util.concurrent.atomic.AtomicBoolean reject) {
++        return new org.postgresql.ds.PGSimpleDataSource() {
++            @Override
++            public java.sql.Connection getConnection() throws java.sql.SQLException {
++                if (reject.get()) {
++                    throw new java.sql.SQLException("synthetic driver detail", "28P01");
++                }
++                return (java.sql.Connection) java.lang.reflect.Proxy.newProxyInstance(
++                        getClass().getClassLoader(), new Class<?>[] { java.sql.Connection.class },
++                        (proxy, method, arguments) -> null);
++            }
++        };
++    }
++
+     @Test
+     void missingRetrievalReaderCredentialDoesNotPreventEssentialConfiguration(@TempDir Path directory)
+             throws Exception {

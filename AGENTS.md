@@ -762,11 +762,20 @@ architecture is derived.
 -   **Rule**: Protected Health Information (PHI) must never be emitted
     into non-clinical log streams.
 -   **Enforcement**:
-    1.  Log identifiers (MRN, control IDs) only; mask or omit patient
-        names, addresses, and clinical observation values in standard
-        log statements.
-    2.  Use `FhirSanitizer` or `PhiLogRouting` for diagnostic message
-        logging.
+    1.  Construct structured operational LogEvents from explicitly
+        permitted, contextually safe fields and representations. Exclude
+        patient-identifying information, including MRNs, clinical payloads,
+        arbitrary object rendering, and unchecked exception and diagnostic
+        context content. Apply the rule across all severity levels and
+        operating conditions.
+    2.  Enforce independent PHI exclusion at console output, distributed
+        admission, Log-Central acceptance and governed disclosure.
+        Sanitisation and validation supplement safe construction.
+        Failed checks suppress unsafe or unchecked content without
+        unsafe fallback or diagnostic echo.
+
+See [LoggingPrivacyConformance](enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md)
+for the governing capability contract.
 
 ### Invariant 8: Mneme / Mnemosyne State Separation
 

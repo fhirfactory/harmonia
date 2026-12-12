@@ -1,0 +1,211 @@
+diff --git a/enterprise-architecture/design/offline-design/DRP-Harmonia-Logging-Middleware-Strategy-rsyslog.md b/enterprise-architecture/design/offline-design/DRP-Harmonia-Logging-Middleware-Strategy-rsyslog.md
+--- a/enterprise-architecture/design/offline-design/DRP-Harmonia-Logging-Middleware-Strategy-rsyslog.md
++++ b/enterprise-architecture/design/offline-design/DRP-Harmonia-Logging-Middleware-Strategy-rsyslog.md
+@@ -62,7 +62,18 @@
+ 
+ - **Log-Persistence is OUTSIDE Mnemosyne.** It is independent logging infrastructure, not a Mnemosyne `PersistenceServiceInstance`.
+ - Log-Persistence and Mnemosyne **may use the same underlying FOSS storage technology**, without sharing architectural responsibility or necessarily sharing service instances or data.
++
++------- Legacy Content - Superseded ------- Start ------
++Superseded by:
++- [LoggingPrivacyConformance](../../continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
++
++The permission to include PHI is superseded for non-clinical operational LogEvents. General privacy and operational governance still applies.
++---------------------------------------------------------
++
+ - Logging infrastructure remains subject to applicable security, privacy, operations, recovery and deployment governance. LogEvents may contain PHI; their protection cannot be presumed unnecessary.
++
++------- Legacy Content - Superseded ------- Finish ----
++
+ - FOSS is mandatory. Harmonia itself is GPL-3.0-or-later; copyleft licensing is **not** intrinsically a disadvantage.
+ - Linux/Ubuntu and container-based deployments matter; affinity, discovery and failover are first-class evaluation concerns.
+ - The messaging fabric is **not selected**. JGroups is a candidate, not a decision. Efficient binary/persistent-connection transport is strongly preferred; HTTP ingestion is not the preferred internal logging transport. Unix-domain sockets are interesting for co-located peers but not sufficient by themselves for cross-host communication. HTTP may still be suitable for management or external export.
+diff --git a/enterprise-architecture/design/offline-design/DRP-Logging-AuditEvent-Provenance-Governance-and-Export.md b/enterprise-architecture/design/offline-design/DRP-Logging-AuditEvent-Provenance-Governance-and-Export.md
+--- a/enterprise-architecture/design/offline-design/DRP-Logging-AuditEvent-Provenance-Governance-and-Export.md
++++ b/enterprise-architecture/design/offline-design/DRP-Logging-AuditEvent-Provenance-Governance-and-Export.md
+@@ -20,7 +20,19 @@
+ - Mneme mediates governed access to persisted information; persistence details must not leak through its façade.
+ - Themis authorisation and local PEP enforcement remain applicable. Passport propagation carries security context, not credentials.
+ - InformationUnit identity, versioning, immutability and temporal governance must be respected where relevant.
++
++------- Legacy Content - Superseded ------- Start ------
++Superseded by:
++- [LoggingPrivacyConformance](../../continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
++- [governed Logging retrieval](../../continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md#governed-logging-retrieval)
++
++The PHI allowance is superseded only for non-clinical operational LogEvents. Clinical, AuditEvent and Provenance policy remains with the owning contracts.
++---------------------------------------------------------
++
+ - Logs, AuditEvents and Provenance may each contain sensitive PHI. No category is inherently exempt from governed handling.
++
++------- Legacy Content - Superseded ------- Finish ----
++
+ - Sophisticated external log/forensic analytics are an SEP responsibility, not an implicit requirement for Harmonia's native persistence/search implementation.
+ 
+ ## 3. Agreed information semantics
+@@ -102,7 +114,19 @@
+ 
+ Export is a consumer of the existing Themis security architecture, not a new authority or privileged bypass. The request is authorised; individual dereferenced retrievals use Mneme's governed interfaces and applicable local PEP enforcement. Passport propagation and existing security constraints remain operative.
+ 
++
++------- Legacy Content - Superseded ------- Start ------
++Superseded by:
++- [LoggingPrivacyConformance](../../continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
++- [governed Logging retrieval](../../continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md#governed-logging-retrieval)
++
++The PHI allowance is superseded only for non-clinical operational LogEvents. Other record domains and their export policy remain with the owning contracts.
++---------------------------------------------------------
++
+ All three record domains may contain PHI; bulk and dereferenced exports must be governed accordingly.
++
++------- Legacy Content - Superseded ------- Finish ----
++
+ 
+ ### 5.2 Privileged caller and failure behaviour
+ 
+diff --git a/.junie/plans/harmonia-phi-aware-logging.md b/.junie/plans/harmonia-phi-aware-logging.md
+--- a/.junie/plans/harmonia-phi-aware-logging.md
++++ b/.junie/plans/harmonia-phi-aware-logging.md
+@@ -7,17 +7,53 @@
+ ### Overview & Goals
+ The Harmonia platform processes sensitive healthcare integration data spanning HL7 v2.x messages, FHIR R5 resources, and workflow task payloads across multiple distributed tiers. To maximize patient privacy and compliance with healthcare data protection standards (HIPAA, GDPR, Australian Privacy Principles) while optimizing system maintainability and diagnostic capability, Harmonia requires a centralized, architectural control mechanism for logging Patient Health Information (PHI).
+ 
++
++------- Legacy Content - Superseded ------- Start ------
++Superseded by:
++- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
++- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
++
++The proposed level-gated exception for PHI in DEBUG/TRACE does not apply to non-clinical operational Logging.
++---------------------------------------------------------
++
+ The goal is to implement a reusable, platform-wide PHI-aware logging capability using the existing SLF4J 2.x and Logback infrastructure. This capability enforces a strict separation: operational logging (`INFO`, `WARN`, `ERROR`) must be guaranteed PHI-free, while diagnostic logging (`DEBUG`, `TRACE`) conditionally permits PHI only when an explicit global switch (`harmonia.logging.phi-enabled=true`) is active alongside appropriate log levels.
++
++------- Legacy Content - Superseded ------- Finish ----
++
+ 
+ ### Scope
+ - **In Scope**:
+   - Centralized PHI logging abstraction (`PhiLogger`, `PhiLoggerFactory`) in the foundational `calliope` module.
++
++------- Legacy Content - Superseded ------- Start ------
++Superseded by:
++- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
++- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
++
++These flags, namespace and severity gates supply no exception to the zero-PHI rule for operational Logging.
++---------------------------------------------------------
++
+   - Configuration property `harmonia.logging.phi-enabled` (default `false`) and environment variable `HARMONIA_LOGGING_PHI_ENABLED`.
+   - Dedicated SLF4J logger namespace `org.harmonia.phi` and mandatory SLF4J marker `PHI`.
+   - Dual-gate security evaluation (`phi-enabled == true && isDebugEnabled()/isTraceEnabled()`).
++
++------- Legacy Content - Superseded ------- Finish ----
++
+   - Lazy evaluation support via suppliers to eliminate runtime overhead and avoid serialization when disabled.
+   - One-time prominent non-PHI startup warning when PHI diagnostic mode is enabled.
++
++------- Legacy Content - Superseded ------- Start ------
++Superseded by:
++- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
++- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
++
++A dedicated PHI console appender is outside the non-clinical operational Logging allocation.
++---------------------------------------------------------
++
+   - Dedicated Logback appender configurations (`PHI_DIAGNOSTIC`) with disabled additivity (`additivity="false"`).
++
++------- Legacy Content - Superseded ------- Finish ----
++
+   - Remediation of existing logging statements across all Harmonia submodules (`pylai`, `energeia`, `hestia`, `iris`, `themis`, `petasos`) to eliminate PHI from operational logs.
+   - Comprehensive automated test suite verifying all 25+ required security and behavioral test scenarios.
+   - Complete architectural and operational documentation in `docs/security/logging.md`.
+@@ -34,6 +70,15 @@
+ - **As an Operations Specialist**, I want PHI diagnostic log streams to be routed to isolated appenders with independent access control and retention policies without impacting normal operational logging.
+ 
+ ### Functional Requirements
++
++------- Legacy Content - Superseded ------- Start ------
++Superseded by:
++- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
++- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
++
++The severity matrix and runtime gating do not permit PHI in operational Logging at any level or in any configuration.
++---------------------------------------------------------
++
+ 1. **Logging Policy Matrix**:
+    - `TRACE`: PHI conditionally permitted (requires `phi-enabled=true` AND `isTraceEnabled()`).
+    - `DEBUG`: PHI conditionally permitted (requires `phi-enabled=true` AND `isDebugEnabled()`).
+@@ -44,6 +89,9 @@
+    - The default value for `harmonia.logging.phi-enabled` MUST be `false`.
+    - Enabling `DEBUG` or `TRACE` logger levels alone MUST NOT emit PHI.
+    - Setting `harmonia.logging.phi-enabled=true` alone MUST NOT emit PHI if the logger level is set to `INFO` or above.
++
++------- Legacy Content - Superseded ------- Finish ----
++
+ 3. **API Design & Safety**:
+    - `PhiLogger` must expose only `debug(...)` and `trace(...)` methods (with standard message formatting, exception arguments, and supplier-based lazy arguments).
+    - `PhiLogger` must NOT provide `info(...)`, `warn(...)`, or `error(...)` methods.
+@@ -100,6 +148,15 @@
+   - `HapiFhirRestClient`, `OperationsRestClient`: Sanitize error logs on HTTP failures to prevent raw response body leakage when PHI is present.
+   - `FhirStorageService`: Maintain clean operational logs (resource type and ID only).
+ 
++
++------- Legacy Content - Superseded ------- Start ------
++Superseded by:
++- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
++- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
++
++This console routing proposal does not apply to non-clinical operational Logging.
++---------------------------------------------------------
++
+ #### 3. Logback Configuration & Appender Routing
+ - Configure `logback.xml` files with:
+   ```xml
+@@ -113,6 +170,9 @@
+       <appender-ref ref="PHI_DIAGNOSTIC" />
+   </logger>
+   ```
++
++------- Legacy Content - Superseded ------- Finish ----
++
+ 
+ ### Data Models / Contracts
+ 
+diff --git a/docs/operations/phi-sanitized-logging.md b/docs/operations/phi-sanitized-logging.md
+--- a/docs/operations/phi-sanitized-logging.md
++++ b/docs/operations/phi-sanitized-logging.md
+@@ -21,11 +21,33 @@
+      "durationMs": 42
+    }
+    ```
++
++------- Legacy Content - Superseded ------- Start ------
++Superseded by:
++- [Kleio foundational capture authority](../../enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture)
++
++The historical ThemisAuditService capture assignment is superseded by Kleio’s authoritative AuditEvent capture boundary. Audit remains separate from operational Logging.
++---------------------------------------------------------
++
+ 3. **Audit Stream Separation**: Authorized audit entries are sent exclusively via `ThemisAuditService` as non-PHI `ThemisAuditEvent` records tagged with the `AUDIT` security label.
++
++------- Legacy Content - Superseded ------- Finish ----
++
+ 
+ ---
+ 
+ ## 2. Sanitization Helpers
+ 
++
++------- Legacy Content - Superseded ------- Start ------
++Superseded by:
++- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
++- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
++
++These named helpers are historical descriptions of supporting controls. Structured safe construction and independent safeguards govern current enforcement.
++---------------------------------------------------------
++
+ - **`FhirSanitizer`**: Strips clinical payload attributes before generating operational telemetry.
+ - **`PhiLogRouting`**: Custom Logback filter that detects and suppresses accidental payload logging attempts.
++
++------- Legacy Content - Superseded ------- Finish ----

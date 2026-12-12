@@ -12,10 +12,9 @@ import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.Informati
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
 /**
- * Generated application helper for the release-specific BL-0011 Themis vocabulary. The
- * constants identify governed Patient information, ACCESS/CHANGE functions and the
- * Confidential requirement; they are vocabulary values, not an external CRUD authorization
- * mapping or a policy grant.
+ * Generated application helper for the release-specific Themis vocabulary. The constants identify
+ * governed Patient and Echo information, infrastructure operation contexts and native function Topics;
+ * they are vocabulary values, not external CRUD mappings or policy grants.
  *
  * <p>Each helper creates a typed request envelope only. The receiving boundary must still
  * establish trusted context and exact-revision IU facts before Core adjudicates it. ACCESS
@@ -23,7 +22,7 @@ import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationR
  * operations remains explicitly unresolved and is not supplied by this class.</p>
  */
 public final class AuthorisationDictionary {
-    public static final String SOFTWARE_RELEASE = "software-0.0.0";
+    public static final String SOFTWARE_RELEASE = "software-0.0.1";
     public static final String FUNCTION_CORRESPONDENCE_STANDING = "UNRESOLVED_WITH_CRUD_OR_TRANSPORT";
     public static final String PATIENT_ACCESS_CONTEXT_ID = "patient.access.check";
     public static final String PATIENT_CHANGE_CONTEXT_ID = "patient.change.check";
@@ -37,6 +36,16 @@ public final class AuthorisationDictionary {
             "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.SecurityRequirement:000\\.001=Confidential");
     public static final Topic FHIR_R4_PATIENT_CONTENT_SCHEMA =
             InformationVocabulary.fhirR4ResourceSchema(FhirR4ResourceType.Patient);
+    public static final Topic ECHO_OPERATIONAL_EVENT = Topic.fromCanonicalNameWithVersion(
+            "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.1=Themis.Concept:000\\.001=EchoOperationalEvent");
+    public static final String ECHO_SYNC_ADMISSION_OPERATION = "echoSyncAdmission";
+    public static final String ECHO_SYNC_ADMISSION_CONTEXT_ID = "echo.logging.sync-admission";
+    public static final String ECHO_ASYNC_ADMISSION_OPERATION = "echoAsyncAdmission";
+    public static final String ECHO_ASYNC_ADMISSION_CONTEXT_ID = "echo.logging.async-admission";
+    public static final String ECHO_ACKNOWLEDGEMENT_OPERATION = "echoAcknowledgement";
+    public static final String ECHO_ACKNOWLEDGEMENT_CONTEXT_ID = "echo.logging.acknowledgement";
+    public static final String ECHO_RETRIEVAL_OPERATION = "echoRetrieval";
+    public static final String ECHO_RETRIEVAL_CONTEXT_ID = "echo.logging.retrieval";
 
     private AuthorisationDictionary() {
     }

@@ -21,11 +21,33 @@ Harmonia enforces strict, platform-wide privacy standards to prevent Protected H
      "durationMs": 42
    }
    ```
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [Kleio foundational capture authority](../../enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture)
+
+The historical ThemisAuditService capture assignment is superseded by Kleio’s authoritative AuditEvent capture boundary. Audit remains separate from operational Logging.
+---------------------------------------------------------
+
 3. **Audit Stream Separation**: Authorized audit entries are sent exclusively via `ThemisAuditService` as non-PHI `ThemisAuditEvent` records tagged with the `AUDIT` security label.
+
+------- Legacy Content - Superseded ------- Finish ----
+
 
 ---
 
 ## 2. Sanitization Helpers
 
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+- [Invariant 7](../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging)
+- [LoggingPrivacyConformance](../../enterprise-architecture/continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content)
+
+These named helpers are historical descriptions of supporting controls. Structured safe construction and independent safeguards govern current enforcement.
+---------------------------------------------------------
+
 - **`FhirSanitizer`**: Strips clinical payload attributes before generating operational telemetry.
 - **`PhiLogRouting`**: Custom Logback filter that detects and suppresses accidental payload logging attempts.
+
+------- Legacy Content - Superseded ------- Finish ----

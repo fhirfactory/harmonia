@@ -99,7 +99,8 @@ public final class BootstrapAuthority {
         this.processingPermission = Objects.requireNonNull(processingPermission, "processingPermission");
         this.clock = Objects.requireNonNull(clock, "clock");
         PolicyValidationResult validation = policyValidator.validate(bootstrapPolicy);
-        if (!validation.valid() || !bootstrapPolicy.roles().containsKey(bootstrapRoleId)) {
+        if (!validation.valid() || !bootstrapPolicy.roles().containsKey(bootstrapRoleId)
+                || !bootstrapPolicy.roleRetrievalScopes().isEmpty()) {
             throw new IllegalArgumentException("restricted bootstrap policy or Role is invalid");
         }
         this.bootstrapRevision = new RepositoryRevision(1, repositoryCodec.sha256(bootstrapPolicy));

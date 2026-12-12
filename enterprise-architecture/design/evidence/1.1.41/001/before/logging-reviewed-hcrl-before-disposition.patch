@@ -1,0 +1,211 @@
+diff --git a/enterprise-architecture/design/review/1.1.41/hcrl-1.1.41-001.pending.md b/enterprise-architecture/design/review/1.1.41/hcrl-1.1.41-001.pending.md
+new file mode 100644
+index 00000000..12077c66
+--- /dev/null
++++ b/enterprise-architecture/design/review/1.1.41/hcrl-1.1.41-001.pending.md
+@@ -0,0 +1,205 @@
++<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
++
++| Decision Review | Subject | Solution Architect Disposition | Comment |
++| --- | --- | --- | --- |
++| [DR-1](#dr-1) | End-to-end Logging allocation and roadmap correspondence | Not recorded | Review the proposed `software-0.0.1` allocation and the existing `software-0.0.2` control-plane boundary. |
++| [DR-2](#dr-2) | Governed Logging retrieval | Not recorded | Review the Logging-owned Retrieval API as the Grafana PEP. |
++| [DR-3](#dr-3) | Synchronous shutdown and qualified recovery | Not recorded | Review the two refinements to existing delivery and recovery contracts. |
++| [DR-3.01](#dr-301) | Orderly shutdown | Not recorded | Bounded grace and explicit unconfirmed expiry. |
++| [DR-3.02](#dr-302) | Exhausted persistence recovery | Not recorded | Evidence-based confirmed loss and PHI-safe reporting. |
++| [DR-4](#dr-4) | Structured zero-PHI Logging and Invariant 7 | Not recorded | Review the canonical privacy Feature and corresponding guardrail. |
++| [DR-5](#dr-5) | Historical PHI and audit language | Not recorded | Review narrowly scoped supersession proposals and application scope. |
++| [DR-6](#dr-6) | Bounded Minutiae | Not recorded | Exact-source correspondence, candidate validation and temporal provenance. |
++
++# HCRL — Bounded Logging Architecture reconciliation
++
++**Target** · Prospective Architecture `1.1.41/001` against accepted
++[Architecture 1.1.40][baseline]. The review key is a proposed next patch
++locator. [Root release authority][release] remains 1.1.40. Scope is
++candidate preparation and review. Application, release allocation
++and confirmation of the exact result require their governed dispositions.
++
++**Originating state** · HEAD `131240d49d6782917bb6b639db694c255d66b1d9`,
++tree `e3d4ceb14dfcb6acf499a8fb8be93b2d4afef30e`, branch
++`feature/BL-0012-Logging-Initial-Implementation`. Source is maintained
++Markdown, with no incoming Archi submission. [Task][task]
++
++**Review inputs** · [Logging Draft 000.009][drp], [BL-0012 revision
++000.006][bl], [Logging Test Plan revision 000.004][plan] and the
++[pending software-0.0.1/001 HCRL][software]. Their [exact originating
++bytes][inputs] include the software HCRL before cross-reference.
++Software directions establish the matters for this review. Their
++recorded standing carries forward, and this Architecture review has
++its own dispositions under the [Software Development Praxis][praxis].
++
++**Candidate** · [RAD and Invariant 7 patch][rad-patch] and
++[roadmap patch][roadmap-patch] against the originating tracked sources.
++The [disposition matrix][matrix] maps maintained and historical
++provisions to their proposed treatment. The patches are review
++artifacts retained under `after/`. The tracked authority and roadmap
++remain as at HEAD. The software candidates remain available separately.
++
++<a id="dr-1"></a>
++## DR-1 — End-to-end Logging allocation and roadmap correspondence
++
++Software DR-1 and the operative instruction specify end-to-end Logging
++in `software-0.0.1`. The [existing Foundational Logging capability][logging]
++places JDBC persistence and governed Grafana outside the initial
++BL-0012 scope. The [roadmap][roadmap] preserves that exclusion and its
++delivery-identity table still calls Architecture 1.1.29 current.
++
++Replace only the conflicting allocation and static current-baseline
++wording. Retain the R0.5.0 context, structured application logging and
++independent Local-Logger, Log-Satellite and clustered Log-Central, both
++protected JGroups domains, the existing HA pair with JDBC batching, and
++basic API-mediated Grafana viewing within the increment. Apply Themis
++and PHI safeguards throughout. Logging supplies qualified evidence for
++`software-0.0.2`; full Kybernetes control integration remains in that
++increment. Roadmap sequence and independent release identities stay
++in force. [RAD 1.1.29 DR-3][shared-allocation] · [Kybernetes authority][kybernetes]
++
++<a id="dr-2"></a>
++## DR-2 — Governed Logging retrieval
++
++Existing authority requires governed retrieval. The proposed
++[Foundational Logging][logging] refinement makes its enforcement
++boundary explicit within the existing Logging responsibility. Grafana
++uses the Logging Retrieval API as its sole operational-log source. The
++API is the PEP and establishes trusted operator identity and context,
++enforces Themis decisions, constrains queries and results, and
++independently validates PHI exclusion before disclosure. It fails closed
++when required authority or validation is unavailable. Grafana has no
++direct access to the authoritative tables, including alternate data
++sources. Database privileges and Grafana controls supplement the PEP.
++
++Themis remains the authorisation decision owner. The retrieval contract
++requires no new model, physical deployment boundary or native element.
++Trusted operator context, applicable Themis facts and grants,
++implementation structure and supported data-source integration remain
++candidate dependencies. New trust or authority returns for adjudication.
++[Themis DesignNote][themis] · [Draft §5.1][retrieval]
++
++<a id="dr-3"></a>
++## DR-3 — Synchronous shutdown and qualified recovery
++
++Software DR-3 attributes both decisions. This review proposes their
++incorporation into two existing Features, with cross-references from
++Foundational Logging. AX-10 protects distributed progress and preserves
++failure exposure. AX-14 and AX-15 keep delivery, durability and uncertainty
++distinct. [Axioms][axioms]
++
++<a id="dr-301"></a>
++### DR-3.01 — Orderly shutdown
++
++The accepted [ACK Feature][ack] and [1.1.29 DR-5][rad-logging] describe
++synchronous completion in terms of receipt and acceptance, without an
++explicit non-success lifecycle result. The proposed clarification
++preserves ordinary blocking and valid correlated ACK as the only
++successful result. At orderly shutdown, an outstanding call may
++complete normally within configurable bounded grace on its own ACK.
++Expiry yields an explicit unconfirmed outcome. Forced termination
++provides no delivery or completion guarantee. Local-Logger retains
++independent PHI-safe shutdown diagnostics, and Central still owns
++events it already accepted. [Draft §3.3][shutdown]
++
++<a id="dr-302"></a>
++### DR-3.02 — Exhausted persistence recovery
++
++The [existing recovery Feature][recovery] qualifies completeness but
++does not define the terminal loss boundary. The proposal preserves
++responsibility from acceptance through feasible recovery, bounded
++backpressure and safe duplicate-tolerant replay. It distinguishes
++acceptance, pending persistence, confirmed commit, confirmed rollback,
++unknown outcomes and confirmed permanent loss. Confirmed loss requires
++evidence of irrecoverability after unrecoverable infrastructure failure
++and explicit PHI-safe reporting with qualified scope for subsequent
++Kybernetes use. An indeterminate result remains unresolved until
++supported reconciliation. The HA allocation and durability commitments
++stay in force. Durable satellite journals, exactly-once delivery and
++additional infrastructure require separate authority. [Draft §3.1][write]
++
++<a id="dr-4"></a>
++## DR-4 — Structured zero-PHI Logging and Invariant 7
++
++Software DR-6 aligns with the existing zero-PHI [Feature][privacy] but
++requires source prevention and independent boundary checks to be made
++explicit. Safely structured LogEvents use permitted fields and
++representations at all severities and lifecycle conditions. Exclude
++patient-identifying MRNs, arbitrary rendering, clinical payloads, and
++unchecked exception or diagnostic context content. Keep independent
++PHI exclusion for console, distributed admission, acceptance and
++retrieval. Sanitisation and validation supplement source prevention.
++
++[Invariant 7][invariant] lists MRN and names two specific mechanisms.
++Replace those enforcement bullets with implementation-neutral
++structured construction and fail-closed safeguards, with a canonical
++reference. This resolves the direct MRN contradiction within the
++proposed scope. It does not issue a present waiver of the maintained
++guardrail. Clinical information and authoritative Kleio Audit remain
++governed by their own responsibilities. [Kleio DesignNote][kleio]
++
++AX-04 supports reuse of suitable engines while preserving Harmonia
++semantics. AX-07 governs trusted execution and independent enforcement.
++AX-06, AX-13 and AX-18 preserve custody, disclosure and operational
++authority. AX-08 and AX-17 support source correspondence and explicit
++review standing. [Axioms][axioms]
++
++<a id="dr-5"></a>
++## DR-5 — Historical PHI and audit language
++
++The [historical portion of the matrix][historical] identifies the exact
++PHI-permissive paragraphs, gated console proposal, helper descriptions
++and superseded audit assignment. It proposes local notices citing
++accepted replacements only for affected assertions, preserving original
++wording and scope. The legacy sources and previous accepted DesignNotes
++stay in place. Any annotation needs an explicit bounded application
++disposition. Existing logging, clinical and Audit histories retain
++their actual standing. Proposed notices supply no current implementation
++authority for a PHI stream, privileged route or helper requirement.
++
++<a id="dr-6"></a>
++## DR-6 — Bounded Minutiae
++
++Supporting matters include the [Task][task], [exact software-source
++capture][inputs], [matrix][matrix], candidate replay and
++[preparation Report][report]. Isolated Markdown patch replay and
++canonical/Exchange validation verified documentation-only differences
++for four existing elements. No identities, relationships, Views or
++navigation changed. The HCRL does not claim Archi import, implementation
++testing or publication. Timestamp provenance remains unresolved for the
++operative instruction and its Task filename prefix.
++
++```text
++Minutiae-Accepted: [awaiting Solution Architect entry: Yes | No]
++Comment: [awaiting Solution Architect / ARB comment]
++```
++
++[baseline]: ../../register/1.1.40/hcrl-1.1.40-001.complete.md
++[release]: ../../../../architecture-release.json
++[task]: ../../evidence/1.1.41/001/before/ai-agent-tasks/unresolved-logging-architecture-reconciliation-task.md
++[inputs]: ../../evidence/1.1.41/001/before/logging-software-review-inputs.patch
++[rad-patch]: ../../evidence/1.1.41/001/after/logging-rad-and-invariant7.patch
++[roadmap-patch]: ../../evidence/1.1.41/001/after/logging-roadmap.patch
++[matrix]: ../../evidence/1.1.41/001/after/logging-disposition-matrix.md
++[historical]: ../../evidence/1.1.41/001/after/logging-disposition-matrix.md#historical-source-treatment-proposed-for-adjudication
++[report]: ../../evidence/1.1.41/001/after/ai-agent-reports/20261209T062351Z-logging-architecture-reconciliation-report.md
++[drp]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md
++[retrieval]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md#51-governed-grafana-retrieval
++[shutdown]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md#33-outstanding-synchronous-operations-during-orderly-shutdown
++[write]: ../../offline-design/DRP-Harmonia-Logging-Architecture.Draft.000.009.md#31-postgresql-write-contract
++[bl]: ../../../backlog/BacklogItem-0012-Harmonia-Logging-Initial-Implementation.v000.006.md
++[plan]: ../../../testing/plans/logging-test-plan.md
++[software]: ../software-0.0.1/hcrl-software-0.0.1-001.pending.md
++[praxis]: ../../../governance/software-development-praxis.md#5-autonomous-implementation-and-escalation
++[roadmap]: ../../../implementation/harmonia-software-delivery-roadmap.md#roadmap
++[logging]: ../../../continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md#foundational-logging
++[ack]: ../../../continuum/strategy/capability/feature/de02ea131665454f9bad1775e4911864.md#architectural-content
++[recovery]: ../../../continuum/strategy/capability/feature/5186955c069e43f08df37f35bdcf2069.md#architectural-content
++[privacy]: ../../../continuum/strategy/capability/feature/59773e0223744e3e8f90facd34b30d26.md#architectural-content
++[themis]: ../../../continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation
++[kybernetes]: ../../../continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-halt-and-recovery
++[kleio]: ../../../continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture
++[rad-logging]: ../../register/1.1.29/hcrl-1.1.29-001.complete.md#dr-5
++[shared-allocation]: ../../register/1.1.29/hcrl-1.1.29-001.complete.md#dr-3
++[invariant]: ../../../../AGENTS.md#invariant-7-zero-phi-diagnostic-logging
++[axioms]: ../../../governance/architectural-axioms.md

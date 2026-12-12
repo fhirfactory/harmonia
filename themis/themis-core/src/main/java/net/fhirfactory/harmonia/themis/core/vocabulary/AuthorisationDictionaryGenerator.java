@@ -20,7 +20,7 @@ import net.fhirfactory.harmonia.themis.core.validation.PolicyValidationResult;
 import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
 
 /**
- * Loads BL-0011's governed vocabulary source, validates its repository content, and deterministically generates
+ * Loads the release-governed Themis vocabulary source, validates its repository content, and deterministically generates
  * the checked-in infrastructure-free dictionary. It rejects changes to the required vocabulary identity,
  * trusted-fact standing or unresolved external function correspondence instead of manufacturing new semantics;
  * generated source remains in themis-api while validation and code generation remain build-time Core duties.
@@ -148,7 +148,7 @@ public final class AuthorisationDictionaryGenerator {
         });
         if (!topics.keySet().containsAll(List.of("patientRecord", "access", "change", "confidential",
                 "policyRepository", "roleEligibility", "satelliteRegistration", "authorityCurrency",
-                "repositorySnapshot", "centralStatus"))) {
+                "repositorySnapshot", "centralStatus", "echoOperationalEvent"))) {
             throw new IllegalArgumentException("vocabulary omits a required Topic identity");
         }
         Map<String, InfrastructureOperationCatalogue.Definition> infrastructureOperations =
@@ -229,7 +229,8 @@ public final class AuthorisationDictionaryGenerator {
                 "passportIssue", "passportRenew", "passportRevoke", "passportSelectedRoleChange",
                 "roleEligibilityGrant", "roleEligibilityRevoke",
                 "satelliteRegister", "satelliteHeartbeat", "satellitePoll", "satelliteSnapshotRetrieve",
-                "centralReadiness"))) {
+                "centralReadiness", "echoSyncAdmission", "echoAsyncAdmission", "echoAcknowledgement",
+                "echoRetrieval"))) {
             throw new IllegalArgumentException("vocabulary omits required infrastructure operation definitions");
         }
         return Map.copyOf(operations);
@@ -275,6 +276,16 @@ public final class AuthorisationDictionaryGenerator {
         String access = javaString(definition.topics().get("access").getCanonicalNameWithVersion());
         String change = javaString(definition.topics().get("change").getCanonicalNameWithVersion());
         String confidential = javaString(definition.topics().get("confidential").getCanonicalNameWithVersion());
+        String echoOperationalEvent = javaString(
+                definition.topics().get("echoOperationalEvent").getCanonicalNameWithVersion());
+        InfrastructureOperationCatalogue.Definition echoSyncAdmission =
+                definition.infrastructureOperations().get("echoSyncAdmission");
+        InfrastructureOperationCatalogue.Definition echoAsyncAdmission =
+                definition.infrastructureOperations().get("echoAsyncAdmission");
+        InfrastructureOperationCatalogue.Definition echoAcknowledgement =
+                definition.infrastructureOperations().get("echoAcknowledgement");
+        InfrastructureOperationCatalogue.Definition echoRetrieval =
+                definition.infrastructureOperations().get("echoRetrieval");
         return """
                 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
                 package net.fhirfactory.harmonia.themis.api.vocabulary;
@@ -290,10 +301,9 @@ public final class AuthorisationDictionaryGenerator {
                 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
                 import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
                 /**
-                 * Generated application helper for the release-specific BL-0011 Themis vocabulary. The
-                 * constants identify governed Patient information, ACCESS/CHANGE functions and the
-                 * Confidential requirement; they are vocabulary values, not an external CRUD authorization
-                 * mapping or a policy grant.
+                 * Generated application helper for the release-specific Themis vocabulary. The constants identify
+                 * governed Patient and Echo information, infrastructure operation contexts and native function Topics;
+                 * they are vocabulary values, not external CRUD mappings or policy grants.
                  *
                  * <p>Each helper creates a typed request envelope only. The receiving boundary must still
                  * establish trusted context and exact-revision IU facts before Core adjudicates it. ACCESS
@@ -315,6 +325,16 @@ public final class AuthorisationDictionaryGenerator {
                             "%s");
                     public static final Topic FHIR_R4_PATIENT_CONTENT_SCHEMA =
                             InformationVocabulary.fhirR4ResourceSchema(FhirR4ResourceType.%s);
+                    public static final Topic ECHO_OPERATIONAL_EVENT = Topic.fromCanonicalNameWithVersion(
+                            "%s");
+                    public static final String ECHO_SYNC_ADMISSION_OPERATION = "%s";
+                    public static final String ECHO_SYNC_ADMISSION_CONTEXT_ID = "%s";
+                    public static final String ECHO_ASYNC_ADMISSION_OPERATION = "%s";
+                    public static final String ECHO_ASYNC_ADMISSION_CONTEXT_ID = "%s";
+                    public static final String ECHO_ACKNOWLEDGEMENT_OPERATION = "%s";
+                    public static final String ECHO_ACKNOWLEDGEMENT_CONTEXT_ID = "%s";
+                    public static final String ECHO_RETRIEVAL_OPERATION = "%s";
+                    public static final String ECHO_RETRIEVAL_CONTEXT_ID = "%s";
 
                     private AuthorisationDictionary() {
                     }
@@ -387,7 +407,12 @@ public final class AuthorisationDictionaryGenerator {
                 }
                 """.formatted(javaString(definition.release()), javaString(definition.contextId()),
                 javaString(definition.changeContextId()), patientConcept, access, change, confidential,
-                definition.fhirResourceType().name(), javaString(definition.methodName()),
+                definition.fhirResourceType().name(), echoOperationalEvent,
+                javaString(echoSyncAdmission.id()), javaString(echoSyncAdmission.contextId()),
+                javaString(echoAsyncAdmission.id()), javaString(echoAsyncAdmission.contextId()),
+                javaString(echoAcknowledgement.id()), javaString(echoAcknowledgement.contextId()),
+                javaString(echoRetrieval.id()), javaString(echoRetrieval.contextId()),
+                javaString(definition.methodName()),
                 javaString(definition.changeMethodName()))
                 .stripTrailing();
     }

@@ -1,0 +1,94 @@
+/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+package net.fhirfactory.harmonia.echo.central.retrieval;
+
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+
+/** Exercises the candidate epoch loader directly, with in-memory JDBC result rows. */
+public final class HistoricalEpochReviewProbe {
+    private static final byte[] DIGEST = new byte[32];
+    private static final Object[][] EPOCHS = {{1L, 1L, 4L, 2L, DIGEST}, {2L, 9L, 10L, 2L, DIGEST}};
+    private static final Object[] INITIAL = {1L, "INITIAL", 5L, 1L};
+    private static final Object[] ROLLBACK = {2L, "ROLLBACK", 8L, 1L};
+    private static final Object[] REENTRY = {3L, "REENTRY", 10L, 2L};
+
+    public static void main(String[] args) {
+        var loader = new HistoricalProvenanceEpochs();
+        var valid = connection(EPOCHS, new Object[][]{INITIAL, ROLLBACK, REENTRY},
+                new Object[][]{{2L, DIGEST, 2L, DIGEST}});
+        var epochs = loader.load(valid);
+        if (!HistoricalProvenanceEpochs.contains(4, epochs) || HistoricalProvenanceEpochs.contains(8, epochs)
+                || !HistoricalProvenanceEpochs.contains(9, epochs)) {
+            throw new AssertionError("valid history membership");
+        }
+        loader.verifyRequired(valid, epochs, Set.of(2L));
+        System.out.println("PASS valid INITIAL/ROLLBACK/REENTRY, membership and digest");
+        reject("digest/count evidence changes", () -> loader.verifyRequired(
+                connection(EPOCHS, new Object[][]{INITIAL, ROLLBACK, REENTRY},
+                        new Object[][]{{2L, DIGEST, 1L, DIGEST}}), epochs, Set.of(2L)));
+        rejectLoad("re-entry starts at rollback boundary", new Object[][]{EPOCHS[0], {2L, 8L, 10L, 2L, DIGEST}},
+                INITIAL, ROLLBACK, REENTRY);
+        rejectLoad("missing rollback", EPOCHS, INITIAL, REENTRY);
+        rejectLoad("missing establishing cutover", EPOCHS, INITIAL, ROLLBACK);
+        rejectLoad("duplicate cutover ID", EPOCHS, INITIAL, ROLLBACK, new Object[]{2L, "REENTRY", 10L, 2L});
+        rejectLoad("decreasing boundary", EPOCHS, INITIAL, ROLLBACK, new Object[]{3L, "REENTRY", 7L, 2L});
+        rejectLoad("orphan rollback", EPOCHS, INITIAL, new Object[]{2L, "ROLLBACK", 8L, 99L}, REENTRY);
+        rejectLoad("missing boundary", EPOCHS, INITIAL, new Object[]{2L, "ROLLBACK", null, 1L}, REENTRY);
+        rejectLoad("empty cutover ledger", EPOCHS);
+    }
+
+    private static void rejectLoad(String label, Object[][] epochs, Object[]... cutovers) {
+        reject(label, () -> new HistoricalProvenanceEpochs().load(connection(epochs, cutovers, new Object[0][])));
+    }
+
+    private static void reject(String label, Runnable action) {
+        try {
+            action.run();
+        } catch (LogEventDisclosureException expected) {
+            System.out.println("PASS rejects " + label);
+            return;
+        }
+        throw new AssertionError(label);
+    }
+
+    private static Connection connection(Object[][] epochs, Object[][] cutovers, Object[][] digests) {
+        return proxy(Connection.class, (p, method, args) -> switch (method.getName()) {
+            case "prepareStatement" -> {
+                String sql = (String) args[0];
+                Object[][] data = sql.contains("ORDER BY cutover_id") ? cutovers
+                        : sql.contains("ORDER BY epoch_id") ? epochs : digests;
+                yield proxy(PreparedStatement.class, (s, operation, values) -> switch (operation.getName()) {
+                    case "executeQuery" -> rows(data);
+                    case "close", "setLong" -> null;
+                    default -> throw new UnsupportedOperationException(operation.getName());
+                });
+            }
+            default -> throw new UnsupportedOperationException(method.getName());
+        });
+    }
+
+    private static ResultSet rows(Object[][] data) {
+        int[] row = {-1};
+        Object[] lastValue = {null};
+        return proxy(ResultSet.class, (p, method, args) -> switch (method.getName()) {
+            case "next" -> ++row[0] < data.length;
+            case "wasNull" -> lastValue[0] == null;
+            case "close" -> null;
+            case "getLong", "getString", "getBytes" -> {
+                lastValue[0] = data[row[0]][(Integer) args[0] - 1];
+                yield method.getName().equals("getLong") && lastValue[0] == null ? 0L : lastValue[0];
+            }
+            default -> throw new UnsupportedOperationException(method.getName() + Arrays.toString(args));
+        });
+    }
+
+    private static <T> T proxy(Class<T> type, InvocationHandler handler) {
+        return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler));
+    }
+}
