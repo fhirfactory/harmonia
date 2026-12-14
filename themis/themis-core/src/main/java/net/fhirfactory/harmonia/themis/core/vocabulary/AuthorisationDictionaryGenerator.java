@@ -148,7 +148,9 @@ public final class AuthorisationDictionaryGenerator {
         });
         if (!topics.keySet().containsAll(List.of("patientRecord", "access", "change", "confidential",
                 "policyRepository", "roleEligibility", "satelliteRegistration", "authorityCurrency",
-                "repositorySnapshot", "centralStatus", "echoOperationalEvent"))) {
+                "repositorySnapshot", "centralStatus", "echoOperationalEvent",
+                "kybernetesAgentParticipation", "kybernetesGlobalControl", "kybernetesOperationalTarget",
+                "kybernetesOperationalState"))) {
             throw new IllegalArgumentException("vocabulary omits a required Topic identity");
         }
         Map<String, InfrastructureOperationCatalogue.Definition> infrastructureOperations =
@@ -230,7 +232,12 @@ public final class AuthorisationDictionaryGenerator {
                 "roleEligibilityGrant", "roleEligibilityRevoke",
                 "satelliteRegister", "satelliteHeartbeat", "satellitePoll", "satelliteSnapshotRetrieve",
                 "centralReadiness", "echoSyncAdmission", "echoAsyncAdmission", "echoAcknowledgement",
-                "echoRetrieval"))) {
+                "echoRetrieval",
+                "kybernetesTargetRead", "kybernetesTargetActivate", "kybernetesTargetRollback",
+                "kybernetesAgentRegister", "kybernetesAgentDeregister", "kybernetesAgentHeartbeat",
+                "kybernetesAgentObservation", "kybernetesAgentStateRead", "kybernetesSystemHaltReport",
+                "kybernetesGlobalHold", "kybernetesGlobalRecovery", "kybernetesSystemStateRead",
+                "kybernetesMetricsRead"))) {
             throw new IllegalArgumentException("vocabulary omits required infrastructure operation definitions");
         }
         return Map.copyOf(operations);

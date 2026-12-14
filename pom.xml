@@ -46,6 +46,7 @@
         <module>calliope</module>
         <module>themis</module>
         <module>echo</module>
+        <module>kybernetes</module>
         <module>hestia</module>
         <module>iris</module>
         <module>pylai</module>

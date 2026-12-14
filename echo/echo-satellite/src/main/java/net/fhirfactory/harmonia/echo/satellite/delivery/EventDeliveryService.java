@@ -20,6 +20,9 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import net.fhirfactory.harmonia.echo.api.event.LogEvent;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalObservation;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalObserver;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalPath;
 import net.fhirfactory.harmonia.echo.api.privacy.LogEventValidator;
 import net.fhirfactory.harmonia.echo.api.privacy.PrivacyValidation;
 import net.fhirfactory.harmonia.echo.api.security.EchoOperationAuthoriser;
@@ -44,6 +47,7 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
     private final Semaphore asynchronousPermits;
     private final Duration retryInterval;
     private final Duration shutdownGrace;
+    private final EchoOperationalObserver operationalObserver;
     private final ConcurrentMap<UUID, PendingEvent> pending = new ConcurrentHashMap<>();
     private final Object pendingMonitor = new Object();
     private final AtomicBoolean started = new AtomicBoolean();
@@ -51,6 +55,7 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
     private volatile long synchronousShutdownDeadlineNanos;
     private final AtomicLong transmissionFailures = new AtomicLong();
     private final AtomicLong shutdownUnconfirmed = new AtomicLong();
+    private final AtomicLong operationalObserverFailures = new AtomicLong();
     private final ScheduledExecutorService retryScheduler;
     private final ThreadPoolExecutor sendWorkers;
 
@@ -71,10 +76,21 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
                                 EventTransport transport, Set<UUID> centralNodeIds,
                                 int synchronousCapacity, int asynchronousCapacity,
                                 Duration retryInterval, Duration shutdownGrace) {
+        this(validator, authoriser, transport, centralNodeIds, synchronousCapacity, asynchronousCapacity,
+                retryInterval, shutdownGrace, EchoOperationalObserver.NO_OP);
+    }
+
+    /** Configures bounded delivery with a payload-free observer for established outcomes. */
+    public EventDeliveryService(LogEventValidator validator, EchoOperationAuthoriser authoriser,
+                                EventTransport transport, Set<UUID> centralNodeIds,
+                                int synchronousCapacity, int asynchronousCapacity,
+                                Duration retryInterval, Duration shutdownGrace,
+                                EchoOperationalObserver operationalObserver) {
         this.validator = Objects.requireNonNull(validator, "validator");
         this.authoriser = Objects.requireNonNull(authoriser, "authoriser");
         this.transport = Objects.requireNonNull(transport, "transport");
         this.centralNodeIds = Set.copyOf(Objects.requireNonNull(centralNodeIds, "centralNodeIds"));
+        this.operationalObserver = Objects.requireNonNull(operationalObserver, "operationalObserver");
         this.retryInterval = positiveDuration(retryInterval, "retryInterval");
         this.shutdownGrace = positiveDuration(shutdownGrace, "shutdownGrace");
         validateCapacity(synchronousCapacity, "synchronousCapacity");
@@ -141,7 +157,7 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
             if (acquisition.interrupted()) {
                 Thread.currentThread().interrupt();
             }
-            return DeliveryOutcome.UNCONFIRMED;
+            return reportOutcome(domain, DeliveryOutcome.UNCONFIRMED);
         }
         boolean interrupted = acquisition.interrupted();
         boolean ownershipTransferred = false;
@@ -153,7 +169,7 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
                     permitReleased = true;
                     interrupted |= awaitShutdownDeadline();
                     shutdownUnconfirmed.incrementAndGet();
-                    return DeliveryOutcome.UNCONFIRMED;
+                    return reportOutcome(domain, DeliveryOutcome.UNCONFIRMED);
                 }
                 throw new IllegalStateException("Echo delivery service began shutdown before local admission");
             }
@@ -175,15 +191,15 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
                     permitReleased = true;
                     interrupted |= awaitShutdownDeadline();
                     shutdownUnconfirmed.incrementAndGet();
-                    return DeliveryOutcome.UNCONFIRMED;
+                    return reportOutcome(domain, DeliveryOutcome.UNCONFIRMED);
                 }
                 throw new IllegalStateException("Echo delivery service began shutdown before local admission");
             }
             dispatch(candidate);
             if (domain == DeliveryDomain.ASYNCHRONOUS) {
-                return DeliveryOutcome.PENDING;
+                return reportOutcome(domain, DeliveryOutcome.PENDING);
             }
-            return awaitAcknowledgement(candidate, interrupted);
+            return reportOutcome(domain, awaitAcknowledgement(candidate, interrupted));
         } finally {
             if (!ownershipTransferred && !permitReleased) {
                 permits.release();
@@ -202,7 +218,19 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
     /** Reports bounded operational counters without exposing event fields or exception details. */
     public DeliveryStatistics statistics() {
         return new DeliveryStatistics(pending.size(), transmissionFailures.get(), shutdownUnconfirmed.get(),
-                synchronousPermits.availablePermits(), asynchronousPermits.availablePermits());
+                synchronousPermits.availablePermits(), asynchronousPermits.availablePermits(),
+                operationalObserverFailures.get());
+    }
+
+    private DeliveryOutcome reportOutcome(DeliveryDomain domain, DeliveryOutcome outcome) {
+        EchoOperationalPath path = domain == DeliveryDomain.SYNCHRONOUS
+                ? EchoOperationalPath.SYNCHRONOUS_DELIVERY : EchoOperationalPath.ASYNCHRONOUS_ADMISSION;
+        try {
+            operationalObserver.observe(new EchoOperationalObservation(path, outcome));
+        } catch (RuntimeException unavailable) {
+            operationalObserverFailures.incrementAndGet();
+        }
+        return outcome;
     }
 
     /**
@@ -432,7 +460,8 @@ public final class EventDeliveryService implements LogEventForwarder, AutoClosea
 
     /** Bounded operational counters and capacity observations; no event or exception payload is retained. */
     public record DeliveryStatistics(int pendingEvents, long transmissionFailures, long shutdownUnconfirmed,
-                                     int synchronousPermitsAvailable, int asynchronousPermitsAvailable) {
+                                     int synchronousPermitsAvailable, int asynchronousPermitsAvailable,
+                                     long operationalObserverFailures) {
     }
 
     private record Acquisition(boolean waited, boolean interrupted, boolean acquired) {

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:harmonia:kybernetes:operational-target-state:v1"
+           xmlns="urn:harmonia:kybernetes:operational-target-state:v1"
+           elementFormDefault="qualified">
+    <xs:simpleType name="identifier">
+        <xs:restriction base="xs:token">
+            <xs:maxLength value="128"/>
+            <xs:pattern value="[a-z][A-Za-z0-9._-]*"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="instanceCount">
+        <xs:restriction base="xs:positiveInteger">
+            <xs:maxInclusive value="10000"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:element name="operational-target-state">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="requirement" minOccurs="1" maxOccurs="512">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="capability" type="identifier"/>
+                            <xs:element name="requires" minOccurs="0">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="dependency" minOccurs="1" maxOccurs="512">
+                                            <xs:complexType>
+                                                <xs:attribute name="requirement" type="identifier" use="required"/>
+                                            </xs:complexType>
+                                        </xs:element>
+                                    </xs:sequence>
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                        <xs:attribute name="id" type="identifier" use="required"/>
+                        <xs:attribute name="componentId" type="identifier" use="required"/>
+                        <xs:attribute name="minimumInstances" type="instanceCount" use="required"/>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+            <xs:attribute name="targetId" type="identifier" use="required"/>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

@@ -23,6 +23,9 @@ import java.util.TreeMap;
 import javax.sql.DataSource;
 import net.fhirfactory.harmonia.echo.api.valuesets.DeliveryDomain;
 import net.fhirfactory.harmonia.echo.api.wire.LogWireCodec;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalObservation;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalObserver;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalPath;
 import net.fhirfactory.harmonia.echo.central.LogCentralRuntime;
 import net.fhirfactory.harmonia.echo.central.persistence.LogCentralPersistenceService;
 import net.fhirfactory.harmonia.echo.central.provenance.SatelliteSourceAttestationVerifier;
@@ -54,8 +57,16 @@ public final class LogCentralAssembly {
     /** Creates the runtime without starting it; lifecycle ordering remains owned by {@link LogCentralRuntime}. */
     public static LogCentralRuntime assemble(LogCentralConfiguration configuration,
                                              LogCentralThemisServices themisServices) throws Exception {
+        return assemble(configuration, themisServices, EchoOperationalObserver.NO_OP);
+    }
+
+    /** Creates Log-Central with the existing attempt listener publishing only safe persistence outcomes. */
+    public static LogCentralRuntime assemble(LogCentralConfiguration configuration,
+                                             LogCentralThemisServices themisServices,
+                                             EchoOperationalObserver operationalObserver) throws Exception {
         Objects.requireNonNull(configuration, "configuration");
         Objects.requireNonNull(themisServices, "themisServices");
+        Objects.requireNonNull(operationalObserver, "operationalObserver");
         SigningMaterial signing = signingMaterial(configuration);
         TrustAnchors satelliteTrust = satelliteTrust(configuration);
         SatelliteVerificationTrust admissionTrust = new SatelliteVerificationTrust(satelliteTrust, Map.of(),
@@ -70,7 +81,8 @@ public final class LogCentralAssembly {
         LogCentralPersistenceService persistence = new LogCentralPersistenceService(writer,
                 configuration.persistenceCapacity(), configuration.persistenceBatchSize(),
                 configuration.persistenceWriters(), configuration.persistenceRetryDelay(), clock,
-                attempt -> { }, themisServices.lossEvidenceVerifier());
+                attempt -> operationalObserver.observe(new EchoOperationalObservation(
+                        EchoOperationalPath.PERSISTENCE, attempt.outcome())), themisServices.lossEvidenceVerifier());
         LogCentralEventAdmission admission = new LogCentralEventAdmission(persistence, operationGate,
                 themisServices.servicePassport(), sourceVerifier);
         EnumMap<DeliveryDomain, CentralDomainChannelConfiguration> domains = new EnumMap<>(DeliveryDomain.class);
@@ -79,7 +91,7 @@ public final class LogCentralAssembly {
                 wireCodec, clock, signing.privateKey(), satelliteTrust, admission::admit);
 
         return new LogCentralRuntime(persistence, receiver,
-                () -> createViewer(configuration, operationGate, clock, satelliteTrust));
+                () -> createViewer(configuration, operationGate, clock, satelliteTrust), operationalObserver);
     }
 
     private static LogCentralRuntime.ViewerAttempt createViewer(LogCentralConfiguration configuration,

@@ -4,6 +4,11 @@ package net.fhirfactory.harmonia.echo.central;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalObservation;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalObserver;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalPath;
+import net.fhirfactory.harmonia.echo.api.valuesets.DeliveryOutcome;
 import net.fhirfactory.harmonia.echo.central.persistence.LogCentralPersistenceService;
 import net.fhirfactory.harmonia.echo.central.transport.JGroupsLogCentralReceiver;
 
@@ -15,10 +20,12 @@ public final class LogCentralRuntime implements AutoCloseable {
     private final Lifecycle persistence;
     private final Lifecycle receiver;
     private final ViewerFactory viewerFactory;
+    private final EchoOperationalObserver operationalObserver;
     private volatile Lifecycle viewer;
     private final AtomicBoolean started = new AtomicBoolean();
     private final AtomicBoolean closed = new AtomicBoolean();
     private final AtomicBoolean retrievalAvailable = new AtomicBoolean();
+    private final AtomicLong operationalObserverFailures = new AtomicLong();
 
     /**
      * Binds the existing essential and viewer services without making delivery depend on viewer startup.
@@ -30,16 +37,29 @@ public final class LogCentralRuntime implements AutoCloseable {
      */
     public LogCentralRuntime(LogCentralPersistenceService persistence, JGroupsLogCentralReceiver receiver,
                              ViewerFactory viewerFactory) {
+        this(persistence, receiver, viewerFactory, EchoOperationalObserver.NO_OP);
+    }
+
+    /** Binds an optional payload-free status observer without changing essential lifecycle ownership. */
+    public LogCentralRuntime(LogCentralPersistenceService persistence, JGroupsLogCentralReceiver receiver,
+                             ViewerFactory viewerFactory, EchoOperationalObserver operationalObserver) {
         this(lifecycle(Objects.requireNonNull(persistence, "persistence")::start, persistence::close),
                 lifecycle(Objects.requireNonNull(receiver, "receiver")::start, receiver::close),
-                viewerFactory);
+                viewerFactory, operationalObserver);
     }
 
     /** Supplies essential and lazy viewer lifecycle collaborators for component verification. */
     public LogCentralRuntime(Lifecycle persistence, Lifecycle receiver, ViewerFactory viewerFactory) {
+        this(persistence, receiver, viewerFactory, EchoOperationalObserver.NO_OP);
+    }
+
+    /** Supplies essential and lazy viewer lifecycle collaborators plus a safe service outcome observer. */
+    public LogCentralRuntime(Lifecycle persistence, Lifecycle receiver, ViewerFactory viewerFactory,
+                             EchoOperationalObserver operationalObserver) {
         this.persistence = Objects.requireNonNull(persistence, "persistence");
         this.receiver = Objects.requireNonNull(receiver, "receiver");
         this.viewerFactory = Objects.requireNonNull(viewerFactory, "viewerFactory");
+        this.operationalObserver = Objects.requireNonNull(operationalObserver, "operationalObserver");
     }
 
     /** Starts essential persistence/receipt first; viewer failure is isolated and does not stop admitted Logging. */
@@ -76,6 +96,7 @@ public final class LogCentralRuntime implements AutoCloseable {
         if (activeViewer != null) {
             if (activeViewer.functional()) {
                 retrievalAvailable.set(true);
+                reportViewerOutcome(DeliveryOutcome.ACCEPTED);
                 return true;
             }
             try {
@@ -84,6 +105,8 @@ public final class LogCentralRuntime implements AutoCloseable {
                 retrievalAvailable.set(recovered);
                 if (!recovered) {
                     reportViewerUnavailable(activeViewer.unavailableReasonCode());
+                } else {
+                    reportViewerOutcome(DeliveryOutcome.ACCEPTED);
                 }
                 return recovered;
             } catch (Exception unavailable) {
@@ -111,6 +134,8 @@ public final class LogCentralRuntime implements AutoCloseable {
             retrievalAvailable.set(available);
             if (!available) {
                 reportViewerUnavailable(candidate.unavailableReasonCode());
+            } else {
+                reportViewerOutcome(DeliveryOutcome.ACCEPTED);
             }
             return available;
         } catch (Exception unavailable) {
@@ -136,8 +161,17 @@ public final class LogCentralRuntime implements AutoCloseable {
         }
     }
 
-    private static void reportViewerUnavailable(String reasonCode) {
+    private void reportViewerUnavailable(String reasonCode) {
         System.err.println("HARMONIA_ECHO_CENTRAL_VIEWER_UNAVAILABLE reason=" + reasonCode);
+        reportViewerOutcome(DeliveryOutcome.UNCONFIRMED);
+    }
+
+    private void reportViewerOutcome(DeliveryOutcome outcome) {
+        try {
+            operationalObserver.observe(new EchoOperationalObservation(EchoOperationalPath.VIEWER_ADVISORY, outcome));
+        } catch (RuntimeException unavailable) {
+            operationalObserverFailures.incrementAndGet();
+        }
     }
 
     private static boolean closeSafely(AutoCloseable resource) {

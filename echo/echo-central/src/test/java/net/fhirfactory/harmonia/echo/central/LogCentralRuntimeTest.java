@@ -9,8 +9,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalObservation;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalPath;
+import net.fhirfactory.harmonia.echo.api.valuesets.DeliveryOutcome;
 import org.junit.jupiter.api.Test;
 
 /** Proves viewer startup isolation from essential Log-Central persistence and receipt lifecycles. */
@@ -100,21 +105,26 @@ class LogCentralRuntimeTest {
         RecordingLifecycle retrieval = new RecordingLifecycle();
         AtomicBoolean dependenciesAvailable = new AtomicBoolean();
         AtomicInteger factoryCalls = new AtomicInteger();
+        List<EchoOperationalObservation> observations = new ArrayList<>();
         LogCentralRuntime runtime = new LogCentralRuntime(persistence, receiver, () -> {
             factoryCalls.incrementAndGet();
             return dependenciesAvailable.get() ? viewer(themis, retrieval)
                     : LogCentralRuntime.ViewerAttempt.unavailable(
                             LogCentralRuntime.ViewerAttempt.CONFIGURATION_UNAVAILABLE);
-        });
+        }, observations::add);
 
         runtime.start();
         assertTrue(persistence.started);
         assertTrue(receiver.started);
         assertFalse(runtime.retrievalAvailable());
+        assertEquals(new EchoOperationalObservation(EchoOperationalPath.VIEWER_ADVISORY,
+                DeliveryOutcome.UNCONFIRMED), observations.getFirst());
         dependenciesAvailable.set(true);
 
         assertTrue(runtime.recoverRetrieval());
         assertTrue(runtime.retrievalAvailable());
+        assertEquals(new EchoOperationalObservation(EchoOperationalPath.VIEWER_ADVISORY,
+                DeliveryOutcome.ACCEPTED), observations.getLast());
         assertEquals(1, themis.startCount);
         assertEquals(1, retrieval.startCount);
         assertTrue(runtime.recoverRetrieval());

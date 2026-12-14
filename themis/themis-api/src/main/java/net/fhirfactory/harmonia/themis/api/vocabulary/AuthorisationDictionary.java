@@ -22,7 +22,7 @@ import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationR
  * operations remains explicitly unresolved and is not supplied by this class.</p>
  */
 public final class AuthorisationDictionary {
-    public static final String SOFTWARE_RELEASE = "software-0.0.1";
+    public static final String SOFTWARE_RELEASE = "software-0.0.2";
     public static final String FUNCTION_CORRESPONDENCE_STANDING = "UNRESOLVED_WITH_CRUD_OR_TRANSPORT";
     public static final String PATIENT_ACCESS_CONTEXT_ID = "patient.access.check";
     public static final String PATIENT_CHANGE_CONTEXT_ID = "patient.change.check";
