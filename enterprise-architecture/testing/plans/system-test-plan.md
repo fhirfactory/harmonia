@@ -2,8 +2,9 @@
 
 # Harmonia System Test Plan
 
-- Revision · **000.001**
-- Standing · Top-level maintained verification plan accepted under [Architecture 1.1.30/001](../../design/register/1.1.30/hcrl-1.1.30-001.complete.md).
+- Revision · **000.002**
+- Original standing · Top-level maintained verification plan accepted under [Architecture 1.1.30/001](../../design/register/1.1.30/hcrl-1.1.30-001.complete.md).
+- Schedule · [software-0.0.2 DR-10](../../design/register/software-0.0.2/hcrl-software-0.0.2-001.complete.md#dr-10) revises 000.001 at `623eeee9b3f8e04c5d8e848352b60a575f9a1676`.
 
 ## Purpose and scope
 
@@ -34,9 +35,33 @@ Classify each executable test by its actual boundary.
 | Audit and recovery | Themis scenarios [THEMIS-AUDIT-0003](themis-test-plan.md#themis-audit-0003) and [THEMIS-RECOV-0004](themis-test-plan.md#themis-recov-0004) govern Kleio capture/import and Kybernetes control, halt and verified restoration at their respective integrated boundaries. Trace local readiness and externally granted processing permission distinctly. |
 | Other-language participation | Themis scenario [THEMIS-INTEROP-0001](themis-test-plan.md#themis-interop-0001) is applicable once the owning increment establishes an accepted cross-language participation contract. |
 
+## Integrated Paradeigma gate
+
+Use one maintained Paradeigma reference solution for staging and System verification from 0.0.4 onward.
+Keep production independent of this leaf. Retain versioned provisioning and reset procedures, synthetic
+workloads, security and policy profiles, HA topology, fault controls, observation budgets and evidence capture.
+Do not build a disposable Kybernetes System environment.
+
+| Due point | Required observations |
+| --- | --- |
+| Before dependent use | Correct affected defects and exercise focused negative controls. Continue normal unit and component integration testing. At both submissions run exact-source solution regression, integration and architecture and Implementation Guide checks under [K12](../../design/evidence/software-0.0.2/001/after/kybernetes-outstanding-issues.md#outstanding-verification). |
+| 0.0.3 Kleio | Complete K01 and K03 before reliance. Witness THEMIS-AUDIT-0003 and LOGGING-SYSTEM-0003 for durable capture, journal import and diagnostic separation. Missing deployed prerequisites require specific Solution Architect approval before 0.0.3 closure to carry these witnesses to 0.0.4. |
+| 0.0.4 before acceptance and progression to 0.0.5 | Repeat every K01–K11 witness, all Kybernetes cases and vectors across CP-1–3, THEMIS-RECOV-0004 (TF-SY03) and LOGGING-SYSTEM-0002. The latter two move from 0.0.2 under DR-10. Include any expressly carried Kleio witnesses. Each unmet obligation requires explicit Solution Architect disposition. |
+
+Create, progress and read back real synthetic InformationUnits through Mneme and authoritative Mnemosyne
+with deployed Themis, Echo, Kybernetes, Kleio, secured peers and PostgreSQL HA. Observe admission and
+denial, durable effects, partition, rejoin, clearance and recovery. Require real ingress, downstream ACK,
+queued work during required Ergon loss and applicable egress. Missing participants leave cases open.
+Preserve LOGGING-SYSTEM-0001 and all consumer-specific triggers. Reuse the deployment when prerequisites exist.
+From 0.0.3 bind every run to complete source and effective configuration inventories under
+[K13](../../design/evidence/software-0.0.2/001/after/kybernetes-outstanding-issues.md#documentation-and-evidence-deficiencies), with secrets excluded.
+
 ## Subsystem plans
 
-- [Themis Test Plan](themis-test-plan.md) defines Unit, Integration and System
+- [Kybernetes 000.004](kybernetes-test-plan.v000.004.md) covers distributed control and host effects.
+- [Logging 000.007](logging-test-plan.md) covers Echo delivery, control observations and Audit separation.
+
+- [Themis Test Plan 000.002](themis-test-plan.md) defines Unit, Integration and System
   verification, including previously specified cross-component obligations.
   Cite its stable scenario identifiers. Add other subsystem plans when the governing
   requirements and verification responsibilities are established.

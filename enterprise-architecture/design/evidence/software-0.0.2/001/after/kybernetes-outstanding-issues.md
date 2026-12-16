@@ -2,7 +2,7 @@
 
 # Kybernetes outstanding issues · software-0.0.2/001
 
-All items are OPEN. This register supports [the pending HCRL](../../../../review/software-0.0.2/hcrl-software-0.0.2-001.pending.md#dr-9).
+All items are OPEN. This register supports [the preserved pending proposal](../../../../review/software-0.0.2/hcrl-software-0.0.2-001.pending.md#dr-9).
 It consolidates the [independent findings](ai-agent-reports/20261215T222639.886998Z-bl-0013-candidate-002-distributed-independent-review.md#d-prioritised-findings-and-minimum-corrective-outcomes),
 [implementation](ai-agent-reports/unresolved-bl-0013-candidate-003-implementation-report.md),
 [continuation](ai-agent-reports/unresolved-bl-0013-candidate-003-completion-direction-report.md) and
@@ -16,9 +16,15 @@ DR numbers below are software decisions. AC numbers refer to [BL-0013 v000.004](
 Case names omit the common KYBERNETES- prefix from [Plan 000.003](../../../../../testing/plans/kybernetes-test-plan.v000.003.md).
 Evidence below is historical and scoped by the release-preparation Report. Partial checks never remove the stated risk.
 
-## Proposed accountability and deadlines
+## Approved accountability and deadlines
 
-Kybernetes engineering owns K01–K10 with the named collaborators. Correct and run focused negative tests before first dependent use, at latest before the 0.0.4 integrated campaign. K01 and K03 require earlier 0.0.3 work as specified. No later service is needed to correct core ordering, registration, writer, supervision or halt logic. Integration assurance must repeat **each row** on the exact 0.0.4 Paradeigma deployment under K12 before accepting that increment. Owners must retain source, fault and observed-effect evidence and seek explicit disposition of any remaining gap. Missing dependencies block the case. These dates require DR-10 approval.
+[Solution Architect DR-9–11](../../../../register/software-0.0.2/hcrl-software-0.0.2-001.complete.md#dr-9)
+accept the residual risks for isolated synthetic engineering. Follow
+[BL-0014 revision 000.001](../../../../../backlog/BacklogItem-0014-Kybernetes-Corrections-and-Integrated-Assurance.v000.001.md) and the
+[System schedule](../../../../../testing/plans/system-test-plan.md#integrated-paradeigma-gate).
+Preserve every DR-9 restriction until expressly lifted.
+
+Kybernetes engineering owns K01–K10 with the named collaborators. Correct and run focused negative tests before first dependent use, at latest before the 0.0.4 integrated campaign. K01 and K03 require earlier 0.0.3 work as specified. No later service is needed to correct core ordering, registration, writer, supervision or halt logic. Integration assurance must repeat **each row** on the exact 0.0.4 Paradeigma deployment under K12 before accepting that increment. Owners must retain source, fault and observed-effect evidence and seek explicit disposition of any remaining gap. Missing dependencies block the case. DR-10 approves these dates.
 
 ## Known implementation defects
 
@@ -56,4 +62,4 @@ Kybernetes engineering owns K01–K10 with the named collaborators. Correct and 
 
 | ID and trace | Current evidence and residual risk | Required result and witness |
 | --- | --- | --- |
-| K13 High · F11 · AX-08/17 · DR-1/4/6 · AC-12 · Plan §System verification and submission | Complete current replay is available. Historical inventories omit 32 paths in final-5/6, event times and some execution bindings remain unresolved. Earlier reports overstate completeness. False attribution could support an invalid acceptance. | Before closure the Solution Architect must disposition these limits, the outstanding independent assurance and missing checks explicitly. Release engineering must bind every future run to a complete source and configuration inventory starting at 0.0.3. Recheck educational Javadoc, decomposition, package ownership and failure documentation with each correction. No retrospective timestamps. |
+| K13 High · F11 · AX-08/17 · DR-1/4/6 · AC-12 · Plan §System verification and submission | Complete current replay is available. Historical inventories omit 32 paths in final-5/6, event times and some execution bindings remain unresolved. Earlier reports overstate completeness. False attribution could support an invalid acceptance. | DR-9 and DR-11 accept these gaps, outstanding independent assurance and missing checks for 0.0.2 only. Release engineering must bind every future run to a complete source and configuration inventory starting at 0.0.3. Recheck educational Javadoc, decomposition, package ownership and failure documentation with each correction. No retrospective timestamps. |

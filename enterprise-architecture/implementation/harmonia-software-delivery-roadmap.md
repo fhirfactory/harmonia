@@ -4,8 +4,8 @@
 
 **Standing** · Solution Architect-agreed delivery baseline for ChatGPT, Codex and Junie.  
 **Integrated target** · `Harmonia-Software-R0.5.0` — Full-Function Operational Alpha.  
-**Current Architecture baseline** · [1.1.29][architecture].  
-**Next review** · Solution Architect acceptance of [BL-0010 revision 000.003][bl0010] and [BL-0011 revision 000.003][bl0011] before implementation.
+**Current Architecture baseline** · [1.1.42][architecture].<br>
+**Current decision** · [Restricted Kybernetes acceptance and schedule](../design/register/software-0.0.2/hcrl-software-0.0.2-001.complete.md#dr-10). Kleio requires a separate assignment.
 
 ## Delivery identities and scope
 
@@ -39,14 +39,16 @@ remain governed by the applicable assignment and acceptance record.
 | Increment or target | Capability | Delivery stage |
 | --- | --- | --- |
 | `software-0.0.0` | Themis Foundation | Implementation increment |
-| `software-0.0.1` | Logging | Implementation increment |
-| `software-0.0.2` | Kybernetes Control Plane, excluding Pub/Sub map services | Implementation increment |
+| `software-0.0.1` | Echo Logging | Implementation increment |
+| `software-0.0.2` | Kybernetes Control Plane, excluding Pub/Sub map services | Restricted engineering only |
 | `software-0.0.3` | Kleio Audit | Implementation increment |
-| `software-0.0.4` | Audit Viewer | Implementation increment |
-| `software-0.0.5` | Control Plane — Pub/Sub map services | Implementation increment |
-| `software-0.1.0` | Core Objects + Platform Services | Implementation increment |
-| `software-0.1.1` | Mnemosyne | Implementation increment |
-| `software-0.1.2` | Mneme | Implementation increment |
+| `software-0.0.4` | Mneme/Mnemosyne and integrated Paradeigma | Acceptance gate before 0.0.5 |
+| `software-0.0.5` | Control Plane — Pub/Sub map services and subscription topology | Implementation increment |
+| `software-0.0.6` | HCIM integration | Implementation increment |
+| `software-0.0.7` | Audit Viewer | Implementation increment |
+| `software-0.1.0` | Core Objects + Platform Services beyond integrated prerequisites | Implementation increment |
+| `software-0.1.1` | Mnemosyne residual scope after 0.0.4 mapping | Implementation increment |
+| `software-0.1.2` | Mneme residual scope after 0.0.4 mapping | Implementation increment |
 | `software-0.1.3` | Mneme Viewer | Implementation increment |
 | **`software-0.2.0`** | **Managed Information Units & Distributed Persistence** | Integration milestone |
 | `software-0.2.1` | PetasosParcel | Implementation increment |
@@ -83,14 +85,38 @@ the two protected JGroups domains, JDBC-batched Log-Persistence on the
 Harmonia-core PostgreSQL HA pair, and the Logging Retrieval API with
 basic Grafana viewing. Applicable Themis authorisation and PHI exclusion
 apply throughout. Logging exposes qualified operational evidence for
-full Kybernetes operational-control integration in `software-0.0.2`.
+Kybernetes. Integrated control verification moves from 0.0.2 to 0.0.4.
 Production-scale deployment and tuning remain outside the operational-alpha
 baseline.
+
+## Foundational delivery and continuing obligations
+
+Apply [BL-0014 revision 000.001](../backlog/BacklogItem-0014-Kybernetes-Corrections-and-Integrated-Assurance.v000.001.md) and the
+[System schedule](../testing/plans/system-test-plan.md#integrated-paradeigma-gate).
+Keep isolated synthetic use and all DR-9 restrictions. Correct defects before reliance.
+In 0.0.3 close the K01 and K03 engineering gaps with Kleio, verify capture and journal
+import separately from diagnostics and run the K12 submission checks with K13 attribution.
+
+The current InformationUnit model supports meaningful transactions at 0.0.4.
+Identify the core objects and platform services required for these transactions in
+the 0.0.4 assignment. Map demonstrated durable persistence and progression to
+Mnemosyne and active access and reconstruction to Mneme. Record remaining platform,
+persistence and access work against 0.1.0, 0.1.1 and 0.1.2 respectively after explicit
+coverage review. Preserve Mneme Viewer and broader 0.2.0 integration.
+
+Seek Solution Architect allocation before depending on any missing platform service,
+required Ergon or actual gateway path scheduled later. The gate requires those
+witnesses where specified. Neither advancing whole workflow/gateway releases nor
+substituting probes is approved. Preserve later route encapsulation, Petasos and
+Praxis/Ponos responsibilities. Recheck permissions, targets and propagation at 0.0.5
+without inferring automatic subscription derivation. Repeat InformationUnit, privacy
+and recovery scenarios at 0.0.6. Audit Viewer moves intact to 0.0.7.
 
 ## Integration acceptance objectives
 
 | Milestone | Observable integrated outcome |
 | --- | --- |
+| `software-0.0.4` | Demonstrate governed InformationUnit transactions and recovery in maintained Paradeigma with deployed Themis, Echo, Kybernetes and Kleio. Complete the System schedule or obtain explicit Solution Architect disposition for each gap before acceptance and progression to 0.0.5. |
 | `software-0.2.0` | Demonstrate governed creation, progression and retrieval of representative InformationUnits through Mneme and authoritative Mnemosyne persistence. Exercise distributed failure and recovery, verify that active views preserve the durable result, and show the supported operational views and governance evidence. |
 | `software-0.3.0` | Demonstrate that declared subscriptions, route encapsulation, PetasosParcel and Petasos deliver representative published work through the governed routing path. Exercise retry or routing failure and verify the established Praxis/Ponos responsibilities and operational views. |
 | `software-0.4.0` | Demonstrate that managed work reaches Ergons through the integrated workflow path, traverses the defined modules and checkpoints, and has an observable execution outcome. Exercise interruption, checkpoint recovery and representative HA/concurrency behaviour. |

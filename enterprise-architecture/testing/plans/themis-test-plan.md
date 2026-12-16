@@ -2,11 +2,12 @@
 
 # Themis Test Plan
 
-- Revision · **000.001**
+- Revision · **000.002**
+- Schedule · [DR-10](../../design/register/software-0.0.2/hcrl-software-0.0.2-001.complete.md#dr-10) updates 000.001 at `623eeee9b3f8e04c5d8e848352b60a575f9a1676`. See the [Paradeigma gate](system-test-plan.md#integrated-paradeigma-gate) and original [software-0.0.0 obligation](../../design/register/software-0.0.0/hcrl-software-0.0.0-001.complete.md).
 - Parent · [Harmonia System Test Plan](system-test-plan.md)
 - Identification · [Test identification convention](../../governance/test-identification.md) · [Historical case correspondence](#historical-case-correspondence)
 - Initial applicability · [BL-0010/000.003][bl10] and [BL-0011/000.003][bl11], Architecture 1.1.29, [software-0.0.0/001][software].
-- Standing · Maintained verification specification accepted under [Architecture 1.1.30/001](../../design/register/1.1.30/hcrl-1.1.30-001.complete.md). Preserve existing scenario identifiers and relate future revisions to the applicable requirements.
+- Original standing · Maintained verification specification accepted under [Architecture 1.1.30/001](../../design/register/1.1.30/hcrl-1.1.30-001.complete.md). Preserve existing scenario identifiers and relate future revisions to the applicable requirements.
 - Initial planning evidence · [Candidate coverage, readiness and open questions](../../design/evidence/software-0.0.0/001/after/test-planning/themis-foundation-test-plan-coverage.v000.001.md).
 
 ## Authority and use
@@ -806,6 +807,8 @@ An execution report is complete when it assigns a result or explicit disposition
 
 ### THEMIS-RECOV-0004 — Kybernetes halt, partition and recovery
 
+- **Schedule** · TF-SY03 moves from 0.0.2 to integrated Paradeigma at 0.0.4. THEMIS-AUDIT-0003 remains due at 0.0.3.
+
 - **Requirement** · BL-0010 AC-9, Architecture DR-3/6, AX-07/10/15. **Level** · System.
 - **Purpose** · Observe globally governed processing permission and verified automatic clearance.
 - **Preconditions** · Actual Kybernetes and affected deployed components with resolved control prerequisites.
@@ -1106,7 +1109,7 @@ unresolved rather than inferring it from the current order.
 | TF-G02 | [THEMIS-DIAG-0001](#themis-diag-0001) | Correlation and safe diagnostics |
 | TF-SY01 | [THEMIS-FLOW-0001](#themis-flow-0001) | Governed actual Harmonia ingress/processing/egress |
 | TF-SY02 | [THEMIS-AUDIT-0003](#themis-audit-0003) | Kleio authoritative capture and journal import |
-| TF-SY03 | [THEMIS-RECOV-0004](#themis-recov-0004) | Kybernetes halt, partition and recovery |
+| TF-SY03 | [THEMIS-RECOV-0004](#themis-recov-0004) | Kybernetes halt, partition and recovery at 0.0.4 |
 | TF-SY04 | [THEMIS-INTEROP-0001](#themis-interop-0001) | Qualified cross-language participation |
 
 [bl10]: ../../backlog/BacklogItem-0010-Themis-Policy-Repository-Framework.v000.003.md#acceptance-criteria
