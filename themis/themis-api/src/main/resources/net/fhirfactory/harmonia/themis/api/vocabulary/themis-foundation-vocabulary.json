@@ -1,5 +1,5 @@
 {
-  "release": "software-0.0.1",
+  "release": "software-0.0.2",
   "dictionary": {
     "className": "AuthorisationDictionary",
     "contextId": "patient.access.check",
@@ -99,6 +99,34 @@
       "codeSystem": "urn:harmonia:themis:software-0.0.1:concept",
       "display": "Harmonia operational Logging evidence",
       "version": "000.001"
+    },
+    "kybernetesAgentParticipation": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.2=Themis.Concept:000\\.001=KybernetesAgentParticipation",
+      "code": "KybernetesAgentParticipation",
+      "codeSystem": "urn:harmonia:themis:software-0.0.2:concept",
+      "display": "Kybernetes Agent registration, heartbeat, observation and own-state participation",
+      "version": "000.001"
+    },
+    "kybernetesGlobalControl": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.2=Themis.Concept:000\\.001=KybernetesGlobalControl",
+      "code": "KybernetesGlobalControl",
+      "codeSystem": "urn:harmonia:themis:software-0.0.2:concept",
+      "display": "Kybernetes global operational control and verified recovery",
+      "version": "000.001"
+    },
+    "kybernetesOperationalTarget": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.2=Themis.Concept:000\\.001=KybernetesOperationalTarget",
+      "code": "KybernetesOperationalTarget",
+      "codeSystem": "urn:harmonia:themis:software-0.0.2:concept",
+      "display": "Kybernetes Operational-Target-State administration",
+      "version": "000.001"
+    },
+    "kybernetesOperationalState": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.2=Themis.Concept:000\\.001=KybernetesOperationalState",
+      "code": "KybernetesOperationalState",
+      "codeSystem": "urn:harmonia:themis:software-0.0.2:concept",
+      "display": "Kybernetes operational state, status and metrics",
+      "version": "000.001"
     }
   },
   "infrastructureOperations": {
@@ -136,6 +164,97 @@
       "functionTopic": "access",
       "informationUnitRequired": false,
       "source": "BL-0012 revision 000.006; Software HCRL software-0.0.1/001 DR-2; Solution Architect disposition"
+    },
+    "kybernetesTargetRead": {
+      "conceptTopic": "kybernetesOperationalTarget",
+      "contextId": "kybernetes.target.read",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesTargetActivate": {
+      "conceptTopic": "kybernetesOperationalTarget",
+      "contextId": "kybernetes.target.activate",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesTargetRollback": {
+      "conceptTopic": "kybernetesOperationalTarget",
+      "contextId": "kybernetes.target.rollback",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesAgentRegister": {
+      "conceptTopic": "kybernetesAgentParticipation",
+      "contextId": "kybernetes.agent.register",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesAgentDeregister": {
+      "conceptTopic": "kybernetesAgentParticipation",
+      "contextId": "kybernetes.agent.deregister",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesAgentHeartbeat": {
+      "conceptTopic": "kybernetesAgentParticipation",
+      "contextId": "kybernetes.agent.heartbeat",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesAgentObservation": {
+      "conceptTopic": "kybernetesAgentParticipation",
+      "contextId": "kybernetes.agent.observation",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesAgentStateRead": {
+      "conceptTopic": "kybernetesAgentParticipation",
+      "contextId": "kybernetes.agent.state.read",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesSystemHaltReport": {
+      "conceptTopic": "kybernetesOperationalState",
+      "contextId": "kybernetes.system-halt.report",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition; inert under DR-3, granted by no governed policy"
+    },
+    "kybernetesGlobalHold": {
+      "conceptTopic": "kybernetesGlobalControl",
+      "contextId": "kybernetes.control.global-hold",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesGlobalRecovery": {
+      "conceptTopic": "kybernetesGlobalControl",
+      "contextId": "kybernetes.control.global-recovery",
+      "functionTopic": "change",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesSystemStateRead": {
+      "conceptTopic": "kybernetesOperationalState",
+      "contextId": "kybernetes.system-state.read",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesMetricsRead": {
+      "conceptTopic": "kybernetesOperationalState",
+      "contextId": "kybernetes.metrics.read",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
     },
     "passportIssue": {
       "conceptTopic": "roleEligibility",
@@ -223,7 +342,7 @@
     }
   },
   "policyRepository": {
-    "softwareRelease": "software-0.0.1",
+    "softwareRelease": "software-0.0.2",
     "policies": {
       "policy.themis-infrastructure": {
         "id": "policy.themis-infrastructure",

@@ -1,0 +1,28 @@
+{
+  "baselineArchitecture": "1.1.41",
+  "proposedArchitecture": "1.1.42",
+  "baselineHead": "8b6e8bd5a5bbad0cb5e547e8b2f854694703dff6",
+  "candidatePatchSha256": "6ef392c01a5840b93b700420fa9612aa956dfd40280edfb2154e3fb6c12f30f0",
+  "predecessorCandidatePatch": "kybernetes-state-reconciliation.patch",
+  "predecessorCandidatePatchSha256": "93ddd4cc668dce7a1fd022e35183a875384aacb21ad6a46a11fec5de508bff0f",
+  "elements": [
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md",
+      "baselineSha256": "e39e7cf9fe953525e0fe4e61e8cadddd08b4cdedbe79e301feafc292a57e7f6d",
+      "candidateSha256": "b4475c7a3551e6a8ba86eaac32801fade590e95342cc78b084434cae3e482777",
+      "previousCandidateSha256": "09d788526d3c21169756b68194cfc879b2266f1fb4987706818a2f3cda0ff81d"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md",
+      "baselineSha256": "df405dc29dbf0e141598a3572e93f50d1e8daf273dd4a7f4501e8bda2ba5145b",
+      "candidateSha256": "3297663fc902ee9434c8d0aff54d266f3faba3267b0d3d6f06c4287ac93f702d",
+      "previousCandidateSha256": "6f61fb2206f70038a4d7c39969d2e56da7109f2e6d0621e216d28e92a57f0e67"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md",
+      "baselineSha256": "8e94147b954c02aaf4a2c2e7cf70c3664d56d3c206ad514e262820fb1b7cc725",
+      "candidateSha256": "ebdd494e809b37629cb117dd14e3369c5464640c9697aa8d489b50cc53aa1922",
+      "previousCandidateSha256": "5782366503619da3aedba20232c568c4f6708efb9a30e67338e7c83be809a65e"
+    }
+  ]
+}

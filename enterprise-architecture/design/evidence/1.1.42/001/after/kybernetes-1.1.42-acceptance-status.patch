@@ -1,0 +1,57 @@
+--- a/enterprise-architecture/continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md
++++ b/enterprise-architecture/continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md
+@@ -8,6 +8,7 @@
+   "friendlyName": "OperationalObservabilityAssuranceAndResilience.ServiceContinuityAndRecovery.ControlledServiceRecovery",
+   "canonicalName": "CT1-EC-OperationalObservabilityAssuranceAndResilience.CT2-EC-ServiceContinuityAndRecovery.CT3-EC-ControlledServiceRecovery",
+   "standing": {
++    "incorporation142": "Accepted by Solution Architect for Architecture 1.1.42; prior assertions retain their standing",
+     "semantic": "Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing",
+     "currentness": "current",
+     "incorporationReview": "Accepted by Solution Architect — 1.1.20 closure disposition"
+@@ -355,7 +356,7 @@
+ 
+ ### Kybernetes state reconciliation
+ 
+-**Proposed Architecture 1.1.42 wording.** See the [pending decision record](../../../design/review/1.1.42/hcrl-1.1.42-001.pending.md).
++**Accepted Architecture 1.1.42.** See the [Solution Architect release disposition](../../../design/evidence/1.1.42/001/before/ai-agent-tasks/unresolved-kybernetes-release-closure-task.md).
+ 
+ **Current-State** represents observed Harmonia operational conditions. Active CentralEngine instances maintain it using the live instance registry and qualified observations supplied by Agents. Preserve observation origin, applicable instance and deployment scope, freshness, and absence or uncertainty of evidence. Expired or superseded observations cannot establish current readiness.
+ 
+--- a/enterprise-architecture/continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md
++++ b/enterprise-architecture/continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md
+@@ -8,6 +8,7 @@
+   "friendlyName": "OperationalObservabilityAssuranceAndResilience.OperationalObservability.ServiceHealthVisibility.ServiceDependencyAwareness",
+   "canonicalName": "CT1-EC-OperationalObservabilityAssuranceAndResilience.CT2-EC-OperationalObservability.CT3-EC-ServiceHealthVisibility.FEAT-ServiceDependencyAwareness",
+   "standing": {
++    "incorporation142": "Accepted by Solution Architect for Architecture 1.1.42; prior assertions retain their standing",
+     "semantic": "Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing",
+     "currentness": "current",
+     "incorporationReview": "Accepted by Solution Architect — 1.1.20 closure disposition"
+@@ -192,7 +193,7 @@
+ 
+ Service dependency is made known.
+ 
+-**Proposed Architecture 1.1.42 refinement.** Kybernetes' share of the authoritative store includes accepted Operational-Target-State revisions, their history and the effective selection. The State-Cache holds a synchronised representation, and is reconstructed against the authoritative selection after restart or partition. An unknown commit outcome requires reconciliation before effective publication or unsafe replay. Only a confirmed activation supersedes earlier permissions at the authoritative control plane. Apply the [Kybernetes state-reconciliation contract](../ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-state-reconciliation).
++**Accepted Architecture 1.1.42 refinement.** Kybernetes' share of the authoritative store includes accepted Operational-Target-State revisions, their history and the effective selection. The State-Cache holds a synchronised representation, and is reconstructed against the authoritative selection after restart or partition. An unknown commit outcome requires reconciliation before effective publication or unsafe replay. Only a confirmed activation supersedes earlier permissions at the authoritative control plane. Apply the [Kybernetes state-reconciliation contract](../ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-state-reconciliation).
+ 
+ ### Incorporation standing
+ 
+--- a/enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md
++++ b/enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md
+@@ -8,6 +8,7 @@
+   "friendlyName": "OperationalObservabilityAssuranceAndResilience.OperationalLoggingAndEvidenceCollection.LogServerAndPersistenceIndependence",
+   "canonicalName": "CT1-EC-OperationalObservabilityAssuranceAndResilience.CT2-EC-OperationalLoggingAndEvidenceCollection.CT3-EC-LogServerAndPersistenceIndependence",
+   "standing": {
++    "incorporation142": "Accepted by Solution Architect for Architecture 1.1.42; prior assertions retain their standing",
+     "semantic": "Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing",
+     "currentness": "current",
+     "incorporationReview": "Accepted by Solution Architect — 1.1.20 closure disposition"
+@@ -389,7 +390,7 @@
+ 
+ Operate receiving/forwarding/log storage boundaries without conflating operational log custody with Mnemosyne or audit custody.
+ 
+-**Proposed Architecture 1.1.42 interface correspondence.** The Kybernetes interface set names its Logging access boundary `Kybernetes-RESTful-Logging-API`. The accepted interface disposition retains the existing Echo-owned Logging Retrieval API (`Echo-Log-Access-API`); Echo remains responsible for retrieval and independently safe disclosure, and Themis remains responsible for policy. The [Kybernetes interface set](ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-interfaces) supplies no duplicate endpoint or persistence path.
++**Accepted Architecture 1.1.42 interface correspondence.** The Kybernetes interface set names its Logging access boundary `Kybernetes-RESTful-Logging-API`. The accepted interface disposition retains the existing Echo-owned Logging Retrieval API (`Echo-Log-Access-API`); Echo remains responsible for retrieval and independently safe disclosure, and Themis remains responsible for policy. The [Kybernetes interface set](ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-interfaces) supplies no duplicate endpoint or persistence path.
+ 
+ ### Incorporation standing
+ 

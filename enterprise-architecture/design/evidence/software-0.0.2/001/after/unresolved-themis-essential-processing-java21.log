@@ -1,0 +1,602 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Harmonia Platform Parent                                           [pom]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library)            [jar]
+[INFO] Harmonia :: Themis (Policy & Authorisation Subsystem)              [pom]
+[INFO] Harmonia :: Themis API (Contracts & Domain Model)                  [jar]
+[INFO] Harmonia :: Themis Core (Policy Evaluator & Engine)                [jar]
+[INFO] Harmonia :: Themis Satellite (Local Policy Enforcement)            [jar]
+[INFO] Harmonia :: Themis Central (Authoritative Policy Repository)       [jar]
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:harmonia-parent >--------------
+[INFO] Building Harmonia Platform Parent 0.1.0-SNAPSHOT                   [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -----------------< net.fhirfactory.harmonia:calliope >------------------
+[INFO] Building Harmonia :: Calliope (Canonical Model & Schema Library) 0.1.0-SNAPSHOT [2/7]
+[INFO]   from calliope/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ calliope ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/calliope/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ calliope ---
+[INFO] Copying 5 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ calliope ---
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ calliope ---
+[INFO] 
+[INFO] ------------------< net.fhirfactory.harmonia:themis >-------------------
+[INFO] Building Harmonia :: Themis (Policy & Authorisation Subsystem) 0.1.0-SNAPSHOT [3/7]
+[INFO]   from themis/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:themis-api >-----------------
+[INFO] Building Harmonia :: Themis API (Contracts & Domain Model) 0.1.0-SNAPSHOT [4/7]
+[INFO]   from themis/themis-api/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-api ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-api ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-api/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-api ---
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-api ---
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:themis-core >----------------
+[INFO] Building Harmonia :: Themis Core (Policy Evaluator & Engine) 0.1.0-SNAPSHOT [5/7]
+[INFO]   from themis/themis-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-core ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-core/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-core ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-core/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-core ---
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-core ---
+[INFO] 
+[INFO] -------------< net.fhirfactory.harmonia:themis-satellite >--------------
+[INFO] Building Harmonia :: Themis Satellite (Local Policy Enforcement) 0.1.0-SNAPSHOT [6/7]
+[INFO]   from themis/themis-satellite/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-satellite ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-satellite/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-satellite ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-satellite ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-satellite/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-satellite ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-satellite ---
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-satellite ---
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:themis-central >---------------
+[INFO] Building Harmonia :: Themis Central (Authoritative Policy Repository) 0.1.0-SNAPSHOT [7/7]
+[INFO]   from themis/themis-central/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-central ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-central ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 89 source files with javac [debug release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-central ---
+[INFO] Copying 4 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-central ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 26 source files with javac [debug release 21] to target/test-classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[271,69] cannot find symbol
+  symbol:   class ProcessingPermissionSource
+  location: class net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[277,69] cannot find symbol
+  symbol:   class ProcessingPermissionSource
+  location: class net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[82,52] reference to authority is ambiguous
+  both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[88,52] reference to authority is ambiguous
+  both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[94,52] reference to authority is ambiguous
+  both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[125,59] cannot find symbol
+  symbol:   variable ProcessingPermissionSource
+  location: class net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[166,40] reference to authority is ambiguous
+  both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[259,16] reference to authority is ambiguous
+  both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink,net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore,net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier,net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink,net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore,net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier,net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[267,35] cannot find symbol
+  symbol:   variable ProcessingPermissionSource
+  location: class net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[324,60] reference to authority is ambiguous
+  both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink,net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore,net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier,net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink,net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore,net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier,net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[INFO] 10 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Harmonia Platform Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] Harmonia Platform Parent ........................... SUCCESS [  0.003 s]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library) SUCCESS [  0.894 s]
+[INFO] Harmonia :: Themis (Policy & Authorisation Subsystem) SUCCESS [  0.001 s]
+[INFO] Harmonia :: Themis API (Contracts & Domain Model) .. SUCCESS [  0.100 s]
+[INFO] Harmonia :: Themis Core (Policy Evaluator & Engine)  SUCCESS [  0.072 s]
+[INFO] Harmonia :: Themis Satellite (Local Policy Enforcement) SUCCESS [  0.039 s]
+[INFO] Harmonia :: Themis Central (Authoritative Policy Repository) FAILURE [  3.004 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.389 s
+[INFO] Finished at: 2026-12-15T09:41:49+11:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:testCompile (default-testCompile) on project themis-central: Compilation failure: Compilation failure: 
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[271,69] cannot find symbol
+[ERROR]   symbol:   class ProcessingPermissionSource
+[ERROR]   location: class net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[277,69] cannot find symbol
+[ERROR]   symbol:   class ProcessingPermissionSource
+[ERROR]   location: class net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[82,52] reference to authority is ambiguous
+[ERROR]   both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[88,52] reference to authority is ambiguous
+[ERROR]   both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[94,52] reference to authority is ambiguous
+[ERROR]   both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[125,59] cannot find symbol
+[ERROR]   symbol:   variable ProcessingPermissionSource
+[ERROR]   location: class net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[166,40] reference to authority is ambiguous
+[ERROR]   both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[259,16] reference to authority is ambiguous
+[ERROR]   both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink,net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore,net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier,net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink,net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore,net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier,net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[267,35] cannot find symbol
+[ERROR]   symbol:   variable ProcessingPermissionSource
+[ERROR]   location: class net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[ERROR] /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/test/java/net/fhirfactory/harmonia/themis/central/bootstrap/BootstrapAuthorityTest.java:[324,60] reference to authority is ambiguous
+[ERROR]   both method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,java.util.concurrent.atomic.AtomicBoolean,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink,net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore,net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier,net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest and method authority(net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal,ProcessingPermissionSource,net.fhirfactory.harmonia.themis.central.control.ControlSignalSink,net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryStore,net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier,net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent) in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest match
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :themis-central
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Harmonia Platform Parent                                           [pom]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library)            [jar]
+[INFO] Harmonia :: Themis (Policy & Authorisation Subsystem)              [pom]
+[INFO] Harmonia :: Themis API (Contracts & Domain Model)                  [jar]
+[INFO] Harmonia :: Themis Core (Policy Evaluator & Engine)                [jar]
+[INFO] Harmonia :: Themis Satellite (Local Policy Enforcement)            [jar]
+[INFO] Harmonia :: Themis Central (Authoritative Policy Repository)       [jar]
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:harmonia-parent >--------------
+[INFO] Building Harmonia Platform Parent 0.1.0-SNAPSHOT                   [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -----------------< net.fhirfactory.harmonia:calliope >------------------
+[INFO] Building Harmonia :: Calliope (Canonical Model & Schema Library) 0.1.0-SNAPSHOT [2/7]
+[INFO]   from calliope/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ calliope ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/calliope/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ calliope ---
+[INFO] Copying 5 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ calliope ---
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ calliope ---
+[INFO] 
+[INFO] ------------------< net.fhirfactory.harmonia:themis >-------------------
+[INFO] Building Harmonia :: Themis (Policy & Authorisation Subsystem) 0.1.0-SNAPSHOT [3/7]
+[INFO]   from themis/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:themis-api >-----------------
+[INFO] Building Harmonia :: Themis API (Contracts & Domain Model) 0.1.0-SNAPSHOT [4/7]
+[INFO]   from themis/themis-api/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-api ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-api ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-api/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-api ---
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-api ---
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:themis-core >----------------
+[INFO] Building Harmonia :: Themis Core (Policy Evaluator & Engine) 0.1.0-SNAPSHOT [5/7]
+[INFO]   from themis/themis-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-core ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-core/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-core ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-core/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-core ---
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-core ---
+[INFO] 
+[INFO] -------------< net.fhirfactory.harmonia:themis-satellite >--------------
+[INFO] Building Harmonia :: Themis Satellite (Local Policy Enforcement) 0.1.0-SNAPSHOT [6/7]
+[INFO]   from themis/themis-satellite/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-satellite ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-satellite/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-satellite ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-satellite ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-satellite/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-satellite ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-satellite ---
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-satellite ---
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:themis-central >---------------
+[INFO] Building Harmonia :: Themis Central (Authoritative Policy Repository) 0.1.0-SNAPSHOT [7/7]
+[INFO]   from themis/themis-central/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-central ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-central ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-central ---
+[INFO] Copying 4 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-central ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 26 source files with javac [debug release 21] to target/test-classes
+[INFO] 
+[INFO] --- jar:3.4.2:test-jar (publish-keycloak-test-fixtures-for-reactor-integration) @ themis-central ---
+[INFO] Building jar: /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/target/themis-central-0.1.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-central ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGateTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.169 s -- in net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGateTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.154 s -- in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT
+[main] INFO org.testcontainers.images.PullPolicy - Image pull policy will be performed by: DefaultPullPolicy()
+[main] INFO org.testcontainers.utility.ImageNameSubstitutor - Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+[main] INFO org.testcontainers.DockerClientFactory - Testcontainers version: 2.0.5
+[main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy - Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+[main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy - Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+[main] INFO org.testcontainers.DockerClientFactory - Docker host IP address is localhost
+[main] INFO org.testcontainers.DockerClientFactory - Connected to docker: 
+  Server Version: 29.1.3
+  API Version: 1.52
+  Operating System: Ubuntu 26.04.1 LTS
+  Total Memory: 64262 MB
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Creating container for image: testcontainers/ryuk:0.14.0
+[main] INFO org.testcontainers.utility.RegistryAuthLocator - Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.14.0, configFile: /home/mhunter/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/mhunter/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 is starting: 96b971ca1d1e016f96ca531637cc16d80ff584819be3e7c6f585541907c7b186
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 started in PT0.619261894S
+[main] INFO org.testcontainers.utility.RyukResourceReaper - Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+[main] INFO org.testcontainers.DockerClientFactory - Checking the system...
+[main] INFO org.testcontainers.DockerClientFactory - ✔︎ Docker server version should be at least 1.6.0
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 0359a852245897f024a20d8a76eeffd6928ed570c649ad6ca029766c3e7e9c9d
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.555003678S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:32855/keycloak?loggerLevel=OFF)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Creating container for image: quay.io/keycloak/keycloak:26.0.0
+[main] INFO org.testcontainers.utility.RegistryAuthLocator - Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: quay.io/keycloak/keycloak:26.0.0, configFile: /home/mhunter/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/mhunter/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 is starting: 9f0e1018906711d21206d4cbcb4f9d34d4f0a44e3c99f0b78afe03736e4319a5
+[main] INFO org.testcontainers.containers.wait.strategy.HttpWaitStrategy - /reverent_chandrasekhar: Waiting for 120 seconds for URL: http://localhost:32856/realms/themis-live/.well-known/openid-configuration (where port 32856 maps to container port 8080)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 started in PT23.936479896S
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 95a81da71153f740565a448e9e3568b376d2996fb0055bb256488315ff847c02
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.523363509S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:32857/themis?loggerLevel=OFF)
+[main] INFO org.jgroups.JChannel - local_addr: 8a3e005a-072d-4af7-afe3-a6bc2c702247, name: central-a
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22100
+
+-------------------------------------------------------------------
+GMS: address=central-a, cluster=themis-live-cluster, physical address=127.0.0.1:22000
+-------------------------------------------------------------------
+[main] INFO org.jgroups.protocols.pbcast.GMS - central-a: no members discovered after 5003 ms: creating cluster as coordinator
+[main] INFO org.jgroups.JChannel - local_addr: 62b81e24-6869-47e4-9c2f-2958d0185c0d, name: central-b
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22101
+
+-------------------------------------------------------------------
+GMS: address=central-b, cluster=themis-live-cluster, physical address=127.0.0.1:22001
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 46f2a263-789a-4ea1-87d8-800680aec95e, name: satellite-unauthorized
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22105
+
+-------------------------------------------------------------------
+GMS: address=satellite-unauthorized, cluster=themis-live-cluster, physical address=127.0.0.1:22005
+-------------------------------------------------------------------
+[jgroups-6,themis-live-cluster,central-a] WARN org.jgroups.protocols.AUTH - central-a: failed to validate AuthHeader (token: FixedMembershipToken) from satellite-unauthorized; dropping message and sending rejection message
+[main] INFO org.jgroups.JChannel - local_addr: 2623c16e-7976-474e-b6d6-465ea11eeeb2, name: satellite-wrong-node
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22106
+
+-------------------------------------------------------------------
+GMS: address=satellite-wrong-node, cluster=themis-live-cluster, physical address=127.0.0.1:22006
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 95ccee17-c624-4c16-89a5-43549215406d, name: management-live-1
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22103
+
+-------------------------------------------------------------------
+GMS: address=management-live-1, cluster=themis-live-cluster, physical address=127.0.0.1:22003
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 79548027-99eb-40bb-8e6b-bddbe1a9661d, name: satellite-live-1
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22102
+
+-------------------------------------------------------------------
+GMS: address=satellite-live-1, cluster=themis-live-cluster, physical address=127.0.0.1:22002
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 799d8ebd-045e-4523-b274-fcc5ca2be89e, name: satellite-live-1
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22104
+
+-------------------------------------------------------------------
+GMS: address=satellite-live-1, cluster=themis-live-cluster, physical address=127.0.0.1:22004
+-------------------------------------------------------------------
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 0
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 2
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 3
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 4
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 5
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 6
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 7
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 8
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 9
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: too many JOIN attempts (10): becoming singleton
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] INFO org.jgroups.JChannel - local_addr: 54a3aac2-05ba-4883-a193-652cac18f69c, name: central-identity-down
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth9113742: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth38e8dcb: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on br-f1131212d26a: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22107
+
+-------------------------------------------------------------------
+GMS: address=central-identity-down, cluster=themis-identity-unavailable-cluster, physical address=127.0.0.1:22007
+-------------------------------------------------------------------
+[main] INFO org.jgroups.protocols.pbcast.GMS - central-identity-down: no members discovered after 5000 ms: creating cluster as coordinator
+[main] INFO org.jgroups.JChannel - local_addr: 7788a4bd-6ec3-4b3b-a489-4390a88a20e8, name: satellite-live-1
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth9113742: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth38e8dcb: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on br-f1131212d26a: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22108
+
+-------------------------------------------------------------------
+GMS: address=satellite-live-1, cluster=themis-identity-unavailable-cluster, physical address=127.0.0.1:22008
+-------------------------------------------------------------------
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 107.1 s -- in net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ themis-central ---
+[INFO] Building jar: /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/target/themis-central-0.1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- failsafe:3.2.5:integration-test (default) @ themis-central ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT
+[main] INFO org.testcontainers.images.PullPolicy - Image pull policy will be performed by: DefaultPullPolicy()
+[main] INFO org.testcontainers.utility.ImageNameSubstitutor - Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+[main] INFO org.testcontainers.DockerClientFactory - Testcontainers version: 2.0.5
+[main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy - Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+[main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy - Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+[main] INFO org.testcontainers.DockerClientFactory - Docker host IP address is localhost
+[main] INFO org.testcontainers.DockerClientFactory - Connected to docker: 
+  Server Version: 29.1.3
+  API Version: 1.52
+  Operating System: Ubuntu 26.04.1 LTS
+  Total Memory: 64262 MB
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Creating container for image: testcontainers/ryuk:0.14.0
+[main] INFO org.testcontainers.utility.RegistryAuthLocator - Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.14.0, configFile: /home/mhunter/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/mhunter/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 is starting: e74d1362f30a8d920598b33c6f24c5651847c3cd305126c2754526f2419add4b
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 started in PT0.735652953S
+[main] INFO org.testcontainers.utility.RyukResourceReaper - Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+[main] INFO org.testcontainers.DockerClientFactory - Checking the system...
+[main] INFO org.testcontainers.DockerClientFactory - ✔︎ Docker server version should be at least 1.6.0
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 4f0ab1cbedaa56750bab7df70a2df703e280703c4e7071b9a1e6ec19d7320645
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.589363357S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:32861/keycloak?loggerLevel=OFF)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Creating container for image: quay.io/keycloak/keycloak:26.0.0
+[main] INFO org.testcontainers.utility.RegistryAuthLocator - Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: quay.io/keycloak/keycloak:26.0.0, configFile: /home/mhunter/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/mhunter/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 is starting: a98cf46616ab660f998cdf376bf35897bc49dd7a15cc1beb730951e8596fe333
+[main] INFO org.testcontainers.containers.wait.strategy.HttpWaitStrategy - /ecstatic_wing: Waiting for 120 seconds for URL: http://localhost:32862/realms/themis-live/.well-known/openid-configuration (where port 32862 maps to container port 8080)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 started in PT22.860504943S
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: af94a2bf07ad332c6ea73eefa211cadc28de77da89712a4cb120796e75e75844
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.474028322S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:32863/themis?loggerLevel=OFF)
+[main] INFO org.jgroups.JChannel - local_addr: 08a9b113-c160-419c-a093-cc10f93b1bcf, name: central-a
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22100
+
+-------------------------------------------------------------------
+GMS: address=central-a, cluster=themis-live-cluster, physical address=127.0.0.1:22000
+-------------------------------------------------------------------

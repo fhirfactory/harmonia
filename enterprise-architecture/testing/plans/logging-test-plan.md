@@ -2,13 +2,14 @@
 
 # Logging Implementation Test Plan
 
-- Revision · **000.006**
-- Predecessor · [Exact reviewed revision 000.005 source][prior-plan]
+- Revision · **000.007**
+- Schedule · [DR-10](../../design/register/software-0.0.2/hcrl-software-0.0.2-001.complete.md#dr-10) updates 000.006 at `623eeee9b3f8e04c5d8e848352b60a575f9a1676`. See the [Paradeigma gate](system-test-plan.md#integrated-paradeigma-gate) and original [software-0.0.1 obligation](../../design/register/software-0.0.1/hcrl-software-0.0.1-001.complete.md).
+- Earlier source · [Exact reviewed revision 000.005 source][prior-plan]
 - Parent · [Harmonia System Test Plan][system]
 - Initial applicability · [BL-0012 revision 000.006][backlog], [software-0.0.1/001][review]
 - Originating review basis · Architecture 1.1.40
 - Subsequently accepted Logging authority · [Architecture 1.1.41, completed HCRL 1.1.41/001][accepted-logging]
-- Standing · Maintained verification specification updated under [Software HCRL DR-8][scope-review]. Execution evidence and candidate acceptance remain pending.
+- Original standing · Maintained verification specification updated under [Software HCRL DR-8][scope-review].
 - Conventions · [Test Identification Convention][ids] · [Themis Test Plan][themis-plan]
 
 ## Authority and test levels
@@ -294,7 +295,7 @@ ingress. Record unavailable live boundaries as UNRESOLVED.
 | Case | Applicability | Procedure and PASS conditions | Minimum evidence |
 | --- | --- | --- | --- |
 | LOGGING-SYSTEM-0001 | System · Actual governed Harmonia ingress/processing/egress path where available for the candidate. Record any unavailable dependency for disposition. | Drive a representative governed operation and correlate its supported diagnostic emission with accepted LogEvents, confirmed persistence and authorised viewing. Check the operation’s actual ingress and egress outcomes, privacy and existing authority boundaries. | Workflow/transaction observations and linked Logging effect evidence from real deployment. |
-| LOGGING-SYSTEM-0002 | System · Kybernetes Control Plane, `software-0.0.2` | Exercise qualified impairment and restoration observations in the real integrated halt, readiness, rejoin, clearance and processing permission path. Logging supplies evidence, and Kybernetes exercises decision authority. Follow [THEMIS-RECOV-0004][themis-recovery] where relevant. | Attributed Logging observations, operational state, permission and recovery evidence. |
+| LOGGING-SYSTEM-0002 | System · Kybernetes Control Plane, carried from `software-0.0.2` to integrated Paradeigma at `software-0.0.4` | Exercise qualified impairment and restoration observations in the real integrated halt, readiness, rejoin, clearance and processing permission path. Logging supplies evidence, and Kybernetes exercises decision authority. Follow [THEMIS-RECOV-0004][themis-recovery] where relevant. | Attributed Logging observations, operational state, permission and recovery evidence. |
 | LOGGING-SYSTEM-0003 | System · Kleio Audit, `software-0.0.3` | Exercise a governed occurrence requiring Audit capture and related Logging diagnostics. Observe Kleio’s authoritative outcome and separately correlated historical LogEvents. Follow [THEMIS-AUDIT-0003][themis-audit] where relevant. | Separate durable evidence authorities and transaction progression obligations. |
 
 ## Test-to-acceptance-criterion traceability

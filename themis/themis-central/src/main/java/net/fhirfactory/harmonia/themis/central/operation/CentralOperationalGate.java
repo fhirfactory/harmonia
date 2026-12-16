@@ -117,12 +117,14 @@ public final class CentralOperationalGate {
     }
 
     /**
-     * Completes startup only when Bootstrap confirms the current authoritative repository and permission is true.
+     * Completes startup only when Bootstrap confirms the current authoritative repository and essential permission is
+     * true. Normal management operations remain separately gated by {@link #permitsNormalOperation()}.
      *
-     * @return true only when this Central may offer normal authority
+     * @return true only when this Central may enter its locally operational state
      */
     public boolean completeStartup() {
-        if (bootstrapAuthority.state() != BootstrapState.OPERATIONAL || !repositoryAvailable() || !permissionGranted()
+        if (bootstrapAuthority.state() != BootstrapState.OPERATIONAL || !repositoryAvailable()
+                || !essentialPermissionGranted()
                 || !mandatoryAuditCaptureAvailable) {
             status.set(bootstrapAuthority.state() == BootstrapState.WITHHELD
                     ? CentralServiceStatus.FAILED : CentralServiceStatus.INDETERMINATE);
@@ -142,6 +144,18 @@ public final class CentralOperationalGate {
                 && bootstrapAuthority.state() == BootstrapState.OPERATIONAL && repositoryAvailable()
                 && permissionGranted()
                 && mandatoryAuditCaptureAvailable;
+    }
+
+    /**
+     * Permits essential diagnostic, control and recovery work under its separately scoped permission. It never grants
+     * ordinary processing, bypasses repository health, or removes the mandatory audit-capture boundary.
+     *
+     * @return true only while the local lifecycle and essential permission are current
+     */
+    public boolean permitsEssentialOperation() {
+        return status.get() == CentralServiceStatus.OPERATIONAL
+                && bootstrapAuthority.state() == BootstrapState.OPERATIONAL && repositoryAvailable()
+                && essentialPermissionGranted() && mandatoryAuditCaptureAvailable;
     }
 
     /** Marks this process as stopping so it can no longer publish authority. */
@@ -181,6 +195,14 @@ public final class CentralOperationalGate {
     private boolean permissionGranted() {
         try {
             return processingPermission.mayProcess();
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    private boolean essentialPermissionGranted() {
+        try {
+            return processingPermission.mayProcessEssential();
         } catch (RuntimeException unavailable) {
             return false;
         }

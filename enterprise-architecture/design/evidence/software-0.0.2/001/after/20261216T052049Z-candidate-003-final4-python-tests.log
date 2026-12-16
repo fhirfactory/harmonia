@@ -1,0 +1,10 @@
+CANDIDATE_PATCH_SHA256=1d33db2559f7e0ef5e19aa494cf9db71296971a012d85c29cb96d907c761f204
+CANDIDATE_MANIFEST_SHA256=ed48404133432cf012674f05da97e44465a2c6f8cb697bcb3f23b1fe5eb4d549
+COMMAND=python3 -B kybernetes/participants/python/test_kybernetes_participant.py
+LOG=enterprise-architecture/design/evidence/software-0.0.2/001/after/20261216T052049Z-candidate-003-final4-python-tests.log
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.035s
+
+OK
+EXIT_CODE=0

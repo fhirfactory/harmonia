@@ -1,0 +1,46 @@
+{
+  "branch": "feature/BL-0013-kybernetes-control-plane-initial-implementation",
+  "head": "8b6e8bd5a5bbad0cb5e547e8b2f854694703dff6",
+  "predecessor": "1.1.41",
+  "release": "1.1.42",
+  "exactReviewedInputs": {
+    "enterprise-architecture/design/review/1.1.42/hcrl-1.1.42-001.pending.md": "384162a5149b88072ecf6f4a5ea89d360783563c9c2bb88f537a4e4671b7c746",
+    "enterprise-architecture/design/evidence/1.1.42/001/after/kybernetes-state-reconciliation-final-candidate.patch": "6ef392c01a5840b93b700420fa9612aa956dfd40280edfb2154e3fb6c12f30f0",
+    "enterprise-architecture/design/evidence/1.1.42/001/after/kybernetes-state-reconciliation-final-source.json": "dc3caf17a67b97fb4fc110662ebff661c0541b5427e051a08135ec157f23a7f1",
+    "enterprise-architecture/design/evidence/1.1.42/001/before/ai-agent-tasks/unresolved-kybernetes-release-closure-task.md": "a72dcbb783f49a92194e4ec6571532ddf45f975b5030e2eaf8aae2e0d82eda96",
+    "enterprise-architecture/backlog/BacklogItem-0013-Kybernetes-Control-Plane-Initial-Implementation.v000.004.md": "861f661a22311ce6f8804f89db3b7f240531ca0ef850d3de475711bbc49c1d0a",
+    "enterprise-architecture/testing/plans/kybernetes-test-plan.v000.003.md": "82b56d14acc3e7c2230fc09fa5c09ceb6f5d53c8639c5715713e177d586d7275",
+    "enterprise-architecture/design/evidence/1.1.42/001/after/bl-0013-proposed-junie-assignment.v000.003.md": "a9e889b02267796721f58e581fbe8ccda7843002f786d7b6a7e54bc22300e7d3"
+  },
+  "reviewProjectionSha256": "b2a93cdc5b8af651cb967680f07022a52998bdd89317bd202e0079f0f355caa1",
+  "releaseStatusOverlaySha256": "e5575b748f237c04cd49264790bc2508affa982cd4feabf8500ffb5539545e6b",
+  "publicationPreflightDestinationsAbsent": [
+    "enterprise-architecture/design/archimate/published/1.1.42",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.42",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42",
+    "enterprise-architecture/design/register/1.1.42/hcrl-1.1.42-001.complete.md"
+  ],
+  "elements": [
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md",
+      "baselineSha256": "e39e7cf9fe953525e0fe4e61e8cadddd08b4cdedbe79e301feafc292a57e7f6d",
+      "candidateSha256": "b4475c7a3551e6a8ba86eaac32801fade590e95342cc78b084434cae3e482777",
+      "previousCandidateSha256": "09d788526d3c21169756b68194cfc879b2266f1fb4987706818a2f3cda0ff81d",
+      "releasedSha256": "d640559336d65002eaa745a4e5b376015a73a54e0d050b8035c197e1f91270e7"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md",
+      "baselineSha256": "df405dc29dbf0e141598a3572e93f50d1e8daf273dd4a7f4501e8bda2ba5145b",
+      "candidateSha256": "3297663fc902ee9434c8d0aff54d266f3faba3267b0d3d6f06c4287ac93f702d",
+      "previousCandidateSha256": "6f61fb2206f70038a4d7c39969d2e56da7109f2e6d0621e216d28e92a57f0e67",
+      "releasedSha256": "ba445da940edb05730ac261b8130566b139188b6bea37adda27f53d30f95d9ed"
+    },
+    {
+      "path": "enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md",
+      "baselineSha256": "8e94147b954c02aaf4a2c2e7cf70c3664d56d3c206ad514e262820fb1b7cc725",
+      "candidateSha256": "ebdd494e809b37629cb117dd14e3369c5464640c9697aa8d489b50cc53aa1922",
+      "previousCandidateSha256": "5782366503619da3aedba20232c568c4f6708efb9a30e67338e7c83be809a65e",
+      "releasedSha256": "1bee94e6d9c5a2739b1ccdcbf173a1a2e26f2ab8e55b8dca63fe707c6997733a"
+    }
+  ]
+}

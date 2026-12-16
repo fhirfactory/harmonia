@@ -257,6 +257,61 @@ class ThemisCentralSatelliteLiveIT {
             assertEquals("OPERATIONAL", managementClient.readiness(signedOperatorPassport).status().name());
             assertEquals(1, managementClient.currentSnapshot(signedAdministratorPassport).revision().number());
 
+            net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource splitPermission =
+                    net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource.of(
+                            () -> false, () -> true);
+            CentralOperationalGate essentialOnlyGate = new CentralOperationalGate(fixture.bootstrapAuthority,
+                    splitPermission, true,
+                    () -> net.fhirfactory.harmonia.themis.central.operation.valuesets.CentralRepositoryHealth.AVAILABLE,
+                    (signal, reason) -> { });
+            assertTrue(essentialOnlyGate.completeStartup());
+            ThemisCentralManagementTestSupport.Management essentialManagement =
+                    ThemisCentralManagementTestSupport.create(fixture, keycloak.verifier,
+                            essentialOnlyGate, essentialOnlyGate);
+            var essentialSnapshot = dispatch(essentialManagement.first(), essentialManagement.codec(),
+                    new net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.ReadSnapshot(
+                            "central-a", UUID.randomUUID(), signedAdministratorPassport));
+            assertTrue(essentialSnapshot instanceof net.fhirfactory.harmonia.themis.core.management
+                    .CentralManagementMessage.SnapshotResult);
+            var withheldIssue = dispatch(essentialManagement.first(), essentialManagement.codec(),
+                    new net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.IssuePassport(
+                            "central-a", UUID.randomUUID(), keycloak.userEvidence, "role.patient-reader", 300));
+            assertTrue(withheldIssue instanceof net.fhirfactory.harmonia.themis.core.management
+                    .CentralManagementMessage.Failure);
+            assertEquals("OPERATION_NOT_PERMITTED",
+                    ((net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.Failure)
+                            withheldIssue).safeReasonCode());
+            SignedPassport renewalTarget = managementClient.issue(keycloak.administratorEvidence,
+                    "role.themis-administrator", Duration.ofMinutes(5));
+            var renewed = dispatch(essentialManagement.first(), essentialManagement.codec(),
+                    new net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.RenewPassport(
+                            "central-a", UUID.randomUUID(), renewalTarget, keycloak.administratorEvidence, 300));
+            assertTrue(renewed instanceof net.fhirfactory.harmonia.themis.core.management
+                    .CentralManagementMessage.PassportResult);
+            SignedPassport revocationTarget = managementClient.issue(keycloak.administratorEvidence,
+                    "role.themis-administrator", Duration.ofMinutes(5));
+            var revoked = dispatch(essentialManagement.first(), essentialManagement.codec(),
+                    new net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.RevokePassport(
+                            "central-a", UUID.randomUUID(), revocationTarget, keycloak.administratorEvidence,
+                            "TEST_REVOCATION"));
+            assertTrue(revoked instanceof net.fhirfactory.harmonia.themis.core.management
+                    .CentralManagementMessage.CommandResult commandResult && commandResult.completed());
+            var deploymentAssertion = new net.fhirfactory.harmonia.themis.core.signature
+                    .DeploymentIdentityAssertionSigner(fixture.keys.getPrivate(), "deployment-test",
+                    new CanonicalJsonCodec(), new Ed25519SignatureService()).sign(
+                    new net.fhirfactory.harmonia.themis.core.signature.DeploymentIdentityAssertion("central-a",
+                            "oidc:" + "a".repeat(64), Instant.now(), UUID.randomUUID()));
+            var essentialReadiness = dispatch(essentialManagement.first(), essentialManagement.codec(),
+                    new net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.Readiness(
+                            "central-a", UUID.randomUUID(), deploymentAssertion));
+            assertTrue(essentialReadiness instanceof net.fhirfactory.harmonia.themis.core.management
+                    .CentralManagementMessage.StatusResult);
+            assertEquals("INDETERMINATE",
+                    ((net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.StatusResult)
+                            essentialReadiness).status().status().name());
+
+            assertTrue(gateA.permitsEssentialOperation(), "Central A must retain essential publication permission");
+            assertTrue(gateB.permitsEssentialOperation(), "Central B must retain essential publication permission");
             Set<String> trustedCentralIds = Set.of("central-a", "central-b");
             SatelliteAuthorityState authorityState = new SatelliteAuthorityState(trustedCentralIds,
                     Duration.ofSeconds(10), Clock.systemUTC());
@@ -291,7 +346,14 @@ class ThemisCentralSatelliteLiveIT {
                     + ", localHoldRequests=" + globalHoldRequests.get()
                     + ", deniedControlOperations=" + deniedControlOperations.get());
             assertEquals(AuthorityState.OPERATIONAL, authorityState.state(),
-                    "Local Passport proof was current but Satellite state changed before PEP; " + channel.summary());
+                    "Local Passport proof was current but Satellite state changed before PEP; " + channel.summary()
+                            + ", deniedControlOperations=" + deniedControlOperations.get()
+                            + ", essentialA=" + gateA.permitsEssentialOperation()
+                            + ", essentialB=" + gateB.permitsEssentialOperation()
+                            + ", publicationA=" + centralA.lastPublicationOutcome()
+                            + ", publicationB=" + centralB.lastPublicationOutcome()
+                            + ", membershipA=" + centralA.lastMembershipOutcome()
+                            + ", membershipB=" + centralB.lastMembershipOutcome());
             assertTrue(authorityState.activeAuthority().isPresent(),
                     "Operational state must expose its exact current snapshot");
             var firstLocalDecision = activeSatellite.authorise(signedPatientPassport, fixture.request());
@@ -582,6 +644,18 @@ class ThemisCentralSatelliteLiveIT {
             database.stop();
             keycloak.close();
         }
+    }
+
+    private static net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage dispatch(
+            CentralManagementEndpoint endpoint, CentralManagementMessageCodec codec,
+            net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage request) {
+        AtomicReference<byte[]> response = new AtomicReference<>();
+        endpoint.handle(codec.encode(request), response::set);
+        byte[] bytes = response.get();
+        if (bytes == null) {
+            throw new IllegalStateException("management endpoint did not return a response");
+        }
+        return codec.decode(bytes);
     }
 
     private static PolicyRepositoryContent withRoleRetrievalScope(PolicyRepositoryContent source) {

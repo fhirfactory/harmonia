@@ -1,0 +1,30 @@
+{
+  "standing": "Isolated candidate verification under accepted 1.1.41 release input; no publication or release allocation",
+  "candidateSourceInventory": "kybernetes-state-reconciliation-source.json",
+  "checks": {
+    "patchApplication": "PASS",
+    "baselineAndPatchedElementHashes": "PASS",
+    "continuumValidation": {
+      "status": "PASS",
+      "elements": 6563,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6563,
+      "representationIdentities": 6563,
+      "provenanceCoverage": 6563,
+      "sourceBindings": 8466,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+    },
+    "openExchangeOfflineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "unchangedIdentitiesRelationshipsViewsOrganization": "PASS",
+    "changedElementRenderings": 3,
+    "byteIdenticalCandidateRegeneration": "PASS"
+  },
+  "baselineProjectionSha256": "537728ccfc778aaeadfdd73b5ddccad25b3bb21f474870f202b3413923db47e3",
+  "candidateProjectionSha256": "1e97935c920c0bf110e1ace3b58f4241f03dd1f90daf4c04268e7aa7b91fc8c8",
+  "candidateProjectionReleaseField": "1.1.41",
+  "actualArchiTransport": "NOT_PERFORMED"
+}

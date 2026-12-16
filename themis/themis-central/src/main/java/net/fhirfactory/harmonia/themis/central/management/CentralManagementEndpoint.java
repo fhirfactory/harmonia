@@ -123,7 +123,7 @@ public final class CentralManagementEndpoint {
             return new CentralManagementMessage.RevisionResult(centralNodeId, request.requestId(), revision);
         }
         if (message instanceof CentralManagementMessage.ReadSnapshot request) {
-            requireReady();
+            requireEssential();
             return new CentralManagementMessage.SnapshotResult(centralNodeId, request.requestId(),
                     repositoryManagement.currentSnapshot(request.requester()));
         }
@@ -134,7 +134,7 @@ public final class CentralManagementEndpoint {
                             java.time.Duration.ofSeconds(request.lifetimeSeconds())));
         }
         if (message instanceof CentralManagementMessage.RenewPassport request) {
-            requireReady();
+            requireEssential();
             return new CentralManagementMessage.PassportResult(centralNodeId, request.requestId(),
                     passportAuthority.renew(request.current(), request.identityEvidence(),
                             java.time.Duration.ofSeconds(request.lifetimeSeconds())));
@@ -146,7 +146,7 @@ public final class CentralManagementEndpoint {
                             request.selectedRoleId(), java.time.Duration.ofSeconds(request.lifetimeSeconds())));
         }
         if (message instanceof CentralManagementMessage.RevokePassport request) {
-            requireReady();
+            requireEssential();
             passportAuthority.revoke(request.passport(), request.identityEvidence(), request.reasonCode());
             return new CentralManagementMessage.CommandResult(centralNodeId, request.requestId(), true);
         }
@@ -162,6 +162,8 @@ public final class CentralManagementEndpoint {
             return new CentralManagementMessage.RoleAssignmentResult(centralNodeId, request.requestId(), epoch);
         }
         if (message instanceof CentralManagementMessage.Readiness request) {
+            // Readiness has its own bounded authority: Passport policy when operational, or a verified deployment
+            // assertion while withheld. Do not require processing permission before validating that assertion.
             return new CentralManagementMessage.StatusResult(centralNodeId, request.requestId(), authorizeReadiness(request));
         }
         throw new IllegalArgumentException("management request type is not supported");
@@ -200,6 +202,13 @@ public final class CentralManagementEndpoint {
     private void requireReady() {
         if (!operationalGate.permitsNormalOperation()) {
             throw new CentralAccessDeniedException("Central readiness does not permit management operations");
+        }
+    }
+
+    /** Keeps diagnostics, renewal, revocation and readiness available only under explicit essential permission. */
+    private void requireEssential() {
+        if (!operationalGate.permitsEssentialOperation()) {
+            throw new CentralAccessDeniedException("Central essential permission does not permit this operation");
         }
     }
 

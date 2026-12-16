@@ -30,6 +30,9 @@ import java.util.concurrent.atomic.AtomicReference;
 import net.fhirfactory.harmonia.echo.api.delivery.ApplicationAcknowledgement;
 import net.fhirfactory.harmonia.echo.api.event.LogEvent;
 import net.fhirfactory.harmonia.echo.api.event.LogEventFactory;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalObservation;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalObserver;
+import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalPath;
 import net.fhirfactory.harmonia.echo.api.security.EchoOperationAuthoriser;
 import net.fhirfactory.harmonia.echo.api.security.EchoOperationDeniedException;
 import net.fhirfactory.harmonia.echo.api.valuesets.DeliveryDomain;
@@ -381,11 +384,48 @@ class EventDeliveryServiceTest {
         assertTrue(transport.sent.isEmpty());
     }
 
+    @Test
+    void operationalObserverReceivesOnlyTypedOutcomeAndCannotChangeDeliveryResult() throws Exception {
+        BlockingQueue<EchoOperationalObservation> observations = new LinkedBlockingQueue<>();
+        EventDeliveryService delivery = start(new ListBackedAuthoriser(), 1, 1,
+                Duration.ofMillis(20), Duration.ofMillis(100), observations::add);
+
+        assertEquals(DeliveryOutcome.PENDING, delivery.forward(event(LogSeverity.INFO)));
+        assertEquals(new EchoOperationalObservation(EchoOperationalPath.ASYNCHRONOUS_ADMISSION,
+                DeliveryOutcome.PENDING), observations.poll(2, TimeUnit.SECONDS));
+
+        callers = Executors.newSingleThreadExecutor();
+        Future<DeliveryOutcome> synchronous = callers.submit(() -> delivery.forward(event(LogSeverity.WARN)));
+        SentEvent sent = takeDomain(DeliveryDomain.SYNCHRONOUS);
+        transport.acknowledge(sent, DeliveryDomain.SYNCHRONOUS, DeliveryDomain.SYNCHRONOUS,
+                CENTRAL_ID, CENTRAL_ID);
+
+        assertEquals(DeliveryOutcome.ACCEPTED, synchronous.get(2, TimeUnit.SECONDS));
+        assertEquals(new EchoOperationalObservation(EchoOperationalPath.SYNCHRONOUS_DELIVERY,
+                DeliveryOutcome.ACCEPTED), observations.poll(2, TimeUnit.SECONDS));
+
+        EchoOperationalObserver failingObserver = observation -> {
+            throw new IllegalStateException("observer failure");
+        };
+        EventDeliveryService withFailure = start(new ListBackedAuthoriser(), 1, 1,
+                Duration.ofMillis(20), Duration.ofMillis(100), failingObserver);
+        assertEquals(DeliveryOutcome.PENDING, withFailure.forward(event(LogSeverity.INFO)));
+        assertEquals(1, withFailure.statistics().operationalObserverFailures());
+    }
+
     private EventDeliveryService start(EchoOperationAuthoriser authoriser,
                                        int syncCapacity, int asyncCapacity, Duration retryInterval,
                                        Duration shutdownGrace) {
+        return start(authoriser, syncCapacity, asyncCapacity, retryInterval, shutdownGrace,
+                EchoOperationalObserver.NO_OP);
+    }
+
+    private EventDeliveryService start(EchoOperationAuthoriser authoriser,
+                                       int syncCapacity, int asyncCapacity, Duration retryInterval,
+                                       Duration shutdownGrace, EchoOperationalObserver operationalObserver) {
         EventDeliveryService delivery = new EventDeliveryService(new StructuredLogEventValidator(NODE_ID),
-                authoriser, transport, Set.of(CENTRAL_ID), syncCapacity, asyncCapacity, retryInterval, shutdownGrace);
+                authoriser, transport, Set.of(CENTRAL_ID), syncCapacity, asyncCapacity, retryInterval, shutdownGrace,
+                operationalObserver);
         service.set(delivery);
         delivery.start();
         return delivery;

@@ -1,0 +1,18 @@
+{
+  "standing": "Isolated final review candidate verification; release input remains 1.1.41",
+  "candidatePatchSha256": "6ef392c01a5840b93b700420fa9612aa956dfd40280edfb2154e3fb6c12f30f0",
+  "continuumValidation": "PASS",
+  "offlineExchangeSchema": "PASS",
+  "exchangeReferences": "PASS",
+  "repeatProjectionByteEquality": "PASS",
+  "elements": 6563,
+  "relationships": 9427,
+  "changedElementRenderings": [
+    "id-9863f88d215c569aacb7a0eff9af5cf8",
+    "id-35b5e4c8377a5a628f55d519212a5124",
+    "id-15fea896b0875dac896412e99ba6a558"
+  ],
+  "unchangedIdentitiesRelationshipsViewsOrganization": "PASS",
+  "candidateProjectionSha256": "b2a93cdc5b8af651cb967680f07022a52998bdd89317bd202e0079f0f355caa1",
+  "actualArchiTransport": "NOT_PERFORMED"
+}

@@ -480,12 +480,26 @@ final class CentralProcessHaSupport {
         return startCentral(config, log, processingPermission, null);
     }
 
+    static Process startCentral(Path config, Path log, boolean processingPermission,
+                                boolean essentialProcessingPermission) throws Exception {
+        return startCentral(config, log, processingPermission, essentialProcessingPermission,
+                null, null, null, null);
+    }
+
     static Process startCentral(Path config, Path log, boolean processingPermission, String blockedAuditOperationId)
             throws Exception {
         return startCentral(config, log, processingPermission, blockedAuditOperationId, null, null, null);
     }
 
     static Process startCentral(Path config, Path log, boolean processingPermission, String blockedAuditOperationId,
+                                Path auditWithholdFile, Path acknowledgementLog, Path processingPermissionFile)
+            throws Exception {
+        return startCentral(config, log, processingPermission, processingPermission, blockedAuditOperationId,
+                auditWithholdFile, acknowledgementLog, processingPermissionFile);
+    }
+
+    static Process startCentral(Path config, Path log, boolean processingPermission,
+                                boolean essentialProcessingPermission, String blockedAuditOperationId,
                                 Path auditWithholdFile, Path acknowledgementLog, Path processingPermissionFile)
             throws Exception {
         String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
@@ -495,7 +509,8 @@ final class CentralProcessHaSupport {
         Path permissionPath = processingPermissionFile == null ? processingPermissionFile(log)
                 : processingPermissionFile;
         ProcessBuilder command = new ProcessBuilder(java.toString(),
-                "-Dthemis.test.processing-permission=" + processingPermission);
+                "-Dthemis.test.processing-permission=" + processingPermission,
+                "-Dthemis.test.essential-processing-permission=" + essentialProcessingPermission);
         command.command().add("-Dthemis.test.control-signal-file="
                 + log.getParent().resolve("central-control-signals.log"));
         command.command().add("-Dthemis.test.post-commit-audit-operation-file="

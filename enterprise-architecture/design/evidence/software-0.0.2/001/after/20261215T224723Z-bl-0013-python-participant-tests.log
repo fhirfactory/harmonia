@@ -1,0 +1,16 @@
+test_kybernetes_participant (unittest.loader._FailedTest.test_kybernetes_participant) ... ERROR
+
+======================================================================
+ERROR: test_kybernetes_participant (unittest.loader._FailedTest.test_kybernetes_participant)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_kybernetes_participant
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+ModuleNotFoundError: No module named 'test_kybernetes_participant'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
