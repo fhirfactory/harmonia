@@ -44,6 +44,7 @@ import net.fhirfactory.harmonia.themis.api.identity.IdentityVerificationExceptio
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
 import net.fhirfactory.harmonia.themis.central.bootstrap.datatypes.BootstrapAuthorizationResult;
 import net.fhirfactory.harmonia.themis.central.bootstrap.valuesets.BootstrapState;
+import net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource;
 import net.fhirfactory.harmonia.themis.central.control.ControlSignalSink;
 import net.fhirfactory.harmonia.themis.central.journal.FileOccurrenceJournal;
 import net.fhirfactory.harmonia.themis.central.journal.JournalException;
@@ -115,26 +116,32 @@ class BootstrapAuthorityTest {
     }
 
     @Test
-    @DisplayName("THEMIS-BOOT-0001.01, THEMIS-BOOT-0003 and THEMIS-RECOV-0003")
-    void bootstrapDisablesInOperationalModeAndRecoveryRequiresWithheldProcessing(@TempDir java.nio.file.Path directory)
+    @DisplayName("THEMIS-BOOT-0001.01, THEMIS-BOOT-0003 and THEMIS-RECOV-0003 essential-only recovery")
+    void bootstrapAndRecoveryRequireEssentialPermission(@TempDir java.nio.file.Path directory)
             throws Exception {
         AtomicBoolean processingAllowed = new AtomicBoolean(false);
+        AtomicBoolean essentialAllowed = new AtomicBoolean(true);
         FileOccurrenceJournal journal = new FileOccurrenceJournal(directory.resolve("protected/journal.jsonl"),
                 new byte[32], new CanonicalJsonCodec());
-        BootstrapAuthority authority = authority(journal, processingAllowed, (signal, reason) -> { });
+        BootstrapAuthority authority = authority(journal, ProcessingPermissionSource.of(processingAllowed::get,
+                essentialAllowed::get), (signal, reason) -> { });
 
         BootstrapAuthorizationResult initial = authority.authorizeBootstrap("bootstrap-subject", request());
         assertTrue(initial.permits());
-        processingAllowed.set(true);
         authority.completeBootstrap();
         assertEquals(BootstrapState.OPERATIONAL, authority.state());
         assertFalse(authority.authorizeBootstrap("bootstrap-subject", request()).permits());
 
-        processingAllowed.set(false);
+        essentialAllowed.set(false);
+        assertFalse(authority.beginRecovery("bootstrap-subject", request()).permits(),
+                "recovery is denied when the independently scoped essential permission is absent");
+        essentialAllowed.set(true);
         assertTrue(authority.beginRecovery("bootstrap-subject", request()).permits());
         assertEquals(BootstrapState.RECOVERY, authority.state());
+        essentialAllowed.set(false);
+        assertFalse(authority.authorizeRecovery("bootstrap-subject", request()).permits());
+        essentialAllowed.set(true);
         assertTrue(authority.authorizeRecovery("bootstrap-subject", request()).permits());
-        processingAllowed.set(true);
         authority.completeRecovery();
 
         assertEquals(BootstrapState.OPERATIONAL, authority.state());
@@ -258,6 +265,20 @@ class BootstrapAuthorityTest {
                                          PolicyRepositoryStore store,
                                          IdentityEvidenceVerifier identityVerifier,
                                          PolicyRepositoryContent policy) {
+        return authority(journal, ProcessingPermissionSource.of(processingAllowed::get), signalSink, store,
+                identityVerifier, policy);
+    }
+
+    private BootstrapAuthority authority(OccurrenceJournal journal, ProcessingPermissionSource processingPermission,
+                                         net.fhirfactory.harmonia.themis.central.control.ControlSignalSink signalSink) {
+        return authority(journal, processingPermission, signalSink, new BootstrapStore(bootstrapPolicy, codec),
+                evidence -> new VerifiedIdentity("issuer", evidence, NOW), bootstrapPolicy);
+    }
+
+    private BootstrapAuthority authority(OccurrenceJournal journal, ProcessingPermissionSource processingPermission,
+                                         net.fhirfactory.harmonia.themis.central.control.ControlSignalSink signalSink,
+                                         PolicyRepositoryStore store, IdentityEvidenceVerifier identityVerifier,
+                                         PolicyRepositoryContent policy) {
         TrustedInformationUnitFacts iuFacts = reference ->
                 new InformationUnitFacts(FactsStatus.VERIFIED, IU, List.of());
         TrustedRequestContextFactsProvider requestFacts = (contextId, item) ->
@@ -269,7 +290,7 @@ class BootstrapAuthorityTest {
                 new CompleteItemAdjudicator(), Clock.fixed(NOW, ZoneOffset.UTC));
         return new BootstrapAuthority(identityVerifier, Set.of(eligibleIdentity.identityId()), policy,
                 "bootstrap-role", adjudicator, store, codec, policyValidator, journal, signalSink,
-                processingAllowed::get, Clock.fixed(NOW, ZoneOffset.UTC));
+                processingPermission, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private static AuthorisationRequest request() {

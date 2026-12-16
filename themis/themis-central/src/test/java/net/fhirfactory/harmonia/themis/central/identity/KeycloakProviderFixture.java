@@ -28,9 +28,15 @@ public final class KeycloakProviderFixture implements AutoCloseable {
     public final String bootstrapEvidence;
     public final String userEvidence;
     public final String administratorEvidence;
+    public final String agentEvidence;
+    public final String agentBEvidence;
+    public final String pythonEvidence;
     public final VerifiedIdentity bootstrap;
     public final VerifiedIdentity user;
     public final VerifiedIdentity administrator;
+    public final VerifiedIdentity agent;
+    public final VerifiedIdentity agentB;
+    public final VerifiedIdentity python;
     private final Network network;
     private final PostgreSQLContainer database;
     private final GenericContainer<?> server;
@@ -38,8 +44,10 @@ public final class KeycloakProviderFixture implements AutoCloseable {
 
     private KeycloakProviderFixture(Network network, PostgreSQLContainer database, GenericContainer<?> server,
                                    String issuer, URI jwksUri, OidcJwtVerifier verifier, String bootstrapEvidence,
-                                   String userEvidence, String administratorEvidence, VerifiedIdentity bootstrap,
-                                   VerifiedIdentity user, VerifiedIdentity administrator) {
+                                   String userEvidence, String administratorEvidence, String agentEvidence,
+                                   String agentBEvidence, String pythonEvidence, VerifiedIdentity bootstrap,
+                                   VerifiedIdentity user, VerifiedIdentity administrator, VerifiedIdentity agent,
+                                   VerifiedIdentity agentB, VerifiedIdentity python) {
         this.network = network;
         this.database = database;
         this.server = server;
@@ -49,9 +57,15 @@ public final class KeycloakProviderFixture implements AutoCloseable {
         this.bootstrapEvidence = bootstrapEvidence;
         this.userEvidence = userEvidence;
         this.administratorEvidence = administratorEvidence;
+        this.agentEvidence = agentEvidence;
+        this.agentBEvidence = agentBEvidence;
+        this.pythonEvidence = pythonEvidence;
         this.bootstrap = bootstrap;
         this.user = user;
         this.administrator = administrator;
+        this.agent = agent;
+        this.agentB = agentB;
+        this.python = python;
     }
 
     /** Issues fresh OIDC identity evidence through the live provider for a selected fixture user. */
@@ -98,10 +112,15 @@ public final class KeycloakProviderFixture implements AutoCloseable {
                     "themis-live-bootstrap-password");
             String userEvidence = accessToken(issuer, "themis-live-user", "themis-live-password");
             String administratorEvidence = accessToken(issuer, "themis-live-admin", "themis-live-admin-password");
+            String agentEvidence = accessToken(issuer, "themis-live-agent", "themis-live-agent-password");
+            String agentBEvidence = accessToken(issuer, "themis-live-agent-b", "themis-live-agent-b-password");
+            String pythonEvidence = accessToken(issuer, "themis-live-python", "themis-live-python-password");
             return new KeycloakProviderFixture(network, database, keycloak, issuer, jwksUri, verifier,
-                    bootstrapEvidence, userEvidence, administratorEvidence, verifier.verify(bootstrapEvidence),
-                    verifier.verify(userEvidence),
-                    verifier.verify(administratorEvidence));
+                    bootstrapEvidence, userEvidence, administratorEvidence, agentEvidence, agentBEvidence,
+                    pythonEvidence,
+                    verifier.verify(bootstrapEvidence), verifier.verify(userEvidence),
+                    verifier.verify(administratorEvidence), verifier.verify(agentEvidence),
+                    verifier.verify(agentBEvidence), verifier.verify(pythonEvidence));
         } catch (Exception failure) {
             if (keycloak.isRunning()) {
                 keycloak.stop();

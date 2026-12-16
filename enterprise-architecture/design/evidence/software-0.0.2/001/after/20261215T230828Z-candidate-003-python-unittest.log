@@ -1,0 +1,6 @@
+COMMAND=python3 -B kybernetes/participants/python/test_kybernetes_participant.py
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.036s
+
+OK

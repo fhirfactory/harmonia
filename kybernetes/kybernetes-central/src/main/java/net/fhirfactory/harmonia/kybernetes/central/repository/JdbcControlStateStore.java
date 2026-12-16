@@ -30,6 +30,7 @@ public final class JdbcControlStateStore {
     private static final int QUERY_TIMEOUT_SECONDS = 3;
     private final AuthoritativePostgres postgres;
     private final Clock clock;
+    private final JdbcIndependentHaltRecoveryStore independentHaltRecovery;
 
     /**
      * Binds the active PostgreSQL writer and trusted clock.
@@ -41,6 +42,7 @@ public final class JdbcControlStateStore {
     public JdbcControlStateStore(AuthoritativePostgres postgres, Clock clock) {
         this.postgres = Objects.requireNonNull(postgres, "postgres");
         this.clock = Objects.requireNonNull(clock, "clock");
+        independentHaltRecovery = new JdbcIndependentHaltRecoveryStore(this);
     }
 
     /** Reason code recorded for an operator-requested global hold. */
@@ -137,6 +139,25 @@ public final class JdbcControlStateStore {
     }
 
     /**
+     * Advances the durable control epoch for an independently verified database-pair halt recovery without clearing
+     * any durable restriction. The writer lock and expected epoch form the compare-and-set; an active durable hold,
+     * SYSTEM_HALT, or unresolved durable cause is rejected. Reusing the same operation identity returns its recorded
+     * outcome.
+     *
+     * @param operationId durable idempotency identity for this independent recovery attempt
+     * @param expectedEpoch exact current durable control epoch
+     * @param actorId attributable CentralEngine identity
+     * @param verified whether the complete non-database recovery evidence was verified
+     * @return applied epoch advance, explicit rejection, or unresolved writer outcome
+     * @throws NullPointerException if {@code operationId} is null
+     * @throws IllegalArgumentException if the expected epoch or actor identity is malformed
+     */
+    public ControlStateResult recordIndependentHaltRecovery(UUID operationId, long expectedEpoch,
+                                                            String actorId, boolean verified) {
+        return independentHaltRecovery.record(operationId, expectedEpoch, actorId, verified);
+    }
+
+    /**
      * Resolves a previously submitted operation by its durable idempotency identity.
      *
      * @param operationId idempotency key to resolve
@@ -144,15 +165,7 @@ public final class JdbcControlStateStore {
      * @throws NullPointerException if {@code operationId} is null
      */
     public ControlStateResult resolve(UUID operationId) {
-        Objects.requireNonNull(operationId, "operationId");
-        try (Connection connection = transaction()) {
-            ControlStateValue current = lockState(connection);
-            OperationRow row = loadOperation(connection, operationId, true);
-            connection.commit();
-            return row == null ? notFound(operationId) : result(row);
-        } catch (SQLException failure) {
-            return unresolved(operationId);
-        }
+        return independentHaltRecovery.resolve(operationId);
     }
 
     /** Retries at most once after checking durable idempotency, never inferring outcome from a lost connection. */
@@ -267,20 +280,13 @@ public final class JdbcControlStateStore {
         return result(ControlStateResult.Status.APPLIED, change.operationId(), next, reason);
     }
 
-    /** Resolves both the state row and idempotency row after a connection outcome becomes uncertain. */
-    private Resolution resolveLocked(UUID operationId) {
-        try (Connection connection = transaction()) {
-            ControlStateValue current = lockState(connection);
-            OperationRow row = loadOperation(connection, operationId, true);
-            connection.commit();
-            return new Resolution(current, row);
-        } catch (SQLException failure) {
-            return new Resolution(null, null);
-        }
+    /** Resolves uncertain durable operation outcomes through the dedicated halt-recovery repository collaborator. */
+    Resolution resolveLocked(UUID operationId) {
+        return independentHaltRecovery.resolveLocked(operationId);
     }
 
     /** Locks the singleton control row to serialize all durable epoch transitions. */
-    private static ControlStateValue lockState(Connection connection) throws SQLException {
+    static ControlStateValue lockState(Connection connection) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT state, control_epoch FROM kybernetes_control_state WHERE singleton = TRUE FOR UPDATE")) {
             statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
@@ -293,7 +299,7 @@ public final class JdbcControlStateStore {
         }
     }
 
-    private static OperationRow loadOperation(Connection connection, UUID operationId, boolean lock)
+    static OperationRow loadOperation(Connection connection, UUID operationId, boolean lock)
             throws SQLException {
         String sql = "SELECT expected_epoch, requested_state, resulting_state, submitted_by, evidence_type, "
                 + "corroborating_agent_ids, "
@@ -324,7 +330,7 @@ public final class JdbcControlStateStore {
         }
     }
 
-    private void updateState(Connection connection, ControlStateValue state) throws SQLException {
+    void updateState(Connection connection, ControlStateValue state) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE kybernetes_control_state SET state = ?, control_epoch = ?, changed_at = ? WHERE singleton = TRUE")) {
             statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
@@ -337,7 +343,7 @@ public final class JdbcControlStateStore {
         }
     }
 
-    private void insertOperation(Connection connection, Change change, String status,
+    void insertOperation(Connection connection, Change change, String status,
                                  ControlStateValue resultingState, String reason) throws SQLException {
         String sql = "INSERT INTO kybernetes_control_operation "
                 + "(operation_id, expected_epoch, requested_state, resulting_state, submitted_by, evidence_type, "
@@ -368,7 +374,7 @@ public final class JdbcControlStateStore {
     }
 
     /** Creates a serializable transaction with a bounded statement timeout on the fenced current writer. */
-    private Connection transaction() throws SQLException {
+    Connection transaction() throws SQLException {
         Connection connection = postgres.openWriter();
         try {
             connection.setAutoCommit(false);
@@ -388,7 +394,7 @@ public final class JdbcControlStateStore {
         }
     }
 
-    private static boolean matches(OperationRow row, Change change) {
+    static boolean matches(OperationRow row, Change change) {
         return row.operationId().equals(change.operationId())
                 && (change.anyEpoch() || row.expectedEpoch() == change.expectedEpoch())
                 && row.requestedState() == change.requestedState() && row.submittedBy().equals(change.actorId())
@@ -396,28 +402,24 @@ public final class JdbcControlStateStore {
                 && row.corroboratingAgentIds().equals(change.corroboratingAgentIds());
     }
 
-    private static ControlStateResult result(OperationRow row) {
+    static ControlStateResult result(OperationRow row) {
         return result("APPLIED".equals(row.status()) ? ControlStateResult.Status.APPLIED
                         : ControlStateResult.Status.REJECTED,
                 row.operationId(), new ControlStateValue(row.resultingState(), row.controlEpoch()), row.reasonCode());
     }
 
-    private static ControlStateResult result(ControlStateResult.Status status, UUID operationId,
+    static ControlStateResult result(ControlStateResult.Status status, UUID operationId,
                                              ControlStateValue current, String reason) {
         return new ControlStateResult(status, operationId, current.state(), current.controlEpoch(), reason);
     }
 
-    private static ControlStateResult unresolved(UUID operationId) {
+    static ControlStateResult unresolved(UUID operationId) {
         return new ControlStateResult(ControlStateResult.Status.UNRESOLVED, operationId,
                 null, 0, "CONTROL_OUTCOME_UNRESOLVED");
     }
 
-    private static ControlStateResult notFound(UUID operationId) {
-        return new ControlStateResult(ControlStateResult.Status.NOT_FOUND, operationId,
-                null, 0, "CONTROL_OPERATION_NOT_FOUND");
-    }
 
-    private static boolean validActor(String actorId) {
+    static boolean validActor(String actorId) {
         return actorId != null && actorId.matches("[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}");
     }
 
@@ -438,7 +440,7 @@ public final class JdbcControlStateStore {
      * @param causeSource source class of any attributed cause
      * @param causeReason bounded reason code for the cause
      */
-    private record Change(UUID operationId, long expectedEpoch, boolean anyEpoch, ControlState requestedState,
+    record Change(UUID operationId, long expectedEpoch, boolean anyEpoch, ControlState requestedState,
                           String actorId, String evidenceType, boolean authorityVerified, boolean recoveryVerified,
                           Set<String> observedCentralIds, Set<String> corroboratingAgentIds,
                           ControlCause.Source causeSource, String causeReason) {
@@ -472,7 +474,7 @@ public final class JdbcControlStateStore {
      * @param controlEpoch resulting durable epoch
      * @param reasonCode bounded safe result reason
      */
-    private record OperationRow(UUID operationId, long expectedEpoch, ControlState requestedState,
+    record OperationRow(UUID operationId, long expectedEpoch, ControlState requestedState,
                                 ControlState resultingState, String submittedBy, String evidenceType,
                                 Set<String> corroboratingAgentIds,
                                 String status, long controlEpoch, String reasonCode) {
@@ -484,6 +486,6 @@ public final class JdbcControlStateStore {
      * @param current current locked control state
      * @param row idempotency record, if present
      */
-    private record Resolution(ControlStateValue current, OperationRow row) {
+    record Resolution(ControlStateValue current, OperationRow row) {
     }
 }

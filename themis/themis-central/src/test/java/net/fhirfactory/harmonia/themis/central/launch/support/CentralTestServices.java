@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 
 import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
@@ -50,7 +51,7 @@ public final class CentralTestServices implements MandatoryAuditCapture, Process
                 return false;
             }
         }
-        return operationId == null || recordAuditOutcome("CONFIRMED", operationId, revision, occurrence);
+        return recordAuditOutcome("CONFIRMED", operationId, revision, occurrence);
     }
 
     /** Test fixture supplies explicit local permission or a controlled withheld-state scenario. */
@@ -65,6 +66,13 @@ public final class CentralTestServices implements MandatoryAuditCapture, Process
             }
         }
         return Boolean.parseBoolean(System.getProperty("themis.test.processing-permission", "true"));
+    }
+
+    /** Keeps the fixture's essential permission independent of its ordinary-processing decision. */
+    @Override
+    public boolean mayProcessEssential() {
+        return Boolean.parseBoolean(System.getProperty("themis.test.essential-processing-permission",
+                System.getProperty("themis.test.processing-permission", "true")));
     }
 
     private static String correlatedOperationId(Occurrence occurrence) {
@@ -115,6 +123,7 @@ public final class CentralTestServices implements MandatoryAuditCapture, Process
         }
         String record = outcome + " operationId=" + operationId + " revision=" + revision
                 + " occurrenceId=" + occurrence.occurrenceId() + " outcomeCode=" + occurrence.outcomeCode()
+                + " observedAt=" + Instant.now()
                 + System.lineSeparator();
         try {
             Files.writeString(Path.of(path), record, StandardOpenOption.CREATE, StandardOpenOption.APPEND);

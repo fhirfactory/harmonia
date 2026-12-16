@@ -130,7 +130,8 @@ public final class BootstrapAuthority {
      * @return decision, identity and occurrence-evidence status; non-permit results leave the state unchanged
      */
     public BootstrapAuthorizationResult beginRecovery(String identityEvidence, AuthorisationRequest request) {
-        if (state.get() != BootstrapState.OPERATIONAL || processingMayContinue()) {
+        if (state.get() != BootstrapState.OPERATIONAL || processingMayContinue()
+                || !essentialProcessingMayContinue()) {
             return failure("RECOVERY_NOT_AUTHORISED");
         }
         BootstrapAuthorizationResult result = evaluateAndRecord(identityEvidence, request);
@@ -151,13 +152,14 @@ public final class BootstrapAuthority {
      * @return explicit Bootstrap decision and durable occurrence status
      */
     public BootstrapAuthorizationResult authorizeRecovery(String identityEvidence, AuthorisationRequest request) {
-        if (state.get() != BootstrapState.RECOVERY || processingMayContinue()) {
+        if (state.get() != BootstrapState.RECOVERY || processingMayContinue()
+                || !essentialProcessingMayContinue()) {
             return failure("RECOVERY_NOT_ACTIVE");
         }
         return evaluateAndRecord(identityEvidence, request);
     }
 
-    /** Disables Bootstrap authority after the durable repository and operating permission are re-established. */
+    /** Disables Bootstrap authority after the durable repository and essential operating permission are re-established. */
     public void completeBootstrap() {
         verifyOperationalRepository();
         if (!state.compareAndSet(BootstrapState.BOOTSTRAP, BootstrapState.OPERATIONAL)) {
@@ -165,7 +167,7 @@ public final class BootstrapAuthority {
         }
     }
 
-    /** Leaves recovery only after current repository integrity and separately owned permission are restored. */
+    /** Leaves recovery only after current repository integrity and essential permission are restored. */
     public void completeRecovery() {
         verifyOperationalRepository();
         if (!state.compareAndSet(BootstrapState.RECOVERY, BootstrapState.OPERATIONAL)) {
@@ -216,8 +218,8 @@ public final class BootstrapAuthority {
     }
 
     private void verifyOperationalRepository() {
-        if (!processingMayContinue()) {
-            throw new IllegalStateException("separately owned operational permission is not established");
+        if (!essentialProcessingMayContinue()) {
+            throw new IllegalStateException("separately owned essential permission is not established");
         }
         StoredPolicyRevision stored = repositoryStore.current().orElseThrow(() ->
                 new IllegalStateException("authoritative repository is not established"));
@@ -236,6 +238,14 @@ public final class BootstrapAuthority {
     private boolean processingMayContinue() {
         try {
             return processingPermission.mayProcess();
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    private boolean essentialProcessingMayContinue() {
+        try {
+            return processingPermission.mayProcessEssential();
         } catch (RuntimeException unavailable) {
             return false;
         }

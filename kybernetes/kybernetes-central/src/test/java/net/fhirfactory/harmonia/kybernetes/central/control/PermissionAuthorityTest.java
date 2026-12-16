@@ -46,14 +46,21 @@ class PermissionAuthorityTest {
         StateCacheSnapshot completeIngress = snapshot(target, ControlState.NONE, true,
                 List.of(observation(gateway, "gateway", Set.of("admission", "durability"))));
 
-        var grant = authority.issue(completeIngress, gateway).orElseThrow();
+        var grant = authority.issue(completeIngress, gateway, false).orElseThrow();
 
         assertEquals(PermissionScope.INGRESS_ONLY, grant.scope());
         assertEquals(7L, grant.targetRevision());
         assertEquals(NOW.plusSeconds(3), grant.validUntil());
+        StateCacheSnapshot startupWithIncompleteServiceEvidence = snapshot(target, ControlState.NONE, true,
+                List.of(observation(gateway, "gateway", Set.of("admission", "durability"))),
+                completeIngress.serviceAssessments().subList(0, 3));
+        var boundedIngress = authority.issue(startupWithIncompleteServiceEvidence, gateway, false).orElseThrow();
+        assertEquals(PermissionScope.INGRESS_ONLY, boundedIngress.scope());
+        assertEquals(NOW.plusSeconds(3), boundedIngress.validUntil());
+
         StateCacheSnapshot noDurability = snapshot(target, ControlState.NONE, true,
                 List.of(observation(gateway, "gateway", Set.of("admission"))));
-        assertTrue(authority.issue(noDurability, gateway).isEmpty());
+        assertTrue(authority.issue(noDurability, gateway, false).isEmpty());
     }
 
     @Test
@@ -66,7 +73,7 @@ class PermissionAuthorityTest {
                 observation(gateway, "gateway", Set.of("admission", "durability")),
                 observation(ergon, "intermediary-ergon", Set.of("process"))));
 
-        assertEquals(PermissionScope.NORMAL, authority.issue(complete, gateway).orElseThrow().scope());
+        assertEquals(PermissionScope.NORMAL, authority.issue(complete, gateway, false).orElseThrow().scope());
     }
 
     @Test
@@ -79,7 +86,7 @@ class PermissionAuthorityTest {
         StateCacheSnapshot missingServices = new StateCacheSnapshot(completeTarget.source(),
                 completeTarget.assessment(), NOW, false);
 
-        assertTrue(authority.issue(missingServices, gateway).isEmpty());
+        assertTrue(authority.issue(missingServices, gateway, false).isEmpty());
     }
 
     @Test
@@ -96,30 +103,60 @@ class PermissionAuthorityTest {
                 observation(identity("intermediary-ergon", 6), "intermediary-ergon", Set.of("process")),
                 observation(essential, "essential-worker", Set.of("essential"))));
 
-        assertEquals(PermissionScope.ESSENTIAL, authority.issue(held, essential).orElseThrow().scope());
-        assertTrue(authority.issue(held, essential).orElseThrow().essentialDesignated());
-        assertTrue(authority.issue(held, identity("gateway", 5)).isEmpty(), "ordinary participants are withheld");
+        assertEquals(PermissionScope.ESSENTIAL, authority.issue(held, essential, false).orElseThrow().scope());
+        assertTrue(authority.issue(held, essential, false).orElseThrow().essentialDesignated());
+        assertTrue(authority.issue(held, identity("gateway", 5), false).isEmpty(),
+                "ordinary participants are withheld");
 
         // DR-8.2: a durable SYSTEM_HALT narrows grants in exactly the same way; nothing else is granted.
         StateCacheSnapshot halted = snapshot(target, ControlState.SYSTEM_HALT, false, List.of(
                 observation(identity("gateway", 5), "gateway", Set.of("admission", "durability")),
                 observation(identity("intermediary-ergon", 6), "intermediary-ergon", Set.of("process")),
                 observation(essential, "essential-worker", Set.of("essential"))));
-        assertEquals(PermissionScope.ESSENTIAL, authority.issue(halted, essential).orElseThrow().scope());
-        assertTrue(authority.issue(halted, identity("gateway", 5)).isEmpty());
-        assertTrue(authority.issue(halted, identity("intermediary-ergon", 6)).isEmpty());
+        assertEquals(PermissionScope.ESSENTIAL, authority.issue(halted, essential, false).orElseThrow().scope());
+        assertTrue(authority.issue(halted, identity("gateway", 5), false).isEmpty());
+        assertTrue(authority.issue(halted, identity("intermediary-ergon", 6), false).isEmpty());
+    }
+
+    @Test
+    @DisplayName("KYBERNETES-HALT-0002 independent halt restricts grants and bounds their lease by service evidence")
+    void independentHaltAllowsOnlyDeclaredEssentialWorkAndClampsExpiry() {
+        OperationalTargetState target = target(true);
+        target = new OperationalTargetState(target.targetId(), java.util.stream.Stream.concat(
+                target.requirements().stream(), java.util.stream.Stream.of(
+                        new ComponentRequirement("essential-function", "essential-worker", "essential", 1, Set.of())))
+                .toList());
+        ComponentIdentity essential = identity("essential-worker", 9);
+        StateCacheSnapshot healthy = snapshot(target, ControlState.NONE, false, List.of(
+                observation(identity("gateway", 10), "gateway", Set.of("admission", "durability")),
+                observation(identity("intermediary-ergon", 11), "intermediary-ergon", Set.of("process")),
+                observation(essential, "essential-worker", Set.of("essential"))));
+        PermissionAuthority longLeaseAuthority = new PermissionAuthority(Clock.fixed(NOW, ZoneOffset.UTC),
+                Duration.ofSeconds(30));
+
+        var grant = longLeaseAuthority.issue(healthy, essential, true).orElseThrow();
+
+        assertEquals(PermissionScope.ESSENTIAL, grant.scope());
+        assertEquals(NOW.plusSeconds(5), grant.validUntil());
+        assertTrue(longLeaseAuthority.issue(healthy, identity("gateway", 10), true).isEmpty());
     }
 
     private static StateCacheSnapshot snapshot(OperationalTargetState target, ControlState control,
                                                boolean startup, List<ComponentObservation> observations) {
+        return snapshot(target, control, startup, observations, List.of(
+                service("echo-sync", 2, 2), service("echo-async", 2, 2),
+                service("echo-persistence", 1, 1), service("kybernetes", 2, 2),
+                service(EssentialServiceAssessor.AUDIT_CAPTURE, 1, 1)));
+    }
+
+    private static StateCacheSnapshot snapshot(OperationalTargetState target, ControlState control,
+                                               boolean startup, List<ComponentObservation> observations,
+                                               List<ServiceAssessment> services) {
         CurrentStateSnapshot current = new CurrentStateSnapshot(9, NOW, NOW.plusSeconds(10), true, observations);
         TargetAuthoritySnapshot targetAuthority = new TargetAuthoritySnapshot(7L, target, control, 12,
                 NOW, NOW.plusSeconds(10));
         ControlPlaneStateSnapshot source = new ControlPlaneStateSnapshot(targetAuthority, current, NOW);
         var assessment = new SynkrisisReconciler().reconcile(7L, target, current, control, startup, NOW);
-        List<ServiceAssessment> services = List.of(
-                service("echo-sync", 2, 2), service("echo-async", 2, 2),
-                service("echo-persistence", 1, 1), service("kybernetes", 2, 2));
         var operationalStatus = new EssentialServiceAssessor().overallStatus(assessment, services, NOW);
         return new StateCacheSnapshot(source, assessment, NOW, startup, services, operationalStatus);
     }

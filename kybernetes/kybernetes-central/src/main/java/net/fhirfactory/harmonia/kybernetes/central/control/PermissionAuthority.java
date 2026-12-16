@@ -4,8 +4,12 @@ package net.fhirfactory.harmonia.kybernetes.central.control;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.fhirfactory.harmonia.kybernetes.api.domain.Availability;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ComponentIdentity;
@@ -17,7 +21,9 @@ import net.fhirfactory.harmonia.kybernetes.api.domain.OperationalTargetState;
 import net.fhirfactory.harmonia.kybernetes.api.domain.PermissionGrant;
 import net.fhirfactory.harmonia.kybernetes.api.domain.PermissionScope;
 import net.fhirfactory.harmonia.kybernetes.api.domain.RequirementOutcome;
+import net.fhirfactory.harmonia.kybernetes.api.domain.ServiceAssessment;
 import net.fhirfactory.harmonia.kybernetes.api.domain.SystemReadiness;
+import net.fhirfactory.harmonia.kybernetes.central.service.EssentialServiceAssessor;
 import net.fhirfactory.harmonia.kybernetes.central.state.StateCacheSnapshot;
 
 /** Issues heartbeat-bounded, evidence-qualified host grants from a fresh authoritative cache projection. */
@@ -48,18 +54,19 @@ public final class PermissionAuthority {
      *
      * @param snapshot latest fresh authoritative control-plane projection
      * @param participant exact registered Calliope identity and incarnation
+     * @param independentHaltActive whether the database-independent pair-loss halt is currently latched
      * @return bounded grant, or empty when no positive permission can be established
      * @throws NullPointerException if either argument is null
      */
-    public Optional<PermissionGrant> issue(StateCacheSnapshot snapshot, ComponentIdentity participant) {
+    public Optional<PermissionGrant> issue(StateCacheSnapshot snapshot, ComponentIdentity participant,
+                                           boolean independentHaltActive) {
         Objects.requireNonNull(snapshot, "snapshot");
         Objects.requireNonNull(participant, "participant");
         Instant now = clock.instant();
         var source = snapshot.source();
         var authority = source.authority();
         var current = source.currentState();
-        if (authority.targetRevision() == null || !current.isCurrentAt(now)
-                || !authority.validUntil().isAfter(now)) {
+        if (authority.targetRevision() == null || !current.isCurrentAt(now) || !authority.validUntil().isAfter(now)) {
             return Optional.empty();
         }
         ComponentObservation observation = current.observations().stream()
@@ -77,12 +84,22 @@ public final class PermissionAuthority {
             return Optional.empty();
         }
 
-        PermissionScope scope = scopeFor(snapshot, observation);
+        PermissionScope scope = scopeFor(snapshot, observation, independentHaltActive);
         if (scope == PermissionScope.WITHHELD) {
             return Optional.empty();
         }
-        Instant validUntil = minimum(now.plus(maximumGrantLifetime), authority.validUntil(),
-                current.validUntil(), observation.validUntil());
+        Instant validUntil;
+        if (scope == PermissionScope.INGRESS_ONLY) {
+            validUntil = minimum(now.plus(maximumGrantLifetime), authority.validUntil(), current.validUntil(),
+                    observation.validUntil());
+        } else {
+            Optional<Instant> requiredServiceExpiry = requiredServiceExpiry(snapshot.serviceAssessments(), now);
+            if (requiredServiceExpiry.isEmpty()) {
+                return Optional.empty();
+            }
+            validUntil = minimum(now.plus(maximumGrantLifetime), authority.validUntil(), current.validUntil(),
+                    observation.validUntil(), requiredServiceExpiry.get());
+        }
         if (!validUntil.isAfter(now)) {
             return Optional.empty();
         }
@@ -94,10 +111,11 @@ public final class PermissionAuthority {
                 authority.targetRevision(), authority.controlEpoch(), now, validUntil, essentialDesignated));
     }
 
-    /** Derives scope from target readiness and control restrictions; declared essential obligations stay narrow. */
-    private static PermissionScope scopeFor(StateCacheSnapshot snapshot, ComponentObservation observation) {
+    /** Derives scope from target readiness and both durable/transient control restrictions. */
+    private static PermissionScope scopeFor(StateCacheSnapshot snapshot, ComponentObservation observation,
+                                            boolean independentHaltActive) {
         ControlState control = snapshot.source().authority().controlState();
-        if (control == ControlState.HOLD_GLOBAL || control == ControlState.SYSTEM_HALT) {
+        if (independentHaltActive || control == ControlState.HOLD_GLOBAL || control == ControlState.SYSTEM_HALT) {
             // DR-8.2: during both restrictions only declared, satisfied essential-capability providers receive a
             // grant, and only of ESSENTIAL scope; every other participant is withheld.
             return observation.capabilities().contains(ESSENTIAL_CAPABILITY)
@@ -117,6 +135,23 @@ public final class PermissionAuthority {
             return PermissionScope.INGRESS_ONLY;
         }
         return PermissionScope.WITHHELD;
+    }
+
+    /** Requires a fresh authoritative assessment for every required service and returns the earliest expiry. */
+    private static Optional<Instant> requiredServiceExpiry(List<ServiceAssessment> assessments, Instant now) {
+        Map<String, ServiceAssessment> byId = new HashMap<>();
+        for (ServiceAssessment assessment : assessments) {
+            if (EssentialServiceAssessor.REQUIRED_SERVICE_IDS.contains(assessment.serviceId())
+                    && byId.putIfAbsent(assessment.serviceId(), assessment) != null) {
+                return Optional.empty();
+            }
+        }
+        Set<String> missing = new java.util.HashSet<>(EssentialServiceAssessor.REQUIRED_SERVICE_IDS);
+        missing.removeAll(byId.keySet());
+        if (!missing.isEmpty() || byId.values().stream().anyMatch(assessment -> !assessment.isCurrentAt(now))) {
+            return Optional.empty();
+        }
+        return byId.values().stream().map(ServiceAssessment::validUntil).min(Instant::compareTo);
     }
 
     /** Requires at least one matching target obligation and its recursively declared prerequisites to be satisfied. */

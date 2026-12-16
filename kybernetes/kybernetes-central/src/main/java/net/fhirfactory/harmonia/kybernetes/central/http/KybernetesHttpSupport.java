@@ -5,13 +5,16 @@ import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import net.fhirfactory.harmonia.kybernetes.api.domain.ComponentIdentity;
 import net.fhirfactory.harmonia.kybernetes.api.domain.PermissionGrant;
 import net.fhirfactory.harmonia.kybernetes.central.repository.RegistrationResult;
 import net.fhirfactory.harmonia.kybernetes.central.state.StateCacheSnapshot;
@@ -113,6 +116,22 @@ final class KybernetesHttpSupport {
         }
     }
 
+    /** Requires a non-negative integral JSON number with no fractional or overflowing representation. */
+    static long nonNegativeLong(Object value) {
+        if (!(value instanceof Number number)) {
+            throw new IllegalArgumentException("required numeric field is invalid");
+        }
+        try {
+            long parsed = new BigDecimal(number.toString()).longValueExact();
+            if (parsed < 0) {
+                throw new IllegalArgumentException("required numeric field is invalid");
+            }
+            return parsed;
+        } catch (NumberFormatException | ArithmeticException invalid) {
+            throw new IllegalArgumentException("required numeric field is invalid");
+        }
+    }
+
     /** Parses a UUID operation header, rejecting absent values. */
     static UUID requiredUuidHeader(HttpExchange exchange, String name) {
         String value = singleHeader(exchange.getRequestHeaders(), name);
@@ -203,6 +222,34 @@ final class KybernetesHttpSupport {
             services.add(value);
         });
         document.put("essentialServices", services);
+        return document;
+    }
+
+    /**
+     * Builds the closed Agent state response from one status projection and its matching host-specific permission.
+     * The grant is optional; recovery evidence is independent of permission issuance and never implies local
+     * enforcement. The returned document has the same 16 distinct fields consumed by the Java HTTP participant.
+     *
+     * @param snapshot coherent Central state and service projection
+     * @param sourceCentralId identity of the Central serving this read
+     * @param participant exact registered Agent incarnation requested by the caller
+     * @param grant optional grant issued to that exact participant
+     * @param recoveryVerified whether the current operational recovery proof is verified
+     * @return bounded CP-Mesh Agent-state document
+     * @throws NullPointerException if a required argument is null
+     * @throws IllegalArgumentException if the supplied grant is for a different participant
+     */
+    static Map<String, Object> agentStateDocument(StateCacheSnapshot snapshot, String sourceCentralId,
+                                                  ComponentIdentity participant, PermissionGrant grant,
+                                                  boolean recoveryVerified) {
+        Objects.requireNonNull(participant, "participant");
+        if (grant != null && !grant.participant().equals(participant)) {
+            throw new IllegalArgumentException("permission grant does not match the requested participant");
+        }
+        Map<String, Object> document = new LinkedHashMap<>(stateDocument(snapshot, sourceCentralId));
+        document.put("participantIncarnation", participant.incarnation());
+        document.put("permissionGrant", grant == null ? null : grantDocument(grant));
+        document.put("recoveryVerified", recoveryVerified);
         return document;
     }
 

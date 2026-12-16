@@ -34,6 +34,22 @@ class EssentialServiceAssessorTest {
     }
 
     @Test
+    @DisplayName("KYBERNETES-INGRESS-0001 STARTING remains distinct while required service evidence is incomplete")
+    void startupStatusRemainsStartingUntilVerifiedUnavailableServiceExists() {
+        List<ServiceAssessment> partial = availableServices().subList(0, 3);
+
+        assertEquals(OperationalStatus.STARTING,
+                assessor.overallStatus(target(SystemReadiness.STARTING), partial, NOW));
+        assertEquals(OperationalStatus.NO_TARGET,
+                assessor.overallStatus(target(SystemReadiness.NO_TARGET), partial, NOW));
+
+        List<ServiceAssessment> unavailable = new ArrayList<>(partial);
+        unavailable.set(0, assessment("echo-sync", ServiceCondition.UNAVAILABLE, 0, 2, NOW.plusSeconds(5)));
+        assertEquals(OperationalStatus.DOWN,
+                assessor.overallStatus(target(SystemReadiness.STARTING), unavailable, NOW));
+    }
+
+    @Test
     @DisplayName("KYBERNETES-SERVICE-0001 degraded, unavailable and stale evidence stay distinct")
     void serviceImpairmentAndUncertaintyRemainDistinct() {
         List<ServiceAssessment> degraded = new ArrayList<>(availableServices());
@@ -50,6 +66,20 @@ class EssentialServiceAssessorTest {
         stale.set(0, assessment("echo-sync", ServiceCondition.AVAILABLE, 2, 2, NOW));
         assertEquals(OperationalStatus.INDETERMINATE,
                 assessor.overallStatus(target(SystemReadiness.OPERATIONAL), stale, NOW));
+
+        assertEquals(OperationalStatus.DOWN,
+                assessor.overallStatus(target(SystemReadiness.NO_TARGET), unavailable, NOW),
+                "confirmed required-service loss outranks absence of an active target");
+    }
+
+    @Test
+    @DisplayName("KYBERNETES-SERVICE-0002 assessment validity is clamped by the configured evidence age")
+    void assessmentExpiryCannotOutliveItsEvidenceAge() {
+        ServiceAssessment assessment = assessor.assessMembers("kybernetes", "prod", Set.of("central-a"),
+                List.of(new ServiceMemberEvidence("kybernetes", "prod", "central-a", "observer-a", true,
+                        NOW.minusSeconds(4), NOW.plusSeconds(10), true)), NOW, Duration.ofSeconds(5));
+
+        assertEquals(NOW.plusSeconds(1), assessment.validUntil());
     }
 
     @Test
@@ -131,6 +161,9 @@ class EssentialServiceAssessorTest {
     }
 
     private static SynkrisisAssessment target(SystemReadiness readiness) {
+        if (readiness == SystemReadiness.NO_TARGET) {
+            return new SynkrisisAssessment(readiness, null, 3, true, ControlState.NONE, NOW, List.of());
+        }
         return new SynkrisisAssessment(readiness, 1L, 3, true, ControlState.NONE, NOW,
                 List.of(new RequirementAssessment("gateway", "gateway", RequirementOutcome.SATISFIED, 1, 1)));
     }
@@ -139,7 +172,9 @@ class EssentialServiceAssessorTest {
         return List.of(assessment("echo-sync", ServiceCondition.AVAILABLE, 2, 2, NOW.plusSeconds(5)),
                 assessment("echo-async", ServiceCondition.AVAILABLE, 2, 2, NOW.plusSeconds(5)),
                 assessment("echo-persistence", ServiceCondition.AVAILABLE, 1, 1, NOW.plusSeconds(5)),
-                assessment("kybernetes", ServiceCondition.AVAILABLE, 2, 2, NOW.plusSeconds(5)));
+                assessment("kybernetes", ServiceCondition.AVAILABLE, 2, 2, NOW.plusSeconds(5)),
+                assessment(EssentialServiceAssessor.AUDIT_CAPTURE, ServiceCondition.AVAILABLE, 1, 1,
+                        NOW.plusSeconds(5)));
     }
 
     private static ServiceAssessment assessment(String serviceId, ServiceCondition condition,

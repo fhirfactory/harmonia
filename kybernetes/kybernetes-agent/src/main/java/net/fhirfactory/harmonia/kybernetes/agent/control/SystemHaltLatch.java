@@ -3,6 +3,7 @@ package net.fhirfactory.harmonia.kybernetes.agent.control;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Objects;
 
 /**
  * Host-local record of a SYSTEM_HALT and of its most recent authenticated confirmation.
@@ -21,6 +22,7 @@ final class SystemHaltLatch {
     private long haltEpoch;
     private long sourceControlEpoch;
     private long sourceStateEpoch;
+    private Instant directiveIssuedAt;
     private Instant confirmedAt;
 
     /**
@@ -38,49 +40,56 @@ final class SystemHaltLatch {
      * @param newHaltEpoch positive epoch greater than the currently latched epoch
      * @param controlEpoch positive control epoch carried by the directive
      * @param stateEpoch non-negative state epoch carried by the directive
+     * @param issuedAt source issue time of the halt directive
      * @param now trusted local receipt time used to bound essential continuation
+     * @param bound maximum accepted directive age
      * @return true when the directive was newer and is now latched
      */
-    boolean latch(long newHaltEpoch, long controlEpoch, long stateEpoch, Instant now) {
-        if (newHaltEpoch < 1 || newHaltEpoch <= haltEpoch || controlEpoch < 1 || stateEpoch < 0) {
+    boolean latch(long newHaltEpoch, long controlEpoch, long stateEpoch, Instant issuedAt,
+                  Instant now, Duration bound) {
+        Objects.requireNonNull(issuedAt, "issuedAt");
+        Objects.requireNonNull(now, "now");
+        Objects.requireNonNull(bound, "bound");
+        if (newHaltEpoch < 1 || newHaltEpoch <= haltEpoch || controlEpoch < 1 || stateEpoch < 0
+                || latched && (directiveIssuedAt == null || !issuedAt.isAfter(directiveIssuedAt))
+                || !withinAge(issuedAt, now, bound)) {
             return false;
         }
         latched = true;
         haltEpoch = newHaltEpoch;
         sourceControlEpoch = controlEpoch;
         sourceStateEpoch = stateEpoch;
+        directiveIssuedAt = issuedAt;
         confirmedAt = now;
         return true;
     }
 
-    /**
-     * Latches a halt carried by a trusted control signal whose epoch is also its halt epoch.
-     *
-     * @param controlEpoch authenticated signal epoch
-     * @param stateEpoch state epoch associated with the signal
-     * @param now trusted local receipt time
-     */
-    void latchFromControlSignal(long controlEpoch, long stateEpoch, Instant now) {
-        latched = true;
-        haltEpoch = Math.max(haltEpoch, controlEpoch);
-        sourceControlEpoch = controlEpoch;
-        sourceStateEpoch = stateEpoch;
-        confirmedAt = now;
-    }
 
     /**
      * Records a re-published confirmation of the currently latched halt.
      *
      * @param confirmedHaltEpoch halt epoch carried by the confirmation
+     * @param issuedAt source issue time of the confirmation
      * @param now trusted local receipt time
+     * @param bound maximum accepted directive age
      * @return true when the confirmation matched the latched halt epoch
      */
-    boolean confirm(long confirmedHaltEpoch, Instant now) {
-        if (!latched || confirmedHaltEpoch != haltEpoch) {
+    boolean confirm(long confirmedHaltEpoch, Instant issuedAt, Instant now, Duration bound) {
+        Objects.requireNonNull(issuedAt, "issuedAt");
+        Objects.requireNonNull(now, "now");
+        Objects.requireNonNull(bound, "bound");
+        if (!latched || confirmedHaltEpoch != haltEpoch || directiveIssuedAt == null
+                || !issuedAt.isAfter(directiveIssuedAt) || !withinAge(issuedAt, now, bound)) {
             return false;
         }
+        directiveIssuedAt = issuedAt;
         confirmedAt = now;
         return true;
+    }
+
+    private static boolean withinAge(Instant issuedAt, Instant now, Duration bound) {
+        Duration age = Duration.between(issuedAt, now);
+        return !age.isNegative() && age.compareTo(bound) < 0;
     }
 
     /**
@@ -106,6 +115,7 @@ final class SystemHaltLatch {
             return false;
         }
         latched = false;
+        directiveIssuedAt = null;
         confirmedAt = null;
         return true;
     }

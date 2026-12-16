@@ -1,0 +1,455 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Harmonia Platform Parent                                           [pom]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library)            [jar]
+[INFO] Harmonia :: Themis (Policy & Authorisation Subsystem)              [pom]
+[INFO] Harmonia :: Themis API (Contracts & Domain Model)                  [jar]
+[INFO] Harmonia :: Themis Core (Policy Evaluator & Engine)                [jar]
+[INFO] Harmonia :: Themis Satellite (Local Policy Enforcement)            [jar]
+[INFO] Harmonia :: Themis Central (Authoritative Policy Repository)       [jar]
+[INFO] Harmonia :: Echo Logging                                           [pom]
+[INFO] Harmonia :: Echo API                                               [jar]
+[INFO] Harmonia :: Kybernetes Operational Management                      [pom]
+[INFO] Harmonia :: Kybernetes API                                         [jar]
+[INFO] Harmonia :: Kybernetes :: Host Composition                         [jar]
+[INFO] Harmonia :: Kybernetes Deployment Agent                            [jar]
+[INFO] Harmonia :: Kybernetes Central Engine                              [jar]
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:harmonia-parent >--------------
+[INFO] Building Harmonia Platform Parent 0.1.0-SNAPSHOT                  [1/14]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -----------------< net.fhirfactory.harmonia:calliope >------------------
+[INFO] Building Harmonia :: Calliope (Canonical Model & Schema Library) 0.1.0-SNAPSHOT [2/14]
+[INFO]   from calliope/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ calliope ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/calliope/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ calliope ---
+[INFO] Copying 5 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ calliope ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.model.core.operations.entity.datatypes.OperationalReferenceTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.155 s -- in net.fhirfactory.harmonia.model.core.operations.entity.datatypes.OperationalReferenceTest
+[INFO] Running net.fhirfactory.harmonia.model.core.operations.entity.DeltionContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.core.operations.entity.DeltionContractTest
+[INFO] Running net.fhirfactory.harmonia.model.core.security.ThemisSecurityModelTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in net.fhirfactory.harmonia.model.core.security.ThemisSecurityModelTest
+[INFO] Running net.fhirfactory.harmonia.model.core.security.RoleRetrievalScopeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in net.fhirfactory.harmonia.model.core.security.RoleRetrievalScopeTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestMaskTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestMaskTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.StandardDefinedTopicHierarchyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.information.entity.StandardDefinedTopicHierarchyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRevisionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRevisionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationVocabularyTest
+[INFO] Tests run: 156, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.163 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationVocabularyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationRepresentationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationRepresentationTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationStructureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.097 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationStructureTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationQualityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationQualityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRelationshipTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRelationshipTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitIdentityTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitIdentityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.PragmaAdapterCompatibilityTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in net.fhirfactory.harmonia.model.core.information.entity.PragmaAdapterCompatibilityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestRevisionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestRevisionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationMetadataTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationMetadataTest
+[INFO] Running net.fhirfactory.harmonia.model.core.workflow.entity.DeltionMetadataTransitionTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in net.fhirfactory.harmonia.model.core.workflow.entity.DeltionMetadataTransitionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.workflow.entity.PragmaAssemblyTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in net.fhirfactory.harmonia.model.core.workflow.entity.PragmaAssemblyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingStructureTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in net.fhirfactory.harmonia.model.core.naming.NamingStructureTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicBuilderTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in net.fhirfactory.harmonia.model.core.naming.TopicBuilderTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.MatchDiagnosticsTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in net.fhirfactory.harmonia.model.core.naming.MatchDiagnosticsTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicMaskTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in net.fhirfactory.harmonia.model.core.naming.TopicMaskTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.canonical.CanonicalParserTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.core.naming.canonical.CanonicalParserTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.VersionConstraintTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.core.naming.VersionConstraintTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.ResourceBoundsTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s -- in net.fhirfactory.harmonia.model.core.naming.ResourceBoundsTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.MaskCanonicalExpressionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.core.naming.MaskCanonicalExpressionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.naming.TopicTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.ConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.naming.ConcurrencyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicCanonicalParserTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.naming.TopicCanonicalParserTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.matching.FieldPatternTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.model.core.naming.matching.FieldPatternTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.naming.NamingBoundaryTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.SerializationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in net.fhirfactory.harmonia.model.core.naming.SerializationTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingXmlCodecTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in net.fhirfactory.harmonia.model.core.naming.NamingXmlCodecTest
+[INFO] Running net.fhirfactory.harmonia.model.core.CalliopePackageBoundaryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in net.fhirfactory.harmonia.model.core.CalliopePackageBoundaryTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 433, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ calliope ---
+[INFO] 
+[INFO] ------------------< net.fhirfactory.harmonia:themis >-------------------
+[INFO] Building Harmonia :: Themis (Policy & Authorisation Subsystem) 0.1.0-SNAPSHOT [3/14]
+[INFO]   from themis/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:themis-api >-----------------
+[INFO] Building Harmonia :: Themis API (Contracts & Domain Model) 0.1.0-SNAPSHOT [4/14]
+[INFO]   from themis/themis-api/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-api ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-api ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-api/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.api.ThemisApiPackageBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in net.fhirfactory.harmonia.themis.api.ThemisApiPackageBoundaryTest
+[INFO] Running net.fhirfactory.harmonia.themis.api.authorisation.HostGuardPlanTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in net.fhirfactory.harmonia.themis.api.authorisation.HostGuardPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.api.authorisation.GovernedOperationEnforcerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.themis.api.authorisation.GovernedOperationEnforcerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-api ---
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:themis-core >----------------
+[INFO] Building Harmonia :: Themis Core (Policy Evaluator & Engine) 0.1.0-SNAPSHOT [5/14]
+[INFO]   from themis/themis-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-core ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-core/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-core ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-core/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.core.management.CentralManagementMessageCodecTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.131 s -- in net.fhirfactory.harmonia.themis.core.management.CentralManagementMessageCodecTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.signature.DeploymentIdentityAssertionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in net.fhirfactory.harmonia.themis.core.signature.DeploymentIdentityAssertionTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.vocabulary.AuthorisationDictionaryGeneratorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.410 s -- in net.fhirfactory.harmonia.themis.core.vocabulary.AuthorisationDictionaryGeneratorTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.vocabulary.DictionaryRequestPlanTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in net.fhirfactory.harmonia.themis.core.vocabulary.DictionaryRequestPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.vocabulary.ModuleBoundaryPlanTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.themis.core.vocabulary.ModuleBoundaryPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.vocabulary.VocabularyPlanTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in net.fhirfactory.harmonia.themis.core.vocabulary.VocabularyPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodecTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodecTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.adjudication.TrustedFactsPlanTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in net.fhirfactory.harmonia.themis.core.adjudication.TrustedFactsPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicationPlanTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicationPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.adjudication.ThemisPolicyCoreTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in net.fhirfactory.harmonia.themis.core.adjudication.ThemisPolicyCoreTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.context.RegisteredRequestContextFactsProviderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.themis.core.context.RegisteredRequestContextFactsProviderTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.snapshot.CryptographicAuthorityTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s -- in net.fhirfactory.harmonia.themis.core.snapshot.CryptographicAuthorityTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 88, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-core ---
+[INFO] 
+[INFO] -------------< net.fhirfactory.harmonia:themis-satellite >--------------
+[INFO] Building Harmonia :: Themis Satellite (Local Policy Enforcement) 0.1.0-SNAPSHOT [6/14]
+[INFO]   from themis/themis-satellite/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-satellite ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-satellite/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-satellite ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-satellite ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-satellite/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-satellite ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-satellite ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.satellite.authority.SatelliteAuthorityPlanTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.455 s -- in net.fhirfactory.harmonia.themis.satellite.authority.SatelliteAuthorityPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.satellite.authority.RepresentativeGovernedHostTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.119 s -- in net.fhirfactory.harmonia.themis.satellite.authority.RepresentativeGovernedHostTest
+[INFO] Running net.fhirfactory.harmonia.themis.satellite.authority.SatelliteAuthorityStateTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.095 s -- in net.fhirfactory.harmonia.themis.satellite.authority.SatelliteAuthorityStateTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-satellite ---
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:themis-central >---------------
+[INFO] Building Harmonia :: Themis Central (Authoritative Policy Repository) 0.1.0-SNAPSHOT [7/14]
+[INFO]   from themis/themis-central/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-central ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-central ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-central ---
+[INFO] Copying 4 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-central ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jar:3.4.2:test-jar (publish-keycloak-test-fixtures-for-reactor-integration) @ themis-central ---
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-central ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.central.launch.CentralConfigurationTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.235 s -- in net.fhirfactory.harmonia.themis.central.launch.CentralConfigurationTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.journal.FileOccurrenceJournalTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s -- in net.fhirfactory.harmonia.themis.central.journal.FileOccurrenceJournalTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.identity.OidcJwtVerifierTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.860 s -- in net.fhirfactory.harmonia.themis.central.identity.OidcJwtVerifierTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGateTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s -- in net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGateTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.operation.PostgresMemberProbeTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.633 s -- in net.fhirfactory.harmonia.themis.central.operation.PostgresMemberProbeTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.distribution.JGroupsControlChannelTest
+[main] INFO org.jgroups.JChannel - local_addr: 6d224e08-298e-4fac-b590-a39b16986ecf, name: central-test
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:41853
+
+-------------------------------------------------------------------
+GMS: address=central-test, cluster=themis-control-test, physical address=127.0.0.1:41753
+-------------------------------------------------------------------
+[main] INFO org.jgroups.protocols.pbcast.GMS - central-test: no members discovered after 5003 ms: creating cluster as coordinator
+[main] INFO org.jgroups.JChannel - local_addr: 967d8237-4fad-474e-a951-a505562ba69a, name: satellite-test
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:34569
+
+-------------------------------------------------------------------
+GMS: address=satellite-test, cluster=themis-control-test, physical address=127.0.0.1:34469
+-------------------------------------------------------------------
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.788 s -- in net.fhirfactory.harmonia.themis.central.distribution.JGroupsControlChannelTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 62, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ themis-central ---
+[INFO] 
+[INFO] --- failsafe:3.2.5:integration-test (default) @ themis-central ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT
+[main] INFO org.testcontainers.images.PullPolicy - Image pull policy will be performed by: DefaultPullPolicy()
+[main] INFO org.testcontainers.utility.ImageNameSubstitutor - Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+[main] INFO org.testcontainers.DockerClientFactory - Testcontainers version: 2.0.5
+[main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy - Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+[main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy - Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+[main] INFO org.testcontainers.DockerClientFactory - Docker host IP address is localhost
+[main] INFO org.testcontainers.DockerClientFactory - Connected to docker: 
+  Server Version: 29.1.3
+  API Version: 1.52
+  Operating System: Ubuntu 26.04.1 LTS
+  Total Memory: 64262 MB
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Creating container for image: testcontainers/ryuk:0.14.0
+[main] INFO org.testcontainers.utility.RegistryAuthLocator - Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.14.0, configFile: /home/mhunter/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/mhunter/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 is starting: 77c0cdf90d825373da26df79caa1d8137094dd64b49bd7e9068c96728d394ec8
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 started in PT0.634895931S
+[main] INFO org.testcontainers.utility.RyukResourceReaper - Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+[main] INFO org.testcontainers.DockerClientFactory - Checking the system...
+[main] INFO org.testcontainers.DockerClientFactory - ✔︎ Docker server version should be at least 1.6.0
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 276eec471df46073dac38a9d8e4439bea5d47cbfc74c38cf3cbea4cdb653f707
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.544285434S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:32890/keycloak?loggerLevel=OFF)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Creating container for image: quay.io/keycloak/keycloak:26.0.0
+[main] INFO org.testcontainers.utility.RegistryAuthLocator - Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: quay.io/keycloak/keycloak:26.0.0, configFile: /home/mhunter/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/mhunter/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 is starting: 1e5cf336a495c7e45cf30882f2bf0cd8a43c81d945a15308c8aba2d7fa6b2e67
+[main] INFO org.testcontainers.containers.wait.strategy.HttpWaitStrategy - /affectionate_bohr: Waiting for 120 seconds for URL: http://localhost:32891/realms/themis-live/.well-known/openid-configuration (where port 32891 maps to container port 8080)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 started in PT23.876342973S
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 30408513b47933049af39ac1a51e6ecb11adaca4703d076b8017a1d121c25085
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.469679175S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:32892/themis?loggerLevel=OFF)
+[main] INFO org.jgroups.JChannel - local_addr: 5905b3ef-2254-45b8-968e-a24bd58bfd84, name: central-a
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22100
+
+-------------------------------------------------------------------
+GMS: address=central-a, cluster=themis-live-cluster, physical address=127.0.0.1:22000
+-------------------------------------------------------------------
+[main] INFO org.jgroups.protocols.pbcast.GMS - central-a: no members discovered after 5002 ms: creating cluster as coordinator
+[main] INFO org.jgroups.JChannel - local_addr: 8087c083-3440-44fd-b334-a81615796d72, name: central-b
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22101
+
+-------------------------------------------------------------------
+GMS: address=central-b, cluster=themis-live-cluster, physical address=127.0.0.1:22001
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: d6ff9bb5-dc29-48f5-9d3b-b96e97fb9dea, name: satellite-unauthorized
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22105
+
+-------------------------------------------------------------------
+GMS: address=satellite-unauthorized, cluster=themis-live-cluster, physical address=127.0.0.1:22005
+-------------------------------------------------------------------
+[jgroups-7,themis-live-cluster,central-a] WARN org.jgroups.protocols.AUTH - central-a: failed to validate AuthHeader (token: FixedMembershipToken) from satellite-unauthorized; dropping message and sending rejection message
+[main] INFO org.jgroups.JChannel - local_addr: bcd7de92-2a73-434e-89ac-91c6c731c028, name: satellite-wrong-node
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22106
+
+-------------------------------------------------------------------
+GMS: address=satellite-wrong-node, cluster=themis-live-cluster, physical address=127.0.0.1:22006
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 97183f01-b051-43fa-a478-d83e02bae154, name: management-live-1
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22103
+
+-------------------------------------------------------------------
+GMS: address=management-live-1, cluster=themis-live-cluster, physical address=127.0.0.1:22003
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 40fb0bbf-3b55-44bf-8bb0-ebdf97f27d0c, name: satellite-live-1
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22102
+
+-------------------------------------------------------------------
+GMS: address=satellite-live-1, cluster=themis-live-cluster, physical address=127.0.0.1:22002
+-------------------------------------------------------------------
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 46.29 s <<< FAILURE! -- in net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT
+[ERROR] net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT.twoActiveCentralNodesRegisterSatelliteAndPropagateRevisionAndRevocation(Path) -- Time elapsed: 46.26 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Local Passport proof was current but Satellite state changed before PEP; registrations=2/0, heartbeats=0, snapshots=0, failures=0, last=registrationResult accepted=true ==> expected: <OPERATIONAL> but was: <BLOCKED>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT.twoActiveCentralNodesRegisterSatelliteAndPropagateRevisionAndRevocation(ThemisCentralSatelliteLiveIT.java:346)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   ThemisCentralSatelliteLiveIT.twoActiveCentralNodesRegisterSatelliteAndPropagateRevisionAndRevocation:346 Local Passport proof was current but Satellite state changed before PEP; registrations=2/0, heartbeats=0, snapshots=0, failures=0, last=registrationResult accepted=true ==> expected: <OPERATIONAL> but was: <BLOCKED>
+[INFO] 
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.2.5:verify (default) @ themis-central ---
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Harmonia Platform Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] Harmonia Platform Parent ........................... SUCCESS [  0.002 s]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library) SUCCESS [  2.679 s]
+[INFO] Harmonia :: Themis (Policy & Authorisation Subsystem) SUCCESS [  0.000 s]
+[INFO] Harmonia :: Themis API (Contracts & Domain Model) .. SUCCESS [  0.553 s]
+[INFO] Harmonia :: Themis Core (Policy Evaluator & Engine)  SUCCESS [  1.411 s]
+[INFO] Harmonia :: Themis Satellite (Local Policy Enforcement) SUCCESS [  1.102 s]
+[INFO] Harmonia :: Themis Central (Authoritative Policy Repository) FAILURE [ 57.668 s]
+[INFO] Harmonia :: Echo Logging ........................... SKIPPED
+[INFO] Harmonia :: Echo API ............................... SKIPPED
+[INFO] Harmonia :: Kybernetes Operational Management ...... SKIPPED
+[INFO] Harmonia :: Kybernetes API ......................... SKIPPED
+[INFO] Harmonia :: Kybernetes :: Host Composition ......... SKIPPED
+[INFO] Harmonia :: Kybernetes Deployment Agent ............ SKIPPED
+[INFO] Harmonia :: Kybernetes Central Engine .............. SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:03 min
+[INFO] Finished at: 2026-12-15T10:13:07+11:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-failsafe-plugin:3.2.5:verify (default) on project themis-central: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/target/failsafe-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :themis-central

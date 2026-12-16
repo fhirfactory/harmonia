@@ -7,9 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -47,9 +49,67 @@ class PostgresTimelineFenceTest {
         assertEquals("MULTIPLE_WRITERS_ON_TIMELINE", fence.authorizeWriter("pg-standby", 8).reasonCode());
     }
 
+    @Test
+    @DisplayName("KYBERNETES-STATE-0001 writer evidence is rechecked for freshness at use")
+    void expiredEvidenceCannotAuthorizeWriter() {
+        MutableClock clock = new MutableClock(NOW);
+        PostgresTimelineFence fence = new PostgresTimelineFence("prod", MEMBERS, OBSERVERS,
+                Duration.ofSeconds(5), clock);
+        fence.observe(List.of(primary("central-a", "pg-primary", 4),
+                standby("central-a", "pg-standby", 4)));
+        assertTrue(fence.authorizeWriter("pg-primary", 4).permitted());
+
+        clock.advance(Duration.ofSeconds(6));
+
+        assertEquals("WRITER_EVIDENCE_UNRESOLVED", fence.authorizeWriter("pg-primary", 4).reasonCode());
+    }
+
+    @Test
+    @DisplayName("KYBERNETES-STATE-0001 non-authoritative samples cannot clear the writer fence")
+    void unqualifiedEvidenceCannotAuthorizeWriter() {
+        PostgresTimelineFence fence = fence();
+        DatabaseMemberEvidence primary = new DatabaseMemberEvidence("prod", "pg-primary", "central-a",
+                true, true, true, DatabaseMemberRole.PRIMARY, 4, false,
+                NOW.minusSeconds(1), NOW.plusSeconds(5), false);
+        DatabaseMemberEvidence standby = new DatabaseMemberEvidence("prod", "pg-standby", "central-a",
+                true, true, false, DatabaseMemberRole.STANDBY, 4, false,
+                NOW.minusSeconds(1), NOW.plusSeconds(5), false);
+
+        fence.observe(List.of(primary, standby));
+
+        assertEquals("WRITER_EVIDENCE_UNRESOLVED", fence.authorizeWriter("pg-primary", 4).reasonCode());
+    }
+
     private static PostgresTimelineFence fence() {
         return new PostgresTimelineFence("prod", MEMBERS, OBSERVERS, Duration.ofSeconds(5),
                 Clock.fixed(NOW, ZoneOffset.UTC));
+    }
+
+    private static final class MutableClock extends Clock {
+        private final AtomicReference<Instant> instant;
+
+        private MutableClock(Instant initial) {
+            instant = new AtomicReference<>(initial);
+        }
+
+        private void advance(Duration duration) {
+            instant.updateAndGet(current -> current.plus(duration));
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return instant.get();
+        }
     }
 
     private static DatabaseMemberEvidence primary(String observer, String member, long timeline) {

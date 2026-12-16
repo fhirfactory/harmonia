@@ -42,6 +42,7 @@ import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareC
  * Kleio audit persistence, or Echo logging.</p>
  */
 public final class KybernetesAgent implements AutoCloseable {
+    private static final System.Logger LOGGER = System.getLogger(KybernetesAgent.class.getName());
     private final SoftwareComponentInstanceReference reference;
     private final String componentId;
     private final AgentControlClient controlClient;
@@ -58,11 +59,13 @@ public final class KybernetesAgent implements AutoCloseable {
     private final AtomicReference<AgentStatePollResult> lastPoll = new AtomicReference<>();
     private final AtomicReference<AgentUpdateResponse> lastHeartbeat = new AtomicReference<>();
     private final AtomicReference<AgentUpdateResponse> lastObservation = new AtomicReference<>();
+    private final AtomicReference<AgentHealthProvider.LocalComponentStatus> lastLocalStatus = new AtomicReference<>();
     private final AtomicReference<ControlDirective> pendingHaltClear = new AtomicReference<>();
     private volatile ComponentIdentity identity;
     private volatile HostProcessingGate gate;
     private volatile ScheduledThreadPoolExecutor scheduler;
     private volatile AgentStateChangeChannel stateChangeChannel;
+    private volatile boolean stateChangeChannelDegraded;
 
     /**
      * Binds local identity, control client, host checks, status source and bounded task intervals. The Central list
@@ -142,7 +145,10 @@ public final class KybernetesAgent implements AutoCloseable {
                         "AgentStateChangeChannel");
                 stateChangeChannel.setControlDirectiveHandler(this::onControlDirective);
                 stateChangeChannel.start();
+                stateChangeChannelDegraded = false;
             } catch (Exception unavailable) {
+                stateChangeChannelDegraded = true;
+                LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_AGENT_NOTICE_CHANNEL_START_FAILED");
                 if (unavailable instanceof InterruptedException) {
                     Thread.currentThread().interrupt();
                 }
@@ -197,6 +203,30 @@ public final class KybernetesAgent implements AutoCloseable {
         return Optional.ofNullable(lastHeartbeat.get());
     }
 
+    /** Returns the last bounded Central acknowledgement for the host component observation. */
+    public Optional<AgentUpdateResponse> lastObservationResult() {
+        return Optional.ofNullable(lastObservation.get());
+    }
+
+    /** Returns the last payload-free local availability/capability declaration supplied for observation. */
+    public Optional<AgentHealthProvider.LocalComponentStatus> lastLocalHealthStatus() {
+        return Optional.ofNullable(lastLocalStatus.get());
+    }
+
+    /** Returns the current bounded grant scope without exposing grant identity or policy claims. */
+    public String currentGrantScope() {
+        HostProcessingGate current = gate;
+        return current == null ? "NONE" : current.currentGrantScope();
+    }
+
+    /** Reports RUNNING only when the optional state-notice channel started; HTTPS authority polling remains separate. */
+    public String lifecycleStatus() {
+        if (scheduler == null) {
+            return "STOPPED";
+        }
+        return stateChangeChannelDegraded ? "DEGRADED" : "RUNNING";
+    }
+
 
     /**
      * Stops local admission, scheduled tasks, notice reception and registration. Local Themis authority is revoked
@@ -225,9 +255,11 @@ public final class KybernetesAgent implements AutoCloseable {
             try {
                 controlClient.deregister(UUID.randomUUID(), activeIdentity, componentId);
             } catch (IOException failure) {
+                LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_AGENT_DEREGISTRATION_UNRESOLVED");
                 lastHeartbeat.set(new AgentUpdateResponse(AgentUpdateResponse.Status.UNRESOLVED,
                         "DEREGISTRATION_UNRESOLVED"));
             } catch (InterruptedException interrupted) {
+                LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_AGENT_DEREGISTRATION_INTERRUPTED");
                 Thread.currentThread().interrupt();
                 lastHeartbeat.set(new AgentUpdateResponse(AgentUpdateResponse.Status.UNRESOLVED,
                         "DEREGISTRATION_INTERRUPTED"));
@@ -236,14 +268,10 @@ public final class KybernetesAgent implements AutoCloseable {
     }
 
     /**
-     * Performs one immediate HTTPS authority poll, normally invoked on a JGroups invalidation notice. The poll lock
-     * serializes local refreshes. A result clears a local latch only when it is authoritative and preserves
-     * {@code recoveryVerified}; a grant-bearing recovery response is rejected while SYSTEM_HALT is latched, causing
-     * the client to return without that proof; an expired grant also returns without proof. A no-grant response can
-     * preserve proof, but is not a dependable clearance path. In addition, the current Central producer's 16-field
-     * response is rejected by the Agent's exact 14-field decoder, so the production HTTP path cannot currently deliver
-     * a successful recovery result. When recovery is accepted, a further poll is still required to install fresh
-     * permission.
+     * Performs one immediate authoritative poll, normally after a mesh invalidation notice. Only an authoritative
+     * response with independent recovery proof may clear the matching local halt or integrity latch. If a valid
+     * response's grant is rejected by the still-active halt, clearance is followed by a separate poll; the first
+     * response's grant is never reused.
      */
     public void pollNow() {
         synchronized (pollLock) {
@@ -262,8 +290,10 @@ public final class KybernetesAgent implements AutoCloseable {
             if (pendingClear != null && pendingClear.action() == ControlDirective.Action.SYSTEM_HALT_CLEAR
                     && result != null && result.authoritative() && result.recoveryVerified()
                     && currentGate.clearLocalSystemHalt(pendingClear.haltEpoch(), pendingClear.controlEpoch(),
-                    pendingClear.stateEpoch(), true)) {
-                pendingHaltClear.compareAndSet(pendingClear, null);
+                    pendingClear.stateEpoch(), true)
+                    && pendingHaltClear.compareAndSet(pendingClear, null)) {
+                result = controlClient.pollAndApply(currentIdentity, currentGate);
+                lastPoll.set(result);
             }
             if (result != null && result.authoritative() && result.recoveryVerified() && currentGate.isIntegrityHeld()) {
                 // Automatic, evidence-verified restoration: a well-formed authoritative response whose Central has
@@ -318,6 +348,7 @@ public final class KybernetesAgent implements AutoCloseable {
                 AgentRegistrationResponse replacement = controlClient.register(
                         UUID.randomUUID(), reference, componentId);
                 if (replacement.status() != AgentRegistrationResponse.Status.ACCEPTED) {
+                    LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_AGENT_REREGISTRATION_REJECTED");
                     lastHeartbeat.set(new AgentUpdateResponse(AgentUpdateResponse.Status.REJECTED,
                             replacement.reasonCode()));
                     return;
@@ -325,6 +356,7 @@ public final class KybernetesAgent implements AutoCloseable {
                 try {
                     currentGate.rebind(replacement.identity());
                 } catch (IllegalArgumentException invalidIdentity) {
+                    LOGGER.log(System.Logger.Level.ERROR, "KYBERNETES_AGENT_REPLACEMENT_IDENTITY_INVALID");
                     currentGate.reportIntegrityFailure();
                     lastHeartbeat.set(new AgentUpdateResponse(AgentUpdateResponse.Status.REJECTED,
                             "REPLACEMENT_IDENTITY_INVALID"));
@@ -333,10 +365,12 @@ public final class KybernetesAgent implements AutoCloseable {
                 identity = replacement.identity();
                 registered = true;
             } catch (InterruptedException interrupted) {
+                LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_AGENT_REREGISTRATION_INTERRUPTED");
                 Thread.currentThread().interrupt();
                 lastHeartbeat.set(new AgentUpdateResponse(AgentUpdateResponse.Status.UNRESOLVED,
                         "REGISTRATION_INTERRUPTED"));
             } catch (IOException | RuntimeException unavailable) {
+                LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_AGENT_REREGISTRATION_UNRESOLVED");
                 lastHeartbeat.set(new AgentUpdateResponse(AgentUpdateResponse.Status.UNRESOLVED,
                         "REGISTRATION_UNRESOLVED"));
             }
@@ -353,6 +387,7 @@ public final class KybernetesAgent implements AutoCloseable {
             return;
         }
         AgentHealthProvider.LocalComponentStatus status = healthProvider.observe();
+        lastLocalStatus.set(status);
         Instant observedAt = clock.instant();
         ComponentObservation observation = new ComponentObservation(currentIdentity, componentId,
                 status.capabilities(), status.availability(), EvidenceQuality.UNVERIFIED,
@@ -379,13 +414,14 @@ public final class KybernetesAgent implements AutoCloseable {
             return;
         }
         if (directive.action() == ControlDirective.Action.SYSTEM_HALT) {
-            pendingHaltClear.set(null);
-            if (gate.latchSystemHalt(directive.haltEpoch(), directive.controlEpoch(), directive.stateEpoch())) {
+            if (gate.latchSystemHalt(directive.haltEpoch(), directive.controlEpoch(), directive.stateEpoch(),
+                    directive.issuedAt())) {
+                pendingHaltClear.set(null);
                 schedulePoll();
-            } else {
-                // A re-published directive for the halt already latched refreshes the bounded essential
-                // continuation window (DR-8.2); it can never restore ordinary work.
-                gate.confirmSystemHalt(directive.haltEpoch());
+            } else if (gate.confirmSystemHalt(directive.haltEpoch(), directive.issuedAt())) {
+                pendingHaltClear.set(null);
+                // A newer, recent re-publication can refresh bounded essential continuation, never ordinary work.
+                schedulePoll();
             }
             return;
         }
@@ -406,8 +442,9 @@ public final class KybernetesAgent implements AutoCloseable {
             action.run();
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
+            LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_AGENT_PERIODIC_TASK_INTERRUPTED");
         } catch (Exception failure) {
-            // Typed Agent outcomes remain available to supervision without echoing diagnostic content.
+            LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_AGENT_PERIODIC_TASK_FAILED");
         }
     }
 

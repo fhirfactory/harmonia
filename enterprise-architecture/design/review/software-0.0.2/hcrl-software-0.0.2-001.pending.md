@@ -10,10 +10,14 @@
 | [DR-6](#dr-6) | Historical provenance | Accepted — Preserve unresolved timestamps | Retain both Task qualifications and the assignment-specific plan selection. |
 | [DR-7](#dr-7) | Kybernetes CentralEngine Themis PEP composition | **Accepted — Use the host-local Themis Satellite** | CentralEngine and Agent hosts enforce Satellite decisions. Integrated verification remains due. |
 | [DR-8](#dr-8) | Themis vocabulary, essential processing and cause-specific recovery | **Accepted with conditions** | Candidate 002 requires correction and verification. |
+| [DR-9](#dr-9) | Restricted engineering baseline and verification exceptions | Pending | No acceptance or gate waiver. |
+| [DR-10](#dr-10) | Delivery and System due points | Pending | Direction received. Approve obligations and amendments separately. |
+| [DR-11](#dr-11) | Evidence qualifications | Pending | Explicit treatment required before closure. |
+| [DR-12](#dr-12) | Bounded Minutiae | Pending | Documentation and evidence navigation. |
 
 # HCRL — BL-0013 Kybernetes Control Plane initial implementation
 
-**Standing** · **Pending corrective implementation and verification** in `software-0.0.2/001`.
+**Standing** · **Pending Solution Architect review of the qualified acceptance proposal for Candidate 003 final-6** in `software-0.0.2/001`.
 Candidate 001 remains unaccepted. Candidate 002 remains incomplete and unaccepted. No iteration advance is authorised.
 
 **Candidate 002 documentation checkpoint** · The [Solution Architect's instruction](../../evidence/software-0.0.2/001/before/ai-agent-tasks/unresolved-bl-0013-documentation-closure-and-git-checkpoint.md)
@@ -246,6 +250,7 @@ return; `TargetRevisionStoreLiveIT` 6/6; `PostgresHaFailoverLiveIT` 4/4.
 Launchers, deployment, multi-process, Python participant, Echo cluster, Kleio port and System cases remain NOT
 EXECUTED.
 
+
 <a id="dr-8"></a>
 ## DR-8 — Themis vocabulary, essential processing and cause-specific recovery
 
@@ -353,3 +358,123 @@ essential-service evidence were supplied through their ports in the test.
 
 Launchers, deployment, multi-process, Python participant, Echo cluster, Kleio port and System cases remain NOT
 EXECUTED.
+
+## Candidate 003 historical final-5 submission
+
+Read the following submission as recorded at final-5. [DR-9](#dr-9) and [DR-11](#dr-11) give the current scope and attribution limits.
+
+This entry records the present Candidate 003 working-tree evidence only. It adds no DR disposition, exception,
+acceptance or closure. Candidate 001/002 records, patches, reports and qualifications remain unchanged; Candidate 002
+remains historical and unaccepted. `software-0.0.2/001` remains pending.
+
+**Candidate 003 provenance** · Task (Task-Issued-At and filename prefix explicitly UNRESOLVED):
+[unresolved Task](../../evidence/software-0.0.2/001/before/ai-agent-tasks/unresolved-bl-0013-candidate-003-corrective-implementation-task.md) ·
+Implementation Report (Report-Produced-At and filename prefix explicitly UNRESOLVED):
+[unresolved Report](../../evidence/software-0.0.2/001/after/ai-agent-reports/unresolved-bl-0013-candidate-003-implementation-report.md) ·
+Test Report (Report-Produced-At and filename prefix explicitly UNRESOLVED):
+[unresolved Test Report](../../evidence/software-0.0.2/001/after/ai-agent-reports/unresolved-bl-0013-candidate-003-test-report.md).
+No unavailable provenance time is reconstructed from this file, shell metadata or other artefacts.
+
+**Exact source candidate** · Base checkpoint `137d79165f98539beee44b5faa6906d692894158`. Candidate source patch:
+[Candidate 003 final source patch](../../evidence/software-0.0.2/001/after/bl-0013-candidate-003-source-final-5.patch)
+and [SHA-256/source manifest](../../evidence/software-0.0.2/001/after/bl-0013-candidate-003-source-final-5-manifest.sha256).
+Earlier `20261216T020519Z`, `bl-0013-candidate-003-final-source.patch`,
+`bl-0013-candidate-003-source-final.patch`, `bl-0013-candidate-003-source-final-2.patch` and
+`bl-0013-candidate-003-source-final-3.patch` and `bl-0013-candidate-003-source-final-4.patch` snapshots remain
+preserved; none is the final source
+candidate. The Candidate 002 review-source patch and its `d91906fb…` fingerprint are preserved unchanged.
+
+**Verification facts (Java 21)** · Solution-wide `mvn -B test`: PASS, 911 unique tests across 121 class-level
+summaries, 0 failures, errors or skips (module summaries are not double-counted). Earlier focused Agent/Central
+selections: PASS, 40 Agent and 36 Central class-level tests; these overlap the root suite and are supplementary.
+Distributed
+`KybernetesDistributedControlPlaneLiveIT`: PASS (1 test); two Centrals, Java Agents, Python HTTP participant, staged
+STARTING ingress, current normal work on two hosts, actual Echo sync/async delivery and persistence, controlled
+Themis Passport revoke/reissue, service re-observation and post-Central-restart recovery were exercised. `CentralProcessPlanLiveIT`:
+PASS (1 test). PostgreSQL target-revision/failover live suites: PASS (10 tests total). Echo PostgreSQL HA and Themis
+retrieval live suites: PASS (2 tests total). Python participant unit tests: PASS (14 tests). Exact commands, raw logs,
+execution boundaries and limitations are enumerated in the Test Report.
+
+**Disposition summary — findings remain subject to independent review**
+
+| Finding | Current recorded outcome | Remaining evidence/limitation |
+| --- | --- | --- |
+| F1 | Partial correction: audit-outcome observations are bounded by start/end decision epoch; the live test observes a recent test-fixture capture receipt through the existing HTTPS route. | No production per-cause/operation-scope correspondence or shared failure-domain proof; production Kleio remains deferred. No cause-specific clearance is claimed. |
+| F2 | Fresh sustained-halt confirmations retain one halt epoch; aged repeats do not refresh host continuation; pending clear is not discarded before acceptance. Focused tests pass. | No deployed multi-Central halt/clear campaign, restart reconstruction, missed recipient/restriction/clearance or sustained essential System case. |
+| F3 | Test fixtures distinguish normal and essential Themis processing inputs; readiness deployment assertion is narrowly authenticated while withheld. | Production Themis Central operation-to-Kybernetes-host permission binding and database-independent essential recovery remain incomplete. The fixture is not production authorization evidence. |
+| F4 | Java negative decisions bind epoch plus read time; Python enforces authority tuple, local lease, re-registration and admitted-work counting. Focused tests pass. | Full Java/Python decision-ordering, incarnation and outage/rejoin distributed campaign remains unexecuted. |
+| F5 | STARTING ingress is distinct from normal permission; active Central OAM snapshots agree in the live test; a restarted Central initially fails closed and recovers after fresh evidence. | Concurrent target/rollback, delayed notice, mandatory-evidence expiry and all restart interleavings remain unverified. |
+| F6 | Python and Agent lifecycle failover paths are exercised in bounded tests/live paths. | Complete control-plane outage, stale persisted presence, concurrent identity registration, old-incarnation traffic and restricted Agent restart remain unexecuted. |
+| F7 | Only SQLState class 08 qualifies acquisition loss; writer-use freshness and non-authoritative evidence checks are implemented. PostgreSQL failover live tests pass. | No live two-member loss/halt campaign or former-primary restart fence; timeline high-water mark remains process-local; connection acquisition itself is not bounded by the query timeout. |
+| F8 | Equal-time conflict retention, async PENDING-vs-delivery and time-fresh metrics are corrected. The DIT demonstrates actual successful sync, async commit/delivery and persistence, with normal work eligibility. | No full SERVICE-0001 impairment/survivor/logical-loss/failure campaign. Audit receipts come from the test-only Themis fixture, not production Kleio. |
+| F9 | Live DIT exercises authenticated Java/JGroups notices and HTTP CP-Mesh lifecycle/permission paths. | Standalone cross-process Themis failure-signal delivery, full native Java/HTTP operation parity and enforcement-outcome reporting remain unverified. |
+| F10 | HTTP body deadline/cancellation, safe static diagnostic codes, lifecycle status and evidence-freshness metric are implemented and focused tests pass. | Full Echo Logging/Local-Logger integration, governed retrieval/PHI denial, permission persistence separation and lifecycle failure campaign remain unverified. |
+| F11 | Final patch and manifest bind the current source tree; raw verification logs are retained. | Candidate remains unaccepted until Codex correspondence/review and Solution Architect disposition. |
+
+**Outstanding review gates** · DR-1 remains Request Changes. DR-2/AC-7 is only functionally demonstrated for the live
+happy path; service failure/recovery cases remain due. DR-3's PostgreSQL-pair trigger is unchanged; distributed
+database-independent halt is unverified. DR-4 remains open: mandatory `THEMIS-RECOV-0004`, `LOGGING-SYSTEM-0002`,
+the complete Test Plan campaign and full solution `verify` were not completed. One full solution `mvn -B verify`
+execution ended `TIMEOUT` at 600 seconds while Docker-backed Keycloak discovery was still waiting for its OIDC
+configuration endpoint; no test assertion result was established in that execution. A preceding full verification
+`FAIL` was traced to the withheld readiness request being blanket-gated before its deployment-identity check; the
+focused `CentralProcessPlanLiveIT` rerun passed after that correction. DR-5 receives no new privilege or
+authority decision. DR-6's original Task/Report event timestamps remain unresolved. DR-7's host-local Satellite is
+exercised in live Themis/Kybernetes paths, but all required deployment/recovery scopes are not proven. DR-8.1's
+accepted vocabulary registration remains unchanged; DR-8.2 essential operation mapping and DR-8.3 cause-specific
+audit recovery remain due as stated above. No closure, acceptance, release, merge or publication is asserted.
+
+<a id="dr-9"></a>
+## DR-9 — Proposed qualified engineering acceptance
+
+**Pending Solution Architect decision.** The [release preparation direction](../../evidence/software-0.0.2/001/before/ai-agent-tasks/unresolved-bl-0013-release-preparation.md)
+requests a proposal. DR-1 through DR-8 retain their decisions. No new implementation, acceptance or exception has been granted.
+
+**Proposed disposition for signature.** Accept only the BL-0013 v000.004 Candidate 003 engineering source for subsequent isolated development following formal closure. Bind the [complete checkpoint](../../evidence/software-0.0.2/001/after/candidate-003-checkpoint.patch)
+to base `137d79165f98539beee44b5faa6906d692894158` and replay tree `b08c31097e8338aa02d1aa7dea4b1e7cb574735a`.
+Only the pending HCRL and module README differ within that inventory after preparation. The review covers the integrated solution with those documentation corrections and accompanying evidence. Architecture stays 1.1.42. The predecessor remains software/v0.0.1 at `34bc7ec5be465b1a8b1bd1c219ac44a8ea9f78fc`. Maven 0.1.0-SNAPSHOT identifies no release binary.
+
+**Risk decision requested.** Carry every [open issue K01–K13](../../evidence/software-0.0.2/001/after/kybernetes-outstanding-issues.md)
+with the stated owners, due points and controls. The risk includes false admission, divergence or loss of durable state, undelivered restrictions, stalled recovery, premature clearance and incomplete diagnostics. AC-1 through AC-15 remain incomplete. Explicitly disposition the historical failures and timeout, missing exact-source regression, solution integration, conformance and independent assurance, CP-1–3 gaps and both outstanding predecessor System cases as exceptions for this restricted baseline only. The detailed [case and vector results](../../evidence/software-0.0.2/001/after/ai-agent-reports/unresolved-bl-0013-candidate-003-test-report.md#test-plan-case-by-case-results) remain binding within their actual evidence limits.
+
+- Restrict use to isolated synthetic engineering. No production deployment, reliance on complete architectural conformance or System assurance, or real clinical effects.
+- Never use stale, replayed or isolated grants, presence, STARTING or a peer's OPERATIONAL status as sufficient authority. Withhold dependent work on uncertainty. Do not rely on writer selection during partition, promotion or restart, or retry an uncertain mutation without authoritative reconciliation.
+- Do not rely on automatic halt distribution, sustained essential access, integrity handoff or automatic recovery. Only established loss of both PostgreSQL members qualifies for independent halt. Require independent containment for experiments. Prohibit routine work under essential authority. No recovery based solely on a fixture, unrelated receipt or published clear. Require verified cause resolution, current authority, fresh permission, readiness and observed enforcement before resumption.
+
+**Before closure** obtain explicit decisions on DR-9–12, including each exception and replacement due point, confirm the exact incorporated result, restrictions and release identity under Software Development Praxis §§2, 6–8. Confirm treatment of added functionality under the patch-shaped roadmap identity. Unapproved exceptions remain blocking. **After closure only if approved**, carry K01–K12 and prospective K13 controls into assigned work. No operational restriction lapses by passage of a milestone.
+
+<a id="dr-10"></a>
+## DR-10 — Proposed delivery and verification amendments
+
+The Solution Architect directs this sequence. Approval of the following due points and governed edits remains outstanding. No accepted plan, predecessor decision or normative text is edited here.
+
+| Proposed increment | Allocation and decision requested |
+| --- | --- |
+| software-0.0.2 | Kybernetes engineering only under DR-9. Preserve all outstanding obligations. |
+| software-0.0.3 | Kleio Audit foundation. Carry K01/K03 and repeat solution checks. Retain THEMIS-AUDIT-0003 and LOGGING-SYSTEM-0003 here for capture, journal import and Logging separation. If deployed System prerequisites are absent, explicitly approve carrying those System witnesses to 0.0.4 before closing 0.0.3. |
+| software-0.0.4 | Mneme/Mnemosyne access and persistence. Establish maintained Paradeigma and finish the register's integrated verification before acceptance. Move THEMIS-RECOV-0004 and LOGGING-SYSTEM-0002 here from 0.0.2 explicitly. |
+| software-0.0.5 | Pub/Sub capabilities and subscription topology. Recheck affected permissions, target and propagation paths. |
+| software-0.0.6 | HCIM integration. Repeat applicable InformationUnit, privacy and recovery scenarios. |
+
+**Roadmap amendment proposed.** Update [Roadmap](../../../implementation/harmonia-software-delivery-roadmap.md#roadmap) rows and the Logging integration paragraph accordingly. Record the initial InformationUnit model as sufficient for these transactions. Decide a new Audit Viewer slot displaced from 0.0.4, reconcile prerequisites in 0.1.0 and recast 0.1.1/0.1.2 as residual work only after explicit mapping. Retain the broader 0.2.0 integration objective, viewer obligations and subsequent routing milestones. No automatic subscription derivation or reassignment of routing authority follows.
+
+**Plan amendment proposed.** Issue a reviewed successor to [000.003](../../../testing/plans/kybernetes-test-plan.v000.003.md) updating standing and basis to the completed 1.1.42 decision. In Authority and environments, Engineering checkpoints and System verification and submission, retain CP-1–3 as 0.0.2 requirements under Architecture DR-7 and show the specific overdue executions carried to 0.0.4. Preserve all IDs, levels, vectors and oracles. Obtain separate governed review before any change to that architectural allocation. Add Kybernetes, Logging and the maintained environment to [System Test Plan](../../../testing/plans/system-test-plan.md) subsystem and cross-component sections. Update [Logging](../../../testing/plans/logging-test-plan.md) SYSTEM-0002 schedule and [Themis](../../../testing/plans/themis-test-plan.md#themis-recov-0004) RECOV-0004 / TF-SY03 trace with prospective exceptions to the completed 0.0.1 and 0.0.0 obligations. Preserve LOGGING-SYSTEM-0001 and other consumer-specific due conditions. Use the same environment where their actual prerequisites exist.
+
+Integration assurance should maintain versioned provisioning, reset, synthetic workloads, topology, policy and fault profiles, budgets and evidence capture. Exercise real creation, progression and read-back through Mneme and authoritative Mnemosyne with deployed Themis, Kleio, Echo, secured peers and HA, observing admission, denial, durability, partition, rejoin and recovery. Paradeigma stays a leaf. Retain actual ingress, egress and required Ergon prerequisites. An absent participant leaves its case open for explicit disposition.
+
+<a id="dr-11"></a>
+## DR-11 — Evidence qualifications for decision
+
+[Continuation](../../evidence/software-0.0.2/001/after/ai-agent-reports/unresolved-bl-0013-candidate-003-completion-direction-report.md)
+records the fixture correction and focused 7/7 rerun. Final-5 regression did not run on final-6. Both 69-path manifests omit 32 files. Current replay restores complete source custody without proving the historical execution bytes for those paths. The focused log has no embedded source hash. Preserve all original unresolved event times and attribution gaps including this Task. Request explicit acceptance of K13 limits and prospective controls, without extending DR-6 by inference.
+
+<a id="dr-12"></a>
+## DR-12 — Bounded Minutiae
+
+[Release-preparation Report](../../evidence/software-0.0.2/001/after/ai-agent-reports/20261216T102549.987662Z-bl-0013-release-preparation.md)
+
+Scope limited to README corrections, historical locator clarifications, supplemental replay and log inventories, retention of ignored logs and Task/Report cross-references. No runtime change or disposition of risk is included.
+
+Minutiae-Accepted: Pending
+
+Comment: Awaiting Solution Architect.

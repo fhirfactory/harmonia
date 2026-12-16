@@ -108,14 +108,33 @@ class HostProcessingGateTest {
         HostProcessingGate gate = gate(work -> true);
         gate.applyAuthority(1, 1, ControlState.NONE, true);
         gate.installGrant(grant(PermissionScope.NORMAL, 1, 1));
-        assertTrue(gate.applyControlSignal(ControlState.HOLD_GLOBAL, 2));
+        assertTrue(gate.applyControlSignal(ControlState.HOLD_GLOBAL, 2, clock.instant()));
         gate.applyAuthority(1, 2, ControlState.HOLD_GLOBAL, true);
-        gate.installGrant(grant(PermissionScope.NORMAL, 1, 2));
+        assertFalse(gate.installGrant(grant(PermissionScope.NORMAL, 1, 2)),
+                "a normal-scope grant cannot cross HOLD_GLOBAL");
+        assertTrue(gate.installGrant(designatedGrant(PermissionScope.ESSENTIAL, 1, 2)));
 
         assertFalse(gate.evaluate(ProcessingWorkClass.NORMAL).permitted());
         assertTrue(gate.evaluate(ProcessingWorkClass.ESSENTIAL).permitted());
-        assertTrue(gate.applyControlSignal(ControlState.SYSTEM_HALT, 3));
-        assertFalse(gate.evaluate(ProcessingWorkClass.ESSENTIAL).permitted());
+        assertTrue(gate.applyControlSignal(ControlState.SYSTEM_HALT, 3, clock.instant()));
+        assertTrue(gate.evaluate(ProcessingWorkClass.ESSENTIAL).permitted(),
+                "the designated host retains bounded essential continuation");
+        assertFalse(gate.evaluate(ProcessingWorkClass.NORMAL).permitted());
+    }
+
+    @Test
+    @DisplayName("KYBERNETES-HALT-0002 legacy trusted control signals require recent, strictly newer issue time")
+    void controlSignalHaltCannotBypassDirectiveFreshness() {
+        HostProcessingGate gate = gate(work -> true);
+        assertTrue(gate.applyAuthority(1, 1, ControlState.NONE, true));
+
+        assertFalse(gate.applyControlSignal(ControlState.SYSTEM_HALT, 2, START.minus(HEARTBEAT)));
+        assertTrue(gate.applyControlSignal(ControlState.SYSTEM_HALT, 2, START));
+        assertFalse(gate.applyControlSignal(ControlState.SYSTEM_HALT, 3, START),
+                "an equal-time duplicate cannot renew continuation, even with a newer epoch");
+        assertFalse(gate.applyControlSignal(ControlState.SYSTEM_HALT, 3, START.plusSeconds(1)),
+                "a future issue time is rejected");
+        assertTrue(gate.isLocallyHalted());
     }
 
     @Test
@@ -160,7 +179,7 @@ class HostProcessingGateTest {
         ComponentIdentity replacement = new ComponentIdentity(self.reference(), 2);
         gate.revokeThemisAuthority();
         gate.reportIntegrityFailure();
-        assertTrue(gate.latchSystemHalt(2, 1, 1));
+        assertTrue(gate.latchSystemHalt(2, 1, 1, clock.instant()));
 
         gate.rebind(replacement);
 
@@ -198,8 +217,8 @@ class HostProcessingGateTest {
     void localHaltRequiresMatchingEpochAndFreshRecoveryGrant() {
         HostProcessingGate gate = authorisedGate(work -> true);
 
-        assertTrue(gate.latchSystemHalt(2));
-        assertFalse(gate.latchSystemHalt(2));
+        assertTrue(gate.latchSystemHalt(2, 1, 0, clock.instant()));
+        assertFalse(gate.latchSystemHalt(2, 1, 0, clock.instant()));
         assertFalse(gate.evaluate(ProcessingWorkClass.NORMAL).permitted());
         assertFalse(gate.clearLocalSystemHalt(1, 2, true));
         assertFalse(gate.clearLocalSystemHalt(2, 1, true));
@@ -211,6 +230,77 @@ class HostProcessingGateTest {
         assertFalse(gate.evaluate(ProcessingWorkClass.NORMAL).permitted());
         assertTrue(gate.installGrant(grant(PermissionScope.NORMAL, 1, 2)));
         assertTrue(gate.evaluate(ProcessingWorkClass.NORMAL).permitted());
+    }
+
+    @Test
+    @DisplayName("KYBERNETES-HALT-0002.03 duplicate and stale confirmations cannot extend essential continuation")
+    void haltConfirmationRequiresNewRecentIssueTime() {
+        HostProcessingGate gate = gate(work -> true);
+        assertTrue(gate.applyAuthority(1, 1, ControlState.NONE, true));
+        assertTrue(gate.installGrant(designatedGrant(PermissionScope.NORMAL, 1, 1)));
+        assertTrue(gate.latchSystemHalt(2, 1, 0, clock.instant()));
+
+        assertFalse(gate.confirmSystemHalt(2, clock.instant()), "the exact initial directive is a duplicate");
+        assertFalse(gate.confirmSystemHalt(2, clock.instant().plusSeconds(1)), "future issue time is rejected");
+        clock.advance(HEARTBEAT);
+        assertFalse(gate.confirmSystemHalt(2, START.minusSeconds(1)), "an old directive is outside the bound");
+        assertTrue(gate.confirmSystemHalt(2, clock.instant().minusSeconds(1)));
+        assertTrue(gate.evaluate(ProcessingWorkClass.ESSENTIAL).permitted());
+    }
+
+    @Test
+    @DisplayName("KYBERNETES-PERMISSION-0001 negative and superseding authority clears essential designation")
+    void authoritativeNegativeDecisionsClearEssentialDesignation() {
+        HostProcessingGate superseded = gate(work -> true);
+        assertTrue(superseded.applyAuthority(1, 1, ControlState.NONE, true));
+        assertTrue(superseded.installGrant(designatedGrant(PermissionScope.NORMAL, 1, 1)));
+        long newerPoll = superseded.beginAuthorityPoll();
+        assertTrue(superseded.applyAuthority(2, 2, 2, ControlState.NONE, true, newerPoll));
+        assertFalse(superseded.isEssentialDesignated());
+
+        HostProcessingGate noTarget = gate(work -> true);
+        assertTrue(noTarget.applyAuthority(1, 1, ControlState.NONE, true));
+        assertTrue(noTarget.installGrant(designatedGrant(PermissionScope.NORMAL, 1, 1)));
+        long noTargetPoll = noTarget.beginAuthorityPoll();
+        assertTrue(noTarget.applyNoTarget(2, 2, ControlState.NONE, true, noTargetPoll));
+        assertFalse(noTarget.isEssentialDesignated());
+
+        HostProcessingGate withdrawn = gate(work -> true);
+        assertTrue(withdrawn.applyAuthority(1, 1, ControlState.NONE, true));
+        assertTrue(withdrawn.installGrant(designatedGrant(PermissionScope.NORMAL, 1, 1)));
+        long withdrawalPoll = withdrawn.beginAuthorityPoll();
+        assertTrue(withdrawn.applyAuthority(1, 1, 0, ControlState.NONE, true, withdrawalPoll));
+        assertTrue(withdrawn.withdrawGrant(withdrawalPoll));
+        assertFalse(withdrawn.isEssentialDesignated());
+    }
+
+    @Test
+    @DisplayName("DR-8.2 a halted host accepts only fresh ESSENTIAL grants")
+    void haltedHostAcceptsOnlyEssentialGrant() {
+        HostProcessingGate gate = gate(work -> true);
+        assertTrue(gate.applyAuthority(1, 1, ControlState.NONE, true));
+        assertTrue(gate.latchSystemHalt(2, 1, 0, clock.instant()));
+
+        assertFalse(gate.installGrant(grant(PermissionScope.NORMAL, 1, 1)));
+        assertFalse(gate.installGrant(grant(PermissionScope.INGRESS_ONLY, 1, 1)));
+        assertTrue(gate.installGrant(designatedGrant(PermissionScope.ESSENTIAL, 1, 1)));
+        assertTrue(gate.isEssentialDesignated());
+        assertTrue(gate.evaluate(ProcessingWorkClass.ESSENTIAL).permitted());
+        assertFalse(gate.evaluate(ProcessingWorkClass.NORMAL).permitted());
+        assertFalse(gate.evaluate(ProcessingWorkClass.INGRESS).permitted());
+    }
+
+    @Test
+    @DisplayName("DR-8.2 host adapter exposes normal and essential permission independently")
+    void essentialPermissionAdapterDoesNotGrantNormalProcessing() {
+        HostProcessingGate gate = gate(work -> true);
+        assertTrue(gate.applyAuthority(1, 1, ControlState.HOLD_GLOBAL, true));
+        assertTrue(gate.installGrant(designatedGrant(PermissionScope.ESSENTIAL, 1, 1)));
+        EssentialProcessingPermission permission = new EssentialProcessingPermission(gate);
+
+        assertFalse(permission.normal().getAsBoolean());
+        assertTrue(permission.essential().getAsBoolean());
+        assertTrue(permission.getAsBoolean(), "legacy single-supplier compatibility remains essential scoped");
     }
 
     @Test
@@ -234,7 +324,7 @@ class HostProcessingGateTest {
         assertTrue(gate.applyAuthority(1, 1, ControlState.NONE, true));
         assertTrue(gate.installGrant(designatedGrant(PermissionScope.NORMAL, 1, 1)));
         assertTrue(gate.isEssentialDesignated());
-        assertTrue(gate.latchSystemHalt(7, 1, 0));
+        assertTrue(gate.latchSystemHalt(7, 1, 0, clock.instant()));
 
         assertEqualsReason("SYSTEM_HALT", gate.evaluate(ProcessingWorkClass.NORMAL));
         assertEqualsReason("SYSTEM_HALT", gate.evaluate(ProcessingWorkClass.INGRESS));
@@ -245,8 +335,11 @@ class HostProcessingGateTest {
         assertEqualsReason("SYSTEM_HALT", gate.evaluate(ProcessingWorkClass.ESSENTIAL),
                 "an isolated host without halt confirmations loses essential continuation within the bound");
         assertFalse(new EssentialProcessingPermission(gate).getAsBoolean());
-        assertFalse(gate.confirmSystemHalt(6), "a confirmation for another halt epoch is ignored");
-        assertTrue(gate.confirmSystemHalt(7));
+        assertFalse(gate.confirmSystemHalt(6, clock.instant().minusSeconds(1)),
+                "a confirmation for another halt epoch is ignored");
+        assertFalse(gate.confirmSystemHalt(7, clock.instant().minus(HEARTBEAT)),
+                "the original issue time cannot refresh the halt");
+        assertTrue(gate.confirmSystemHalt(7, clock.instant().minusSeconds(1)));
         assertEqualsReason("ESSENTIAL_DURING_SYSTEM_HALT", gate.evaluate(ProcessingWorkClass.ESSENTIAL));
         assertEqualsReason("SYSTEM_HALT", gate.evaluate(ProcessingWorkClass.NORMAL),
                 "a confirmation never restores ordinary work");
@@ -261,7 +354,7 @@ class HostProcessingGateTest {
         HostProcessingGate gate = gate(work -> themisPermits.get());
         gate.applyAuthority(1, 1, ControlState.NONE, true);
         gate.installGrant(designatedGrant(PermissionScope.NORMAL, 1, 1));
-        gate.latchSystemHalt(3, 1, 0);
+        gate.latchSystemHalt(3, 1, 0, clock.instant());
         assertTrue(gate.evaluate(ProcessingWorkClass.ESSENTIAL).permitted());
 
         themisPermits.set(false);
@@ -285,7 +378,7 @@ class HostProcessingGateTest {
         gate.applyAuthority(1, 1, ControlState.NONE, true);
         gate.installGrant(grant(PermissionScope.NORMAL, 1, 1));
         assertFalse(gate.isEssentialDesignated());
-        gate.latchSystemHalt(2, 1, 0);
+        gate.latchSystemHalt(2, 1, 0, clock.instant());
         assertEqualsReason("SYSTEM_HALT", gate.evaluate(ProcessingWorkClass.ESSENTIAL));
 
         HostProcessingGate designated = gate(work -> true);

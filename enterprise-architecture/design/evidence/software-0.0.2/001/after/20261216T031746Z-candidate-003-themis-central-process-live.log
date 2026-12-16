@@ -1,0 +1,260 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Harmonia Platform Parent                                           [pom]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library)            [jar]
+[INFO] Harmonia :: Themis (Policy & Authorisation Subsystem)              [pom]
+[INFO] Harmonia :: Themis API (Contracts & Domain Model)                  [jar]
+[INFO] Harmonia :: Themis Core (Policy Evaluator & Engine)                [jar]
+[INFO] Harmonia :: Themis Satellite (Local Policy Enforcement)            [jar]
+[INFO] Harmonia :: Themis Central (Authoritative Policy Repository)       [jar]
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:harmonia-parent >--------------
+[INFO] Building Harmonia Platform Parent 0.1.0-SNAPSHOT                   [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -----------------< net.fhirfactory.harmonia:calliope >------------------
+[INFO] Building Harmonia :: Calliope (Canonical Model & Schema Library) 0.1.0-SNAPSHOT [2/7]
+[INFO]   from calliope/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ calliope ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/calliope/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ calliope ---
+[INFO] Copying 5 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ calliope ---
+[INFO] 
+[INFO] ------------------< net.fhirfactory.harmonia:themis >-------------------
+[INFO] Building Harmonia :: Themis (Policy & Authorisation Subsystem) 0.1.0-SNAPSHOT [3/7]
+[INFO]   from themis/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:themis-api >-----------------
+[INFO] Building Harmonia :: Themis API (Contracts & Domain Model) 0.1.0-SNAPSHOT [4/7]
+[INFO]   from themis/themis-api/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-api ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-api ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-api/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-api ---
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:themis-core >----------------
+[INFO] Building Harmonia :: Themis Core (Policy Evaluator & Engine) 0.1.0-SNAPSHOT [5/7]
+[INFO]   from themis/themis-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-core ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-core/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-core ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-core/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-core ---
+[INFO] 
+[INFO] -------------< net.fhirfactory.harmonia:themis-satellite >--------------
+[INFO] Building Harmonia :: Themis Satellite (Local Policy Enforcement) 0.1.0-SNAPSHOT [6/7]
+[INFO]   from themis/themis-satellite/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-satellite ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-satellite/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-satellite ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-satellite ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-satellite/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-satellite ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-satellite ---
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:themis-central >---------------
+[INFO] Building Harmonia :: Themis Central (Authoritative Policy Repository) 0.1.0-SNAPSHOT [7/7]
+[INFO]   from themis/themis-central/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-central ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-central ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-central ---
+[INFO] Copying 4 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-central ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jar:3.4.2:test-jar (publish-keycloak-test-fixtures-for-reactor-integration) @ themis-central ---
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-central ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.central.distribution.CentralProcessPlanLiveIT
+[main] INFO org.testcontainers.images.PullPolicy - Image pull policy will be performed by: DefaultPullPolicy()
+[main] INFO org.testcontainers.utility.ImageNameSubstitutor - Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+[main] INFO org.testcontainers.DockerClientFactory - Testcontainers version: 2.0.5
+[main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy - Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+[main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy - Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+[main] INFO org.testcontainers.DockerClientFactory - Docker host IP address is localhost
+[main] INFO org.testcontainers.DockerClientFactory - Connected to docker: 
+  Server Version: 29.1.3
+  API Version: 1.52
+  Operating System: Ubuntu 26.04.1 LTS
+  Total Memory: 64262 MB
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Creating container for image: testcontainers/ryuk:0.14.0
+[main] INFO org.testcontainers.utility.RegistryAuthLocator - Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.14.0, configFile: /home/mhunter/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/mhunter/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 is starting: 9342ab64af8ea93d353cff64e6ecfea4e0bca73e1fc943fe2cefdaaf9da182e8
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 started in PT0.630067562S
+[main] INFO org.testcontainers.utility.RyukResourceReaper - Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+[main] INFO org.testcontainers.DockerClientFactory - Checking the system...
+[main] INFO org.testcontainers.DockerClientFactory - ✔︎ Docker server version should be at least 1.6.0
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: a2e8745fbb84818e53b57400851113c8bf7b1a186c3e7423e328259aaaf222ae
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.490511182S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:34205/keycloak?loggerLevel=OFF)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Creating container for image: quay.io/keycloak/keycloak:26.0.0
+[main] INFO org.testcontainers.utility.RegistryAuthLocator - Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: quay.io/keycloak/keycloak:26.0.0, configFile: /home/mhunter/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/mhunter/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 is starting: 0b1dd2e58b5410867ec54aa24e3c8473329ee38bd8d32d13b0efc2e9945ae94b
+[main] INFO org.testcontainers.containers.wait.strategy.HttpWaitStrategy - /infallible_mestorf: Waiting for 120 seconds for URL: http://localhost:34207/realms/themis-live/.well-known/openid-configuration (where port 34207 maps to container port 8080)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 started in PT21.904492897S
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: b8f8a40d7ff9e8e99dc00cf19a7ed26cb72c95275a0be668424b0d9a43916d8c
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT5.522779597S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:34208/themis?loggerLevel=OFF)
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 0a61459261c41143d8921c0366e3452bef791208c157a16e630af6db0102bbb4
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT5.267842379S
+[main] INFO org.jgroups.JChannel - local_addr: abff67d8-8ae0-496e-9439-3bd3873a6340, name: process-manager-a
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18102
+
+-------------------------------------------------------------------
+GMS: address=process-manager-a, cluster=themis-process-cluster, physical address=127.0.0.1:18002
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 1680cf04-c1fb-4b5a-9618-5dc6feefa511, name: process-manager-b
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18103
+
+-------------------------------------------------------------------
+GMS: address=process-manager-b, cluster=themis-process-cluster, physical address=127.0.0.1:18003
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: a50bae5d-c44d-4b2d-82fc-6f36f8f221d8, name: process-manager-crash
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18105
+
+-------------------------------------------------------------------
+GMS: address=process-manager-crash, cluster=themis-process-cluster, physical address=127.0.0.1:18005
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 10ec4429-d240-4908-9c4f-a7b5aa0b5926, name: process-manager-b-pending
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18103
+
+-------------------------------------------------------------------
+GMS: address=process-manager-b-pending, cluster=themis-process-cluster, physical address=127.0.0.1:18003
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 7849593c-ed45-4edf-ba65-973e283812fb, name: withheld-status-reader
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18107
+
+-------------------------------------------------------------------
+GMS: address=withheld-status-reader, cluster=themis-withheld-cluster, physical address=127.0.0.1:18007
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 98004352-2ae0-4963-9f82-74809f682a42, name: promoted-manager-a
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethc4746d7: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18102
+
+-------------------------------------------------------------------
+GMS: address=promoted-manager-a, cluster=themis-process-cluster, physical address=127.0.0.1:18002
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: f05a2341-4d4a-40c2-beab-879ca86aa45e, name: promoted-manager-b
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethc4746d7: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18103
+
+-------------------------------------------------------------------
+GMS: address=promoted-manager-b, cluster=themis-process-cluster, physical address=127.0.0.1:18003
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: dfe3e516-2169-49a9-9129-9ed703eb0531, name: bootstrap-manager-central-fresh
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethc4746d7: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18109
+
+-------------------------------------------------------------------
+GMS: address=bootstrap-manager-central-fresh, cluster=themis-fresh-bootstrap-cluster, physical address=127.0.0.1:18009
+-------------------------------------------------------------------
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 36fac4ebd7f6cc22bdbcc3720f07e2eeba149365534c4eecfea9fb34d8e31297
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.248593761S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:34210/themis?loggerLevel=OFF)
+[main] INFO org.jgroups.JChannel - local_addr: f9c27ba6-378c-41f0-bfb3-89a4be9de8ac, name: recovered-manager-a
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethd58605f: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethc4746d7: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18102
+
+-------------------------------------------------------------------
+GMS: address=recovered-manager-a, cluster=themis-process-cluster, physical address=127.0.0.1:18002
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: eee9c7a9-0ed1-4a05-81b6-d1ebc63cee0e, name: recovered-manager-b
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethd58605f: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethc4746d7: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18103
+
+-------------------------------------------------------------------
+GMS: address=recovered-manager-b, cluster=themis-process-cluster, physical address=127.0.0.1:18003
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 191e610c-779f-47fc-840d-0d6a629e1f0b, name: bootstrap-manager-central-fresh-restored
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethd58605f: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethc4746d7: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18109
+
+-------------------------------------------------------------------
+GMS: address=bootstrap-manager-central-fresh-restored, cluster=themis-fresh-restored-cluster, physical address=127.0.0.1:18009
+-------------------------------------------------------------------
+THEMIS_RECOVERY_FIXTURE revision=5 operationIds=dc4ce002-e990-4ea3-a7db-49c58369c714,bd85e694-34e7-44fe-9690-321e973527a8,f1d7a7e2-0848-45f1-983a-410ce075684a durationMs=21796
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 146.6 s -- in net.fhirfactory.harmonia.themis.central.distribution.CentralProcessPlanLiveIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Harmonia Platform Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] Harmonia Platform Parent ........................... SUCCESS [  0.002 s]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library) SUCCESS [  0.633 s]
+[INFO] Harmonia :: Themis (Policy & Authorisation Subsystem) SUCCESS [  0.001 s]
+[INFO] Harmonia :: Themis API (Contracts & Domain Model) .. SUCCESS [  0.042 s]
+[INFO] Harmonia :: Themis Core (Policy Evaluator & Engine)  SUCCESS [  0.051 s]
+[INFO] Harmonia :: Themis Satellite (Local Policy Enforcement) SUCCESS [  0.043 s]
+[INFO] Harmonia :: Themis Central (Authoritative Policy Repository) SUCCESS [02:27 min]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:28 min
+[INFO] Finished at: 2026-12-16T14:20:16+11:00
+[INFO] ------------------------------------------------------------------------

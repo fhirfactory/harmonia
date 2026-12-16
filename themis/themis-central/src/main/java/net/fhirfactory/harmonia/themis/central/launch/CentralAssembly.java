@@ -375,7 +375,7 @@ public final class CentralAssembly {
         @Override
         public net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot currentSnapshot(
                 net.fhirfactory.harmonia.model.core.security.passport.SignedPassport requester) {
-            requireOperational(gate);
+            requireEssential(gate);
             return delegate.currentSnapshot(requester);
         }
     }
@@ -393,7 +393,7 @@ public final class CentralAssembly {
         public net.fhirfactory.harmonia.model.core.security.passport.SignedPassport renew(
                 net.fhirfactory.harmonia.model.core.security.passport.SignedPassport current,
                 String identityEvidence, Duration lifetime) {
-            requireOperational(gate);
+            requireEssential(gate);
             return delegate.renew(current, identityEvidence, lifetime);
         }
 
@@ -408,7 +408,7 @@ public final class CentralAssembly {
         @Override
         public void revoke(net.fhirfactory.harmonia.model.core.security.passport.SignedPassport passport,
                            String identityEvidence, String reasonCode) {
-            requireOperational(gate);
+            requireEssential(gate);
             delegate.revoke(passport, identityEvidence, reasonCode);
         }
     }
@@ -416,6 +416,12 @@ public final class CentralAssembly {
     private static void requireOperational(CentralOperationalGate gate) {
         if (!gate.permitsNormalOperation()) {
             throw new CentralAccessDeniedException("Central readiness does not permit normal operations");
+        }
+    }
+
+    private static void requireEssential(CentralOperationalGate gate) {
+        if (!gate.permitsEssentialOperation()) {
+            throw new CentralAccessDeniedException("Central essential permission does not permit this operation");
         }
     }
 }

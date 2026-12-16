@@ -1,6 +1,6 @@
 <!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
 
-# Kybernetes Control Plane (BL-0013, software-0.0.2 Candidate 002)
+# Kybernetes Control Plane (BL-0013, software-0.0.2 Candidate 003)
 
 This README is implementation documentation for the Kybernetes modules. It is **not** architectural authority:
 Architecture 1.1.42, the pending HCRL `software-0.0.2/001` (DR-1 to DR-8) and the Solution Architect directions
@@ -81,15 +81,16 @@ context. `HostLocalThemisSatellite` refuses to compose on any divergence.
 Deployment obligation: Themis administrators must load policy that grants these items explicitly (Themis PAP,
 `PolicyRepositoryManagement`). Kybernetes holds no policy and cannot widen a grant (DR-7 conditions 2 to 5).
 
-## Recovery (evidence-verified, cause-specific, with unwired paths identified)
+## Recovery (evidence-verified, cause-specific, with verification limits)
 
 `ControlStateRecoveryMonitor` attempts durable PostgreSQL control-state recovery after an authoritative refresh. A
 clear is submitted only when `CompositeRecoveryVerifier` and the cause-specific verifier accept current evidence, and
 it is bound to the verified snapshot epoch. If a later restriction advanced that epoch, PostgreSQL rejects the clear
 as stale. `POST /oam/v1/control/recover` (requires `GLOBAL_RECOVERY`) requests the same verification immediately; it
-cannot bypass missing or contradictory evidence. This JDBC path does not clear an active database-independent
-`SYSTEM_HALT`: `CompositeRecoveryVerifier` rejects that active halt, and the coordinator's independent clearance
-method has no production call site.
+cannot bypass missing or contradictory evidence. Database-independent `SYSTEM_HALT` recovery is separately attempted
+by `DatabaseIndependentHaltRecovery` from both Central refresh and probe cycles; it preserves durable holds/causes and
+clears only the transient halt after its independent recovery checks. Multi-Central restart, race, and recipient
+convergence behavior remain unverified.
 
 ### Cause attribution (DR-8.3)
 
@@ -113,7 +114,7 @@ operations use the same reason code; the current record is not path-level attrib
 | Cause class (`ThemisCauseCatalogue`) | Themis reason codes | Implemented resolution behavior |
 | --- | --- | --- |
 | Repository authority | `THEMIS_REPOSITORY_AUTHORITY_UNAVAILABLE`, `THEMIS_REPOSITORY_INTEGRITY_FAILURE` | Fresh post-restriction Themis heartbeat plus Themis Central `Readiness` requested after the cause: at least one member reports all three repository facts true; no member reports a false or `haPairLossEstablished`; missing facts remain unresolved. |
-| Mandatory audit capture | `THEMIS_PASSPORT_AUDIT_UNAVAILABLE`, `THEMIS_PASSPORT_REVOCATION_AUDIT_UNAVAILABLE`, `THEMIS_ROLE_ASSIGNMENT_AUDIT_UNAVAILABLE`, `THEMIS_ROLE_ASSIGNMENT_RESULT_AUDIT_UNAVAILABLE`, `THEMIS_REPOSITORY_AUDIT_UNAVAILABLE`, `THEMIS_REPOSITORY_AUDIT_UNCONFIRMED` | **No qualified Kybernetes observation of current capture-function success.** The current verifier keeps each cause unresolved even when heartbeats return; automatic check and operator reassessment cannot clear it. This is not a finding that Themis or Kleio lacks a recovery declaration. |
+| Mandatory audit capture | `THEMIS_PASSPORT_AUDIT_UNAVAILABLE`, `THEMIS_PASSPORT_REVOCATION_AUDIT_UNAVAILABLE`, `THEMIS_ROLE_ASSIGNMENT_AUDIT_UNAVAILABLE`, `THEMIS_ROLE_ASSIGNMENT_RESULT_AUDIT_UNAVAILABLE`, `THEMIS_REPOSITORY_AUDIT_UNAVAILABLE`, `THEMIS_REPOSITORY_AUDIT_UNCONFIRMED` | A functional outcome is reported only when the capture's starting and completed control-decision epochs match; a changed or unavailable epoch suppresses positive evidence. The fixed `mandatory-audit-capture` path and post-assertion epoch check still do not identify the original operation/cause scope or prove that one shared functional observation covers every affected audit failure domain. |
 | Operator directed | `OPERATOR_GLOBAL_HOLD` | Themis participation plus the complete general recovery conditions. |
 | Unrecognised | any other code | No matching evidence contract; remains unresolved. |
 
@@ -130,26 +131,24 @@ through the eventual decision if probe delays occur without a control-epoch chan
 outlive the freshness check made before it; this flow is not evidence that recovery stayed current through commit.
 
 A `HOLD_GLOBAL` with no attributed cause is never cleared automatically. The PostgreSQL pair-loss coordinator is a
-separate, transient path: it publishes `SYSTEM_HALT` without PostgreSQL and re-publishes confirmations, but its
-`clearAfterVerifiedRecovery` operation has no production call site in `KybernetesCentralEngine`. The coordinator can
-therefore remain halted after pair recovery; the durable recovery monitor neither clears that in-memory latch nor
-establishes an independent recovered control epoch when the halt made no PostgreSQL write. A successful publish does
-not confirm that recipients received the clear; the failed-clear path also replaces the pending halt frame before
-send, so its non-confirmed-loss branch cannot simply reconfirm that frame. These are implementation gaps, not
-automatic-restoration guarantees.
+separate transient path: it publishes `SYSTEM_HALT` without PostgreSQL, refreshes the issue time on continued
+confirmation while retaining the halt epoch, and re-publishes a pending clear for recipient catch-up. Verified
+recovery is wired through the Central recovery loop, but a successful publish is not confirmation that each recipient
+applied the halt or clear. The halt remains process-local; restart reconstruction, concurrent halt/hold races, missed
+directives, and multi-host convergence are not established by focused tests.
 
-The independent clear is exercised by tests only and checks newer control state, non-regressing Current-State and
-post-halt verification; it is not the path the production CentralEngine invokes. The Themis-to-Kybernetes handoff is
-also incomplete: the local Passport path contains signal-delivery failure, the sink rejects a requested
-`SYSTEM_HALT`, and a valid `HOLD_GLOBAL` is persisted before notification is attempted. No production handoff is
-demonstrated for a failed signal. Such an outcome remains unresolved and must not be reported as a confirmed global
-outage or successful durable handoff.
+The independent clear checks newer control state, non-regressing Current-State and post-halt verification. The
+Themis-to-Kybernetes handoff remains incomplete: the local Passport path contains signal-delivery failure, the sink
+rejects a requested `SYSTEM_HALT`, and a valid `HOLD_GLOBAL` is persisted before notification is attempted. No
+standalone cross-process handoff or recoverable delivery outcome is demonstrated. Such an outcome remains unresolved
+and must not be reported as a confirmed global outage or successful durable handoff.
 
 **Audit-event acknowledgement and operational recovery are different.** `MandatoryAuditCapture` confirms an
 individual occurrence. A missing acknowledgement can block the affected obligation or leave its effect uncertain,
-but it does not by itself prove logical service loss. The current gap is that Kybernetes supplies no qualified,
-current observation of successful capture-function operation bound to the relevant causes/epoch; it is not that
-Themis or Kleio must declare recovery. Clearing an operational restriction cannot acknowledge an earlier AuditEvent,
+but it does not by itself prove logical service loss. The capture observer now brackets its result with the control
+epoch and rejects evidence spanning an epoch change; the remaining gap is precise attribution from the original
+failure and affected operation scope to a genuinely restorative functional observation. It is not that Themis or
+Kleio must declare recovery. Clearing an operational restriction cannot acknowledge an earlier AuditEvent,
 undo a revocation, or authorise retry of an uncertain operation. Themis retains security ownership, Kleio retains
 AuditEvent capture and durable audit ownership, and Kybernetes retains operational status and recovery. AX-07's narrow
 essential bootstrap/recovery journal supports operational continuity with later Kleio reconciliation; it is not a
@@ -159,17 +158,11 @@ durable audit store, a substitute capture function or an alternative owner.
 restriction epoch. Under DR-8.3 it is not sufficient by itself to resolve an audit cause or establish complete
 operational recovery; the verifier still requires cause-specific evidence.
 
-The Agent needs an authoritative poll with `recoveryVerified=true` to clear a local integrity hold or halt latch.
-Central currently emits 16 fields and the Agent accepts exactly 14, so the current HTTP exchange cannot supply
-that proof. For a compatible response with current authority and an active target, the grant outcome matters.
-
-- An expired grant returns `NO_GRANT / GRANT_EXPIRED`. If the host rejects installation, the result is
-  `UNVERIFIED / GRANT_REJECTED_BY_HOST`. Both retain `authoritative=true` and set `recoveryVerified=false`.
-- While a local `SYSTEM_HALT` is latched, the host rejects installation. Only a response without a grant can
-  preserve proof in this case, and clearance also requires a matching clear directive. A fresh poll must then
-  supply permission. Central may keep offering grants, so this clearance path is unreliable.
-- Successful installation preserves the reported recovery proof, even with an integrity hold alone. When the Agent
-  clears that hold, it discards the installed grant and immediately polls again for fresh permission.
+Central and the Java Agent use the same closed 16-field state-response contract; no seventeenth field is defined.
+A current withdrawal fences grants issued at or before the negative observation. A genuinely later
+grant at the same tuple can qualify again. Recovery proof remains distinct from permission: a matching current clear directive and
+authoritative recovery response are required before the halt latch clears, and the Agent polls again to acquire a
+fresh grant. These code paths have focused tests; the multi-host recovery sequence remains unverified.
 
 ## Essential processing during restrictions (DR-8.2)
 
@@ -180,45 +173,45 @@ that proof. For a compatible response with current authority and an active targe
   `ESSENTIAL` scope. `HostProcessingGate` admits only `ESSENTIAL` work.
 - **SYSTEM_HALT without PostgreSQL.** A designated host keeps `ESSENTIAL` work only while authenticated halt
   directives keep confirming the latched halt within `maximumGrantLifetime`. The coordinator re-publishes an active
-  halt on probe cycles, including when pair loss is no longer confirmed. Because its verified-clear method is not
-  wired into production, clearance and fresh host permission after pair restoration are not yet demonstrated.
-  An isolated host stops within the bound, and a new incarnation is not designated. The current host flag can remain
-  stale after a newer authority tuple, no-target result or no-grant decision because those paths clear the grant but
-  do not clear `essentialDesignated`.
+  halt with a fresh issue time on probe cycles, including when pair loss is no longer confirmed. Verified automatic
+  clearance is wired through the recovery loop, which then requires a fresh host poll/grant; distributed recovery and
+  rejoin remain unverified.
+  HostAuthorityState clears designation on a changed authority tuple, accepted no-target result,
+  applied withdrawal or new incarnation. Themis revocation separately invalidates the grant.
+  Distributed expiry and rejoin still require verification.
 - **Precedence.** Ordinary work is always refused. Themis revocation, the Kybernetes integrity latch, local
   readiness and the Themis decision are evaluated first.
-- **Themis Central integration.** `EssentialProcessingPermission` is an adapter example, not a production
-  installation: the reviewed `CentralAssembly` discovers a permission provider with a deny fallback, and no
-  production registration of this adapter was found. The assembly's normal-operation gate does not establish that
-  Themis Central currently receives host ESSENTIAL permission through this class.
-- **Restricted scope.** Even if the example adapter is wired to the common gate, its one Boolean cannot distinguish
-  operation-specific authority. The same normal-gate prerequisite applies to repository load/read, Passport
-  issue/renew/Role change/revoke, and Role grant/withdrawal; routine management operations are not differentiated
-  from narrowly essential recovery work. Readiness follows a separate operational Passport/policy or withheld
-  deployment-identity path. `CentralOperationalGate` also requires repository authority, so a true permission
-  Boolean does not itself sustain database-independent recovery. `NORMAL` host grants admit `ESSENTIAL` work too;
-  checking that work class alone does not establish current essential designation. No narrower operation-specific
-  Themis authority is claimed here, and the proposed adapter is not evidence of a deployed authorization bypass.
+- **Themis Central integration.** `EssentialProcessingPermission` remains an adapter, not a demonstrated production
+  binding between Themis Central operations and host processing permission. The reviewed `CentralAssembly` discovers
+  a permission provider with a deny fallback; no production registration of this adapter was found. Kybernetes grants
+  and Themis security decisions remain separate controls, and the missing binding is not solved by a generic bypass.
+- **Restricted scope.** The adapter exposes separate normal and essential suppliers.
+  Themis CentralManagementEndpoint requires essential permission for snapshot reads and Passport
+  renewal and revocation. Repository load, issue, Role changes and assignments use the ready gate.
+  Readiness separately checks operational authority or a withheld deployment assertion.
+  These distinctions leave production binding, narrow designation and database-independent
+  essential recovery open. A normal grant admitting essential work cannot prove designation.
 - **Remaining boundary.** Under PostgreSQL pair loss, Themis-authorised OAM reads depend on Satellite currency and
   Themis denials take precedence. The internal Kybernetes halt control, probes, re-confirmation and recovery
   evaluation do not themselves establish Themis policy or AuditEvent capture.
 
-## Runtime prerequisites identified (not yet complete)
+## Runtime provisioning and validation boundaries
 
 - Hosts obtain and renew Passports through Themis's existing `JGroupsCentralManagementClient` (`PassportAuthority`)
-  using deployment-provisioned identity evidence.
+  using deployment-provisioned identity evidence. Kybernetes validates and consumes that authority; it does not mint
+  Roles, privileges or Passports.
 - The CentralEngine binds `ThemisCentralReadinessProbe` to `JGroupsCentralManagementClient#readiness` with its own
-  Passport. The CentralEngine's Role must be granted the existing `themis.central.readiness` context. While Themis
-  Central is withheld, it answers only verified deployment identities, and that provisioning is outstanding.
-- The CentralEngine and Agent launchers, the reproducible multi-process deployment and the Python HTTP participant
-  are outstanding; see the Candidate 002 report.
+  Passport. Deployment must grant its Role the existing `themis.central.readiness` context and configure trusted
+  Themis members; runtime readiness checks do not provision those grants or identities.
+- Java Central/Agent launchers, deployment templates and the Python HTTP participant exist. They are executable
+  composition examples, not proof of production provisioning or of the complete distributed acceptance campaign.
 
 ## Runtime composition and lifecycle as implemented
 
-`kybernetes` is a Maven aggregator, not an executable distribution. `KybernetesCentralEngine` and `KybernetesAgent`
-are assembly APIs; this repository contains no `main` launcher, environment-variable/property binder, deployment
-descriptor, container image, or reproducible multi-process runtime. Constructor arguments described below are
-programmatic integration requirements, not a deployable configuration format.
+`kybernetes` is a Maven aggregator, not a single executable distribution. `KybernetesCentralEngine` and
+`KybernetesAgent` are assembly APIs, and their Java launcher classes bind validated properties files. The checked-in
+deployment files are examples, not a production image, orchestrator or complete environment-specific deployment.
+Constructor arguments remain programmatic integration requirements when the assembly APIs are embedded directly.
 
 The Central assembly receives the HA-selected PostgreSQL `DataSource`, one direct `DataSource` per configured HA
 member, exact member address mappings, a JGroups stack, HTTPS `SSLContext`, host-local Themis context registry and
@@ -239,9 +232,8 @@ unresolved.
 
 The host module composes the existing host-local Themis Satellite and validates the 13 operation contexts against the
 release-governed Themis vocabulary before that Satellite is used. It supplies host-trusted request facts and the
-deployment-provisioned Passport-to-instance binding. The Central and Agent assemblies do not create an alternate
-PDP; Themis Central retains policy management and Passport issuance, renewal and revocation. No application in this
-repository automatically constructs or starts the host integration on behalf of a launcher.
+deployment-provisioned Passport-to-instance binding. The launchers construct the host integration but do not create
+an alternate PDP; Themis Central retains policy management and Passport issuance, renewal and revocation.
 
 ## Configuration and identity assumptions
 
@@ -299,18 +291,12 @@ summaries. The Agent poll response also carries the requested participant incarn
 `PermissionGrant`, and a separate `recoveryVerified` result. Grants name the exact component incarnation, scope,
 target/control revisions and issue/expiry times; they contain no policy or Passport claims.
 
-**The current Java HTTP state exchange is not interoperable.** Central emits 16 top-level fields, including
-`operationalStatus` and `essentialServices`; `KybernetesHttpStateClient` accepts exactly 14 and excludes those two.
-Its closed-schema check rejects current Central responses as `STATE_RESPONSE_INVALID`, latches an integrity hold and
-applies neither grant nor recovery proof. The field inventory above describes the producer, not a successfully
-exchanged response. No compatibility or successful Java HTTP state poll is established by this candidate.
-
-There is a second recovery limitation if a response with the consumer's expected shape is considered: when a latched
-host receives a recovery-verified response containing a new grant, `HostProcessingGate.installGrant` rejects the grant
-while the local `SYSTEM_HALT` latch is set. The client then returns without `recoveryVerified`, so
-`KybernetesAgent.pollNow` cannot clear the latch. A no-grant response can preserve the proof, but relying on such a
-response is not a dependable clearance path. The current 16/14 mismatch prevents the real producer from reaching
-either result.
+Central and the Java Agent use the same closed 16-field state-response contract, including `operationalStatus` and
+`essentialServices`; the contract does not define a seventeenth field. State application binds the response source to
+the endpoint that answered. Expired, rejected or withdrawn grants fence normal permission at the corresponding
+authority tuple, so an older or same-tuple positive response cannot reinstate it. Recovery proof remains distinct from
+permission: clearing a halt requires the matching current directive and authoritative recovery response, followed by a
+fresh permission poll.
 
 JGroups uses the configured authenticated/encrypted stack, fixed membership and exact physical sender mapping.
 Versioned closed `StateChangeNotice`, `ControlDirective` and `PostgresProbeBatch` frames are bounded and checked.
@@ -318,9 +304,10 @@ Ordinary state notices only invalidate local caches and cause a PostgreSQL rerea
 state or grants. Control directives are protected host instructions but a `SYSTEM_HALT_CLEAR` still requires a
 matching current authoritative poll. Probe batches are transient corroborating evidence, not replicated persistence.
 
-The HTTP and JGroups surfaces do not yet implement all accepted interface requirements: there is no representative
-Python participant, enforcement-outcome reporting endpoint, equivalent non-Java polling implementation, or
-Kybernetes Logging API route. The existing Logging retrieval API remains Echo-owned and has not been duplicated.
+The Python participant exercises the same 16-field contract and local normal-work gate, but is a contract participant,
+not an application processor or a substitute for Themis operation authorization. A general enforcement-outcome
+reporting endpoint and native Java CP-Mesh API parity still require acceptance-campaign evidence. Kybernetes does not
+duplicate an Echo Logging retrieval route; the existing retrieval interface remains Echo-owned.
 
 ## Operational target, state and status
 
@@ -349,21 +336,20 @@ These concepts are separate in the current implementation:
 | Host processing permission | A separate bounded grant plus `HostProcessingGate` checks for identity, authority epochs, expiry, restrictions, local readiness and operation-level Themis authorization. |
 
 Accordingly, a satisfied target and healthy required-service assessments can yield `OperationalStatus.OPERATIONAL` while
-`HOLD_GLOBAL` or `SYSTEM_HALT` is active. `EssentialServiceAssessor` returns `NO_TARGET` before it evaluates confirmed
-service loss. Neither target satisfaction nor overall status grants processing permission. Conversely, an operational
-status value does not establish that the current Agent HTTP participant received or accepted a grant.
+`HOLD_GLOBAL` or `SYSTEM_HALT` is active. A confirmed unavailable required service takes precedence over `NO_TARGET`;
+when no such loss is established, target absence remains distinct from service incompleteness. Neither target
+satisfaction nor overall status grants processing permission. Conversely, an operational status value does not
+establish that the current Agent HTTP participant received or accepted a grant.
 
-**AC-7 remains partially implemented.** The evidence registry checks configured observer identity, evidence type,
-scope, member, currency and ordering. The assessor returns indeterminate for incomplete/conflicting member evidence,
-degraded when some function survives, and unavailable only when two distinct observer IDs each cover every member as
-unavailable. Distinct IDs do not establish independent failure domains or sufficient surviving capacity. A same-observer
-contradictory equal-time update is rejected while its prior sample remains usable. Registry pruning applies maximum age
-on collection, but an assessment expires at the earliest reported `validUntil` and cached reads can reuse that
-assessment; the evidence qualification age is not enforced consistently across those paths. `PermissionAuthority`
-does not explicitly cap grants by service-evidence expiry, and timely grant withdrawal on service-only changes is
-unverified. Echo asynchronous `PENDING` is admission rather than eventual delivery, and this source set has no
-production producer for `KYBERNETES_MEMBER_HEARTBEAT`. Essential-service assessment and AC-7 therefore must not be
-described as fully operational or as demonstrated live service-wide recovery.
+**AC-7 has focused implementation checks; live service-wide verification remains outstanding.** The evidence registry
+checks configured observer identity, evidence type, scope, member, currency and ordering. An equal-time contradiction
+remains indeterminate until a strictly newer observation arrives; replaying either conflicting sample cannot restore
+availability. Assessments are bounded by reported validity and configured maximum age; `PermissionAuthority` caps
+grants by the earliest required-service expiry. The required-service set includes payload-free `audit-capture` outcomes
+and Central self/peer heartbeat evidence. The assessor distinguishes incomplete/conflicting evidence, degraded
+survivors and corroborated unavailability, but observer identity alone does not prove independent failure domains or
+sufficient capacity. Echo asynchronous `PENDING` is admission only, not delivered function; only a delivery outcome
+can support that functional claim. Focused tests do not establish service-wide recovery.
 
 Synkrisis evaluates each declared requirement against current, fresh, verified observations for the exact component
 and capability. A required minimum that is absent, unavailable, insufficient or unverified is not satisfied. Declared
@@ -394,39 +380,43 @@ deployment-owned migration or privilege separation procedure is implemented here
 existing behavior and does not decide which schema-provisioning model should replace it.
 
 The authoritative connection must select the current HA writer, pass role checks and match the exact mapped member
-identity. A process-local `PostgresTimelineFence` rejects rollback below its monotonic observed timeline and
-contradictory claims of two writable members. Direct probes test member reachability, role, timeline, readability and
-a rollback-only writer operation. The two-second query bounds start only after `DataSource.getConnection()` returns;
-connection-acquisition bounds depend on the supplied DataSource. An acquisition `SQLException` becomes unreachable /
-`UNKNOWN` evidence. `DatabaseMemberEvidence.qualifiedUnavailable` accepts such evidence, so two observers with a
-shared configuration or connection failure can satisfy pair-loss coverage without proving the HA members themselves
-are lost. Pair-loss qualification also checks scope, freshness, observer coverage and surviving-member function, but
-does not distinguish these common probe failures from member loss. This is a known qualification limitation, not a
-confirmed outage; one functional survivor is degradation, not a global halt.
+identity. A process-local `PostgresTimelineFence` rejects rollback below its monotonic observed timeline, contradictory
+claims of two writable members, non-authoritative samples, and evidence that has expired by writer-use time. Direct
+probes test member reachability, role, timeline, readability and a rollback-only writer operation. The two-second query
+bounds start only after `DataSource.getConnection()` returns; connection-acquisition duration still depends on that
+DataSource. Only JDBC SQLState class `08` qualifies an acquisition failure as established connection loss; credential,
+configuration and unknown failures remain non-authoritative and cannot prove HA-pair loss. The timeline high-water mark
+is process-local, however, so promotion/partition exclusivity across Central restart and durable former-primary fencing
+remain unproven. A functional survivor is degradation, not global halt.
 
 ## Echo, Themis, Kleio and observability boundaries
 
 Echo remains Logging owner. `KybernetesEchoOperationalObserver` maps typed Echo outcomes to bounded service
 observations without copying payloads or taking over delivery policy. It coalesces only the newest pending result per
 path and reports asynchronously through the injected Agent boundary. Synchronous acceptance is evidence for that
-path; asynchronous `PENDING` means admission only, not eventual Central delivery. Persistence commit is assessed
-separately. Viewer evidence is advisory. `KYBERNETES_MEMBER_HEARTBEAT` has a service mapping but this source set has
-no production producer establishing control-plane function across surviving members.
+path; asynchronous `PENDING` is admission only and is not reported as successful delivery. Persistence commit is
+assessed separately. Viewer evidence is advisory. Central self/peer `KYBERNETES_MEMBER_HEARTBEAT` evidence remains
+bounded by authenticated observations and current registration. Focused mapping tests do not establish live service
+quorum, capacity or recovery after impairment.
 
 Themis owns authentication and authorisation. Host-local Satellite decisions are enforced at route and host boundaries;
 known denial/revocation is fail-closed. Kleio owns AuditEvent capture and durable audit records. Kybernetes contains
 no Kleio persistence/API integration and must not treat a Themis heartbeat, a successful log, or a control-cause row
-as proof that a mandatory AuditEvent was durably captured. The six mandatory audit-capture causes remain unresolved
-because Kybernetes has no qualified current observation of capture-function success. The cause enum's
-`AUDIT_CAPTURE_CONTRACT_ABSENT` name is historical and does not claim that Themis or Kleio lacks a recovery
-declaration. Operational recovery is distinct from acknowledgement of an individual AuditEvent; no competing audit
-mechanism is present.
+as proof that a mandatory AuditEvent was durably captured. Kybernetes models mandatory-capture function as a required
+service and provides a payload-free observer wrapper around the actual capture call. The wrapper samples the control
+epoch before and after the call and suppresses evidence if the decision changed or either read fails. The report carries
+the fixed `mandatory-audit-capture` path; the Central route revalidates it against authoritative state. This does not
+bind the original failure to an exact affected operation/cause scope or prove a shared observation restores every
+failure domain. Missing, stale, conflicting, unauthoritative, wrong-epoch or unavailable evidence keeps recovery
+blocked. The observation establishes operational availability only, never acknowledgement of an earlier AuditEvent,
+reversal of a mutation, or authorisation to retry it. Production Kleio remains deferred to
+`software-0.0.3`; live evidence and final integration verification remain due.
 
-Metrics are observational and contain bounded aggregate labels. The metric named
-`kybernetes_service_evidence_current` currently reports the assessment's `authoritative` flag, not a separate
-`isCurrentAt(now)` result. Its name must not be read as proof of live evidence freshness. HTTP error mapping avoids
-raw exceptions and payloads; the present code does not establish a complete PHI-safe diagnostic/Logging integration
-or Kleio audit conformance.
+Metrics are observational and contain bounded aggregate labels. `kybernetes_service_evidence_current` is recalculated
+against the injected trusted Clock for each scrape; it is a time-freshness indicator, not proof of functional delivery
+or recovery. Agent and Central lifecycle paths emit fixed diagnostic event codes through `System.Logger`, without
+exception content. Full integration with Echo's governed Logging delivery/retrieval, independent Local-Logger behavior,
+complete PHI conformance, and Kleio audit conformance remain to be demonstrated.
 
 ## Startup, shutdown and recovery behavior
 
@@ -437,38 +427,64 @@ or Kleio audit conformance.
 - The Agent registers before starting its state-notice channel and periodic heartbeat, observation and permission
   polling. It can continue only under the last valid, unexpired grant while isolated; known local hold, HALT, Themis
   revocation or integrity failure take precedence. A notice triggers an HTTP poll. A replacement incarnation retains
-  host restrictions and needs new authority. Reconnection does not reuse an old grant. Because registration precedes
-  the channel and depends on Central registration state, database-independent cold joining and missed-decision
-  catch-up are not demonstrated; process-local halt epochs are not reconstructed after restart.
+  host restrictions and needs new authority. A rejected registration is re-established before work resumes; rejoin
+  does not reuse an old-incarnation grant. A failed notice-channel start is reported as `DEGRADED` while HTTPS polling
+  continues. Database-independent cold joining, missed-decision catch-up and halt reconstruction after process restart
+  are not demonstrated.
 - `HOLD_GLOBAL` is persisted in PostgreSQL and records attributed causes with epochs. Repository-authority causes
-  can recover only from current Themis readiness evidence requested after the cause. The six audit-capture causes and
-  unknown causes remain unresolved; an un-attributed global hold remains unresolved. The timed Satellite evidence is
-  only Themis participation, not sufficient cause-specific recovery evidence. Clearing the operational restriction
-  does not acknowledge or repair an individual audit event.
+  require current Themis readiness evidence requested after the cause. Audit-capture causes now require the separate
+  post-assertion service outcome described above; unknown causes and un-attributed global holds remain unresolved.
+  Timed Satellite evidence proves only Themis participation. Clearing operational restriction does not acknowledge or
+  repair an individual audit event.
 - PostgreSQL pair-loss `SYSTEM_HALT` uses the independent in-memory coordinator and protected mesh, not a PostgreSQL
-  write. The existing clear method is not invoked from production Central composition; successful database recovery
-  alone therefore does not clear that halt or requalify hosts. This differs from the accepted automatic restoration
-  outcome and is an outstanding implementation correction. The JDBC recovery verifier rejects an active independent
-  halt, and no production path independently advances the recovered epoch when the halt itself made no database write.
-  Central grant issuance is not fenced by the independent halt: once writer reads resume, an otherwise eligible host
-  may be offered NORMAL authority while the halt remains active. This offer is not consumed by the current Java Agent
-  because of the separate HTTP response-shape mismatch, but the issuance gap remains.
-- Local SYSTEM_HALT clearance also has a host-side deadlock: while the latch is set, a grant-bearing recovery poll is
-  rejected by `installGrant`, which causes the HTTP client to drop `recoveryVerified`; `KybernetesAgent.pollNow` then
-  cannot clear the latch. A no-grant response can preserve proof, but is not dependable. Successful publication does
-  not prove recipient confirmation; a failed clear replaces the pending halt frame before sending, so the former
-  non-confirmed-loss branch cannot reconfirm that frame.
+  halt write. Verified recovery is invoked from refresh and probe cycles; a failed publication retains/retries the
+  control frame, and the halt epoch stays stable while fresh issue times refresh host confirmation. The halt remains
+  process-local and is not reconstructed after restart; recipient convergence, concurrent halt/hold races, missed
+  restrictions/clearance and live distributed recovery still require verification. A durable restriction or active
+  cause cannot be cleared by the independent recovery operation.
+- The Agent preserves valid recovery proof even when a grant-bearing response is rejected by a latched host. It clears
+  only the matching halt from an authoritative response, then performs a new poll; the first grant is never reused.
+  Halt confirmations require strictly newer recent source issue times, so an exact delayed duplicate cannot renew the
+  bounded continuation window. Each behavior has focused tests; live host restoration remains due.
 - Recovery after repeated loss, concurrent cause reassertion, missed/reordered clear notices and recipient catch-up is
   not demonstrated end to end; successful publication is not proof of convergence.
-- Halt epoch checks are local only. A matching same-epoch confirmation refreshes the receipt-time continuation window;
-  the receiver does not validate directive issuance age/sequence, guarantee replay resistance across restart, or
-  reconstruct the in-memory latch on restart. Transport replay guarantees remain unverified.
+- Halt epoch checks are local only. Initial directives and confirmations require a recent, strictly newer source issue
+  time, preventing duplicate timestamps from extending the continuation window. The latch remains process-local and
+  is not reconstructed across restart; transport replay resistance across restart remains unverified.
 - PostgreSQL member-query timeouts do not bound connection acquisition; acquisition failures can be treated as
   qualified unavailable evidence by the pair-loss logic, as described above.
 - There is no named `HOLD_LOCAL` enum value, wire directive, or Central endpoint. `ControlState` contains only
   `NONE`, `HOLD_GLOBAL` and `SYSTEM_HALT`. The Agent's `HostProcessingGate` independently tracks local readiness,
   rejoin fencing, transport loss, Themis revocation, integrity failure and the per-host SYSTEM_HALT latch; these
   local conditions are not a distributed `HOLD_LOCAL` state.
+
+## Runnable process launchers
+
+`KybernetesCentralApplication` and `KybernetesAgentApplication` are Java process entry points under their respective
+modules' `launch` packages. Each takes one absolute UTF-8 properties-file path, validates its deployment topology and
+secret-file permissions, starts owned resources, emits bounded `KYBERNETES_*_STATUS` markers, and closes listeners,
+JGroups channels, the host-local Themis Satellite, and the optional Echo observer on shutdown. Example properties,
+TLS/JGroups/Passport provisioning rules, and process commands are in `deployment/kybernetes/README.md`.
+
+The Central launcher expects an existing HA-selected PostgreSQL writer endpoint plus direct endpoints for the two
+independently probed members. It does not start PostgreSQL, a Themis Central, Echo, a CA, or a new transport service.
+It connects to configured Themis Central management members for current readiness verification. The existing
+`ControlSignalSink` is exposed through `CentralRuntime.themisControlSink()` for same-process composition; no
+inter-process Themis-to-Kybernetes signal transport is defined or inferred by this candidate.
+
+The Agent launcher runs the existing host-local Themis Satellite and closes processing by default. Hosted normal work
+requires a host-packaged `KybernetesAgentProcessingPolicy` `ServiceLoader` provider that uses already governed
+host-owned contexts and independently sourced time/location facts; no Kybernetes context or grant is created by the
+launcher. Local readiness is a fresh owner-only `AVAILABLE` marker, not a persistent file-exists flag. Embedding hosts
+can attach the optional `KybernetesEchoOperationalObserver` returned by
+`AgentRuntime.echoOperationalObserver()` to their existing Echo runtime. The standalone process does not start an
+application Echo service itself. A separate Echo-operation Passport supplier and the existing local Themis PEP are
+exposed for host-owned Echo composition; the Echo service identity is distinct from CP-Mesh registration identity.
+
+The standard-library Python example demonstrates verified HTTPS registration, heartbeats, observations, state polling,
+active-Central retry, source/identity-bound authority ordering, re-registration and a local operation-admission counter.
+The counter demonstrates the participant's normal-work PEP decision; it does not execute application work and does not
+replace a host-local Themis PEP. The participant caps server grants with a 30-second local permission lease.
 
 ## Tests and verification infrastructure
 
@@ -486,51 +502,46 @@ mvn test -pl kybernetes/kybernetes-api,kybernetes/kybernetes-host,kybernetes/kyb
 
 The maintained `Kybernetes Test Plan 000.003` identifies additional two-Central/two-Agent, live PostgreSQL HA,
 JGroups, Themis, Echo, host-enforcement, Python participant, System and solution-wide regression obligations. Unit
-tests or passing module tests do not discharge those integration/System gates. No deployment cleanup instructions
-are given because no launcher or deployment environment is implemented.
+tests do not discharge those integration/System gates. `KybernetesDistributedControlPlaneLiveIT` now provides a
+bounded Testcontainers/child-JVM proof for the explicitly listed process and protocol paths below; it does not establish
+production endpoint provisioning, deployment readiness, or completion of the full System Test Plan.
 
-## Known gaps and documentation findings
+Run the bounded distributed process proof with Java 21 and a working Docker-compatible container runtime:
 
-The implementation is a reviewable but unaccepted Candidate 002 under pending HCRL `software-0.0.2/001`; this
-documentation does not close its outstanding acceptance criteria. Confirmed findings preserved for Solution Architect
-review include:
+```bash
+mvn -pl kybernetes/kybernetes-central -am \
+  -Dit.test=KybernetesDistributedControlPlaneLiveIT \
+  -Dfailsafe.failIfNoSpecifiedTests=false verify
+```
 
-1. `DatabaseIndependentHaltCoordinator.clearAfterVerifiedRecovery` has no production call site; pair-loss recovery
-   clearance is not wired. The JDBC verifier rejects the active independent halt, no independent epoch-advance path
-   is wired, and host-side grant rejection can prevent the Agent from consuming recovery proof.
-2. The six audit-capture causes remain unresolved because there is no qualified Kybernetes observation of current
-   capture-function success; this is not a claim that Themis or Kleio lacks a recovery declaration. Unknown causes
-   remain fail-closed. Operational recovery does not acknowledge an individual AuditEvent.
-3. Async Echo `PENDING` currently counts as functional admission; eventual delivery is not observed. The
-   `KYBERNETES_MEMBER_HEARTBEAT` mapping has no production producer.
-4. `kybernetes_service_evidence_current` reports the authority flag, not current freshness.
-5. Central/Agent launchers, reproducible deployment, HTTP non-Java participant, enforcement-outcome reporting and
-   the Kybernetes Logging route are absent.
-6. `/oam/v1/target` `GET` returns a derived state projection rather than the accepted XML/complete declared target;
-   the immutable target-read operation does not expose retained source content.
-7. Central startup automatically executes schema DDL, requiring runtime DDL privileges despite older store guidance
-   recommending deployment-owner pre-provisioning.
-8. Agent Central IDs/heartbeat timeout are validated constructor inputs but do not cause peer-liveness evaluation in
-   `KybernetesAgent`.
-9. `HostLocalThemisAuthorisationLiveIT` has a display name suggesting automatic clearance after Themis integrity
-   restoration; the audit-capture scenario actually verifies that heartbeats do not clear the hold. The test itself
-   has not been changed in this documentation assignment.
-10. The requested `HOLD_LOCAL` behavior has no named enum, wire directive or Central operation; local host-gate
-    restriction flags are the implementation boundary, so no distributed HOLD_LOCAL transition is demonstrated.
-11. The Central state response has 16 top-level fields while the Java Agent parser requires exactly 14; the additional
-    `operationalStatus` and `essentialServices` fields cause an integrity rejection. The Java HTTP participant is not
-    currently interoperable with this producer.
-12. `OperationalStatus` ignores global control state, `NO_TARGET` precedes service-loss assessment, and `OPERATIONAL`
-    can coexist with a hold. AC-7 remains partial: observer independence, surviving capacity, evidence-age consistency,
-    service-expiry grant withdrawal and end-to-end service recovery are not demonstrated.
-13. The `EssentialProcessingPermission` method-reference adapter is not installed in production. If used with the
-    common Themis Central gate, one Boolean does not differentiate routine repository, Passport or Role operations
-    from narrowly essential work; `NORMAL` host scope also admits ESSENTIAL work, and designation can remain stale
-    after a newer authority or no-grant decision.
-14. `ControlDirective` validates ranges/syntax but not monotonic receiver order or freshness; same-epoch confirmation
-    can refresh local receipt time. `PostgresMemberProbe` does not bound `DataSource.getConnection()` acquisition, and
-    acquisition failures can contribute to a pair-loss assessment without proving member loss.
+## Candidate 003 review status
 
-The four production Java sources now over 500 lines (`HostProcessingGate`, `KybernetesHttpStateClient`,
-`JdbcCurrentStateStore`, `JdbcTargetRevisionStore`) are documented in place under the explicit Solution Architect
-exception recorded for this assignment. Decomposition remains deferred; no implementation refactor was performed.
+Candidate 003 final-6 awaits [qualified acceptance review](../enterprise-architecture/design/review/software-0.0.2/hcrl-software-0.0.2-001.pending.md#dr-9).
+Use the [open issues and restrictions](../enterprise-architecture/design/evidence/software-0.0.2/001/after/kybernetes-outstanding-issues.md)
+when planning development. No production reliance is supported. Corrections include fresh sustained-halt
+confirmations, cause-epoch-bound audit outcome evidence, qualification of PostgreSQL acquisition failures, current
+writer-use freshness checks, equal-time service-conflict retention, async-delivery classification, Python participant
+enforcement, bounded HTTP response-body reads, and static operational diagnostic codes. Their focused tests and
+solution-wide evidence must be reported against the exact submitted source patch.
+
+The following requirements remain to be established by the Candidate 003 evidence package; implementation presence or
+focused unit tests alone do not count as completion:
+
+- **F1/F2:** Audit evidence still lacks exact operation/cause scope and shared-failure-domain proof. Sustained halt
+  confirmation is refreshed, but restart reconstruction, missed restrictions/clearance, recipient application, and
+  multi-host automatic recovery have not been established here.
+- **F3/F5/F6:** Production Themis Central binding for restricted essential operations, coherent startup across active
+  Central peers, and fresh-incarnation behavior through total control-plane outage still require implementation and integration work.
+- **F4:** Java and Python decision ordering, re-registration and local processing enforcement have focused regressions;
+  the 16-field contract is unchanged. Cross-runtime distributed lifecycle and all authority-source cases remain to be
+  verified.
+- **F7/F8:** SQLState qualification and writer-use evidence expiry are implemented. The writer high-water mark remains
+  process-local, connection acquisition is not bounded by the query timeout, and live HA promotion/pair-loss plus
+  functional-service impairment/recovery remain unverified.
+- **F9/F10:** Standalone Themis signal delivery and full native Java mesh operations remain unimplemented.
+  Echo integration, independent Local-Logger continuation and governed retrieval/privacy assurance remain incomplete.
+- **F11:** The final-5 regression and final-6 focused fixture rerun have distinct evidence.
+  Full candidate verification, THEMIS-RECOV-0004 and LOGGING-SYSTEM-0002 remain open.
+- `HostProcessingGate`, `JdbcCurrentStateStore` and `JdbcTargetRevisionStore` were decomposed into cohesive host
+  authority/decision and caller-transaction query components. Their current production sources are each below the
+  500-line guidance; the split remains subject to ordinary independent maintainability review.

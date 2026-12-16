@@ -24,6 +24,7 @@ import javax.sql.DataSource;
 import net.fhirfactory.harmonia.kybernetes.agent.control.HostProcessingGate;
 import net.fhirfactory.harmonia.kybernetes.agent.control.ProcessingWorkClass;
 import net.fhirfactory.harmonia.kybernetes.agent.control.ThemisProcessingAuthorizer;
+import net.fhirfactory.harmonia.kybernetes.agent.AuditCaptureOutcomeObserver;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ComponentIdentity;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ControlState;
 import net.fhirfactory.harmonia.kybernetes.api.domain.PermissionGrant;
@@ -43,6 +44,8 @@ import net.fhirfactory.harmonia.themis.core.management.valuesets.CentralManageme
 import net.fhirfactory.harmonia.kybernetes.central.control.ControlStateRecoveryMonitor;
 import net.fhirfactory.harmonia.kybernetes.central.control.KybernetesThemisControlSink;
 import net.fhirfactory.harmonia.kybernetes.central.service.EssentialServiceAssessor;
+import net.fhirfactory.harmonia.kybernetes.central.service.EssentialServiceEvidenceSource;
+import net.fhirfactory.harmonia.kybernetes.central.service.ServiceMemberEvidence;
 import net.fhirfactory.harmonia.kybernetes.central.state.ControlPlaneSnapshotReader;
 import net.fhirfactory.harmonia.kybernetes.host.themis.ThemisIntegrityRestorationEvidence;
 import net.fhirfactory.harmonia.kybernetes.central.repository.AuthoritativePostgres;
@@ -76,6 +79,7 @@ import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
 import net.fhirfactory.harmonia.themis.api.vocabulary.AuthorisationDictionary;
 import net.fhirfactory.harmonia.themis.central.eligibility.JdbcIdentityRoleEligibility;
 import net.fhirfactory.harmonia.themis.central.identity.KeycloakProviderFixture;
+import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
 import net.fhirfactory.harmonia.themis.central.passport.JdbcPassportLedger;
 import net.fhirfactory.harmonia.themis.central.passport.PassportService;
 import net.fhirfactory.harmonia.themis.central.repository.JdbcPolicyRepositoryStore;
@@ -120,14 +124,14 @@ import org.testcontainers.utility.DockerImageName;
  * currency. The JGroups Themis Central distribution leg is not re-executed here; it is covered by Themis's own
  * accepted {@code ThemisCentralSatelliteLiveIT}.</p>
  */
-class HostLocalThemisAuthorisationLiveIT {
+public class HostLocalThemisAuthorisationLiveIT {
     private static final String ROLE_AGENT = "role.kybernetes-agent";
     private static final String ROLE_OPERATOR = "role.kybernetes-operator";
     private static final String THEMIS_CENTRAL = "themis-central-test";
     private static final String DB_PASSWORD = "kybernetes-themis-live-password";
-    private static final Topic HOSTED_WORK_CONCEPT = Topic.fromCanonicalNameWithVersion(
+    public static final Topic HOSTED_WORK_CONCEPT = Topic.fromCanonicalNameWithVersion(
             "Domain=Health.Owner=Harmonia.Service:000\\.001=RepresentativeHostedProcessing");
-    private static final String HOSTED_WORK_CONTEXT = "representative.hosted.processing";
+    public static final String HOSTED_WORK_CONTEXT = "representative.hosted.processing";
     private static final Clock CLOCK = Clock.systemUTC();
     private static final SoftwareComponentInstanceReference AGENT_INSTANCE = new SoftwareComponentInstanceReference(
             "Harmonia", Topic.fromCanonicalName("Domain=Health.Owner=Harmonia.Service=ergon"),
@@ -142,6 +146,11 @@ class HostLocalThemisAuthorisationLiveIT {
     private static JdbcControlStateStore controls;
     private static ControlPlaneSnapshotReader snapshotReader;
     private static final AtomicBoolean revocationAuditAvailable = new AtomicBoolean(true);
+    private static final java.util.concurrent.atomic.AtomicReference<ServiceAssessment> auditCaptureEvidence =
+            new java.util.concurrent.atomic.AtomicReference<>();
+    private static final java.util.concurrent.atomic.AtomicReference<ServiceMemberEvidence> auditCapturePathEvidence =
+            new java.util.concurrent.atomic.AtomicReference<>();
+    private static AuditCaptureOutcomeObserver auditCaptureObserver;
     private static final List<StateChangeNotice> controlNotices = new CopyOnWriteArrayList<>();
     private static final AtomicInteger cacheInvalidations = new AtomicInteger();
     private static final List<String> controlSignalTrace = new CopyOnWriteArrayList<>();
@@ -207,10 +216,27 @@ class HostLocalThemisAuthorisationLiveIT {
                 new CentralHeartbeatCodec(json), signatures);
         PassportVerifier centralVerifier = new PassportVerifier(() -> trustAnchors, passportCodec, signatures,
                 ledger, CLOCK);
+        auditCaptureObserver = new AuditCaptureOutcomeObserver(new ComponentIdentity(AGENT_INSTANCE, 1),
+                "themis-central-a", "Harmonia", "themis-central-a", CLOCK, Duration.ofSeconds(30),
+                HostLocalThemisAuthorisationLiveIT::currentControlEpoch,
+                (identity, componentId, observation) -> {
+                    int functional = observation.functional() ? 1 : 0;
+                    ServiceCondition condition = observation.functional()
+                            ? ServiceCondition.AVAILABLE : ServiceCondition.INDETERMINATE;
+                    auditCaptureEvidence.set(new ServiceAssessment(EssentialServiceAssessor.AUDIT_CAPTURE,
+                            condition, functional, 1, true, observation.observedAt(), observation.validUntil(),
+                            Set.of("themis-central-a"), "AUDIT_CAPTURE_OUTCOME"));
+                    auditCapturePathEvidence.set(new ServiceMemberEvidence(EssentialServiceAssessor.AUDIT_CAPTURE,
+                            observation.deploymentScope(), observation.memberId(), "themis-central-a",
+                            observation.functional(), observation.observedAt(), observation.validUntil(), true,
+                            observation.capabilityPath(), observation.decisionEpoch()));
+                    return true;
+                });
+        MandatoryAuditCapture mandatoryAuditCapture = occurrence -> auditCaptureObserver.capture(
+                () -> revocationAuditAvailable.get() || !"PASSPORT_REVOKED".equals(occurrence.outcomeCode()));
         passports = new PassportService(keycloak.verifier, eligibility, repositoryStore, repositoryCodec, validator,
                 ledger, new PassportSigner(keys.getPrivate(), "central-test-key", passportCodec, signatures),
-                centralVerifier,
-                occurrence -> revocationAuditAvailable.get() || !"PASSPORT_REVOKED".equals(occurrence.outcomeCode()),
+                centralVerifier, mandatoryAuditCapture,
                 (signal, reason) -> {
                     try {
                         holdSink.request(signal, reason);
@@ -227,7 +253,7 @@ class HostLocalThemisAuthorisationLiveIT {
         centralHost = new HostLocalThemisSatellite(settings("kyb-central-host-a", keycloak.userEvidence),
                 () -> trustAnchors, centralChannel, CLOCK);
         agentHost = new HostLocalThemisSatellite(settings("kyb-agent-host-1", keycloak.userEvidence),
-                () -> trustAnchors, agentChannel, CLOCK);
+                () -> trustAnchors, agentChannel, CLOCK, HostLocalThemisAuthorisationLiveIT::hostedWorkFacts);
         agentHost.contextRegistry().register(new AuthorisationContext(HOSTED_WORK_CONTEXT, HOSTED_WORK_CONCEPT,
                 AuthorisationDictionary.CHANGE_FUNCTION, false));
         centralHost.start();
@@ -309,7 +335,8 @@ class HostLocalThemisAuthorisationLiveIT {
                 new java.util.concurrent.atomic.AtomicReference<>(agent);
         HostProcessingGate gate = agentGate(current);
         assertTrue(centralPep.permits(agent, KybernetesOperation.AGENT_HEARTBEAT));
-        assertTrue(gate.evaluate(ProcessingWorkClass.NORMAL).permitted(), "Agent host work initially permitted");
+        var initial = gate.evaluate(ProcessingWorkClass.NORMAL);
+        assertTrue(initial.permitted(), "Agent host work initially permitted; decision=" + initial);
 
         passports.revoke(agent, keycloak.userEvidence, "OPERATOR_REQUEST");
 
@@ -329,8 +356,8 @@ class HostLocalThemisAuthorisationLiveIT {
 
     @Test
     @Timeout(value = 4, unit = TimeUnit.MINUTES)
-    @DisplayName("DR-7 Themis integrity failure holds Kybernetes; restored Themis evidence clears it automatically")
-    void themisIntegrityFailureHoldsAndVerifiedRestorationClearsAutomatically() throws Exception {
+    @DisplayName("DR-8.3 audit-capture failure holds Kybernetes until post-assertion capture succeeds")
+    void auditCaptureFailureHoldsUntilPostAssertionCaptureOutcome() throws Exception {
         SignedPassport operator = passports.issue(keycloak.administratorEvidence, ROLE_OPERATOR,
                 Duration.ofMinutes(10));
         SignedPassport agent = passports.issue(keycloak.userEvidence, ROLE_AGENT, Duration.ofMinutes(10));
@@ -361,9 +388,8 @@ class HostLocalThemisAuthorisationLiveIT {
         assertTrue(centralPep.permits(operator, KybernetesOperation.GLOBAL_RECOVERY),
                 "the operator may request reassessment; that privilege does not itself clear anything");
 
-        // Production recovery path: the same verifier and monitor the CentralEngine composes. Essential-service
-        // evidence and Themis Central readiness are supplied through their ports; Satellites, Passport services and
-        // PostgreSQL are live.
+        // The live Themis and PostgreSQL boundaries use the candidate verifier and monitor. The audit observation
+        // reporter and remaining Echo service assessments are supplied through controlled test ports.
         java.util.concurrent.atomic.AtomicReference<Map<String, Boolean>> readiness =
                 new java.util.concurrent.atomic.AtomicReference<>(REPOSITORY_RESTORED);
         ThemisIntegrityRestorationEvidence themisEvidence = new ThemisIntegrityRestorationEvidence(
@@ -383,7 +409,8 @@ class HostLocalThemisAuthorisationLiveIT {
             await(() -> centralHost.authorityState() != AuthorityState.OPERATIONAL,
                     "CentralEngine Satellite blocks without Themis heartbeats");
             Thread.sleep(4_500);
-            assertEquals("THEMIS_INTEGRITY_NOT_EVIDENCED", verifier.assess(snapshotReader.read()).reasonCode());
+            assertEquals("ESSENTIAL_SERVICE_NOT_FUNCTIONING", verifier.assess(snapshotReader.read()).reasonCode(),
+                    "the failed capture outcome blocks recovery before Themis participation is considered");
             ControlStateResult early = monitor.reassess(UUID.randomUUID(), held.controlEpoch(), "passport-operator",
                     snapshotReader.read());
             assertEquals(ControlStateResult.Status.REJECTED, early.status());
@@ -393,22 +420,39 @@ class HostLocalThemisAuthorisationLiveIT {
             centralChannel.muted.set(false);
         }
 
-        // DR-8.3: signed heartbeats return and the test audit port works again, but no existing Themis or Kleio
-        // contract evidences that mandatory revocation audit capture has recovered. A live heartbeat alone must not
-        // clear this cause, automatically or by operator reassessment.
+        // A live Themis heartbeat alone is not capture evidence. The failed MandatoryAuditCapture outcome is
+        // indeterminate service evidence, so neither automatic nor operator recovery can clear the cause.
         await(() -> centralHost.authorityState() == AuthorityState.OPERATIONAL, "Themis currency restored");
         Thread.sleep(4_500);
         for (int attempt = 0; attempt < 3; attempt++) {
-            assertEquals("THEMIS_AUDIT_CAPTURE_RESOLUTION_CONTRACT_ABSENT",
+            assertEquals("ESSENTIAL_SERVICE_NOT_FUNCTIONING",
                     verifier.assess(snapshotReader.read()).reasonCode());
-            assertEquals(null, monitor.check(snapshotReader.read()), "no automatic clearance on heartbeats alone");
+            assertEquals(null, monitor.check(snapshotReader.read()), "no automatic clearance on heartbeat alone");
             Thread.sleep(500);
         }
         ControlStateResult reassessed = monitor.reassess(UUID.randomUUID(), held.controlEpoch(), "passport-operator",
                 snapshotReader.read());
         assertEquals("RECOVERY_NOT_VERIFIED", reassessed.reasonCode());
         assertEquals(ControlState.HOLD_GLOBAL, controls.current().state());
-        assertEquals(held.controlEpoch(), controls.current().controlEpoch());
+
+        // A later real Themis Passport issuance exercises the same mandatory capture provider. Its positive,
+        // payload-free observation is post-assertion evidence for operational capture-function restoration.
+        passports.issue(keycloak.userEvidence, ROLE_AGENT, Duration.ofMinutes(5));
+        java.util.concurrent.atomic.AtomicReference<ControlStateResult> automatic =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        await(() -> {
+            try {
+                automatic.set(monitor.check(snapshotReader.read()));
+                return automatic.get() != null;
+            } catch (Exception unavailable) {
+                return false;
+            }
+        }, "automatic audit-capture-function recovery");
+        assertEquals(ControlStateResult.Status.APPLIED, automatic.get().status(), automatic.get().reasonCode());
+        assertEquals(ControlState.NONE, controls.current().state());
+        assertTrue(auditCaptureObserver.lastObservationAccepted());
+        assertTrue(controls.activeCauses().isEmpty());
+        assertTrue(controls.current().controlEpoch() > held.controlEpoch(), "verified recovery advances the epoch");
     }
 
     @Test
@@ -470,12 +514,42 @@ class HostLocalThemisAuthorisationLiveIT {
     private static CompositeRecoveryVerifier recoveryVerifier(
             ThemisIntegrityRestorationEvidence themisEvidence,
             java.util.concurrent.atomic.AtomicReference<Map<String, Boolean>> readiness) {
+        EssentialServiceEvidenceSource services = serviceEvidence();
         ThemisCauseResolutionVerifier causeResolution = new ThemisCauseResolutionVerifier(
                 member -> new CentralManagementStatusReport(CentralManagementStatus.INDETERMINATE, true,
                         Map.copyOf(readiness.get())),
-                Set.of("themis-central-a"), themisEvidence, CLOCK);
-        return new CompositeRecoveryVerifier(now -> functioningServices(now), () -> false, themisEvidence,
+                Set.of("themis-central-a"), themisEvidence, services, CLOCK);
+        return new CompositeRecoveryVerifier(services, themisEvidence,
                 centralHost::authorityState, controls::activeCauses, causeResolution, CLOCK);
+    }
+
+    private static EssentialServiceEvidenceSource serviceEvidence() {
+        return new EssentialServiceEvidenceSource() {
+            @Override
+            public List<ServiceAssessment> currentAssessments(Instant now) {
+                return functioningServices(now);
+            }
+
+            @Override
+            public List<ServiceMemberEvidence> evidenceSince(String serviceId, String capabilityPath,
+                                                             long decisionEpoch, Instant notBefore, Instant now) {
+                ServiceMemberEvidence evidence = auditCapturePathEvidence.get();
+                if (evidence == null || !evidence.serviceId().equals(serviceId)
+                        || !evidence.capabilityPath().equals(capabilityPath)
+                        || evidence.decisionEpoch() != decisionEpoch || !evidence.observedAt().isAfter(notBefore)) {
+                    return List.of();
+                }
+                return List.of(evidence);
+            }
+        };
+    }
+
+    private static long currentControlEpoch() {
+        try {
+            return controls == null ? 0 : controls.current().controlEpoch();
+        } catch (Exception unavailable) {
+            return 0;
+        }
     }
 
     /**
@@ -483,6 +557,8 @@ class HostLocalThemisAuthorisationLiveIT {
      * store, which offers no way to discard an unresolved cause; it is never used by production code.
      */
     private static void resetControlFixture() throws Exception {
+        auditCaptureEvidence.set(null);
+        auditCapturePathEvidence.set(null);
         try (java.sql.Connection connection = controlDataSource.getConnection();
              java.sql.Statement statement = connection.createStatement()) {
             statement.executeUpdate("UPDATE kybernetes_control_cause SET resolved_epoch = control_epoch + 1 "
@@ -492,11 +568,61 @@ class HostLocalThemisAuthorisationLiveIT {
         }
     }
 
+    @Test
+    @Timeout(value = 30, unit = TimeUnit.SECONDS)
+    @DisplayName("KYBERNETES-HALT-0002 independent recovery epoch advance is idempotent and restriction-safe")
+    void independentHaltRecoveryUsesDurableCompareAndSetWithoutClearingHolds() throws Exception {
+        resetControlFixture();
+        try {
+            JdbcControlStateStore.ControlStateValue initial = controls.current();
+            UUID operationId = UUID.randomUUID();
+
+            ControlStateResult advanced = controls.recordIndependentHaltRecovery(operationId,
+                    initial.controlEpoch(), "central-a", true);
+
+            assertEquals(ControlStateResult.Status.APPLIED, advanced.status(), advanced.reasonCode());
+            assertEquals(initial.controlEpoch() + 1, advanced.controlEpoch());
+            ControlStateResult replay = controls.recordIndependentHaltRecovery(operationId,
+                    initial.controlEpoch(), "central-a", true);
+            assertEquals(ControlStateResult.Status.APPLIED, replay.status());
+            assertEquals(advanced.controlEpoch(), controls.current().controlEpoch(),
+                    "idempotent retry does not consume another epoch");
+
+            ControlStateResult stale = controls.recordIndependentHaltRecovery(UUID.randomUUID(),
+                    initial.controlEpoch(), "central-a", true);
+            assertEquals(ControlStateResult.Status.REJECTED, stale.status());
+            assertEquals("STALE_CONTROL_EPOCH", stale.reasonCode());
+
+            JdbcControlStateStore.ControlStateValue beforeUnverified = controls.current();
+            ControlStateResult unverified = controls.recordIndependentHaltRecovery(UUID.randomUUID(),
+                    beforeUnverified.controlEpoch(), "central-a", false);
+            assertEquals(ControlStateResult.Status.REJECTED, unverified.status());
+            assertEquals("RECOVERY_NOT_VERIFIED", unverified.reasonCode());
+            assertEquals(beforeUnverified.controlEpoch(), controls.current().controlEpoch());
+
+            ControlStateResult hold = controls.recordThemisCause(UUID.randomUUID(),
+                    "THEMIS_REPOSITORY_AUDIT_UNAVAILABLE", "themis-central-a");
+            assertEquals(ControlStateResult.Status.APPLIED, hold.status());
+            ControlStateResult blocked = controls.recordIndependentHaltRecovery(UUID.randomUUID(),
+                    hold.controlEpoch(), "central-a", true);
+            assertEquals(ControlStateResult.Status.REJECTED, blocked.status());
+            assertEquals("DURABLE_RESTRICTION_ACTIVE", blocked.reasonCode());
+            assertEquals(ControlState.HOLD_GLOBAL, controls.current().state());
+            assertEquals(1, controls.activeCauses().size());
+        } finally {
+            resetControlFixture();
+        }
+    }
+
     private static List<ServiceAssessment> functioningServices(Instant now) {
         List<ServiceAssessment> services = new ArrayList<>();
         for (String serviceId : EssentialServiceAssessor.REQUIRED_SERVICE_IDS) {
-            services.add(new ServiceAssessment(serviceId, ServiceCondition.AVAILABLE, 2, 2, true,
-                    now.minusSeconds(1), now.plusSeconds(30), Set.of("central-a", "central-b"), "MEMBERS_FUNCTIONAL"));
+            ServiceAssessment captureEvidence = serviceId.equals(EssentialServiceAssessor.AUDIT_CAPTURE)
+                    ? auditCaptureEvidence.get() : null;
+            services.add(captureEvidence != null ? captureEvidence
+                    : new ServiceAssessment(serviceId, ServiceCondition.AVAILABLE, 2, 2, true,
+                            now.minusSeconds(1), now.plusSeconds(30), Set.of("central-a", "central-b"),
+                            "MEMBERS_FUNCTIONAL"));
         }
         return services;
     }
@@ -543,6 +669,28 @@ class HostLocalThemisAuthorisationLiveIT {
         return gate;
     }
 
+    /**
+     * Host-owned facts for the representative hosted-processing context. The Satellite deliberately reports
+     * non-Kybernetes contexts as UNAVAILABLE unless the host supplies such a source; this source establishes the
+     * host location itself and accepts only a recent request instant, rather than echoing arbitrary claims.
+     */
+    private static net.fhirfactory.harmonia.themis.api.facts.RequestContextFacts hostedWorkFacts(
+            String contextId, AuthorisationRequestItem request) {
+        net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus invalid =
+                net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus.INVALID;
+        Instant now = CLOCK.instant();
+        Instant claimed = request.associatedInstant();
+        if (!HOSTED_WORK_CONTEXT.equals(contextId) || claimed == null
+                || claimed.isAfter(now.plusSeconds(1)) || claimed.isBefore(now.minusSeconds(30))
+                || !KybernetesOperationCatalogue.hostLocation().equals(request.associatedLocation())) {
+            return new net.fhirfactory.harmonia.themis.api.facts.RequestContextFacts(invalid, null, null, null,
+                    null);
+        }
+        return new net.fhirfactory.harmonia.themis.api.facts.RequestContextFacts(
+                net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus.VERIFIED, HOSTED_WORK_CONCEPT,
+                AuthorisationDictionary.CHANGE_FUNCTION, claimed, KybernetesOperationCatalogue.hostLocation());
+    }
+
     private static AuthorisationRequest hostedWorkRequest() {
         AuthorisationRequestItem item = new AuthorisationRequestItem(HOSTED_WORK_CONCEPT, List.of(), null,
                 AuthorisationDictionary.CHANGE_FUNCTION, CLOCK.instant(), KybernetesOperationCatalogue.hostLocation());
@@ -554,7 +702,7 @@ class HostLocalThemisAuthorisationLiveIT {
                 Duration.ofSeconds(4), Duration.ofSeconds(5), Duration.ofMillis(250), Duration.ofSeconds(30));
     }
 
-    private static PolicyRepositoryContent policy() {
+    public static PolicyRepositoryContent policy() {
         KybernetesOperationCatalogue catalogue = new KybernetesOperationCatalogue(
                 new InMemoryAuthorisationContextRegistry());
         // Explicit, wildcard-free privileges: one Kybernetes information concept per item, carrying exactly the

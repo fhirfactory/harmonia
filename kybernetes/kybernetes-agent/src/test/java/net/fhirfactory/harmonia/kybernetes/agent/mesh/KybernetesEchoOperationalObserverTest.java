@@ -15,6 +15,7 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalObservation;
 import net.fhirfactory.harmonia.echo.api.operational.EchoOperationalPath;
 import net.fhirfactory.harmonia.echo.api.valuesets.DeliveryOutcome;
@@ -38,7 +39,7 @@ class KybernetesEchoOperationalObserverTest {
         KybernetesEchoOperationalObserver observer = observer((identity, componentId, observation) -> {
             reports.add(observation);
             delivered.countDown();
-            return true;
+            return KybernetesEchoOperationalObserver.ReportResult.ACCEPTED;
         });
         try {
             observer.observe(new EchoOperationalObservation(EchoOperationalPath.PERSISTENCE,
@@ -62,9 +63,32 @@ class KybernetesEchoOperationalObserverTest {
     }
 
     @Test
+    @DisplayName("KYBERNETES-SERVICE-0001 asynchronous admission is not delivery evidence")
+    void pendingAsyncAdmissionDoesNotReportFunctionalDelivery() throws Exception {
+        List<ServiceMemberObservation> reports = new CopyOnWriteArrayList<>();
+        CountDownLatch delivered = new CountDownLatch(1);
+        KybernetesEchoOperationalObserver observer = observer((identity, componentId, observation) -> {
+            reports.add(observation);
+            delivered.countDown();
+            return KybernetesEchoOperationalObserver.ReportResult.ACCEPTED;
+        });
+        try {
+            observer.observe(new EchoOperationalObservation(EchoOperationalPath.ASYNCHRONOUS_ADMISSION,
+                    DeliveryOutcome.PENDING));
+
+            assertTrue(delivered.await(2, TimeUnit.SECONDS));
+            assertEquals(1, reports.size());
+            assertFalse(reports.getFirst().functional());
+        } finally {
+            observer.close();
+        }
+    }
+
+    @Test
     @DisplayName("KYBERNETES-SERVICE-0001 adapter rejection is observable and does not include Echo payload")
     void rejectedReportIncrementsOnlyBoundedCounter() throws Exception {
-        KybernetesEchoOperationalObserver observer = observer((identity, componentId, observation) -> false);
+        KybernetesEchoOperationalObserver observer = observer((identity, componentId, observation) ->
+                KybernetesEchoOperationalObserver.ReportResult.REJECTED);
         try {
             observer.observe(new EchoOperationalObservation(EchoOperationalPath.SYNCHRONOUS_DELIVERY,
                     DeliveryOutcome.UNCONFIRMED));
@@ -80,6 +104,32 @@ class KybernetesEchoOperationalObserverTest {
         }
     }
 
+    @Test
+    @DisplayName("KYBERNETES-SERVICE-0001 unresolved service reports retry while evidence remains current")
+    void unresolvedReportRetriesBeforeEvidenceExpires() throws Exception {
+        AtomicInteger attempts = new AtomicInteger();
+        KybernetesEchoOperationalObserver observer = observer((identity, componentId, observation) ->
+                attempts.incrementAndGet() == 1 ? KybernetesEchoOperationalObserver.ReportResult.UNRESOLVED
+                        : KybernetesEchoOperationalObserver.ReportResult.ACCEPTED);
+        try {
+            observer.observe(new EchoOperationalObservation(EchoOperationalPath.SYNCHRONOUS_DELIVERY,
+                    DeliveryOutcome.ACCEPTED));
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
+            while (observer.statistics().accepted() == 0 && System.nanoTime() < deadline) {
+                Thread.sleep(5);
+            }
+
+            assertEquals(2, attempts.get());
+            assertEquals(1, observer.statistics().accepted());
+            assertEquals(1, observer.statistics().unresolved());
+            assertEquals(0, observer.statistics().rejected());
+            assertEquals(0, observer.statistics().failures());
+        } finally {
+            observer.close();
+        }
+    }
+
+
     private static KybernetesEchoOperationalObserver observer(
             KybernetesEchoOperationalObserver.ObservationReporter reporter) {
         var mappings = new EnumMap<EchoOperationalPath, KybernetesEchoOperationalObserver.EvidenceDescriptor>(
@@ -90,6 +140,9 @@ class KybernetesEchoOperationalObserverTest {
         mappings.put(EchoOperationalPath.SYNCHRONOUS_DELIVERY,
                 new KybernetesEchoOperationalObserver.EvidenceDescriptor("echo-sync", "satellite-a",
                         ServiceEvidenceType.ECHO_SYNC_ACK));
+        mappings.put(EchoOperationalPath.ASYNCHRONOUS_ADMISSION,
+                new KybernetesEchoOperationalObserver.EvidenceDescriptor("echo-async", "satellite-a",
+                        ServiceEvidenceType.ECHO_ASYNC_ADMISSION));
         ComponentIdentity identity = new ComponentIdentity(new SoftwareComponentInstanceReference("Harmonia",
                 Topic.fromCanonicalNameWithVersion("Domain=Health.Owner=Harmonia.Service:000\\.001=Echo"),
                 UUID.fromString("123e4567-e89b-42d3-a456-426614174987")), 1);

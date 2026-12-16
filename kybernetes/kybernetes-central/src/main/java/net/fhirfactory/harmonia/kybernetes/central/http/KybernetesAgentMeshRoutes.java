@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
 import net.fhirfactory.harmonia.kybernetes.api.domain.Availability;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ComponentIdentity;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ComponentObservation;
@@ -42,14 +43,16 @@ final class KybernetesAgentMeshRoutes {
     private final ComponentEvidenceQualifier evidenceQualifier;
     private final ControlRecoveryVerifier recoveryVerifier;
     private final KybernetesMetricsRoutes.SnapshotSupplier snapshotSupplier;
+    private final BooleanSupplier independentHaltActive;
 
-    /** Binds existing policy, identity, evidence and fresh-snapshot boundaries. */
+    /** Binds existing policy, identity, evidence, halt and fresh-snapshot boundaries. */
     KybernetesAgentMeshRoutes(String centralNodeId, JdbcCurrentStateStore currentState,
                               PermissionAuthority permissionAuthority,
                               KybernetesMetricsRoutes.OperationAuthorizer authorizer, CanonicalJsonCodec jsonCodec,
                               BiPredicate<SignedPassport, SoftwareComponentInstanceReference> agentIdentityBinding,
                               ComponentEvidenceQualifier evidenceQualifier, ControlRecoveryVerifier recoveryVerifier,
-                              KybernetesMetricsRoutes.SnapshotSupplier snapshotSupplier) {
+                              KybernetesMetricsRoutes.SnapshotSupplier snapshotSupplier,
+                              BooleanSupplier independentHaltActive) {
         this.centralNodeId = Objects.requireNonNull(centralNodeId, "centralNodeId");
         this.currentState = Objects.requireNonNull(currentState, "currentState");
         this.permissionAuthority = Objects.requireNonNull(permissionAuthority, "permissionAuthority");
@@ -59,6 +62,7 @@ final class KybernetesAgentMeshRoutes {
         this.evidenceQualifier = Objects.requireNonNull(evidenceQualifier, "evidenceQualifier");
         this.recoveryVerifier = Objects.requireNonNull(recoveryVerifier, "recoveryVerifier");
         this.snapshotSupplier = Objects.requireNonNull(snapshotSupplier, "snapshotSupplier");
+        this.independentHaltActive = Objects.requireNonNull(independentHaltActive, "independentHaltActive");
     }
 
     /** Registers the requested Calliope identity under the mapped Agent Passport. */
@@ -197,20 +201,20 @@ final class KybernetesAgentMeshRoutes {
             return;
         }
         StateCacheSnapshot snapshot = snapshotSupplier.get();
-        PermissionGrant grant = permissionAuthority.issue(snapshot, identity).orElse(null);
-        Map<String, Object> response = KybernetesHttpSupport.stateDocument(snapshot, centralNodeId);
-        response.put("participantIncarnation", identity.incarnation());
-        response.put("permissionGrant", grant == null ? null : KybernetesHttpSupport.grantDocument(grant));
+        boolean pairLossHaltActive = independentHaltActive.getAsBoolean();
+        PermissionGrant grant = permissionAuthority.issue(snapshot, identity, pairLossHaltActive)
+                .orElse(null);
         boolean recoveryVerified = false;
         if (snapshot.operationalStatus() == net.fhirfactory.harmonia.kybernetes.api.domain.OperationalStatus.OPERATIONAL
-                && snapshot.source().authority().controlState() == ControlState.NONE) {
+                && snapshot.source().authority().controlState() == ControlState.NONE && !pairLossHaltActive) {
             try {
                 recoveryVerified = recoveryVerifier.isVerified(snapshot.source());
             } catch (RuntimeException unavailable) {
                 recoveryVerified = false;
             }
         }
-        response.put("recoveryVerified", recoveryVerified);
+        Map<String, Object> response = KybernetesHttpSupport.agentStateDocument(snapshot, centralNodeId, identity,
+                grant, recoveryVerified);
         KybernetesHttpSupport.respondJson(exchange, 200, response, jsonCodec);
     }
 

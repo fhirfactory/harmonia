@@ -45,6 +45,7 @@ import net.fhirfactory.harmonia.themis.api.facts.TrustedRequestContextFactsProvi
 import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
 import net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthority;
+import net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource;
 import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal;
 import net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal;
 import net.fhirfactory.harmonia.themis.central.operation.valuesets.CentralRepositoryHealth;
@@ -102,6 +103,24 @@ class CentralOperationalGateTest {
         assertFalse(gate.permitsNormalOperation(), "restored storage alone cannot override withheld permissions");
         permitted.set(true);
         assertTrue(gate.permitsNormalOperation(), "authority resumes only after fresh repository and permission checks");
+    }
+
+    @Test
+    @DisplayName("DR-8.2 essential permission does not grant normal processing")
+    void essentialPermissionKeepsControlAvailableWithoutNormalPermission() {
+        AtomicBoolean normalPermission = new AtomicBoolean(false);
+        AtomicBoolean essentialPermission = new AtomicBoolean(true);
+        ProcessingPermissionSource permissions = ProcessingPermissionSource.of(normalPermission::get,
+                essentialPermission::get);
+        CentralOperationalGate gate = new CentralOperationalGate(operationalAuthority(permissions), permissions,
+                true, () -> CentralRepositoryHealth.AVAILABLE, (signal, reason) -> { });
+
+        assertTrue(gate.completeStartup(), "startup may complete under essential permission");
+        assertTrue(gate.permitsEssentialOperation());
+        assertFalse(gate.permitsNormalOperation(), "essential permission must not imply normal permission");
+
+        essentialPermission.set(false);
+        assertFalse(gate.permitsEssentialOperation(), "essential permission is independently revocable");
     }
 
     @Test
@@ -199,6 +218,10 @@ class CentralOperationalGateTest {
     }
 
     private BootstrapAuthority operationalAuthority(AtomicBoolean permission) {
+        return operationalAuthority(ProcessingPermissionSource.of(permission::get));
+    }
+
+    private BootstrapAuthority operationalAuthority(ProcessingPermissionSource permission) {
         PolicyRepositoryContent policy = bootstrapPolicy();
         StoredPolicyRevision stored = new StoredPolicyRevision(
                 new RepositoryRevision(1, codec.sha256(policy)), UUID.randomUUID(), "bootstrap-test", NOW,
@@ -249,7 +272,7 @@ class CentralOperationalGateTest {
                     public List<net.fhirfactory.harmonia.themis.central.journal.Occurrence> replay() {
                         return List.of();
                     }
-                }, (signal, reason) -> { }, permission::get, Clock.fixed(NOW, ZoneOffset.UTC));
+                }, (signal, reason) -> { }, permission, Clock.fixed(NOW, ZoneOffset.UTC));
         authority.completeBootstrap();
         return authority;
     }

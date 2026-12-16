@@ -3,10 +3,17 @@ package net.fhirfactory.harmonia.kybernetes.central.control;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import net.fhirfactory.harmonia.kybernetes.api.domain.ServiceAssessment;
+import net.fhirfactory.harmonia.kybernetes.api.domain.ServiceCondition;
 import net.fhirfactory.harmonia.kybernetes.central.repository.ControlCause;
+import net.fhirfactory.harmonia.kybernetes.central.service.EssentialServiceAssessor;
+import net.fhirfactory.harmonia.kybernetes.central.service.EssentialServiceEvidenceSource;
+import net.fhirfactory.harmonia.kybernetes.central.service.ServiceMemberEvidence;
 import net.fhirfactory.harmonia.kybernetes.host.themis.ThemisIntegrityRestorationEvidence;
 import net.fhirfactory.harmonia.themis.core.management.CentralManagementStatusReport;
 
@@ -25,10 +32,11 @@ import net.fhirfactory.harmonia.themis.core.management.CentralManagementStatusRe
  *       fact as {@code false}, reporting HA pair loss, or omitting a required fact makes the evidence contradictory or
  *       partial and the cause stays unresolved. Members that cannot be reached contribute nothing (neither positive
  *       nor negative), so a single surviving member can evidence restoration when the other is down.</li>
- *   <li><b>Audit capture.</b> The current Kybernetes implementation supplies no qualified observation of current
- *       capture-function success, so all six audit-related causes remain unresolved. This does not imply a missing
- *       Themis/Kleio recovery declaration. Operational recovery also cannot acknowledge an individual earlier
- *       AuditEvent, reverse an operation such as revocation, or authorise its retry; Kleio retains audit ownership.</li>
+ *   <li><b>Audit capture.</b> A qualified, authoritative {@code audit-capture} assessment and a functional observation
+ *       from the exact mandatory-capture path must both be current and strictly post-assertion. The observation's
+ *       decision epoch must equal the snapshot epoch being cleared. This establishes only that the capture function
+ *       is operational; it does not acknowledge an individual earlier AuditEvent, reverse an operation such as
+ *       revocation, or authorise its retry. Kleio retains audit ownership.</li>
  *   <li><b>Operator directed.</b> The existing general recovery contract (participation plus the essential-service
  *       and authority checks performed by {@link CompositeRecoveryVerifier}).</li>
  *   <li><b>Unrecognised.</b> Always unresolved.</li>
@@ -50,6 +58,7 @@ public final class ThemisCauseResolutionVerifier {
     private final ThemisCentralReadinessProbe readiness;
     private final Set<String> themisCentralIds;
     private final ThemisIntegrityRestorationEvidence participation;
+    private final EssentialServiceEvidenceSource serviceEvidence;
     private final Clock clock;
 
     /**
@@ -58,15 +67,18 @@ public final class ThemisCauseResolutionVerifier {
      * @param readiness existing Themis Central management readiness port
      * @param themisCentralIds deployment-configured Themis Central member identities; at least one
      * @param participation epoch-bound fresh-heartbeat evidence from the host-local Satellite
+     * @param serviceEvidence qualified Kybernetes operational service assessments
      * @param clock trusted CentralEngine clock
      * @throws NullPointerException if a dependency is null
      * @throws IllegalArgumentException if no Themis Central identity is configured
      */
     public ThemisCauseResolutionVerifier(ThemisCentralReadinessProbe readiness, Set<String> themisCentralIds,
-                                         ThemisIntegrityRestorationEvidence participation, Clock clock) {
+                                         ThemisIntegrityRestorationEvidence participation,
+                                         EssentialServiceEvidenceSource serviceEvidence, Clock clock) {
         this.readiness = Objects.requireNonNull(readiness, "readiness");
         this.themisCentralIds = Set.copyOf(Objects.requireNonNull(themisCentralIds, "themisCentralIds"));
         this.participation = Objects.requireNonNull(participation, "participation");
+        this.serviceEvidence = Objects.requireNonNull(serviceEvidence, "serviceEvidence");
         this.clock = Objects.requireNonNull(clock, "clock");
         if (this.themisCentralIds.isEmpty()) {
             throw new IllegalArgumentException("at least one Themis Central member must be configured");
@@ -101,7 +113,7 @@ public final class ThemisCauseResolutionVerifier {
             }
             String unmet = switch (ThemisCauseCatalogue.classify(cause)) {
                 case REPOSITORY_AUTHORITY -> repositoryRestoredAfter(cause.assertedAt());
-                case AUDIT_CAPTURE_CONTRACT_ABSENT -> "THEMIS_AUDIT_CAPTURE_RESOLUTION_CONTRACT_ABSENT";
+                case AUDIT_CAPTURE_FUNCTION -> auditCaptureRestoredAfter(cause, snapshotEpoch);
                 case OPERATOR_DIRECTED -> null;
                 case UNRECOGNISED -> "THEMIS_CAUSE_UNRECOGNISED";
             };
@@ -110,6 +122,93 @@ public final class ThemisCauseResolutionVerifier {
             }
         }
         return CompositeRecoveryVerifier.Outcome.met();
+    }
+
+    /** Requires current service status plus actual capture-port evidence bound to this cause and decision epoch. */
+    private String auditCaptureRestoredAfter(ControlCause cause, long decisionEpoch) {
+        Instant now = clock.instant();
+        if (!now.isAfter(cause.assertedAt())) {
+            return "THEMIS_AUDIT_CAPTURE_EVIDENCE_NOT_AFTER_CAUSE";
+        }
+        List<ServiceAssessment> assessments;
+        try {
+            assessments = serviceEvidence.assessSince(EssentialServiceAssessor.AUDIT_CAPTURE,
+                    cause.assertedAt(), now);
+        } catch (RuntimeException unavailable) {
+            return "THEMIS_AUDIT_CAPTURE_EVIDENCE_UNAVAILABLE";
+        }
+        if (assessments == null || assessments.isEmpty()) {
+            return "THEMIS_AUDIT_CAPTURE_EVIDENCE_ABSENT";
+        }
+        if (assessments.size() != 1 || assessments.getFirst() == null) {
+            return "THEMIS_AUDIT_CAPTURE_EVIDENCE_CONFLICTING";
+        }
+        ServiceAssessment assessment = assessments.getFirst();
+        if (!EssentialServiceAssessor.AUDIT_CAPTURE.equals(assessment.serviceId())
+                || !assessment.observedAt().isAfter(cause.assertedAt())) {
+            return "THEMIS_AUDIT_CAPTURE_EVIDENCE_NOT_AFTER_CAUSE";
+        }
+        if (assessment.observedAt().isAfter(now) || !assessment.validUntil().isAfter(now)) {
+            return "THEMIS_AUDIT_CAPTURE_EVIDENCE_STALE";
+        }
+        if (!assessment.authoritative()) {
+            return "THEMIS_AUDIT_CAPTURE_EVIDENCE_UNAUTHORITATIVE";
+        }
+        List<ServiceMemberEvidence> captureEvidence;
+        try {
+            captureEvidence = serviceEvidence.evidenceSince(EssentialServiceAssessor.AUDIT_CAPTURE,
+                    net.fhirfactory.harmonia.kybernetes.api.domain.ServiceMemberObservation
+                            .MANDATORY_AUDIT_CAPTURE_PATH,
+                    decisionEpoch, cause.assertedAt(), now);
+        } catch (RuntimeException unavailable) {
+            return "THEMIS_AUDIT_CAPTURE_PATH_EVIDENCE_UNAVAILABLE";
+        }
+        if (captureEvidence == null || captureEvidence.isEmpty()) {
+            return "THEMIS_AUDIT_CAPTURE_PATH_EPOCH_EVIDENCE_ABSENT";
+        }
+        if (captureEvidence.stream().anyMatch(evidence ->
+                !net.fhirfactory.harmonia.kybernetes.api.domain.ServiceMemberObservation
+                        .MANDATORY_AUDIT_CAPTURE_PATH.equals(evidence.capabilityPath())
+                        || evidence.decisionEpoch() != decisionEpoch)) {
+            return "THEMIS_AUDIT_CAPTURE_PATH_EPOCH_MISMATCH";
+        }
+        if (captureEvidence.stream().anyMatch(evidence -> !evidence.observedAt().isAfter(cause.assertedAt()))) {
+            return "THEMIS_AUDIT_CAPTURE_EVIDENCE_NOT_AFTER_CAUSE";
+        }
+        List<ServiceMemberEvidence> current = captureEvidence.stream()
+                .filter(evidence -> !evidence.observedAt().isAfter(now) && evidence.validUntil().isAfter(now))
+                .toList();
+        if (current.isEmpty()) {
+            return "THEMIS_AUDIT_CAPTURE_EVIDENCE_STALE";
+        }
+        if (current.stream().anyMatch(evidence -> !evidence.authoritative())) {
+            return "THEMIS_AUDIT_CAPTURE_EVIDENCE_UNAUTHORITATIVE";
+        }
+        Map<EvidenceSource, Boolean> outcomes = new HashMap<>();
+        for (ServiceMemberEvidence evidence : current) {
+            Boolean previous = outcomes.putIfAbsent(new EvidenceSource(evidence.memberId(), evidence.observerId()),
+                    evidence.functional());
+            if (previous != null && previous != evidence.functional()) {
+                return "THEMIS_AUDIT_CAPTURE_EVIDENCE_CONFLICTING";
+            }
+        }
+        boolean functionalPath = current.stream().anyMatch(ServiceMemberEvidence::functional);
+        if (!functionalPath) {
+            return "THEMIS_AUDIT_CAPTURE_NOT_RESTORED";
+        }
+        if (assessment.condition() == ServiceCondition.AVAILABLE
+                || assessment.condition() == ServiceCondition.DEGRADED) {
+            if (assessment.condition() == ServiceCondition.AVAILABLE
+                    && current.stream().anyMatch(evidence -> !evidence.functional())) {
+                return "THEMIS_AUDIT_CAPTURE_EVIDENCE_CONFLICTING";
+            }
+            return null;
+        }
+        return assessment.condition() == ServiceCondition.UNAVAILABLE
+                ? "THEMIS_AUDIT_CAPTURE_NOT_RESTORED" : "THEMIS_AUDIT_CAPTURE_EVIDENCE_UNRESOLVED";
+    }
+
+    private record EvidenceSource(String memberId, String observerId) {
     }
 
     /** Requires at least one post-cause positive repository report and rejects contradictory or partial reports. */

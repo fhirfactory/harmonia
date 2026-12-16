@@ -1,18 +1,14 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.kybernetes.central.repository;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HexFormat;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -119,7 +115,7 @@ public final class JdbcTargetRevisionStore {
         try (Connection connection = postgres.openWriter()) {
             connection.setAutoCommit(false);
             connection.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
-            setLocalTimeout(connection);
+            JdbcTargetRevisionQueries.setLocalTimeout(connection);
             Long effectiveRevision;
             ControlState control;
             long epoch;
@@ -140,7 +136,7 @@ public final class JdbcTargetRevisionStore {
             }
             OperationalTargetState target = null;
             if (effectiveRevision != null) {
-                TargetRevision stored = loadRevision(connection, effectiveRevision)
+                TargetRevision stored = JdbcTargetRevisionQueries.loadRevision(connection, effectiveRevision)
                         .orElseThrow(() -> new SQLException("EFFECTIVE_TARGET_MISSING", "55000"));
                 target = targetCodec.decode(stored.document());
                 if (!target.targetId().equals(stored.targetId())) {
@@ -166,7 +162,7 @@ public final class JdbcTargetRevisionStore {
             return Optional.empty();
         }
         try (Connection connection = postgres.openWriter()) {
-            return loadRevision(connection, revision);
+            return JdbcTargetRevisionQueries.loadRevision(connection, revision);
         }
     }
 
@@ -182,7 +178,7 @@ public final class JdbcTargetRevisionStore {
         Objects.requireNonNull(operationId, "operationId");
         try (Connection connection = postgres.openWriter()) {
             connection.setAutoCommit(false);
-            setLocalTimeout(connection);
+            JdbcTargetRevisionQueries.setLocalTimeout(connection);
             JdbcTargetOperationQueries.OperationRow row = JdbcTargetOperationQueries.load(connection, operationId, true);
             connection.commit();
             if (row == null) {
@@ -205,7 +201,7 @@ public final class JdbcTargetRevisionStore {
             throw new IllegalArgumentException("target operation metadata is malformed");
         }
         byte[] retainedDocument = document.clone();
-        String digest = sha256(retainedDocument);
+        String digest = JdbcTargetRevisionQueries.sha256(retainedDocument);
         OperationInput input = new OperationInput(operationId, digest, targetId, expectedRevision,
                 rollbackFromRevision, submittedBy, retainedDocument);
         JdbcTargetOperationQueries.OperationRow reservation = reserve(input);
@@ -248,7 +244,7 @@ public final class JdbcTargetRevisionStore {
         try (Connection connection = postgres.openWriter()) {
             connection.setAutoCommit(false);
             connection.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
-            setLocalTimeout(connection);
+            JdbcTargetRevisionQueries.setLocalTimeout(connection);
             String insert = "INSERT INTO kybernetes_target_operation "
                     + "(operation_id, payload_sha256, target_id, expected_revision, rollback_from_revision, "
                     + "submitted_by, operation_status, reason_code, created_at) "
@@ -282,7 +278,7 @@ public final class JdbcTargetRevisionStore {
         try (Connection connection = postgres.openWriter()) {
             connection.setAutoCommit(false);
             connection.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
-            setLocalTimeout(connection);
+            JdbcTargetRevisionQueries.setLocalTimeout(connection);
             JdbcTargetOperationQueries.OperationRow operation = JdbcTargetOperationQueries.load(
                     connection, input.operationId(), true);
             if (operation == null || !matches(operation, input)) {
@@ -295,20 +291,23 @@ public final class JdbcTargetRevisionStore {
                 return resultFor(operation);
             }
 
-            long currentRevision = effectiveRevision(connection, true);
-            long controlEpoch = controlEpoch(connection, true);
+            long currentRevision = JdbcTargetRevisionQueries.effectiveRevision(connection, true);
+            long controlEpoch = JdbcTargetRevisionQueries.controlEpoch(connection, true);
             if (currentRevision != input.expectedRevision()) {
-                rejectOperation(connection, input.operationId(), "STALE_EXPECTED_REVISION", controlEpoch);
+                JdbcTargetRevisionQueries.rejectOperation(connection, input.operationId(),
+                        "STALE_EXPECTED_REVISION", controlEpoch, clock.instant());
                 connection.commit();
                 return result(TargetActivationResult.Status.REJECTED, input.operationId(), null,
                         controlEpoch, "STALE_EXPECTED_REVISION");
             }
             long nextRevision = Math.addExact(currentRevision, 1);
             long nextControlEpoch = Math.addExact(controlEpoch, 1);
-            insertRevision(connection, input, nextRevision);
-            updateEffective(connection, nextRevision);
-            updateControlEpoch(connection, nextControlEpoch);
-            completeOperation(connection, input.operationId(), nextRevision, nextControlEpoch);
+            JdbcTargetRevisionQueries.insertRevision(connection, nextRevision, input.operationId(), input.targetId(),
+                    input.document(), input.digest(), input.submittedBy(), clock.instant(), input.rollbackFromRevision());
+            JdbcTargetRevisionQueries.updateEffective(connection, nextRevision);
+            JdbcTargetRevisionQueries.updateControlEpoch(connection, nextControlEpoch);
+            JdbcTargetRevisionQueries.completeOperation(connection, input.operationId(), nextRevision,
+                    nextControlEpoch, clock.instant());
             connection.commit();
             return result(TargetActivationResult.Status.ACTIVATED, input.operationId(),
                     nextRevision, nextControlEpoch, "ACTIVATED");
@@ -319,7 +318,7 @@ public final class JdbcTargetRevisionStore {
     private JdbcTargetOperationQueries.OperationRow lockOperation(UUID operationId) {
         try (Connection connection = postgres.openWriter()) {
             connection.setAutoCommit(false);
-            setLocalTimeout(connection);
+            JdbcTargetRevisionQueries.setLocalTimeout(connection);
             JdbcTargetOperationQueries.OperationRow row = JdbcTargetOperationQueries.load(connection, operationId, true);
             connection.commit();
             return row;
@@ -328,137 +327,6 @@ public final class JdbcTargetRevisionStore {
         }
     }
 
-    private void insertRevision(Connection connection, OperationInput input, long revision)
-            throws SQLException {
-        String sql = "INSERT INTO kybernetes_target_revision "
-                + "(revision, operation_id, target_id, xml_document, payload_sha256, submitted_by, created_at, rollback_from_revision) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            statement.setLong(1, revision);
-            statement.setObject(2, input.operationId());
-            statement.setString(3, input.targetId());
-            statement.setBytes(4, input.document());
-            statement.setString(5, input.digest());
-            statement.setString(6, input.submittedBy());
-            statement.setTimestamp(7, Timestamp.from(clock.instant()));
-            if (input.rollbackFromRevision() == null) {
-                statement.setNull(8, java.sql.Types.BIGINT);
-            } else {
-                statement.setLong(8, input.rollbackFromRevision());
-            }
-            statement.executeUpdate();
-        }
-    }
-
-    private static void updateEffective(Connection connection, long revision) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(
-                "UPDATE kybernetes_effective_target SET revision = ?, changed_at = CURRENT_TIMESTAMP WHERE singleton = TRUE")) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            statement.setLong(1, revision);
-            if (statement.executeUpdate() != 1) {
-                throw new SQLException("EFFECTIVE_TARGET_ROW_MISSING", "55000");
-            }
-        }
-    }
-
-    private static void updateControlEpoch(Connection connection, long epoch) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(
-                "UPDATE kybernetes_control_state SET control_epoch = ?, changed_at = CURRENT_TIMESTAMP WHERE singleton = TRUE")) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            statement.setLong(1, epoch);
-            if (statement.executeUpdate() != 1) {
-                throw new SQLException("CONTROL_STATE_ROW_MISSING", "55000");
-            }
-        }
-    }
-
-    private void rejectOperation(Connection connection, UUID operationId, String reason, long epoch)
-            throws SQLException {
-        String sql = "UPDATE kybernetes_target_operation SET operation_status = 'REJECTED', "
-                + "control_epoch = ?, reason_code = ?, completed_at = ? WHERE operation_id = ?";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            statement.setLong(1, epoch);
-            statement.setString(2, reason);
-            statement.setTimestamp(3, Timestamp.from(clock.instant()));
-            statement.setObject(4, operationId);
-            if (statement.executeUpdate() != 1) {
-                throw new SQLException("OPERATION_ROW_MISSING", "55000");
-            }
-        }
-    }
-
-    private void completeOperation(Connection connection, UUID operationId, long revision, long epoch)
-            throws SQLException {
-        String sql = "UPDATE kybernetes_target_operation SET operation_status = 'ACTIVATED', "
-                + "target_revision = ?, control_epoch = ?, reason_code = 'ACTIVATED', completed_at = ? "
-                + "WHERE operation_id = ? AND operation_status = 'PENDING'";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            statement.setLong(1, revision);
-            statement.setLong(2, epoch);
-            statement.setTimestamp(3, Timestamp.from(clock.instant()));
-            statement.setObject(4, operationId);
-            if (statement.executeUpdate() != 1) {
-                throw new SQLException("OPERATION_TRANSITION_REJECTED", "40001");
-            }
-        }
-    }
-
-    private Optional<TargetRevision> loadRevision(Connection connection, long revision) throws SQLException {
-        String sql = "SELECT revision, operation_id, target_id, xml_document, payload_sha256, submitted_by, "
-                + "created_at, rollback_from_revision FROM kybernetes_target_revision WHERE revision = ?";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            statement.setLong(1, revision);
-            try (ResultSet result = statement.executeQuery()) {
-                return result.next() ? Optional.of(targetRevision(result)) : Optional.empty();
-            }
-        }
-    }
-
-    private static long effectiveRevision(Connection connection, boolean lock) throws SQLException {
-        String sql = "SELECT revision FROM kybernetes_effective_target WHERE singleton = TRUE" + (lock ? " FOR UPDATE" : "");
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    throw new SQLException("EFFECTIVE_TARGET_ROW_MISSING", "55000");
-                }
-                long revision = result.getLong(1);
-                return result.wasNull() ? 0 : revision;
-            }
-        }
-    }
-
-    private static long controlEpoch(Connection connection, boolean lock) throws SQLException {
-        String sql = "SELECT control_epoch FROM kybernetes_control_state WHERE singleton = TRUE" + (lock ? " FOR UPDATE" : "");
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    throw new SQLException("CONTROL_STATE_ROW_MISSING", "55000");
-                }
-                return result.getLong(1);
-            }
-        }
-    }
-
-
-    /** Verifies stored bytes against their digest before returning any retained revision. */
-    private static TargetRevision targetRevision(ResultSet result) throws SQLException {
-        long rollback = result.getLong("rollback_from_revision");
-        Long rollbackRevision = result.wasNull() ? null : rollback;
-        byte[] document = result.getBytes("xml_document");
-        String digest = result.getString("payload_sha256").trim();
-        if (!sha256(document).equals(digest)) {
-            throw new SQLException("TARGET_REVISION_DIGEST_MISMATCH", "55000");
-        }
-        return new TargetRevision(result.getLong("revision"), result.getObject("operation_id", UUID.class),
-                result.getString("target_id"), document, digest, result.getString("submitted_by"),
-                result.getTimestamp("created_at").toInstant(), rollbackRevision);
-    }
 
     /** Requires exact immutable request correspondence before reusing an idempotency result. */
     private static boolean matches(JdbcTargetOperationQueries.OperationRow row, OperationInput input) {
@@ -494,21 +362,6 @@ public final class JdbcTargetRevisionStore {
     }
 
 
-    /** Applies a transaction-local three-second statement bound to target operations. */
-    private static void setLocalTimeout(Connection connection) throws SQLException {
-        try (Statement statement = connection.createStatement()) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            statement.execute("SET LOCAL statement_timeout = '3s'");
-        }
-    }
-
-    private static String sha256(byte[] input) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input));
-        } catch (NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException("SHA-256 is unavailable", impossible);
-        }
-    }
 
     /**
      * Immutable activation intent with a defensive copy of submitted bytes.

@@ -5,27 +5,16 @@ import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
 /**
- * Adapts a host gate's ESSENTIAL decision to the boolean
- * {@code ProcessingPermissionSource} shape for HCRL software-0.0.2 DR-8.2.
+ * Exposes a host gate's NORMAL and ESSENTIAL decisions as separate boolean suppliers for HCRL software-0.0.2 DR-8.2.
  *
- * <p><b>Current integration status.</b> The method-reference example below is a possible composition only; this class
- * is not installed by the production Themis Central assembly. That assembly discovers a permission provider and
- * uses a deny fallback, so the presence of this adapter does not establish that Central's processing permission is
- * connected to a host gate.</p>
+ * <p>The host supplies {@link #normal()} to normal management and {@link #essential()} to essential diagnostic,
+ * control and recovery operations. A host that assembles Themis Central must bind both suppliers through
+ * {@code ProcessingPermissionSource.of(normal, essential)}; this adapter does not create a dependency from Themis
+ * Central to the Kybernetes host module.</p>
  *
- * <p><b>Scope limitation.</b> {@link #getAsBoolean()} exposes one Boolean from
- * {@link HostProcessingGate#evaluate(ProcessingWorkClass)}. If wired to Themis Central's common processing gate,
- * that result cannot distinguish essential operations from routine management operations. The same gate covers
- * repository load/read, Passport issue/renew/Role change/revoke, and Role grant/withdrawal. Readiness has a separate
- * operational Passport/policy or withheld deployment-identity path. The common gate also depends on repository
- * authority, so a true Boolean does not by itself sustain database-independent recovery. This adapter does not
- * demonstrate operation-specific restricted authority or a production recovery path.</p>
- *
- * <p>Illustrative composition only:</p>
- * <pre>{@code ProcessingPermissionSource source = new EssentialProcessingPermission(gate)::getAsBoolean;}</pre>
- *
- * <p>The host gate still applies local readiness and Themis authorization when evaluating ESSENTIAL work. Any
- * exception from that evaluation returns {@code false}.</p>
+ * <p>Both suppliers preserve host readiness, permission lease, local restriction and operation-level Themis checks.
+ * Any exception from evaluation returns {@code false}; a true essential decision never implies normal permission.
+ * {@link #getAsBoolean()} remains a compatibility alias for {@link #essential()}.</p>
  */
 public final class EssentialProcessingPermission implements BooleanSupplier {
     private final HostProcessingGate gate;
@@ -41,15 +30,37 @@ public final class EssentialProcessingPermission implements BooleanSupplier {
     }
 
     /**
-     * Returns whether the current host gate admits ESSENTIAL work. Exceptions from the local gate are converted to
-     * false because a missing permission source must not allow Themis Central to continue unrestricted.
+     * Supplies normal host processing permission for ordinary management operations.
+     *
+     * @return supplier that is true only while the host gate admits NORMAL work
+     */
+    public BooleanSupplier normal() {
+        return () -> permits(ProcessingWorkClass.NORMAL);
+    }
+
+    /**
+     * Supplies essential permission for bounded diagnostic, control and recovery operations.
+     *
+     * @return supplier that is true only while the host gate admits ESSENTIAL work
+     */
+    public BooleanSupplier essential() {
+        return () -> permits(ProcessingWorkClass.ESSENTIAL);
+    }
+
+    /**
+     * Returns the essential decision, preserving the original adapter contract.
      *
      * @return true only while the host gate currently admits ESSENTIAL work
      */
     @Override
     public boolean getAsBoolean() {
+        return permits(ProcessingWorkClass.ESSENTIAL);
+    }
+
+    /** Converts local gate failure to denial so an unavailable source never grants work. */
+    private boolean permits(ProcessingWorkClass workClass) {
         try {
-            return gate.evaluate(ProcessingWorkClass.ESSENTIAL).permitted();
+            return gate.evaluate(workClass).permitted();
         } catch (RuntimeException unavailable) {
             return false;
         }

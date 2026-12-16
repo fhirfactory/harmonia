@@ -16,10 +16,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 import javax.net.ssl.SSLContext;
 import com.sun.net.httpserver.HttpsConfigurator;
 import javax.sql.DataSource;
 import net.fhirfactory.harmonia.kybernetes.api.domain.StateChangeNotice;
+import net.fhirfactory.harmonia.kybernetes.api.domain.ServiceEvidenceType;
+import net.fhirfactory.harmonia.kybernetes.api.domain.ServiceMemberObservation;
 import net.fhirfactory.harmonia.kybernetes.api.security.KybernetesOperationCatalogue;
 import net.fhirfactory.harmonia.kybernetes.api.security.KybernetesThemisAuthorizer;
 import net.fhirfactory.harmonia.kybernetes.central.halt.DatabaseIndependentHaltCoordinator;
@@ -45,6 +48,7 @@ import net.fhirfactory.harmonia.kybernetes.central.repository.JdbcCurrentStateSt
 import net.fhirfactory.harmonia.kybernetes.central.repository.JdbcRegistrationLeaseReader;
 import net.fhirfactory.harmonia.kybernetes.central.repository.JdbcTargetRevisionStore;
 import net.fhirfactory.harmonia.kybernetes.central.service.EssentialServiceEvidenceSource;
+import net.fhirfactory.harmonia.kybernetes.central.service.EssentialServiceAssessor;
 import net.fhirfactory.harmonia.kybernetes.central.state.ControlPlaneSnapshotReader;
 import net.fhirfactory.harmonia.kybernetes.central.state.StateCache;
 import net.fhirfactory.harmonia.kybernetes.central.state.StateCacheSnapshot;
@@ -66,6 +70,7 @@ import net.fhirfactory.harmonia.themis.core.passport.factory.PassportCodec;
  * owner. This class is an assembly API, not an installed launcher or deployment entry point.
  */
 public final class KybernetesCentralEngine implements AutoCloseable {
+    private static final System.Logger LOGGER = System.getLogger(KybernetesCentralEngine.class.getName());
     private final CentralEngineSettings settings;
     private final Clock clock;
     private final AuthoritativePostgres postgres;
@@ -76,12 +81,15 @@ public final class KybernetesCentralEngine implements AutoCloseable {
     private final PermissionAuthority permissionAuthority;
     private final JdbcControlStateStore controlStates;
     private final ControlStateRecoveryMonitor recoveryMonitor;
+    private final ControlRecoveryVerifier recoveryVerifier;
+    private final EssentialServiceEvidenceSource serviceEvidenceSource;
     private final KybernetesThemisControlSink themisControlSink;
     private final JGroupsCentralMesh mesh;
     private final PostgresProbeEvidenceRegistry postgresProbeEvidence;
     private final PostgresTimelineFence postgresTimelineFence;
     private final List<PostgresMemberProbe> postgresMemberProbes;
     private final DatabaseIndependentHaltCoordinator haltCoordinator;
+    private final DatabaseIndependentHaltRecovery haltRecovery;
     private final KybernetesHttpApiServer httpApi;
     private final ScheduledThreadPoolExecutor reconciliationExecutor;
     private final ScheduledThreadPoolExecutor probeExecutor;
@@ -99,7 +107,7 @@ public final class KybernetesCentralEngine implements AutoCloseable {
     private volatile StateCacheSnapshot latest;
 
     /**
-     * Wires the accepted stores, Themis PEP, protected transport and bounded listener endpoints.
+     * Wires the accepted stores and host services, then binds recovery verification to this engine's fenced control store.
      *
      * @param settings two-member CentralEngine deployment settings
      * @param dataSource HA-selected PostgreSQL writer DataSource
@@ -114,11 +122,9 @@ public final class KybernetesCentralEngine implements AutoCloseable {
      * @param postgresMemberDataSources one direct DataSource per configured HA member, used for independent probes
      * @param postgresMemberAddresses exact server-address to HA member mapping
      * @param serviceEvidenceSource current Echo and Kybernetes essential-service evidence source
-     * @param recoveryVerifier complete Themis/Echo/PostgreSQL/Central recovery verifier
+     * @param recoveryVerifierFactory creates a verifier from this engine's fenced control store
      * @param clock trusted CentralEngine clock
-     * @throws NullPointerException if an injected component is absent
-     * @throws IllegalArgumentException if direct probe sources do not match the configured pair
-     * @throws Exception if Themis composition, storage, or listener dependencies cannot be constructed
+     * @throws Exception if Themis composition, storage, listener dependencies or recovery wiring cannot be constructed
      */
     public KybernetesCentralEngine(CentralEngineSettings settings, DataSource dataSource,
                                    SSLContext tlsContext, JGroupsTransportConfiguration jgroupsTransport,
@@ -129,9 +135,12 @@ public final class KybernetesCentralEngine implements AutoCloseable {
                                    Map<String, DataSource> postgresMemberDataSources,
                                    Map<String, String> postgresMemberAddresses,
                                    EssentialServiceEvidenceSource serviceEvidenceSource,
-                                   ControlRecoveryVerifier recoveryVerifier, Clock clock) throws Exception {
+                                   Function<JdbcControlStateStore, ControlRecoveryVerifier> recoveryVerifierFactory,
+                                   Clock clock) throws Exception {
         this.settings = Objects.requireNonNull(settings, "settings");
         this.clock = Objects.requireNonNull(clock, "clock");
+        this.serviceEvidenceSource = Objects.requireNonNull(serviceEvidenceSource, "serviceEvidenceSource");
+        Objects.requireNonNull(recoveryVerifierFactory, "recoveryVerifierFactory");
         Objects.requireNonNull(tlsContext, "tlsContext");
         Map<String, DataSource> configuredMemberSources = Map.copyOf(
                 Objects.requireNonNull(postgresMemberDataSources, "postgresMemberDataSources"));
@@ -155,26 +164,18 @@ public final class KybernetesCentralEngine implements AutoCloseable {
         JdbcRegistrationLeaseReader registrationLeaseReader = new JdbcRegistrationLeaseReader(postgres, clock);
         snapshotReader = new ControlPlaneSnapshotReader(postgres, targetCodec, clock,
                 settings.authorityLease(), settings.maximumObservationLifetime());
-        stateCache = new StateCache(new SynkrisisReconciler(settings.solutionName()), clock,
-                Objects.requireNonNull(serviceEvidenceSource, "serviceEvidenceSource"));
+        stateCache = new StateCache(new SynkrisisReconciler(settings.solutionName()), clock, this.serviceEvidenceSource);
         permissionAuthority = new PermissionAuthority(clock, settings.grantLifetime());
         controlStates = new JdbcControlStateStore(postgres, clock);
-        recoveryMonitor = new ControlStateRecoveryMonitor(controlStates, recoveryVerifier, clock);
+        this.recoveryVerifier = Objects.requireNonNull(recoveryVerifierFactory.apply(controlStates),
+                "recoveryVerifier");
+        recoveryMonitor = new ControlStateRecoveryMonitor(controlStates, this.recoveryVerifier, clock);
         KybernetesOperationCatalogue operations = new KybernetesOperationCatalogue(contextRegistry);
         KybernetesThemisAuthorizer authorizer = new KybernetesThemisAuthorizer(
                 localAuthoriser, operations, clock);
         KybernetesControlOamRoutes controlRoutes = new KybernetesControlOamRoutes(
                 controlStates, recoveryMonitor, snapshotReader, authorizer, passportCodec, jsonCodec);
-        httpApi = new KybernetesHttpApiServer(settings.httpsAddress(), new HttpsConfigurator(tlsContext),
-                settings.nodeId(),
-                targets, registry, registrationLeaseReader, serviceEvidenceSource,
-                snapshotReader, stateCache, permissionAuthority, authorizer,
-                passportCodec, jsonCodec, agentIdentityBinding, evidenceQualifier, recoveryVerifier,
-                this::isStartup, controlRoutes);
         notificationExecutor = Executors.newSingleThreadExecutor(task -> daemon(task, "kybernetes-notifications"));
-        reconciliationExecutor = new ScheduledThreadPoolExecutor(1,
-                task -> daemon(task, "kybernetes-reconciliation"));
-        reconciliationExecutor.setRemoveOnCancelPolicy(true);
         mesh = new JGroupsCentralMesh(settings.nodeId(), settings.clusterName(),
                 settings.centralEngineIdsByAddress(), jgroupsTransport, jsonCodec, notificationExecutor,
                 this::onPeerNotice);
@@ -182,6 +183,17 @@ public final class KybernetesCentralEngine implements AutoCloseable {
         haltCoordinator = new DatabaseIndependentHaltCoordinator(settings.nodeId(), settings.solutionName(),
                 settings.postgresMemberIds(), settings.postgresProbeLifetime(), new PairLossQualifier(),
                 mesh::publish, clock);
+        haltRecovery = new DatabaseIndependentHaltRecovery(settings, controlStates, snapshotReader, haltCoordinator,
+                postgresProbeEvidence, this.serviceEvidenceSource, this.recoveryVerifier, clock,
+                this::projectFreshSource);
+        httpApi = new KybernetesHttpApiServer(settings.httpsAddress(), new HttpsConfigurator(tlsContext),
+                settings.nodeId(), targets, registry, registrationLeaseReader, serviceEvidenceSource,
+                snapshotReader, stateCache, permissionAuthority, authorizer,
+                passportCodec, jsonCodec, agentIdentityBinding, evidenceQualifier, recoveryVerifier,
+                haltCoordinator::isHalted, this::isStartup, controlRoutes, clock);
+        reconciliationExecutor = new ScheduledThreadPoolExecutor(1,
+                task -> daemon(task, "kybernetes-reconciliation"));
+        reconciliationExecutor.setRemoveOnCancelPolicy(true);
         themisControlSink = new KybernetesThemisControlSink(settings.nodeId(), controlStates,
                 () -> latest == null ? 0L : latest.source().currentState().stateEpoch(),
                 () -> latest == null ? null : latest.source().authority().targetRevision(),
@@ -192,6 +204,7 @@ public final class KybernetesCentralEngine implements AutoCloseable {
                         refreshFromAuthority();
                     } catch (Exception unavailable) {
                         // The hold is already durable; an invalid cache fails closed and peers still poll.
+                        LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_CENTRAL_THEMIS_REFRESH_UNRESOLVED");
                         stateCache.invalidate();
                     }
                 }, clock);
@@ -228,10 +241,12 @@ public final class KybernetesCentralEngine implements AutoCloseable {
             try {
                 initializeSchemaAndRefresh();
             } catch (Exception unavailable) {
+                LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_CENTRAL_STARTUP_REFRESH_UNRESOLVED");
                 stateCache.invalidate();
             }
             publishNotice("STATE_CHANGED", latest);
         } catch (Exception failure) {
+            LOGGER.log(System.Logger.Level.ERROR, "KYBERNETES_CENTRAL_START_FAILED");
             started.set(false);
             httpApi.close();
             mesh.close();
@@ -289,8 +304,10 @@ public final class KybernetesCentralEngine implements AutoCloseable {
         }
         try {
             initializeSchemaAndRefresh();
+            haltPropagation.set(haltRecovery.attempt());
             publishIfChanged(latest);
         } catch (Exception unavailable) {
+            LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_CENTRAL_REFRESH_UNRESOLVED");
             stateCache.invalidate();
         }
     }
@@ -313,7 +330,9 @@ public final class KybernetesCentralEngine implements AutoCloseable {
         if (started.get()) {
             try {
                 probePostgresMembers();
+                haltPropagation.set(haltRecovery.attempt());
             } catch (RuntimeException unavailable) {
+                LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_CENTRAL_PROBE_OR_RECOVERY_UNRESOLVED");
                 haltPropagation.set(haltCoordinator.currentState());
             }
         }
@@ -331,6 +350,7 @@ public final class KybernetesCentralEngine implements AutoCloseable {
         try {
             mesh.publish(batch);
         } catch (Exception unavailable) {
+            LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_CENTRAL_PROBE_BATCH_PUBLICATION_UNRESOLVED");
             haltPropagation.set(haltCoordinator.currentState());
         }
     }
@@ -338,6 +358,7 @@ public final class KybernetesCentralEngine implements AutoCloseable {
     /** Adds mesh-authenticated peer evidence to the transient registry before timeline/pair-loss evaluation. */
     private void onPeerProbeBatch(PostgresProbeBatch batch) {
         if (postgresProbeEvidence.accept(batch.sourceCentralId(), batch)) {
+            recordKybernetesMemberHeartbeat(batch.sourceCentralId(), batch.sourceCentralId());
             applyProbeEvidence();
         }
     }
@@ -355,6 +376,12 @@ public final class KybernetesCentralEngine implements AutoCloseable {
     private void refreshFromAuthority() throws Exception {
         var source = snapshotReader.read();
         recoveryMonitor.check(source);
+        projectFreshSource(source);
+    }
+
+    /** Applies a fresh source tuple to Synkrisis, the service projection and the disposable local cache. */
+    private StateCacheSnapshot projectFreshSource(net.fhirfactory.harmonia.kybernetes.central.state.ControlPlaneStateSnapshot source)
+            throws SQLException {
         if (!stateCache.refresh(source, isStartup())) {
             throw new SQLException("STALE_CONTROL_PLANE_SNAPSHOT", "40001");
         }
@@ -371,6 +398,33 @@ public final class KybernetesCentralEngine implements AutoCloseable {
                 && snapshot.source().authority().controlState().name().equals("NONE")) {
             reachedOperational.set(true);
         }
+        recordKybernetesMemberHeartbeat(settings.nodeId(), settings.nodeId());
+        return snapshot;
+    }
+
+    /** Records a payload-free member heartbeat only through a configured transient service-evidence ingestion path. */
+    private void recordKybernetesMemberHeartbeat(String observerId, String memberId) {
+        Instant observedAt = clock.instant();
+        try {
+            serviceEvidenceSource.recordKybernetesMemberHeartbeat(observerId, memberId, observedAt,
+                    minimum(observedAt.plus(settings.heartbeatLease()),
+                            observedAt.plus(settings.postgresProbeLifetime())));
+        } catch (RuntimeException unavailable) {
+            // Missing operational evidence remains indeterminate and cannot be promoted to a positive assessment.
+            LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_CENTRAL_MEMBER_EVIDENCE_UNAVAILABLE");
+        }
+    }
+
+
+    /** Returns the earliest of all supplied validity limits. */
+    private static Instant minimum(Instant... instants) {
+        Instant earliest = instants[0];
+        for (int index = 1; index < instants.length; index++) {
+            if (instants[index].isBefore(earliest)) {
+                earliest = instants[index];
+            }
+        }
+        return earliest;
     }
 
     /** Publishes only invalidation when authority versions change or a bounded Central heartbeat is due. */
@@ -402,6 +456,7 @@ public final class KybernetesCentralEngine implements AutoCloseable {
             lastHeartbeatNotice.set(clock.instant());
         } catch (Exception unavailable) {
             // Notices have no authority; receivers still poll and refresh from PostgreSQL.
+            LOGGER.log(System.Logger.Level.WARNING, "KYBERNETES_CENTRAL_NOTICE_PUBLICATION_UNRESOLVED");
         }
     }
 
@@ -413,6 +468,7 @@ public final class KybernetesCentralEngine implements AutoCloseable {
         if (notice.sourceCentralId().equals(settings.nodeId())) {
             return;
         }
+        recordKybernetesMemberHeartbeat(notice.sourceCentralId(), notice.sourceCentralId());
         reconciliationExecutor.execute(this::safeRefresh);
     }
 

@@ -34,9 +34,11 @@ public final class EssentialServiceAssessor {
     public static final String ECHO_VIEWER = "echo-viewer";
     /** Required service identifier for Kybernetes control-plane functional evidence. */
     public static final String KYBERNETES = "kybernetes";
+    /** Required service identifier for mandatory capture-function availability. */
+    public static final String AUDIT_CAPTURE = "audit-capture";
     /** Required service domains whose loss can constrain overall OperationalStatus and recovery. */
     public static final Set<String> REQUIRED_SERVICE_IDS = Set.of(
-            ECHO_SYNCHRONOUS, ECHO_ASYNCHRONOUS, ECHO_PERSISTENCE, KYBERNETES);
+            ECHO_SYNCHRONOUS, ECHO_ASYNCHRONOUS, ECHO_PERSISTENCE, KYBERNETES, AUDIT_CAPTURE);
     /** Advisory service domains excluded from required-service recovery gates. */
     public static final Set<String> OPTIONAL_ADVISORY_SERVICE_IDS = Set.of(ECHO_VIEWER);
 
@@ -45,7 +47,9 @@ public final class EssentialServiceAssessor {
      * the service is {@code AVAILABLE} if all members function and {@code DEGRADED} if only some function.
      * If that observer reports every member unavailable, the result is {@code INDETERMINATE}. A finding of
      * {@code UNAVAILABLE} requires at least two distinct observer IDs each reporting every member unavailable.
-     * Distinct IDs alone do not establish independent configurations or failure modes.
+     * During {@code STARTING}, incomplete service evidence remains STARTING so the narrower ingress path can establish
+     * prerequisites; a confirmed unavailable service still yields DOWN. Distinct observer IDs alone do not establish
+     * independent configurations or failure modes.
      *
      * @param serviceId logical functional service
      * @param deploymentScope exact deployment scope
@@ -133,7 +137,10 @@ public final class EssentialServiceAssessor {
 
         Instant observedAt = qualified.stream().map(ServiceMemberEvidence::observedAt)
                 .max(Instant::compareTo).orElse(now);
-        Instant validUntil = qualified.stream().map(ServiceMemberEvidence::validUntil)
+        Instant validUntil = qualified.stream().map(report -> {
+                    Instant ageBound = report.observedAt().plus(evidenceLifetime);
+                    return report.validUntil().isBefore(ageBound) ? report.validUntil() : ageBound;
+                })
                 .min(Instant::compareTo).orElse(now.plus(evidenceLifetime));
         Set<String> observers = qualified.stream().map(ServiceMemberEvidence::observerId)
                 .collect(java.util.stream.Collectors.toUnmodifiableSet());
@@ -142,8 +149,9 @@ public final class EssentialServiceAssessor {
     }
 
     /**
-     * Combines target readiness and essential-service assessments. {@code NO_TARGET} takes precedence over all
-     * service checks. A null assessment, unknown service ID or duplicate ID then yields {@code INDETERMINATE}.
+     * Combines target readiness and essential-service assessments. A confirmed unavailable required service yields
+     * {@code DOWN} even when the target is absent. Otherwise {@code NO_TARGET} takes precedence over incomplete
+     * service checks. A null assessment, unknown service ID or duplicate ID yields {@code INDETERMINATE}.
      * Otherwise, a current {@code UNAVAILABLE} assessment for any required service yields {@code DOWN}, even if
      * another required service has missing or stale evidence. Without such a loss, missing, stale or indeterminate
      * required-service evidence yields {@code INDETERMINATE}. Global control and host processing permission are
@@ -160,10 +168,6 @@ public final class EssentialServiceAssessor {
         Objects.requireNonNull(target, "target");
         Objects.requireNonNull(services, "services");
         Objects.requireNonNull(now, "now");
-        if (target.readiness() == SystemReadiness.NO_TARGET) {
-            return OperationalStatus.NO_TARGET;
-        }
-
         Map<String, ServiceAssessment> byId = new HashMap<>();
         for (ServiceAssessment service : services) {
             if (service == null || !REQUIRED_SERVICE_IDS.contains(service.serviceId())
@@ -176,6 +180,12 @@ public final class EssentialServiceAssessor {
                 .anyMatch(service -> service.isCurrentAt(now)
                 && service.condition() == ServiceCondition.UNAVAILABLE)) {
             return OperationalStatus.DOWN;
+        }
+        if (target.readiness() == SystemReadiness.NO_TARGET) {
+            return OperationalStatus.NO_TARGET;
+        }
+        if (target.readiness() == SystemReadiness.STARTING) {
+            return OperationalStatus.STARTING;
         }
         if (!byId.keySet().containsAll(REQUIRED_SERVICE_IDS)
                 || REQUIRED_SERVICE_IDS.stream().map(byId::get)

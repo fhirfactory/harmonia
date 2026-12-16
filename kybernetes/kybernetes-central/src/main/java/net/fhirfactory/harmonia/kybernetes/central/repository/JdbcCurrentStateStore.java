@@ -91,7 +91,8 @@ public final class JdbcCurrentStateStore {
     public StateUpdateResult heartbeat(ComponentIdentity identity) {
         Objects.requireNonNull(identity, "identity");
         try (Connection connection = transaction()) {
-            RegistrationRow row = loadRegistration(connection, identity.reference(), true);
+            JdbcCurrentStateQueries.RegistrationRow row = JdbcCurrentStateQueries.loadRegistration(
+                    connection, identity.reference(), true);
             Instant now = clock.instant();
             if (row == null || !row.identity().equals(identity) || !row.lifecycle().equals("REGISTERED")
                     || !row.leaseUntil().isAfter(now)) {
@@ -134,7 +135,8 @@ public final class JdbcCurrentStateStore {
             return updateResult(StateUpdateResult.Status.REJECTED, "OBSERVATION_IDENTITY_MISMATCH");
         }
         try (Connection connection = transaction()) {
-            RegistrationRow registration = loadRegistration(connection, identity.reference(), true);
+            JdbcCurrentStateQueries.RegistrationRow registration = JdbcCurrentStateQueries.loadRegistration(
+                    connection, identity.reference(), true);
             Instant now = clock.instant();
             if (observation.observedAt().isAfter(now.plus(maximumClockSkew))
                     || observation.observedAt().isBefore(now.minus(maximumObservationLifetime))
@@ -194,14 +196,16 @@ public final class JdbcCurrentStateStore {
         requireComponentId(componentId);
         Instant now = clock.instant();
         try (Connection connection = transaction()) {
-            RegistrationEvent prior = loadHistory(connection, operationId, true);
+            JdbcCurrentStateQueries.RegistrationEvent prior = JdbcCurrentStateQueries.loadHistory(
+                    connection, operationId, true);
             if (prior != null) {
                 RegistrationResult result = resolveExistingEvent(connection, prior, identity.reference(),
                         componentId, identity.incarnation(), "DEREGISTERED");
                 connection.commit();
                 return result;
             }
-            RegistrationRow row = loadRegistration(connection, identity.reference(), true);
+            JdbcCurrentStateQueries.RegistrationRow row = JdbcCurrentStateQueries.loadRegistration(
+                    connection, identity.reference(), true);
             if (row == null || !row.identity().equals(identity) || !row.componentId().equals(componentId)) {
                 connection.commit();
                 return registrationResult(Status.REJECTED, null, "REGISTRATION_NOT_CURRENT");
@@ -221,7 +225,7 @@ public final class JdbcCurrentStateStore {
                 }
             }
             JdbcCurrentStateQueries.deleteObservation(connection, identity.reference());
-            saveHistory(connection, operationId, identity.reference(), identity.incarnation(),
+            JdbcCurrentStateQueries.saveHistory(connection, operationId, identity.reference(), identity.incarnation(),
                     componentId, "DEREGISTERED", now);
             incrementStateEpoch(connection, true);
             connection.commit();
@@ -264,20 +268,23 @@ public final class JdbcCurrentStateStore {
     private RegistrationResult registerTransaction(UUID operationId, SoftwareComponentInstanceReference reference,
                                                    String componentId) throws SQLException {
         try (Connection connection = transaction(Connection.TRANSACTION_SERIALIZABLE)) {
-            RegistrationEvent prior = loadHistory(connection, operationId, true);
+            JdbcCurrentStateQueries.RegistrationEvent prior = JdbcCurrentStateQueries.loadHistory(
+                    connection, operationId, true);
             if (prior != null) {
                 RegistrationResult result = resolveExistingEvent(connection, prior, reference,
                         componentId, prior.incarnation(), "REGISTERED", "RECONFIRMED");
                 connection.commit();
                 return result;
             }
-            RegistrationRow current = loadRegistration(connection, reference, true);
+            JdbcCurrentStateQueries.RegistrationRow current = JdbcCurrentStateQueries.loadRegistration(
+                    connection, reference, true);
             Instant now = clock.instant();
             long incarnation;
             String event;
             if (current == null) {
                 incarnation = 1;
-                insertRegistration(connection, reference, incarnation, componentId, now);
+                JdbcCurrentStateQueries.insertRegistration(connection, reference, incarnation, componentId, now,
+                        heartbeatLease);
                 event = "REGISTERED";
             } else {
                 if (!current.componentId().equals(componentId)) {
@@ -286,17 +293,19 @@ public final class JdbcCurrentStateStore {
                 }
                 if (current.lifecycle().equals("REGISTERED") && current.leaseUntil().isAfter(now)) {
                     incarnation = current.identity().incarnation();
-                    updateHeartbeat(connection, current.identity(), now, heartbeatLease);
+                    JdbcCurrentStateQueries.updateHeartbeat(connection, current.identity(), now, heartbeatLease);
                     event = "RECONFIRMED";
                 } else {
                     incarnation = Math.addExact(current.identity().incarnation(), 1);
                     JdbcCurrentStateQueries.deleteObservation(connection, reference);
-                    updateRegistration(connection, reference, incarnation, componentId, now);
+                    JdbcCurrentStateQueries.updateRegistration(connection, reference, incarnation, componentId, now,
+                            heartbeatLease);
                     event = "REGISTERED";
                 }
             }
             ComponentIdentity identity = new ComponentIdentity(reference, incarnation);
-            saveHistory(connection, operationId, reference, incarnation, componentId, event, now);
+            JdbcCurrentStateQueries.saveHistory(connection, operationId, reference, incarnation, componentId, event,
+                    now);
             incrementStateEpoch(connection, !event.equals("RECONFIRMED"));
             connection.commit();
             return registrationResult(Status.ACCEPTED, identity, event);
@@ -307,7 +316,8 @@ public final class JdbcCurrentStateStore {
     private RegistrationResult resolveRegistration(UUID operationId, SoftwareComponentInstanceReference reference,
                                                    String componentId, String... allowedEvents) {
         try (Connection connection = transaction()) {
-            RegistrationEvent event = loadHistory(connection, operationId, true);
+            JdbcCurrentStateQueries.RegistrationEvent event = JdbcCurrentStateQueries.loadHistory(
+                    connection, operationId, true);
             if (event == null) {
                 connection.commit();
                 return registrationResult(Status.UNRESOLVED, null, "REGISTRATION_OUTCOME_UNRESOLVED");
@@ -322,7 +332,8 @@ public final class JdbcCurrentStateStore {
     }
 
     /** Prevents an old operation ID from restoring an incarnation that has since expired or been superseded. */
-    private RegistrationResult resolveExistingEvent(Connection connection, RegistrationEvent event,
+    private RegistrationResult resolveExistingEvent(Connection connection,
+                                                    JdbcCurrentStateQueries.RegistrationEvent event,
                                                     SoftwareComponentInstanceReference reference,
                                                     String componentId, long incarnation, String... allowedEvents)
             throws SQLException {
@@ -330,7 +341,8 @@ public final class JdbcCurrentStateStore {
                 || event.incarnation() != incarnation || !List.of(allowedEvents).contains(event.eventType())) {
             return registrationResult(Status.REJECTED, null, "OPERATION_ID_REUSED");
         }
-        RegistrationRow current = loadRegistration(connection, reference, false);
+        JdbcCurrentStateQueries.RegistrationRow current = JdbcCurrentStateQueries.loadRegistration(
+                connection, reference, false);
         if (current == null || current.identity().incarnation() != event.incarnation()) {
             return registrationResult(Status.REJECTED, null, "REGISTRATION_SUPERSEDED_OR_EXPIRED");
         }
@@ -345,116 +357,6 @@ public final class JdbcCurrentStateStore {
         return registrationResult(Status.ACCEPTED, current.identity(), "REGISTRATION_CONFIRMED");
     }
 
-    private void insertRegistration(Connection connection, SoftwareComponentInstanceReference reference,
-                                    long incarnation, String componentId, Instant now) throws SQLException {
-        String sql = "INSERT INTO kybernetes_component_registration "
-                + "(solution_name, component_concept, instance_id, incarnation, component_id, lifecycle, "
-                + "registered_at, heartbeat_at, lease_until) VALUES (?, ?, ?, ?, ?, 'REGISTERED', ?, ?, ?)";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            JdbcCurrentStateQueries.setReference(statement, 1, reference);
-            statement.setLong(4, incarnation);
-            statement.setString(5, componentId);
-            statement.setTimestamp(6, Timestamp.from(now));
-            statement.setTimestamp(7, Timestamp.from(now));
-            statement.setTimestamp(8, Timestamp.from(now.plus(heartbeatLease)));
-            statement.executeUpdate();
-        }
-    }
-
-    private void updateRegistration(Connection connection, SoftwareComponentInstanceReference reference,
-                                    long incarnation, String componentId, Instant now) throws SQLException {
-        String sql = "UPDATE kybernetes_component_registration SET incarnation = ?, component_id = ?, "
-                + "lifecycle = 'REGISTERED', registered_at = ?, heartbeat_at = ?, lease_until = ?, terminated_at = NULL "
-                + "WHERE solution_name = ? AND component_concept = ? AND instance_id = ?";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            statement.setLong(1, incarnation);
-            statement.setString(2, componentId);
-            statement.setTimestamp(3, Timestamp.from(now));
-            statement.setTimestamp(4, Timestamp.from(now));
-            statement.setTimestamp(5, Timestamp.from(now.plus(heartbeatLease)));
-            JdbcCurrentStateQueries.setReference(statement, 6, reference);
-            if (statement.executeUpdate() != 1) {
-                throw new SQLException("REGISTRATION_UPDATE_LOST", "40001");
-            }
-        }
-    }
-
-    private void updateHeartbeat(Connection connection, ComponentIdentity identity, Instant now,
-                                 Duration lease) throws SQLException {
-        String sql = "UPDATE kybernetes_component_registration SET heartbeat_at = ?, lease_until = ? "
-                + "WHERE solution_name = ? AND component_concept = ? AND instance_id = ? AND incarnation = ?";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            statement.setTimestamp(1, Timestamp.from(now));
-            statement.setTimestamp(2, Timestamp.from(now.plus(lease)));
-            JdbcCurrentStateQueries.setReference(statement, 3, identity.reference());
-            statement.setLong(6, identity.incarnation());
-            if (statement.executeUpdate() != 1) {
-                throw new SQLException("REGISTRATION_UPDATE_LOST", "40001");
-            }
-        }
-    }
-
-    private static RegistrationRow loadRegistration(Connection connection,
-                                                    SoftwareComponentInstanceReference reference,
-                                                    boolean lock) throws SQLException {
-        String sql = "SELECT incarnation, component_id, lifecycle, registered_at, heartbeat_at, lease_until, terminated_at "
-                + "FROM kybernetes_component_registration WHERE solution_name = ? AND component_concept = ? "
-                + "AND instance_id = ?" + (lock ? " FOR UPDATE" : "");
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            JdbcCurrentStateQueries.setReference(statement, 1, reference);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    return null;
-                }
-                Timestamp terminated = result.getTimestamp("terminated_at");
-                return new RegistrationRow(new ComponentIdentity(reference, result.getLong("incarnation")),
-                        result.getString("component_id"), result.getString("lifecycle"),
-                        result.getTimestamp("registered_at").toInstant(),
-                        result.getTimestamp("heartbeat_at").toInstant(),
-                        result.getTimestamp("lease_until").toInstant(),
-                        terminated == null ? null : terminated.toInstant());
-            }
-        }
-    }
-
-    private static void saveHistory(Connection connection, UUID operationId,
-                                    SoftwareComponentInstanceReference reference, long incarnation,
-                                    String componentId, String event, Instant now) throws SQLException {
-        String sql = "INSERT INTO kybernetes_registration_history "
-                + "(operation_id, solution_name, component_concept, instance_id, incarnation, component_id, event_type, occurred_at) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            statement.setObject(1, operationId);
-            JdbcCurrentStateQueries.setReference(statement, 2, reference);
-            statement.setLong(5, incarnation);
-            statement.setString(6, componentId);
-            statement.setString(7, event);
-            statement.setTimestamp(8, Timestamp.from(now));
-            statement.executeUpdate();
-        }
-    }
-
-    private static RegistrationEvent loadHistory(Connection connection, UUID operationId, boolean lock)
-            throws SQLException {
-        String sql = "SELECT solution_name, component_concept, instance_id, incarnation, component_id, event_type "
-                + "FROM kybernetes_registration_history WHERE operation_id = ?" + (lock ? " FOR UPDATE" : "");
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-            statement.setObject(1, operationId);
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    return null;
-                }
-                return new RegistrationEvent(operationId, JdbcCurrentStateQueries.reference(result), result.getLong("incarnation"),
-                        result.getString("component_id"), result.getString("event_type"));
-            }
-        }
-    }
 
     /** Opens the fenced current writer with the requested isolation and a three-second local statement timeout. */
     private Connection transaction(int isolation) throws SQLException {
@@ -528,32 +430,4 @@ public final class JdbcCurrentStateStore {
         return duration;
     }
 
-    /**
-     * Current mutable registration row, read while locked for lifecycle changes.
-     *
-     * @param identity assigned Calliope process incarnation
-     * @param componentId target-facing component identifier
-     * @param lifecycle REGISTERED or DEREGISTERED
-     * @param registeredAt original registration time
-     * @param heartbeatAt last accepted heartbeat time
-     * @param leaseUntil current participant lease end
-     * @param terminatedAt deregistration time, if ended
-     */
-    private record RegistrationRow(ComponentIdentity identity, String componentId, String lifecycle,
-                                   Instant registeredAt, Instant heartbeatAt, Instant leaseUntil,
-                                   Instant terminatedAt) {
-    }
-
-    /**
-     * Durable idempotency history row; used to resolve retries without reviving stale identities.
-     *
-     * @param operationId client-stable operation identity
-     * @param reference canonical component instance
-     * @param incarnation Central-assigned process lifetime
-     * @param componentId target-facing component identifier
-     * @param eventType REGISTERED, RECONFIRMED or DEREGISTERED
-     */
-    private record RegistrationEvent(UUID operationId, SoftwareComponentInstanceReference reference,
-                                     long incarnation, String componentId, String eventType) {
-    }
 }

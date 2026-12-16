@@ -113,6 +113,54 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "username": "themis-live-agent",
+      "firstName": "Themis",
+      "lastName": "Live Agent",
+      "email": "themis-live-agent@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "themis-live-agent-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "themis-live-agent-b",
+      "firstName": "Themis",
+      "lastName": "Live Agent B",
+      "email": "themis-live-agent-b@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "themis-live-agent-b-password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "themis-live-python",
+      "firstName": "Themis",
+      "lastName": "Live Python Participant",
+      "email": "themis-live-python@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "themis-live-python-password",
+          "temporary": false
+        }
+      ]
     }
   ]
 }

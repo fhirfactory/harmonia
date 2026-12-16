@@ -18,7 +18,7 @@ import java.util.Objects;
  * @param fenced whether this member must not write
  * @param observedAt probe time
  * @param validUntil latest time the evidence may be used
- * @param authoritative whether the configured direct probe source is trusted
+ * @param authoritative whether this sample is qualified for authoritative member-availability decisions
  */
 public record DatabaseMemberEvidence(String deploymentScope, String memberId, String observerId,
                                     boolean reachable, boolean readFunctional, boolean writeFunctional,
@@ -72,8 +72,9 @@ public record DatabaseMemberEvidence(String deploymentScope, String memberId, St
      * @return true only when the probe qualifies a member as unavailable
      */
     public boolean qualifiedUnavailable() {
-        return role == DatabaseMemberRole.FENCED || role != DatabaseMemberRole.UNKNOWN && !functional()
-                || role == DatabaseMemberRole.UNKNOWN && !reachable;
+        return authoritative && (role == DatabaseMemberRole.FENCED
+                || role != DatabaseMemberRole.UNKNOWN && !functional()
+                || role == DatabaseMemberRole.UNKNOWN && !reachable);
     }
 
     /**

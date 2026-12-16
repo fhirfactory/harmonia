@@ -65,7 +65,7 @@ public final class PostgresTimelineFence {
         for (DatabaseMemberEvidence row : evidence) {
             if (row == null || !row.deploymentScope().equals(deploymentScope)
                     || !expectedMemberIds.contains(row.memberId())
-                    || !trustedObserverIds.contains(row.observerId()) || !row.isCurrentAt(now)
+                    || !trustedObserverIds.contains(row.observerId()) || !row.authoritative() || !row.isCurrentAt(now)
                     || row.observedAt().isBefore(now.minus(maximumEvidenceAge))
                     || row.role() == DatabaseMemberRole.UNKNOWN) {
                 continue;
@@ -84,6 +84,7 @@ public final class PostgresTimelineFence {
      * @return safe deny/permit reason; multiple apparent writers are denied
      */
     public synchronized WriterFenceDecision authorizeWriter(String memberId, long timeline) {
+        pruneExpiredEvidence(clock.instant());
         if (!expectedMemberIds.contains(memberId) || timeline < 1) {
             return new WriterFenceDecision(false, "WRITER_IDENTITY_INVALID");
         }
@@ -114,6 +115,13 @@ public final class PostgresTimelineFence {
      */
     public synchronized long highestTimelineObserved() {
         return highestTimelineObserved;
+    }
+
+    /** Removes evidence that expired after its initial acceptance before the current write is authorized. */
+    private void pruneExpiredEvidence(java.time.Instant now) {
+        observations.values().forEach(byObserver -> byObserver.values().removeIf(row -> !row.isCurrentAt(now)
+                || row.observedAt().isBefore(now.minus(maximumEvidenceAge))));
+        observations.values().removeIf(Map::isEmpty);
     }
 
     /** Aggregates current observer views, marking any role/timeline/write disagreement as conflicting. */

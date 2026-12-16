@@ -26,6 +26,7 @@ import net.fhirfactory.harmonia.kybernetes.agent.mesh.AgentUpdateResponse;
 import net.fhirfactory.harmonia.kybernetes.api.domain.Availability;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ComponentIdentity;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ComponentObservation;
+import net.fhirfactory.harmonia.kybernetes.api.domain.ControlDirective;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ControlState;
 import net.fhirfactory.harmonia.kybernetes.api.domain.PermissionGrant;
 import net.fhirfactory.harmonia.kybernetes.api.domain.PermissionScope;
@@ -84,6 +85,7 @@ class KybernetesAgentTest {
             noticeConsumer.get().accept(new StateChangeNotice(UUID.randomUUID(), "central-primary", 1L,
                     2, 1, NOW, "STATE_CHANGED"));
             assertTrue(controlClient.secondPoll.await(2, TimeUnit.SECONDS));
+            awaitNormalPermission(agent, 2, TimeUnit.SECONDS);
             assertEquals(2, controlClient.polls.get());
             assertEquals(AgentStatePollResult.Status.GRANT_INSTALLED,
                     agent.lastPollResult().orElseThrow().status());
@@ -91,6 +93,47 @@ class KybernetesAgentTest {
             agent.close();
         }
         assertEquals(1, controlClient.deregistrations.get());
+    }
+
+    @Test
+    @Timeout(value = 10, unit = TimeUnit.SECONDS)
+    @DisplayName("KYBERNETES-BOOT-0001 channel startup failure is degraded while HTTPS permission polling continues")
+    void channelStartupFailureIsObservableAndDoesNotStopHttpPolling() throws Exception {
+        SoftwareComponentInstanceReference reference = new SoftwareComponentInstanceReference("Harmonia",
+                Topic.fromCanonicalNameWithVersion("Domain=Health.Owner=Harmonia.Service:000\\.001=Ergon"),
+                UUID.fromString("123e4567-e89b-42d3-a456-426614174104"));
+        FakeControlClient controlClient = new FakeControlClient(reference);
+        KybernetesAgent agent = new KybernetesAgent(reference, "intermediary-ergon", controlClient,
+                () -> new AgentHealthProvider.LocalComponentStatus(Availability.AVAILABLE, Set.of("process")),
+                identity -> new HostProcessingGate(identity, Clock.fixed(NOW, ZoneOffset.UTC),
+                        Duration.ofSeconds(5), work -> true, work -> true),
+                consumer -> new AgentStateChangeChannel() {
+                    @Override
+                    public void setControlDirectiveHandler(Consumer<ControlDirective> handler) {
+                        Objects.requireNonNull(handler, "handler");
+                    }
+
+                    @Override
+                    public void start() {
+                        throw new IllegalStateException("test startup failure");
+                    }
+
+                    @Override
+                    public void close() {
+                    }
+                },
+                Clock.fixed(NOW, ZoneOffset.UTC), Set.of("central-primary", "central-secondary"),
+                Duration.ofMinutes(1), Duration.ofHours(1), Duration.ofHours(1),
+                Duration.ofSeconds(2), Duration.ofHours(1));
+        try {
+            agent.start();
+
+            assertEquals("DEGRADED", agent.lifecycleStatus());
+            assertTrue(controlClient.polls.get() >= 1, "HTTPS polling remains active without notice transport");
+            assertTrue(agent.admit(ProcessingWorkClass.NORMAL).permitted());
+        } finally {
+            agent.close();
+        }
     }
 
     @Test
@@ -149,11 +192,88 @@ class KybernetesAgentTest {
         }
     }
 
+    @Test
+    @Timeout(value = 10, unit = TimeUnit.SECONDS)
+    @DisplayName("KYBERNETES-HALT-0002.03 recovery response clears halt then acquires a fresh grant")
+    void grantBearingRecoveryResponseClearsHaltAndRepolls() throws Exception {
+        SoftwareComponentInstanceReference reference = new SoftwareComponentInstanceReference("Harmonia",
+                Topic.fromCanonicalNameWithVersion("Domain=Health.Owner=Harmonia.Service:000\\.001=Ergon"),
+                UUID.fromString("123e4567-e89b-42d3-a456-426614174103"));
+        FakeControlClient controlClient = new FakeControlClient(reference);
+        AtomicReference<Consumer<ControlDirective>> directiveHandler = new AtomicReference<>();
+        AtomicReference<HostProcessingGate> createdGate = new AtomicReference<>();
+        KybernetesAgent agent = new KybernetesAgent(reference, "intermediary-ergon", controlClient,
+                () -> new AgentHealthProvider.LocalComponentStatus(Availability.AVAILABLE, Set.of("process")),
+                identity -> {
+                    HostProcessingGate gate = new HostProcessingGate(identity, Clock.fixed(NOW, ZoneOffset.UTC),
+                            Duration.ofSeconds(5), work -> true, work -> true);
+                    createdGate.set(gate);
+                    return gate;
+                },
+                consumer -> new AgentStateChangeChannel() {
+                    @Override
+                    public void setControlDirectiveHandler(Consumer<ControlDirective> handler) {
+                        directiveHandler.set(handler);
+                    }
+
+                    @Override
+                    public void start() {
+                    }
+
+                    @Override
+                    public void close() {
+                    }
+                },
+                Clock.fixed(NOW, ZoneOffset.UTC), Set.of("central-primary", "central-secondary"),
+                Duration.ofMinutes(1), Duration.ofHours(1), Duration.ofHours(1),
+                Duration.ofSeconds(2), Duration.ofHours(1));
+        try {
+            agent.start();
+            assertTrue(agent.admit(ProcessingWorkClass.NORMAL).permitted());
+
+            directiveHandler.get().accept(new ControlDirective(UUID.randomUUID(), reference.solutionName(),
+                    "central-primary", ControlDirective.Action.SYSTEM_HALT, 2, 1, 1, NOW, "TEST_HALT"));
+            assertTrue(controlClient.secondPoll.await(2, TimeUnit.SECONDS));
+            assertTrue(createdGate.get().isLocallyHalted());
+
+            controlClient.recoveryVerified.set(true);
+            directiveHandler.get().accept(new ControlDirective(UUID.randomUUID(), reference.solutionName(),
+                    "central-primary", ControlDirective.Action.SYSTEM_HALT_CLEAR, 2, 2, 2,
+                    NOW.plusSeconds(1), "TEST_CLEAR"));
+
+            assertTrue(controlClient.fourthPoll.await(2, TimeUnit.SECONDS));
+            awaitNormalPermission(agent, 2, TimeUnit.SECONDS);
+            assertEquals(4, controlClient.polls.get(), "the clear response must be followed by a fresh poll");
+            assertEquals(AgentStatePollResult.Status.UNVERIFIED, controlClient.haltRecoveryResult.get().status());
+            assertTrue(controlClient.haltRecoveryResult.get().recoveryVerified());
+            assertFalse(createdGate.get().isLocallyHalted());
+            assertEquals(AgentStatePollResult.Status.GRANT_INSTALLED,
+                    agent.lastPollResult().orElseThrow().status());
+            assertTrue(agent.admit(ProcessingWorkClass.NORMAL).permitted());
+        } finally {
+            agent.close();
+        }
+    }
+
+    private static void awaitNormalPermission(KybernetesAgent agent, long timeout, TimeUnit unit)
+            throws InterruptedException {
+        long deadline = System.nanoTime() + unit.toNanos(timeout);
+        while (System.nanoTime() < deadline) {
+            if (agent.admit(ProcessingWorkClass.NORMAL).permitted()) {
+                return;
+            }
+            Thread.sleep(10);
+        }
+        assertTrue(agent.admit(ProcessingWorkClass.NORMAL).permitted(), "fresh host permission was not installed");
+    }
+
     private static final class FakeControlClient implements AgentControlClient {
         private final SoftwareComponentInstanceReference reference;
         private final AtomicInteger polls = new AtomicInteger();
         private final AtomicInteger deregistrations = new AtomicInteger();
         private final CountDownLatch secondPoll = new CountDownLatch(1);
+        private final CountDownLatch fourthPoll = new CountDownLatch(1);
+        private final AtomicReference<AgentStatePollResult> haltRecoveryResult = new AtomicReference<>();
         private final java.util.concurrent.atomic.AtomicBoolean recoveryVerified =
                 new java.util.concurrent.atomic.AtomicBoolean();
 
@@ -190,15 +310,29 @@ class KybernetesAgentTest {
 
         @Override
         public AgentStatePollResult pollAndApply(ComponentIdentity identity, HostProcessingGate gate) {
-            if (polls.incrementAndGet() == 2) {
+            int pollNumber = polls.incrementAndGet();
+            long pollSequence = gate.beginAuthorityPoll();
+            long authorityEpoch = recoveryVerified.get() ? 2 : 1;
+            boolean authoritative = gate.applyAuthority(1, authorityEpoch, authorityEpoch, ControlState.NONE,
+                    true, pollSequence);
+            PermissionGrant grant = new PermissionGrant(UUID.randomUUID(), identity, PermissionScope.NORMAL,
+                    1, authorityEpoch, NOW, NOW.plusSeconds(5));
+            boolean installed = authoritative && gate.installGrant(grant, authorityEpoch, pollSequence);
+            AgentStatePollResult result = new AgentStatePollResult(
+                    installed ? AgentStatePollResult.Status.GRANT_INSTALLED : AgentStatePollResult.Status.UNVERIFIED,
+                    installed ? "GRANT_INSTALLED" : "GRANT_REJECTED_BY_HOST", "central-primary", ControlState.NONE,
+                    SystemReadiness.OPERATIONAL, authorityEpoch, authoritative, recoveryVerified.get(),
+                    NOW.plusSeconds(5));
+            if (gate.isLocallyHalted() && recoveryVerified.get()) {
+                haltRecoveryResult.set(result);
+            }
+            if (pollNumber == 2) {
                 secondPoll.countDown();
             }
-            gate.applyAuthority(1, 1, ControlState.NONE, true);
-            gate.installGrant(new PermissionGrant(UUID.randomUUID(), identity, PermissionScope.NORMAL,
-                    1, 1, NOW, NOW.plusSeconds(5)));
-            return new AgentStatePollResult(AgentStatePollResult.Status.GRANT_INSTALLED, "GRANT_INSTALLED",
-                    "central-primary", ControlState.NONE, SystemReadiness.OPERATIONAL,
-                    1, true, recoveryVerified.get(), NOW.plusSeconds(5));
+            if (pollNumber == 4) {
+                fourthPoll.countDown();
+            }
+            return result;
         }
     }
 }

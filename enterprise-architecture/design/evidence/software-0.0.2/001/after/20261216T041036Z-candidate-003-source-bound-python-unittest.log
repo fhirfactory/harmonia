@@ -1,0 +1,9 @@
+CANDIDATE=BL-0013 Candidate 003 base=137d79165f98539beee44b5faa6906d692894158
+PATCH_SHA256=4b3f0108b53dd3c520412885eb7733411e5d5e8e5eb814618ac26cd8537ef4ca
+SOURCE_MANIFEST_SHA256=4eeb8892f57875021aea7b96e9e33e19e0f25c459c92163e674e0e78c779b4e5
+COMMAND=python3 -B kybernetes/participants/python/test_kybernetes_participant.py
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.035s
+
+OK

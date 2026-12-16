@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ControlState;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ServiceAssessment;
@@ -27,10 +26,8 @@ import net.fhirfactory.harmonia.themis.satellite.authority.valuesets.AuthoritySt
  * <ol>
  *   <li><b>Fresh authority.</b> The snapshot was read from the current PostgreSQL writer, its registry state is still
  *       current and its authority lease has not expired. A stale or reconstructed snapshot proves nothing.</li>
- *   <li><b>No database-independent halt.</b> The in-memory PostgreSQL pair-loss halt coordinator reports no active
- *       halt. A SYSTEM_HALT caused by pair loss is cleared only through its own qualified recovery evidence.</li>
  *   <li><b>Essential services functioning.</b> Every required essential service (Echo synchronous, asynchronous and
- *       persistence paths, and Kybernetes) has a current assessment of AVAILABLE or DEGRADED. DEGRADED means
+ *       persistence paths, Kybernetes, and mandatory audit-capture function) has a current assessment of AVAILABLE or DEGRADED. DEGRADED means
  *       "functioning with a failed member" and is sufficient for restoration; UNAVAILABLE, INDETERMINATE, stale or
  *       missing evidence is not. The Echo viewer is advisory and never blocks.</li>
  *   <li><b>Cause-specific resolution (DR-8.3).</b> For a restrictive state, every active, attributed
@@ -51,7 +48,6 @@ import net.fhirfactory.harmonia.themis.satellite.authority.valuesets.AuthoritySt
  */
 public final class CompositeRecoveryVerifier implements ControlRecoveryVerifier {
     private final EssentialServiceEvidenceSource serviceEvidence;
-    private final BooleanSupplier databaseIndependentHaltActive;
     private final ThemisIntegrityRestorationEvidence themisRestoration;
     private final Supplier<AuthorityState> themisSatelliteState;
     private final ActiveCauses activeCauses;
@@ -62,7 +58,6 @@ public final class CompositeRecoveryVerifier implements ControlRecoveryVerifier 
      * Binds the independent, cause-specific evidence sources used for one recovery decision.
      *
      * @param serviceEvidence current essential-service assessments
-     * @param databaseIndependentHaltActive whether a PostgreSQL pair-loss halt is currently active
      * @param themisRestoration epoch-bound Themis integrity-restoration evidence
      * @param themisSatelliteState current host-local Satellite state for unrestricted checks
      * @param activeCauses reader of the active attributed causes on the current writer
@@ -71,13 +66,10 @@ public final class CompositeRecoveryVerifier implements ControlRecoveryVerifier 
      * @throws NullPointerException if a dependency is null
      */
     public CompositeRecoveryVerifier(EssentialServiceEvidenceSource serviceEvidence,
-                                     BooleanSupplier databaseIndependentHaltActive,
                                      ThemisIntegrityRestorationEvidence themisRestoration,
                                      Supplier<AuthorityState> themisSatelliteState, ActiveCauses activeCauses,
                                      ThemisCauseResolutionVerifier causeResolution, Clock clock) {
         this.serviceEvidence = Objects.requireNonNull(serviceEvidence, "serviceEvidence");
-        this.databaseIndependentHaltActive = Objects.requireNonNull(databaseIndependentHaltActive,
-                "databaseIndependentHaltActive");
         this.themisRestoration = Objects.requireNonNull(themisRestoration, "themisRestoration");
         this.themisSatelliteState = Objects.requireNonNull(themisSatelliteState, "themisSatelliteState");
         this.activeCauses = Objects.requireNonNull(activeCauses, "activeCauses");
@@ -111,9 +103,6 @@ public final class CompositeRecoveryVerifier implements ControlRecoveryVerifier 
             Instant now = clock.instant();
             if (!snapshot.currentState().isCurrentAt(now) || !snapshot.authority().validUntil().isAfter(now)) {
                 return Outcome.unmet("AUTHORITY_NOT_CURRENT");
-            }
-            if (databaseIndependentHaltActive.getAsBoolean()) {
-                return Outcome.unmet("POSTGRESQL_PAIR_LOSS_HALT_ACTIVE");
             }
             String services = essentialServicesUnmet(serviceEvidence.currentAssessments(now), now);
             if (services != null) {

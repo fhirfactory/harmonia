@@ -20,6 +20,11 @@
     <dependencies>
         <dependency>
             <groupId>net.fhirfactory.harmonia</groupId>
+            <artifactId>kybernetes-host</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.fhirfactory.harmonia</groupId>
             <artifactId>kybernetes-api</artifactId>
             <version>${project.version}</version>
         </dependency>

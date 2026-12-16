@@ -30,7 +30,7 @@ class EssentialServiceEvidenceRegistryTest {
 
         List<ServiceAssessment> assessments = registry.currentAssessments(NOW);
 
-        assertEquals(4, assessments.size());
+        assertEquals(5, assessments.size());
         assertTrue(assessments.stream().allMatch(result -> result.condition() == ServiceCondition.INDETERMINATE));
     }
 
@@ -69,6 +69,48 @@ class EssentialServiceEvidenceRegistryTest {
     }
 
     @Test
+    @DisplayName("KYBERNETES-SERVICE-0001 conflicting same-time evidence invalidates the prior sample")
+    void equalTimeConflictRemovesPreviouslyTrustedSample() {
+        EssentialServiceEvidenceRegistry registry = registry();
+        ServiceMemberEvidence available = evidence("echo-sync", "satellite-a", "observer-a", "Harmonia", NOW);
+        ServiceMemberEvidence contradictory = new ServiceMemberEvidence("echo-sync", "Harmonia", "satellite-a",
+                "observer-a", false, NOW, NOW.plusSeconds(5), true);
+        assertTrue(registry.record("observer-a", available));
+
+        assertFalse(registry.record("observer-a", contradictory));
+        assertFalse(registry.record("observer-a", available),
+                "replaying either side of an equal-time conflict cannot resolve it");
+
+        assertEquals(ServiceCondition.INDETERMINATE, registry.currentAssessments(NOW).stream()
+                .filter(row -> row.serviceId().equals("echo-sync")).findFirst().orElseThrow().condition());
+    }
+
+    @Test
+    @DisplayName("KYBERNETES-SERVICE-0001 post-cause assessment excludes equal-time evidence")
+    void assessmentSinceCauseRequiresStrictlyNewerEvidence() {
+        EssentialServiceEvidenceRegistry registry = registry();
+        ServiceMemberObservation auditOutcome = new ServiceMemberObservation(EssentialServiceAssessor.AUDIT_CAPTURE,
+                "Harmonia", "themis-central-a", ServiceEvidenceType.AUDIT_CAPTURE_OUTCOME, true,
+                NOW, NOW.plusSeconds(5), ServiceMemberObservation.MANDATORY_AUDIT_CAPTURE_PATH, 1);
+        assertTrue(registry.record("themis-central-a", auditOutcome));
+
+        ServiceMemberObservation unrelatedPath = new ServiceMemberObservation(EssentialServiceAssessor.AUDIT_CAPTURE,
+                "Harmonia", "themis-central-a", ServiceEvidenceType.AUDIT_CAPTURE_OUTCOME, true,
+                NOW, NOW.plusSeconds(5), "unrelated-capture", 1);
+        assertFalse(registry.record("themis-central-a", unrelatedPath));
+
+        assertEquals(1, registry.assessSince(EssentialServiceAssessor.AUDIT_CAPTURE,
+                NOW.minusSeconds(1), NOW).size());
+        assertTrue(registry.assessSince(EssentialServiceAssessor.AUDIT_CAPTURE, NOW, NOW).isEmpty());
+        assertEquals(1, registry.evidenceSince(EssentialServiceAssessor.AUDIT_CAPTURE,
+                ServiceMemberObservation.MANDATORY_AUDIT_CAPTURE_PATH, 1, NOW.minusSeconds(1), NOW).size());
+        assertTrue(registry.evidenceSince(EssentialServiceAssessor.AUDIT_CAPTURE,
+                ServiceMemberObservation.MANDATORY_AUDIT_CAPTURE_PATH, 2, NOW.minusSeconds(1), NOW).isEmpty());
+        assertTrue(registry.evidenceSince(EssentialServiceAssessor.AUDIT_CAPTURE,
+                "unrelated-path", 1, NOW.minusSeconds(1), NOW).isEmpty());
+    }
+
+    @Test
     @DisplayName("KYBERNETES-SERVICE-0001 viewer availability remains advisory")
     void viewerFailureIsRetainedAsAdvisoryEvidence() {
         EssentialServiceEvidenceRegistry registry = registry();
@@ -91,19 +133,24 @@ class EssentialServiceEvidenceRegistryTest {
 
     private static Map<String, Set<String>> expectedMembers() {
         return Map.of("echo-sync", Set.of("satellite-a"), "echo-async", Set.of("satellite-a"),
-                "echo-persistence", Set.of("log-central-a"), "kybernetes", Set.of("central-a", "central-b"));
+                "echo-persistence", Set.of("log-central-a"), "kybernetes", Set.of("central-a", "central-b"),
+                EssentialServiceAssessor.AUDIT_CAPTURE, Set.of("themis-central-a"));
     }
 
     private static Map<String, Set<String>> trustedObservers() {
         return Map.of("echo-sync", Set.of("observer-a", "observer-b"),
                 "echo-async", Set.of("observer-a", "observer-b"),
                 "echo-persistence", Set.of("observer-a", "observer-b"),
-                "kybernetes", Set.of("central-a", "central-b"));
+                "kybernetes", Set.of("central-a", "central-b"),
+                EssentialServiceAssessor.AUDIT_CAPTURE, Set.of("themis-central-a"));
     }
 
     private static ServiceMemberEvidence evidence(String service, String member, String observer,
                                                   String scope, Instant at) {
+        boolean auditCapture = EssentialServiceAssessor.AUDIT_CAPTURE.equals(service);
         return new ServiceMemberEvidence(service, scope, member, observer, true,
-                at, at.plusSeconds(5), true);
+                at, at.plusSeconds(5), true,
+                auditCapture ? ServiceMemberObservation.MANDATORY_AUDIT_CAPTURE_PATH : service,
+                auditCapture ? 1 : 0);
     }
 }

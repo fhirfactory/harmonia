@@ -15,9 +15,9 @@ import net.fhirfactory.harmonia.kybernetes.api.domain.ServiceEvidenceType;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ServiceMemberObservation;
 
 /**
- * Transient evidence boundary for trusted Echo delivery/persistence and Kybernetes member reports. Missing or expired
- * reports remain indeterminate. Evidence is process-local, authenticated by the caller identity and configured source
- * membership, and never becomes durable audit evidence.
+ * Transient evidence boundary for trusted Echo delivery/persistence, Kybernetes member reports, and payload-free
+ * mandatory-capture outcomes. Missing or expired reports remain indeterminate. Evidence is process-local,
+ * authenticated by the caller identity and configured source membership, and never becomes a durable audit record.
  */
 public final class EssentialServiceEvidenceRegistry implements EssentialServiceEvidenceSource {
     private final String deploymentScope;
@@ -27,7 +27,9 @@ public final class EssentialServiceEvidenceRegistry implements EssentialServiceE
     private final Clock clock;
     private final EssentialServiceAssessor assessor;
     private final Map<String, Map<String, Map<String, ServiceMemberEvidence>>> evidence = new HashMap<>();
+    private final Map<EvidenceConflictKey, Instant> conflictingEvidence = new HashMap<>();
     private final Map<String, ServiceMemberObservation> viewerAdvisories = new HashMap<>();
+    private final Map<String, Instant> conflictingViewerEvidence = new HashMap<>();
 
     /**
      * Binds configured service members and source identities without granting authority to unlisted reporters.
@@ -79,17 +81,35 @@ public final class EssentialServiceEvidenceRegistry implements EssentialServiceE
                 || !expectedMembersByService.containsKey(observation.serviceId())
                 || !expectedMembersByService.get(observation.serviceId()).contains(observation.memberId())
                 || !trustedObserversByService.get(observation.serviceId()).contains(authenticatedObserverId)
+                || EssentialServiceAssessor.AUDIT_CAPTURE.equals(observation.serviceId())
+                && (!ServiceMemberObservation.MANDATORY_AUDIT_CAPTURE_PATH.equals(observation.capabilityPath())
+                || observation.decisionEpoch() < 1)
                 || !observation.isCurrentAt(now)
                 || observation.observedAt().isBefore(now.minus(maximumEvidenceAge))) {
             return false;
+        }
+        EvidenceConflictKey conflictKey = new EvidenceConflictKey(observation.serviceId(), observation.memberId(),
+                authenticatedObserverId);
+        Instant conflictAt = conflictingEvidence.get(conflictKey);
+        if (conflictAt != null) {
+            if (!observation.observedAt().isAfter(conflictAt)) {
+                return false;
+            }
+            conflictingEvidence.remove(conflictKey);
         }
         Map<String, ServiceMemberEvidence> byObserver = evidence
                 .computeIfAbsent(observation.serviceId(), ignored -> new HashMap<>())
                 .computeIfAbsent(observation.memberId(), ignored -> new HashMap<>());
         ServiceMemberEvidence previous = byObserver.get(authenticatedObserverId);
-        if (previous != null && (observation.observedAt().isBefore(previous.observedAt())
-                || observation.observedAt().equals(previous.observedAt()) && !observation.equals(previous))) {
-            return false;
+        if (previous != null) {
+            if (observation.observedAt().isBefore(previous.observedAt())) {
+                return false;
+            }
+            if (observation.observedAt().equals(previous.observedAt()) && !observation.equals(previous)) {
+                conflictingEvidence.put(conflictKey, observation.observedAt());
+                byObserver.remove(authenticatedObserverId);
+                return false;
+            }
         }
         byObserver.put(authenticatedObserverId, observation);
         return true;
@@ -114,14 +134,51 @@ public final class EssentialServiceEvidenceRegistry implements EssentialServiceE
             case EssentialServiceAssessor.ECHO_ASYNCHRONOUS -> ServiceEvidenceType.ECHO_ASYNC_ADMISSION;
             case EssentialServiceAssessor.ECHO_PERSISTENCE -> ServiceEvidenceType.ECHO_PERSISTENCE_COMMIT;
             case EssentialServiceAssessor.KYBERNETES -> ServiceEvidenceType.KYBERNETES_MEMBER_HEARTBEAT;
+            case EssentialServiceAssessor.AUDIT_CAPTURE -> ServiceEvidenceType.AUDIT_CAPTURE_OUTCOME;
             default -> null;
         };
         if (expectedType == null || observation.evidenceType() != expectedType) {
             return false;
         }
+        if (EssentialServiceAssessor.AUDIT_CAPTURE.equals(observation.serviceId())
+                && !ServiceMemberObservation.MANDATORY_AUDIT_CAPTURE_PATH.equals(observation.capabilityPath())) {
+            return false;
+        }
         return record(authenticatedObserverId, new ServiceMemberEvidence(observation.serviceId(),
                 observation.deploymentScope(), observation.memberId(), authenticatedObserverId,
-                observation.functional(), observation.observedAt(), observation.validUntil(), true));
+                observation.functional(), observation.observedAt(), observation.validUntil(), true,
+                observation.capabilityPath(), observation.decisionEpoch()));
+    }
+
+    /** Records a Central member heartbeat in this registry's configured deployment scope. */
+    @Override
+    public boolean recordKybernetesMemberHeartbeat(String authenticatedObserverId, String memberId,
+                                                  Instant observedAt, Instant validUntil) {
+        Objects.requireNonNull(authenticatedObserverId, "authenticatedObserverId");
+        Objects.requireNonNull(memberId, "memberId");
+        Objects.requireNonNull(observedAt, "observedAt");
+        Objects.requireNonNull(validUntil, "validUntil");
+        return record(authenticatedObserverId, new ServiceMemberObservation(EssentialServiceAssessor.KYBERNETES,
+                deploymentScope, memberId, ServiceEvidenceType.KYBERNETES_MEMBER_HEARTBEAT, true,
+                observedAt, validUntil));
+    }
+
+    /** Returns retained post-cause evidence bound to one exact functional path and control decision epoch. */
+    @Override
+    public synchronized List<ServiceMemberEvidence> evidenceSince(String serviceId, String capabilityPath,
+                                                                  long decisionEpoch, Instant notBefore,
+                                                                  Instant now) {
+        Objects.requireNonNull(serviceId, "serviceId");
+        Objects.requireNonNull(capabilityPath, "capabilityPath");
+        Objects.requireNonNull(notBefore, "notBefore");
+        Objects.requireNonNull(now, "now");
+        if (decisionEpoch < 1 || !evidence.containsKey(serviceId)) {
+            return List.of();
+        }
+        return evidence.get(serviceId).values().stream().flatMap(byObserver -> byObserver.values().stream())
+                .filter(report -> report.capabilityPath().equals(capabilityPath)
+                        && report.decisionEpoch() == decisionEpoch && report.observedAt().isAfter(notBefore))
+                .toList();
     }
 
     /**
@@ -175,9 +232,22 @@ public final class EssentialServiceEvidenceRegistry implements EssentialServiceE
             return false;
         }
         ServiceMemberObservation previous = viewerAdvisories.get(authenticatedObserverId);
-        if (previous != null && (observation.observedAt().isBefore(previous.observedAt())
-                || observation.observedAt().equals(previous.observedAt()) && !observation.equals(previous))) {
-            return false;
+        Instant conflictAt = conflictingViewerEvidence.get(authenticatedObserverId);
+        if (conflictAt != null) {
+            if (!observation.observedAt().isAfter(conflictAt)) {
+                return false;
+            }
+            conflictingViewerEvidence.remove(authenticatedObserverId);
+        }
+        if (previous != null) {
+            if (observation.observedAt().isBefore(previous.observedAt())) {
+                return false;
+            }
+            if (observation.observedAt().equals(previous.observedAt()) && !observation.equals(previous)) {
+                conflictingViewerEvidence.put(authenticatedObserverId, observation.observedAt());
+                viewerAdvisories.remove(authenticatedObserverId);
+                return false;
+            }
         }
         viewerAdvisories.put(authenticatedObserverId, observation);
         return true;
@@ -196,6 +266,13 @@ public final class EssentialServiceEvidenceRegistry implements EssentialServiceE
                         || observation.observedAt().isBefore(now.minus(maximumEvidenceAge)))));
         evidence.values().forEach(byMember -> byMember.values().removeIf(Map::isEmpty));
         evidence.values().removeIf(Map::isEmpty);
+        Instant oldest = now.minus(maximumEvidenceAge);
+        conflictingEvidence.values().removeIf(observedAt -> observedAt.isBefore(oldest));
+        conflictingViewerEvidence.values().removeIf(observedAt -> observedAt.isBefore(oldest));
+    }
+
+    /** Identifies one source's evidence slot whose equal-time reports must be resolved by a newer sample. */
+    private record EvidenceConflictKey(String serviceId, String memberId, String observerId) {
     }
 
     /** Deep-copies configured membership maps so deployment mutation cannot broaden trusted sources at runtime. */

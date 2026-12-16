@@ -2,14 +2,20 @@
 package net.fhirfactory.harmonia.kybernetes.host.themis;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
+import net.fhirfactory.harmonia.kybernetes.api.security.KybernetesOperation;
 import net.fhirfactory.harmonia.kybernetes.api.security.KybernetesOperationCatalogue;
 import net.fhirfactory.harmonia.themis.api.authorisation.LocalAuthoriser;
 import net.fhirfactory.harmonia.themis.api.context.AuthorisationContextRegistry;
+import net.fhirfactory.harmonia.themis.api.facts.AuthorisationContextFactsSource;
 import net.fhirfactory.harmonia.themis.api.facts.InformationUnitFacts;
+import net.fhirfactory.harmonia.themis.api.facts.RequestContextFacts;
 import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
 import net.fhirfactory.harmonia.themis.core.adjudication.CompleteItemAdjudicator;
 import net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicator;
@@ -48,7 +54,8 @@ import net.fhirfactory.harmonia.themis.satellite.authority.valuesets.AuthoritySt
  *   <li>registration of its 13 operation contexts ({@link KybernetesOperationCatalogue}) <em>before</em> the
  *       Satellite is started and therefore before any governed use, verified against the release-governed Themis
  *       vocabulary by {@link GovernedKybernetesVocabulary} (DR-8.1);</li>
- *   <li>host-trusted request facts ({@link KybernetesHostRequestFacts}); and</li>
+ *   <li>host-trusted request facts ({@link KybernetesHostRequestFacts}) for Kybernetes operations and an optional
+ *       host-owned source for separately registered application contexts; and</li>
  *   <li>a fail-closed information-unit facts source. Kybernetes contexts are registered as not requiring an
  *       InformationUnit, so any IU lookup is unexpected and is reported as {@link FactsStatus#UNAVAILABLE}.</li>
  * </ol>
@@ -91,6 +98,27 @@ public final class HostLocalThemisSatellite implements AutoCloseable {
      */
     public HostLocalThemisSatellite(HostSatelliteSettings settings, Supplier<TrustAnchors> trustAnchors,
                                     SatelliteControlChannel channel, Clock clock) {
+        this(settings, trustAnchors, channel, clock, null);
+    }
+
+    /**
+     * Composes a host Satellite with an additional source for host-owned non-Kybernetes contexts.
+     *
+     * <p>The extra source is consulted only for contexts outside the fixed 13-operation Kybernetes catalogue. It
+     * cannot change the Kybernetes context facts and must independently establish time/location instead of echoing
+     * untrusted request claims.</p>
+     *
+     * @param settings deployment-provisioned Satellite identity and bounds
+     * @param trustAnchors deployment-provisioned Themis Central public keys
+     * @param channel Themis Satellite control channel bound to {@code settings.satelliteNodeId()}
+     * @param clock trusted host clock
+     * @param additionalHostFacts optional host-owned fact source for separately registered application contexts
+     * @throws NullPointerException if a required dependency is null
+     * @throws IllegalStateException if local contexts do not match the governed Themis vocabulary
+     */
+    public HostLocalThemisSatellite(HostSatelliteSettings settings, Supplier<TrustAnchors> trustAnchors,
+                                    SatelliteControlChannel channel, Clock clock,
+                                    AuthorisationContextFactsSource additionalHostFacts) {
         Objects.requireNonNull(settings, "settings");
         Objects.requireNonNull(trustAnchors, "trustAnchors");
         Objects.requireNonNull(channel, "channel");
@@ -107,7 +135,8 @@ public final class HostLocalThemisSatellite implements AutoCloseable {
         // DR-8.1: refuse to compose a host whose contexts diverge from the release-governed Themis vocabulary.
         GovernedKybernetesVocabulary.verify(operations, GovernedKybernetesVocabulary.governedCatalogue());
         RegisteredRequestContextFactsProvider contextFacts = new RegisteredRequestContextFactsProvider(
-                contextRegistry, new KybernetesHostRequestFacts(clock, settings.maximumRequestAge()));
+                contextRegistry, new CompositeHostRequestFacts(operations, clock, settings.maximumRequestAge(),
+                        additionalHostFacts));
         RequestValidator requestValidator = new RequestValidator(
                 reference -> new InformationUnitFacts(FactsStatus.UNAVAILABLE, reference, List.of()), contextFacts);
         PolicyAdjudicator adjudicator = new PolicyAdjudicator(validator, new RoleCompositionResolver(validator),
@@ -142,12 +171,31 @@ public final class HostLocalThemisSatellite implements AutoCloseable {
                                                        Supplier<TrustAnchors> trustAnchors,
                                                        String themisClusterName,
                                                        JGroupsTransportConfiguration transport, Clock clock) {
+        return overJGroups(settings, trustAnchors, themisClusterName, transport, clock, null);
+    }
+
+    /**
+     * Production factory with an optional host-owned fact source for separately registered application contexts.
+     *
+     * @param settings deployment-provisioned Satellite identity and bounds
+     * @param trustAnchors deployment-provisioned Themis Central public keys
+     * @param themisClusterName Themis control cluster name
+     * @param transport authenticated and encrypted Themis JGroups transport configuration
+     * @param clock trusted host clock
+     * @param additionalHostFacts independent facts provider for application-owned contexts
+     * @return unstarted host-local Satellite
+     */
+    public static HostLocalThemisSatellite overJGroups(HostSatelliteSettings settings,
+                                                       Supplier<TrustAnchors> trustAnchors,
+                                                       String themisClusterName,
+                                                       JGroupsTransportConfiguration transport, Clock clock,
+                                                       AuthorisationContextFactsSource additionalHostFacts) {
         Objects.requireNonNull(settings, "settings");
         CanonicalJsonCodec json = new CanonicalJsonCodec();
         SatelliteControlMessageCodec wireCodec = new SatelliteControlMessageCodec(json, new CentralHeartbeatCodec(json));
         SatelliteControlChannel channel = new net.fhirfactory.harmonia.themis.satellite.distribution
                 .JGroupsSatelliteControlChannel(settings.satelliteNodeId(), themisClusterName, transport, wireCodec);
-        return new HostLocalThemisSatellite(settings, trustAnchors, channel, clock);
+        return new HostLocalThemisSatellite(settings, trustAnchors, channel, clock, additionalHostFacts);
     }
 
     /**
@@ -182,7 +230,7 @@ public final class HostLocalThemisSatellite implements AutoCloseable {
     }
 
     /**
-     * Returns the host context registry already holding the 13 Kybernetes contexts.
+     * Returns the host context registry holding the 13 verified Kybernetes contexts and any pre-start host contexts.
      *
      * @return registry shared with the composed Themis authoriser
      */
@@ -242,6 +290,38 @@ public final class HostLocalThemisSatellite implements AutoCloseable {
             satelliteAgent.close();
         } finally {
             authorityState.block();
+        }
+    }
+
+    /** Routes exact registered Kybernetes contexts to their fixed fact source and other contexts to the host source. */
+    private static final class CompositeHostRequestFacts implements AuthorisationContextFactsSource {
+        private final Set<String> kybernetesContexts;
+        private final KybernetesHostRequestFacts kybernetesFacts;
+        private final AuthorisationContextFactsSource additionalHostFacts;
+
+        private CompositeHostRequestFacts(KybernetesOperationCatalogue operations, Clock clock,
+                                          Duration maximumRequestAge,
+                                          AuthorisationContextFactsSource additionalHostFacts) {
+            this.kybernetesContexts = Arrays.stream(KybernetesOperation.values())
+                    .map(operation -> operations.context(operation).id()).collect(java.util.stream.Collectors.toUnmodifiableSet());
+            this.kybernetesFacts = new KybernetesHostRequestFacts(clock, maximumRequestAge);
+            this.additionalHostFacts = additionalHostFacts;
+        }
+
+        @Override
+        public RequestContextFacts resolve(String registeredContextId,
+                                           net.fhirfactory.harmonia.model.core.security.authorisation
+                                                   .AuthorisationRequestItem request) {
+            if (registeredContextId == null || request == null) {
+                return new RequestContextFacts(FactsStatus.INVALID, null, null, null, null);
+            }
+            if (kybernetesContexts.contains(registeredContextId)) {
+                return kybernetesFacts.resolve(registeredContextId, request);
+            }
+            if (additionalHostFacts != null) {
+                return additionalHostFacts.resolve(registeredContextId, request);
+            }
+            return new RequestContextFacts(FactsStatus.UNAVAILABLE, null, null, null, null);
         }
     }
 }

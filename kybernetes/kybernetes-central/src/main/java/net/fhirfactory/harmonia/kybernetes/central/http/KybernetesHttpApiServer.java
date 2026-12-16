@@ -7,6 +7,7 @@ import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.time.Clock;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -100,6 +101,7 @@ public final class KybernetesHttpApiServer implements AutoCloseable {
      * @param recoveryVerifier independent essential-service recovery proof
      * @param startupPhase current Central lifecycle startup predicate
      * @param controlOamRoutes Themis-governed global hold and verified recovery handlers
+     * @param clock trusted timestamp source used for bounded operational metrics
      * @throws IOException if the local HTTP listener cannot be created
      * @throws NullPointerException if a required dependency is null
      * @throws IllegalArgumentException if the Central identity is malformed
@@ -117,8 +119,10 @@ public final class KybernetesHttpApiServer implements AutoCloseable {
                                   BiPredicate<SignedPassport, SoftwareComponentInstanceReference> agentIdentityBinding,
                                   ComponentEvidenceQualifier evidenceQualifier,
                                   ControlRecoveryVerifier recoveryVerifier,
+                                  BooleanSupplier independentHaltActive,
                                   BooleanSupplier startupPhase,
-                                  KybernetesControlOamRoutes controlOamRoutes) throws IOException {
+                                  KybernetesControlOamRoutes controlOamRoutes,
+                                  Clock clock) throws IOException {
         Objects.requireNonNull(address, "address");
         Objects.requireNonNull(httpsConfigurator, "httpsConfigurator");
         this.centralNodeId = requireCentralId(centralNodeId);
@@ -130,12 +134,12 @@ public final class KybernetesHttpApiServer implements AutoCloseable {
         this.jsonCodec = Objects.requireNonNull(jsonCodec, "jsonCodec");
         this.startupPhase = Objects.requireNonNull(startupPhase, "startupPhase");
         this.controlOamRoutes = Objects.requireNonNull(controlOamRoutes, "controlOamRoutes");
-        metricsRoutes = new KybernetesMetricsRoutes(this::authorize, this::freshSnapshot, jsonCodec);
+        metricsRoutes = new KybernetesMetricsRoutes(this::authorize, this::freshSnapshot, jsonCodec, clock);
         serviceEvidenceRoutes = new KybernetesServiceEvidenceRoutes(this::authorize, agentIdentityBinding,
-                registrationLeaseReader, serviceEvidenceSource, jsonCodec);
+                registrationLeaseReader, serviceEvidenceSource, snapshotReader, jsonCodec);
         agentMeshRoutes = new KybernetesAgentMeshRoutes(centralNodeId, currentState, permissionAuthority,
                 this::authorize, jsonCodec, agentIdentityBinding, evidenceQualifier, recoveryVerifier,
-                this::freshSnapshot);
+                this::freshSnapshot, independentHaltActive);
         HttpsServer httpsServer = HttpsServer.create(address, 64);
         httpsServer.setHttpsConfigurator(httpsConfigurator);
         server = httpsServer;

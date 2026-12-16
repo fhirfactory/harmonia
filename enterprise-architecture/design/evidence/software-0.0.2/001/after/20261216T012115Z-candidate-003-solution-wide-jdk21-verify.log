@@ -1,0 +1,812 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Harmonia Platform Parent                                           [pom]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library)            [jar]
+[INFO] Harmonia :: Themis (Policy & Authorisation Subsystem)              [pom]
+[INFO] Harmonia :: Themis API (Contracts & Domain Model)                  [jar]
+[INFO] Harmonia :: Themis Core (Policy Evaluator & Engine)                [jar]
+[INFO] Harmonia :: Themis Satellite (Local Policy Enforcement)            [jar]
+[INFO] Harmonia :: Themis Central (Authoritative Policy Repository)       [jar]
+[INFO] Harmonia :: Echo Logging                                           [pom]
+[INFO] Harmonia :: Echo API                                               [jar]
+[INFO] Harmonia :: Echo Satellite                                         [jar]
+[INFO] Harmonia :: Echo Central                                           [jar]
+[INFO] Harmonia :: Kybernetes Operational Management                      [pom]
+[INFO] Harmonia :: Kybernetes API                                         [jar]
+[INFO] Harmonia :: Kybernetes :: Host Composition                         [jar]
+[INFO] Harmonia :: Kybernetes Deployment Agent                            [jar]
+[INFO] Harmonia :: Kybernetes Central Engine                              [jar]
+[INFO] Harmonia :: Hestia :: Data Services (Mnemosyne & Mneme)            [pom]
+[INFO] Harmonia :: Hestia :: Mnemosyne API (Authoritative Persistence Port & Models) [jar]
+[INFO] Harmonia :: Mnemosyne :: Clinical JPA Server (FHIR R5)             [jar]
+[INFO] Harmonia :: Mnemosyne :: Operations JPA Server                     [jar]
+[INFO] Harmonia :: Mnemosyne :: Operations CLI                            [jar]
+[INFO] Harmonia :: Mneme :: Persistence (Store SPI)                       [jar]
+[INFO] Harmonia :: Mneme :: Cluster (In-Memory Data Grid)                 [jar]
+[INFO] Harmonia :: Iris :: Presentation Services                          [pom]
+[INFO] Harmonia :: Iris :: Iris BEFE (Backend-For-Frontend)               [war]
+[INFO] Harmonia :: Iris :: Iris Clinical (Vue 3 + TypeScript)             [pom]
+[INFO] Harmonia :: Iris :: Iris Console (Vue 3 + TypeScript)              [pom]
+[INFO] Harmonia :: Iris :: Iris Administration (Vue 3 + TypeScript)       [pom]
+[INFO] Harmonia :: Pylai (Interface / Gateway Services)                   [pom]
+[INFO] Harmonia :: Pylai :: MLLP Gateway Base                             [jar]
+[INFO] Harmonia :: Pylai :: MLLP Gateway Inbound                          [war]
+[INFO] Harmonia :: Pylai :: MLLP Gateway Outbound                         [war]
+[INFO] Harmonia :: Pylai :: MLLP Gateway CLI                              [jar]
+[INFO] Harmonia :: Pylai :: FHIR Provider Registry Gateway                [jar]
+[INFO] Harmonia :: Energeia (Workflow Services)                           [pom]
+[INFO] Harmonia :: Energeia :: Erga (Task Processing Activities)          [jar]
+[INFO] Harmonia :: Energeia :: Praxis (Task Sequence Definitions & Structure) [jar]
+[INFO] Harmonia :: Energeia :: Ponos (WorkEngine Execution Framework)     [war]
+[INFO] Harmonia :: Energeia :: Ponos CLI                                  [jar]
+[INFO] Harmonia :: Petasos (Messaging & Event Transport)                  [pom]
+[INFO] Harmonia :: Petasos :: API                                         [jar]
+[INFO] Harmonia :: Petasos :: Core                                        [jar]
+[INFO] Harmonia :: Petasos :: Artemis Adapter                             [jar]
+[INFO] Harmonia :: Petasos :: Test Suite                                  [jar]
+[INFO] Harmonia :: Agora (Matrix & Synapse Collaboration Gateway)         [pom]
+[INFO] Harmonia :: Agora :: API                                           [jar]
+[INFO] Harmonia :: Agora :: Matrix                                        [jar]
+[INFO] Harmonia :: Agora :: Core                                          [jar]
+[INFO] Harmonia :: Agora :: Service                                       [jar]
+[INFO] Harmonia :: Kleio (Audit & Provenance Subsystem)                   [pom]
+[INFO] Harmonia :: Kleio Core (Audit & Provenance Foundation)             [jar]
+[INFO] Harmonia :: Kleio (FHIR Mapper)                                    [jar]
+[INFO] Harmonia :: Kleio (Durable Persistence)                            [jar]
+[INFO] Harmonia :: Paradeigma (HL7 v2 Reference Exemplar)                 [pom]
+[INFO] Harmonia :: Paradeigma :: Common                                   [jar]
+[INFO] Harmonia :: Paradeigma :: PAS Simulator                            [jar]
+[INFO] Harmonia :: Paradeigma :: EMR Simulator                            [jar]
+[INFO] Harmonia :: Paradeigma :: LMS Simulator                            [jar]
+[INFO] Harmonia :: Paradeigma :: RIS-PAC Simulator                        [jar]
+[INFO] Harmonia :: Paradeigma :: Scenario Engine                          [jar]
+[INFO] Harmonia :: Paradeigma :: Test Suite                               [jar]
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:harmonia-parent >--------------
+[INFO] Building Harmonia Platform Parent 0.1.0-SNAPSHOT                  [1/61]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -----------------< net.fhirfactory.harmonia:calliope >------------------
+[INFO] Building Harmonia :: Calliope (Canonical Model & Schema Library) 0.1.0-SNAPSHOT [2/61]
+[INFO]   from calliope/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ calliope ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/calliope/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ calliope ---
+[INFO] Copying 5 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ calliope ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.model.core.operations.entity.datatypes.OperationalReferenceTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.190 s -- in net.fhirfactory.harmonia.model.core.operations.entity.datatypes.OperationalReferenceTest
+[INFO] Running net.fhirfactory.harmonia.model.core.operations.entity.DeltionContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.core.operations.entity.DeltionContractTest
+[INFO] Running net.fhirfactory.harmonia.model.core.security.ThemisSecurityModelTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in net.fhirfactory.harmonia.model.core.security.ThemisSecurityModelTest
+[INFO] Running net.fhirfactory.harmonia.model.core.security.RoleRetrievalScopeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.security.RoleRetrievalScopeTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestMaskTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestMaskTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.StandardDefinedTopicHierarchyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.information.entity.StandardDefinedTopicHierarchyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRevisionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRevisionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationVocabularyTest
+[INFO] Tests run: 156, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.151 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationVocabularyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationRepresentationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationRepresentationTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationStructureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.108 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationStructureTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationQualityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationQualityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRelationshipTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRelationshipTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitIdentityTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitIdentityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.PragmaAdapterCompatibilityTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in net.fhirfactory.harmonia.model.core.information.entity.PragmaAdapterCompatibilityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestRevisionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestRevisionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationMetadataTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationMetadataTest
+[INFO] Running net.fhirfactory.harmonia.model.core.workflow.entity.DeltionMetadataTransitionTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in net.fhirfactory.harmonia.model.core.workflow.entity.DeltionMetadataTransitionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.workflow.entity.PragmaAssemblyTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in net.fhirfactory.harmonia.model.core.workflow.entity.PragmaAssemblyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingStructureTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in net.fhirfactory.harmonia.model.core.naming.NamingStructureTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicBuilderTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in net.fhirfactory.harmonia.model.core.naming.TopicBuilderTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.MatchDiagnosticsTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in net.fhirfactory.harmonia.model.core.naming.MatchDiagnosticsTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicMaskTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.naming.TopicMaskTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.canonical.CanonicalParserTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.core.naming.canonical.CanonicalParserTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.VersionConstraintTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.naming.VersionConstraintTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.ResourceBoundsTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in net.fhirfactory.harmonia.model.core.naming.ResourceBoundsTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.MaskCanonicalExpressionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.core.naming.MaskCanonicalExpressionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in net.fhirfactory.harmonia.model.core.naming.TopicTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.ConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in net.fhirfactory.harmonia.model.core.naming.ConcurrencyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicCanonicalParserTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in net.fhirfactory.harmonia.model.core.naming.TopicCanonicalParserTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.matching.FieldPatternTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in net.fhirfactory.harmonia.model.core.naming.matching.FieldPatternTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.naming.NamingBoundaryTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.SerializationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in net.fhirfactory.harmonia.model.core.naming.SerializationTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingXmlCodecTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in net.fhirfactory.harmonia.model.core.naming.NamingXmlCodecTest
+[INFO] Running net.fhirfactory.harmonia.model.core.CalliopePackageBoundaryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in net.fhirfactory.harmonia.model.core.CalliopePackageBoundaryTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 433, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ calliope ---
+[INFO] 
+[INFO] ------------------< net.fhirfactory.harmonia:themis >-------------------
+[INFO] Building Harmonia :: Themis (Policy & Authorisation Subsystem) 0.1.0-SNAPSHOT [3/61]
+[INFO]   from themis/pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:themis-api >-----------------
+[INFO] Building Harmonia :: Themis API (Contracts & Domain Model) 0.1.0-SNAPSHOT [4/61]
+[INFO]   from themis/themis-api/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-api ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-api ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-api/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.api.ThemisApiPackageBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in net.fhirfactory.harmonia.themis.api.ThemisApiPackageBoundaryTest
+[INFO] Running net.fhirfactory.harmonia.themis.api.authorisation.HostGuardPlanTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in net.fhirfactory.harmonia.themis.api.authorisation.HostGuardPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.api.authorisation.GovernedOperationEnforcerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.themis.api.authorisation.GovernedOperationEnforcerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-api ---
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:themis-core >----------------
+[INFO] Building Harmonia :: Themis Core (Policy Evaluator & Engine) 0.1.0-SNAPSHOT [5/61]
+[INFO]   from themis/themis-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-core ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-core/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-core ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-core/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.core.management.CentralManagementMessageCodecTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.120 s -- in net.fhirfactory.harmonia.themis.core.management.CentralManagementMessageCodecTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.signature.DeploymentIdentityAssertionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in net.fhirfactory.harmonia.themis.core.signature.DeploymentIdentityAssertionTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.vocabulary.AuthorisationDictionaryGeneratorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.448 s -- in net.fhirfactory.harmonia.themis.core.vocabulary.AuthorisationDictionaryGeneratorTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.vocabulary.DictionaryRequestPlanTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in net.fhirfactory.harmonia.themis.core.vocabulary.DictionaryRequestPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.vocabulary.ModuleBoundaryPlanTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.themis.core.vocabulary.ModuleBoundaryPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.vocabulary.VocabularyPlanTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in net.fhirfactory.harmonia.themis.core.vocabulary.VocabularyPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodecTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodecTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.adjudication.TrustedFactsPlanTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in net.fhirfactory.harmonia.themis.core.adjudication.TrustedFactsPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicationPlanTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicationPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.adjudication.ThemisPolicyCoreTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in net.fhirfactory.harmonia.themis.core.adjudication.ThemisPolicyCoreTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.context.RegisteredRequestContextFactsProviderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.themis.core.context.RegisteredRequestContextFactsProviderTest
+[INFO] Running net.fhirfactory.harmonia.themis.core.snapshot.CryptographicAuthorityTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in net.fhirfactory.harmonia.themis.core.snapshot.CryptographicAuthorityTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 88, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-core ---
+[INFO] 
+[INFO] -------------< net.fhirfactory.harmonia:themis-satellite >--------------
+[INFO] Building Harmonia :: Themis Satellite (Local Policy Enforcement) 0.1.0-SNAPSHOT [6/61]
+[INFO]   from themis/themis-satellite/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-satellite ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-satellite/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-satellite ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-satellite ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-satellite/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-satellite ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-satellite ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.satellite.authority.SatelliteAuthorityPlanTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.418 s -- in net.fhirfactory.harmonia.themis.satellite.authority.SatelliteAuthorityPlanTest
+[INFO] Running net.fhirfactory.harmonia.themis.satellite.authority.RepresentativeGovernedHostTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in net.fhirfactory.harmonia.themis.satellite.authority.RepresentativeGovernedHostTest
+[INFO] Running net.fhirfactory.harmonia.themis.satellite.authority.SatelliteAuthorityStateTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.089 s -- in net.fhirfactory.harmonia.themis.satellite.authority.SatelliteAuthorityStateTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ themis-satellite ---
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:themis-central >---------------
+[INFO] Building Harmonia :: Themis Central (Authoritative Policy Repository) 0.1.0-SNAPSHOT [7/61]
+[INFO]   from themis/themis-central/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ themis-central ---
+[INFO] skip non existing resourceDirectory /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ themis-central ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ themis-central ---
+[INFO] Copying 4 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ themis-central ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- jar:3.4.2:test-jar (publish-keycloak-test-fixtures-for-reactor-integration) @ themis-central ---
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ themis-central ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.central.launch.CentralConfigurationTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.219 s -- in net.fhirfactory.harmonia.themis.central.launch.CentralConfigurationTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.journal.FileOccurrenceJournalTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.072 s -- in net.fhirfactory.harmonia.themis.central.journal.FileOccurrenceJournalTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.identity.OidcJwtVerifierTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.766 s -- in net.fhirfactory.harmonia.themis.central.identity.OidcJwtVerifierTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGateTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGateTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.operation.PostgresMemberProbeTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.630 s -- in net.fhirfactory.harmonia.themis.central.operation.PostgresMemberProbeTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthorityTest
+[INFO] Running net.fhirfactory.harmonia.themis.central.distribution.JGroupsControlChannelTest
+[main] INFO org.jgroups.JChannel - local_addr: 9f14ffaa-3ff5-470b-8be3-8089e3e90ebe, name: central-test
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:40103
+
+-------------------------------------------------------------------
+GMS: address=central-test, cluster=themis-control-test, physical address=127.0.0.1:40003
+-------------------------------------------------------------------
+[main] INFO org.jgroups.protocols.pbcast.GMS - central-test: no members discovered after 5003 ms: creating cluster as coordinator
+[main] INFO org.jgroups.JChannel - local_addr: c2b37760-a6e3-4fbc-8847-1a7f3249d484, name: satellite-test
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:46679
+
+-------------------------------------------------------------------
+GMS: address=satellite-test, cluster=themis-control-test, physical address=127.0.0.1:46579
+-------------------------------------------------------------------
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.780 s -- in net.fhirfactory.harmonia.themis.central.distribution.JGroupsControlChannelTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 62, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ themis-central ---
+[INFO] 
+[INFO] --- failsafe:3.2.5:integration-test (default) @ themis-central ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.themis.central.repository.ThemisPostgresHaLiveIT
+[main] INFO org.testcontainers.images.PullPolicy - Image pull policy will be performed by: DefaultPullPolicy()
+[main] INFO org.testcontainers.utility.ImageNameSubstitutor - Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+[main] INFO org.testcontainers.DockerClientFactory - Testcontainers version: 2.0.5
+[main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy - Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+[main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy - Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+[main] INFO org.testcontainers.DockerClientFactory - Docker host IP address is localhost
+[main] INFO org.testcontainers.DockerClientFactory - Connected to docker: 
+  Server Version: 29.1.3
+  API Version: 1.52
+  Operating System: Ubuntu 26.04.1 LTS
+  Total Memory: 64262 MB
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Creating container for image: testcontainers/ryuk:0.14.0
+[main] INFO org.testcontainers.utility.RegistryAuthLocator - Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.14.0, configFile: /home/mhunter/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/mhunter/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 is starting: 38fed334e0fb005aab794a89eec644f93b6adf48f701ba11d44457bca7263fcf
+[main] INFO tc.testcontainers/ryuk:0.14.0 - Container testcontainers/ryuk:0.14.0 started in PT0.656453223S
+[main] INFO org.testcontainers.utility.RyukResourceReaper - Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+[main] INFO org.testcontainers.DockerClientFactory - Checking the system...
+[main] INFO org.testcontainers.DockerClientFactory - ✔︎ Docker server version should be at least 1.6.0
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: c6d9ccaa609fc7b7c59f9d9e06afbad9a8187a995237be97f30150f330d3242b
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT5.462593151S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33929/themis?loggerLevel=OFF)
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: ea682e776466437f3335c0b70e497bf05eade5496d508da35ed0b6f1856290a8
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT5.297367439S
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.15 s -- in net.fhirfactory.harmonia.themis.central.repository.ThemisPostgresHaLiveIT
+[INFO] Running net.fhirfactory.harmonia.themis.central.identity.KeycloakAuthenticationLiveIT
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 42a03f5845a8639bdd32a709b5a9d23c7c9b5680565a4e3a116ffed0d295e3d5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.653911277S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33931/keycloak?loggerLevel=OFF)
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 5854307bfdd0687c0f5041727b1d354a8ef2dd626a1608d295efc24fb9401a48
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.483393223S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33932/themis?loggerLevel=OFF)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Creating container for image: quay.io/keycloak/keycloak:26.0.0
+[main] INFO org.testcontainers.utility.RegistryAuthLocator - Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: quay.io/keycloak/keycloak:26.0.0, configFile: /home/mhunter/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /home/mhunter/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 is starting: 99c0ddfcef8cb44ce579f5b0c263157a21cf1c83883d2b1c5306459376087835
+[main] INFO org.testcontainers.containers.wait.strategy.HttpWaitStrategy - /charming_feistel: Waiting for 120 seconds for URL: http://localhost:33933/realms/themis-live/.well-known/openid-configuration (where port 33933 maps to container port 8080)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 started in PT22.894229547S
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 37.15 s -- in net.fhirfactory.harmonia.themis.central.identity.KeycloakAuthenticationLiveIT
+[INFO] Running net.fhirfactory.harmonia.themis.central.operation.PostgresMemberProbeLiveIT
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 3fa4885ecfcd185ec234f847aad6afc9310676eb6551640314ba766d64158744
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.606772248S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33934/themis?loggerLevel=OFF)
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 4b94317e5843ac559d0bbce529466bcdf25c942a3d3c521dfa0cd6016a55f4e8
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT5.475849569S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33935/themis?loggerLevel=OFF)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.46 s -- in net.fhirfactory.harmonia.themis.central.operation.PostgresMemberProbeLiveIT
+[INFO] Running net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapJournalReconciliationLiveIT
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 2f68ea8fa69e6e628a47fc3653459a65ec43368a945b55d7e688b72ae6cd03aa
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.554213534S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33936/keycloak?loggerLevel=OFF)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Creating container for image: quay.io/keycloak/keycloak:26.0.0
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 is starting: e34e0b841234dbf93dbfe9ae9690b68faeaf0a922bd6cf05f323aac584103e3a
+[main] INFO org.testcontainers.containers.wait.strategy.HttpWaitStrategy - /goofy_davinci: Waiting for 120 seconds for URL: http://localhost:33937/realms/themis-live/.well-known/openid-configuration (where port 33937 maps to container port 8080)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 started in PT22.843832601S
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 1de1384769d0d93e0517ca10670812720948440f9c3c0c0e02ac0f3d92445ab3
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.169084392S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33938/themis?loggerLevel=OFF)
+THEMIS_BOOTSTRAP_RECONCILED operationId=b84e9ce3-1743-4567-ab99-2a1ea847cc3e revision=1 journalOccurrences=3
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 34.99 s -- in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapJournalReconciliationLiveIT
+[INFO] Running net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: ecb7bf9bc9f84645830a818366b40d5efd2c76075ff105353d3c6192a8eda5b2
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.566967122S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33939/keycloak?loggerLevel=OFF)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Creating container for image: quay.io/keycloak/keycloak:26.0.0
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 is starting: 2dfbbf15424b474898ce1b9f4965de0b89548171e3efffcc390faa317d289f02
+[main] INFO org.testcontainers.containers.wait.strategy.HttpWaitStrategy - /frosty_chaum: Waiting for 120 seconds for URL: http://localhost:33940/realms/themis-live/.well-known/openid-configuration (where port 33940 maps to container port 8080)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 started in PT22.875862907S
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 9879887a29bd4112365adf1bc66c21eb437da89b5ca2948fb7a7f401e2f6b4e9
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.443592905S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33941/themis?loggerLevel=OFF)
+[main] INFO org.jgroups.JChannel - local_addr: a0c3e5fc-c559-49bf-8ef0-8934cc152aa4, name: central-a
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22100
+
+-------------------------------------------------------------------
+GMS: address=central-a, cluster=themis-live-cluster, physical address=127.0.0.1:22000
+-------------------------------------------------------------------
+[main] INFO org.jgroups.protocols.pbcast.GMS - central-a: no members discovered after 5003 ms: creating cluster as coordinator
+[main] INFO org.jgroups.JChannel - local_addr: cbf22714-ea1e-4f44-8264-4d5a92c6bdb4, name: central-b
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22101
+
+-------------------------------------------------------------------
+GMS: address=central-b, cluster=themis-live-cluster, physical address=127.0.0.1:22001
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 627d2cf9-3082-4a9e-8e7a-db381ac475e5, name: satellite-unauthorized
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22105
+
+-------------------------------------------------------------------
+GMS: address=satellite-unauthorized, cluster=themis-live-cluster, physical address=127.0.0.1:22005
+-------------------------------------------------------------------
+[jgroups-7,themis-live-cluster,central-a] WARN org.jgroups.protocols.AUTH - central-a: failed to validate AuthHeader (token: FixedMembershipToken) from satellite-unauthorized; dropping message and sending rejection message
+[main] INFO org.jgroups.JChannel - local_addr: d4cd7993-76ae-4dc0-b5fd-d56127a1b5d8, name: satellite-wrong-node
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22106
+
+-------------------------------------------------------------------
+GMS: address=satellite-wrong-node, cluster=themis-live-cluster, physical address=127.0.0.1:22006
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: fc819f21-ad1e-4b8f-acfb-b3a1f23c68cc, name: management-live-1
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22103
+
+-------------------------------------------------------------------
+GMS: address=management-live-1, cluster=themis-live-cluster, physical address=127.0.0.1:22003
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: b084a18c-00bd-442f-83f2-1d2dd0f08a9a, name: satellite-live-1
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22102
+
+-------------------------------------------------------------------
+GMS: address=satellite-live-1, cluster=themis-live-cluster, physical address=127.0.0.1:22002
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 1c27e10a-116e-4b29-944a-dee123fe0358, name: satellite-live-1
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22104
+
+-------------------------------------------------------------------
+GMS: address=satellite-live-1, cluster=themis-live-cluster, physical address=127.0.0.1:22004
+-------------------------------------------------------------------
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 0
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-13,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 2
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 3
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 4
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 5
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-6,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 6
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 7
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 8
+[jgroups-7,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: JOIN(satellite-live-1) sent to central-a timed out (after 5000 ms), on try 9
+[main] WARN org.jgroups.protocols.pbcast.GMS - satellite-live-1: too many JOIN attempts (10): becoming singleton
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[jgroups-17,themis-live-cluster,central-a] ERROR org.jgroups.protocols.SYM_ENCRYPT - central-a: rejected decryption of unicast message from non-member satellite-live-1
+[main] INFO org.jgroups.JChannel - local_addr: 5f7dd33d-01a0-457f-a8de-b2017422b171, name: central-identity-down
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethe5941ae: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth15d40d2: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on br-1583c0788aa1: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22107
+
+-------------------------------------------------------------------
+GMS: address=central-identity-down, cluster=themis-identity-unavailable-cluster, physical address=127.0.0.1:22007
+-------------------------------------------------------------------
+[main] INFO org.jgroups.protocols.pbcast.GMS - central-identity-down: no members discovered after 5000 ms: creating cluster as coordinator
+[main] INFO org.jgroups.JChannel - local_addr: a7f2ad9a-30b5-48a0-b0b1-d042e07ac922, name: satellite-live-1
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethe5941ae: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth15d40d2: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on br-1583c0788aa1: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:22108
+
+-------------------------------------------------------------------
+GMS: address=satellite-live-1, cluster=themis-identity-unavailable-cluster, physical address=127.0.0.1:22008
+-------------------------------------------------------------------
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 104.5 s -- in net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT
+[INFO] Running net.fhirfactory.harmonia.themis.central.distribution.CentralProcessPlanLiveIT
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: d9238aaca3407e5cb7000c42b23dcb2e9ad1f487678c8352715f2baf71d0780e
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.545395952S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33942/keycloak?loggerLevel=OFF)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Creating container for image: quay.io/keycloak/keycloak:26.0.0
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 is starting: a718887455a8fad7baf2395afcff44befad5f3cae35532dc8c045639b8b0c031
+[main] INFO org.testcontainers.containers.wait.strategy.HttpWaitStrategy - /distracted_mendel: Waiting for 120 seconds for URL: http://localhost:33943/realms/themis-live/.well-known/openid-configuration (where port 33943 maps to container port 8080)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 started in PT22.841235399S
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: 854f20701345da6900d848a1d38bd37ce4d261593647154f97b15cae723e47bc
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT5.482844647S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33944/themis?loggerLevel=OFF)
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: c398d418d6f2d1057d23762c0a35b8fa7c35574244d5876ad4d32b16a21f9878
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT5.204691918S
+[main] INFO org.jgroups.JChannel - local_addr: c5b9bc95-4270-441f-b695-5ff488274f52, name: process-manager-a
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethe5941ae: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth15d40d2: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth46b767a: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on br-1583c0788aa1: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18102
+
+-------------------------------------------------------------------
+GMS: address=process-manager-a, cluster=themis-process-cluster, physical address=127.0.0.1:18002
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 0d7968c1-37c9-481b-9a2f-988573da9a29, name: process-manager-b
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethe5941ae: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth15d40d2: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth46b767a: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on br-1583c0788aa1: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18103
+
+-------------------------------------------------------------------
+GMS: address=process-manager-b, cluster=themis-process-cluster, physical address=127.0.0.1:18003
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 356e20a9-a897-4513-b97f-c169c14741d8, name: process-manager-crash
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethe5941ae: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth15d40d2: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth46b767a: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on br-1583c0788aa1: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18105
+
+-------------------------------------------------------------------
+GMS: address=process-manager-crash, cluster=themis-process-cluster, physical address=127.0.0.1:18005
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: 5ff4049f-55be-40d2-81b7-c6538d9b161d, name: process-manager-b-pending
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethe5941ae: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth15d40d2: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth46b767a: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on br-1583c0788aa1: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18103
+
+-------------------------------------------------------------------
+GMS: address=process-manager-b-pending, cluster=themis-process-cluster, physical address=127.0.0.1:18003
+-------------------------------------------------------------------
+[main] INFO org.jgroups.JChannel - local_addr: feb19fb3-cea0-47a5-bc73-ba95d3547206, name: withheld-status-reader
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on vethe5941ae: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth15d40d2: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on veth46b767a: java.net.SocketException: No such device (getFlags() failed)
+[main] WARN org.jgroups.protocols.TCP - failed to join /224.0.75.75:7500 on br-1583c0788aa1: java.net.SocketException: No such device (getFlags() failed)
+[main] INFO org.jgroups.protocols.FD_SOCK2 - server listening on *:18107
+
+-------------------------------------------------------------------
+GMS: address=withheld-status-reader, cluster=themis-withheld-cluster, physical address=127.0.0.1:18007
+-------------------------------------------------------------------
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 101.1 s <<< FAILURE! -- in net.fhirfactory.harmonia.themis.central.distribution.CentralProcessPlanLiveIT
+[ERROR] net.fhirfactory.harmonia.themis.central.distribution.CentralProcessPlanLiveIT.twoProductionProcessesUseAndRecoverTheSynchronousPostgresAuthority(Path) -- Time elapsed: 101.1 s <<< ERROR!
+net.fhirfactory.harmonia.themis.central.management.CentralManagementFailureException: Central management operation was not completed: OPERATION_NOT_PERMITTED
+	at net.fhirfactory.harmonia.themis.central.management.JGroupsCentralManagementClient.failure(JGroupsCentralManagementClient.java:322)
+	at net.fhirfactory.harmonia.themis.central.management.JGroupsCentralManagementClient.readiness(JGroupsCentralManagementClient.java:229)
+	at net.fhirfactory.harmonia.themis.central.distribution.CentralProcessPlanLiveIT.twoProductionProcessesUseAndRecoverTheSynchronousPostgresAuthority(CentralProcessPlanLiveIT.java:260)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running net.fhirfactory.harmonia.themis.central.distribution.BootstrapBoundaryLiveIT
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: b05be0c781a2ea6ae5197b7db63973caf57e803bbcfe73bdff9426da89638524
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.560946897S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33947/keycloak?loggerLevel=OFF)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Creating container for image: quay.io/keycloak/keycloak:26.0.0
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 is starting: c54e74a6d040901c141c09295ac02981cae13748ce3e1d4797eb30a264675afb
+[main] INFO org.testcontainers.containers.wait.strategy.HttpWaitStrategy - /wonderful_almeida: Waiting for 120 seconds for URL: http://localhost:33948/realms/themis-live/.well-known/openid-configuration (where port 33948 maps to container port 8080)
+[main] INFO tc.quay.io/keycloak/keycloak:26.0.0 - Container quay.io/keycloak/keycloak:26.0.0 started in PT21.828021424S
+[main] INFO tc.postgres:16.5 - Creating container for image: postgres:16.5
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 is starting: b47f67d18616d91cee492fbff737402e9387641f47ee17dbcc40f5837a6c7a6c
+[main] INFO tc.postgres:16.5 - Container postgres:16.5 started in PT4.124262836S
+[main] INFO tc.postgres:16.5 - Container is started (JDBC URL: jdbc:postgresql://localhost:33949/themis?loggerLevel=OFF)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 36.90 s -- in net.fhirfactory.harmonia.themis.central.distribution.BootstrapBoundaryLiveIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   CentralProcessPlanLiveIT.twoProductionProcessesUseAndRecoverTheSynchronousPostgresAuthority:260 » CentralManagementFailure Central management operation was not completed: OPERATION_NOT_PERMITTED
+[INFO] 
+[ERROR] Tests run: 7, Failures: 0, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.2.5:verify (default) @ themis-central ---
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Harmonia Platform Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] Harmonia Platform Parent ........................... SUCCESS [  0.002 s]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library) SUCCESS [  2.722 s]
+[INFO] Harmonia :: Themis (Policy & Authorisation Subsystem) SUCCESS [  0.000 s]
+[INFO] Harmonia :: Themis API (Contracts & Domain Model) .. SUCCESS [  0.521 s]
+[INFO] Harmonia :: Themis Core (Policy Evaluator & Engine)  SUCCESS [  1.415 s]
+[INFO] Harmonia :: Themis Satellite (Local Policy Enforcement) SUCCESS [  1.026 s]
+[INFO] Harmonia :: Themis Central (Authoritative Policy Repository) FAILURE [05:53 min]
+[INFO] Harmonia :: Echo Logging ........................... SKIPPED
+[INFO] Harmonia :: Echo API ............................... SKIPPED
+[INFO] Harmonia :: Echo Satellite ......................... SKIPPED
+[INFO] Harmonia :: Echo Central ........................... SKIPPED
+[INFO] Harmonia :: Kybernetes Operational Management ...... SKIPPED
+[INFO] Harmonia :: Kybernetes API ......................... SKIPPED
+[INFO] Harmonia :: Kybernetes :: Host Composition ......... SKIPPED
+[INFO] Harmonia :: Kybernetes Deployment Agent ............ SKIPPED
+[INFO] Harmonia :: Kybernetes Central Engine .............. SKIPPED
+[INFO] Harmonia :: Hestia :: Data Services (Mnemosyne & Mneme) SKIPPED
+[INFO] Harmonia :: Hestia :: Mnemosyne API (Authoritative Persistence Port & Models) SKIPPED
+[INFO] Harmonia :: Mnemosyne :: Clinical JPA Server (FHIR R5) SKIPPED
+[INFO] Harmonia :: Mnemosyne :: Operations JPA Server ..... SKIPPED
+[INFO] Harmonia :: Mnemosyne :: Operations CLI ............ SKIPPED
+[INFO] Harmonia :: Mneme :: Persistence (Store SPI) ....... SKIPPED
+[INFO] Harmonia :: Mneme :: Cluster (In-Memory Data Grid) . SKIPPED
+[INFO] Harmonia :: Iris :: Presentation Services .......... SKIPPED
+[INFO] Harmonia :: Iris :: Iris BEFE (Backend-For-Frontend) SKIPPED
+[INFO] Harmonia :: Iris :: Iris Clinical (Vue 3 + TypeScript) SKIPPED
+[INFO] Harmonia :: Iris :: Iris Console (Vue 3 + TypeScript) SKIPPED
+[INFO] Harmonia :: Iris :: Iris Administration (Vue 3 + TypeScript) SKIPPED
+[INFO] Harmonia :: Pylai (Interface / Gateway Services) ... SKIPPED
+[INFO] Harmonia :: Pylai :: MLLP Gateway Base ............. SKIPPED
+[INFO] Harmonia :: Pylai :: MLLP Gateway Inbound .......... SKIPPED
+[INFO] Harmonia :: Pylai :: MLLP Gateway Outbound ......... SKIPPED
+[INFO] Harmonia :: Pylai :: MLLP Gateway CLI .............. SKIPPED
+[INFO] Harmonia :: Pylai :: FHIR Provider Registry Gateway  SKIPPED
+[INFO] Harmonia :: Energeia (Workflow Services) ........... SKIPPED
+[INFO] Harmonia :: Energeia :: Erga (Task Processing Activities) SKIPPED
+[INFO] Harmonia :: Energeia :: Praxis (Task Sequence Definitions & Structure) SKIPPED
+[INFO] Harmonia :: Energeia :: Ponos (WorkEngine Execution Framework) SKIPPED
+[INFO] Harmonia :: Energeia :: Ponos CLI .................. SKIPPED
+[INFO] Harmonia :: Petasos (Messaging & Event Transport) .. SKIPPED
+[INFO] Harmonia :: Petasos :: API ......................... SKIPPED
+[INFO] Harmonia :: Petasos :: Core ........................ SKIPPED
+[INFO] Harmonia :: Petasos :: Artemis Adapter ............. SKIPPED
+[INFO] Harmonia :: Petasos :: Test Suite .................. SKIPPED
+[INFO] Harmonia :: Agora (Matrix & Synapse Collaboration Gateway) SKIPPED
+[INFO] Harmonia :: Agora :: API ........................... SKIPPED
+[INFO] Harmonia :: Agora :: Matrix ........................ SKIPPED
+[INFO] Harmonia :: Agora :: Core .......................... SKIPPED
+[INFO] Harmonia :: Agora :: Service ....................... SKIPPED
+[INFO] Harmonia :: Kleio (Audit & Provenance Subsystem) ... SKIPPED
+[INFO] Harmonia :: Kleio Core (Audit & Provenance Foundation) SKIPPED
+[INFO] Harmonia :: Kleio (FHIR Mapper) .................... SKIPPED
+[INFO] Harmonia :: Kleio (Durable Persistence) ............ SKIPPED
+[INFO] Harmonia :: Paradeigma (HL7 v2 Reference Exemplar) . SKIPPED
+[INFO] Harmonia :: Paradeigma :: Common ................... SKIPPED
+[INFO] Harmonia :: Paradeigma :: PAS Simulator ............ SKIPPED
+[INFO] Harmonia :: Paradeigma :: EMR Simulator ............ SKIPPED
+[INFO] Harmonia :: Paradeigma :: LMS Simulator ............ SKIPPED
+[INFO] Harmonia :: Paradeigma :: RIS-PAC Simulator ........ SKIPPED
+[INFO] Harmonia :: Paradeigma :: Scenario Engine .......... SKIPPED
+[INFO] Harmonia :: Paradeigma :: Test Suite ............... SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  05:59 min
+[INFO] Finished at: 2026-12-16T12:27:15+11:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-failsafe-plugin:3.2.5:verify (default) on project themis-central: 
+[ERROR] 
+[ERROR] Please refer to /usr/vm/devel/code/projects/github/harmonia/themis/themis-central/target/failsafe-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :themis-central

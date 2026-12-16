@@ -12,5 +12,7 @@ public enum ServiceEvidenceType {
     /** Optional viewer observation, advisory and not an essential delivery path. */
     ECHO_VIEWER_ADVISORY,
     /** Kybernetes control-plane member evidence; no producer is established by this type alone. */
-    KYBERNETES_MEMBER_HEARTBEAT
+    KYBERNETES_MEMBER_HEARTBEAT,
+    /** A mandatory capture operation's payload-free functional outcome; not an audit record. */
+    AUDIT_CAPTURE_OUTCOME
 }

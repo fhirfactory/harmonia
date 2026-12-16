@@ -13,10 +13,8 @@ import net.fhirfactory.harmonia.kybernetes.api.domain.ControlDirective;
 
 /**
  * Provides transient pair-loss halt and verified-clear transitions over the existing protected control mesh. It does
- * not use PostgreSQL to persist or propagate the pair-loss decision. The current {@code KybernetesCentralEngine}
- * composition calls {@link #evaluatePairLoss(List, long, long)} but has no production call site for
- * {@link #clearAfterVerifiedRecovery(RecoveryEvidence)}; the clear transition is therefore implemented and testable,
- * but automatic pair-loss-halt clearing is not wired into the runtime.
+ * not use PostgreSQL to persist or propagate the pair-loss decision; its current halt epoch and frame remain process
+ * local and are exposed only for fencing and recovery orchestration.
  */
 public final class DatabaseIndependentHaltCoordinator {
     private final String centralId;
@@ -110,10 +108,18 @@ public final class DatabaseIndependentHaltCoordinator {
                     && pendingDirective.action() == ControlDirective.Action.SYSTEM_HALT) {
                 // The halt stays in force until verified recovery clears it. Keep confirming it so that hosts'
                 // bounded essential continuation (DR-8.2) does not lapse while recovery is being established.
+                pendingDirective = refreshedHaltConfirmation(now);
                 try {
                     publisher.publish(pendingDirective);
                 } catch (Exception unavailable) {
                     return state("SYSTEM_HALT_PROPAGATION_UNRESOLVED");
+                }
+            } else if (!halted && pendingDirective != null
+                    && pendingDirective.action() == ControlDirective.Action.SYSTEM_HALT_CLEAR) {
+                try {
+                    publisher.publish(pendingDirective);
+                } catch (Exception unavailable) {
+                    return state("SYSTEM_HALT_CLEAR_PROPAGATION_UNRESOLVED");
                 }
             }
             return state(assessment.reasonCode());
@@ -138,6 +144,8 @@ public final class DatabaseIndependentHaltCoordinator {
             unconfirmedRecipients.addAll(knownRecipients);
             pendingDirective = directive(ControlDirective.Action.SYSTEM_HALT, controlEpoch, stateEpoch, now,
                     "POSTGRESQL_PAIR_LOSS_CONFIRMED");
+        } else {
+            pendingDirective = refreshedHaltConfirmation(now);
         }
         try {
             publisher.publish(pendingDirective);
@@ -149,8 +157,7 @@ public final class DatabaseIndependentHaltCoordinator {
 
     /**
      * Clears only after a newer verified writer/control/service/Themis recovery snapshot and publishes a protected
-     * clear directive. A failed publication leaves the local coordinator halted. This transition currently has no
-     * production caller in {@code KybernetesCentralEngine}.
+     * clear directive. A failed publication restores the last HALT frame so the next verified cycle can retry.
      *
      * @param recovery complete bounded recovery evidence
      * @return transient clear publication status
@@ -167,17 +174,30 @@ public final class DatabaseIndependentHaltCoordinator {
                 || haltIssuedAt == null || !recovery.verifiedAt().isAfter(haltIssuedAt)) {
             return state("RECOVERY_EVIDENCE_UNQUALIFIED");
         }
-        pendingDirective = directive(ControlDirective.Action.SYSTEM_HALT_CLEAR,
+        ControlDirective haltFrame = pendingDirective;
+        ControlDirective clearFrame = directive(ControlDirective.Action.SYSTEM_HALT_CLEAR,
                 recovery.controlEpoch(), recovery.stateEpoch(), now, "RECOVERY_VERIFIED");
+        pendingDirective = clearFrame;
         unconfirmedRecipients.clear();
         unconfirmedRecipients.addAll(knownRecipients);
         try {
-            publisher.publish(pendingDirective);
+            publisher.publish(clearFrame);
             halted = false;
             return state("SYSTEM_HALT_CLEAR_PUBLISHED_RECIPIENTS_UNCONFIRMED");
         } catch (Exception unavailable) {
+            pendingDirective = haltFrame;
             return state("SYSTEM_HALT_CLEAR_PROPAGATION_UNRESOLVED");
         }
+    }
+
+    /** Reports whether this process currently enforces an uncleared pair-loss halt. */
+    public synchronized boolean isHalted() {
+        return halted;
+    }
+
+    /** Returns the durable control epoch from which the current transient halt frame was issued. */
+    public synchronized long haltControlEpoch() {
+        return haltControlEpoch;
     }
 
     /**
@@ -194,6 +214,15 @@ public final class DatabaseIndependentHaltCoordinator {
                                        Instant now, String reason) {
         return new ControlDirective(UUID.randomUUID(), deploymentScope, centralId, action,
                 haltEpoch, controlEpoch, stateEpoch, now, reason);
+    }
+
+    /** Issues a new bounded host confirmation without changing the original halt epoch or recovery baseline. */
+    private ControlDirective refreshedHaltConfirmation(Instant now) {
+        if (pendingDirective == null || !now.isAfter(pendingDirective.issuedAt())) {
+            return pendingDirective;
+        }
+        return directive(ControlDirective.Action.SYSTEM_HALT, pendingDirective.controlEpoch(),
+                pendingDirective.stateEpoch(), now, pendingDirective.reasonCode());
     }
 
     /** Projects only safe bounded status and recipient identities for operations/metrics. */

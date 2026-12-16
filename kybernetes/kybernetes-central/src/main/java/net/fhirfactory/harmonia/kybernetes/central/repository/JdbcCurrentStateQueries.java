@@ -21,8 +21,8 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
 
 /**
- * JDBC mapping for the qualified current-state registry and its observation rows. Every method uses the caller's
- * transaction; none independently establishes authority or commits state.
+ * JDBC mapping for current registration/history and observation rows. Every method uses the caller's transaction;
+ * none independently establishes authority or commits state.
  */
 public final class JdbcCurrentStateQueries {
     private static final int QUERY_TIMEOUT_SECONDS = 3;
@@ -150,6 +150,125 @@ public final class JdbcCurrentStateQueries {
         return List.copyOf(observations);
     }
 
+    /** Inserts a first live registration within the lifecycle transaction owned by the caller. */
+    public static void insertRegistration(Connection connection, SoftwareComponentInstanceReference reference,
+                                          long incarnation, String componentId, Instant now,
+                                          Duration heartbeatLease) throws SQLException {
+        String sql = "INSERT INTO kybernetes_component_registration "
+                + "(solution_name, component_concept, instance_id, incarnation, component_id, lifecycle, "
+                + "registered_at, heartbeat_at, lease_until) VALUES (?, ?, ?, ?, ?, 'REGISTERED', ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
+            setReference(statement, 1, reference);
+            statement.setLong(4, incarnation);
+            statement.setString(5, componentId);
+            statement.setTimestamp(6, Timestamp.from(now));
+            statement.setTimestamp(7, Timestamp.from(now));
+            statement.setTimestamp(8, Timestamp.from(now.plus(heartbeatLease)));
+            statement.executeUpdate();
+        }
+    }
+
+    /** Replaces an expired registration with the next Central-assigned incarnation. */
+    public static void updateRegistration(Connection connection, SoftwareComponentInstanceReference reference,
+                                          long incarnation, String componentId, Instant now,
+                                          Duration heartbeatLease) throws SQLException {
+        String sql = "UPDATE kybernetes_component_registration SET incarnation = ?, component_id = ?, "
+                + "lifecycle = 'REGISTERED', registered_at = ?, heartbeat_at = ?, lease_until = ?, terminated_at = NULL "
+                + "WHERE solution_name = ? AND component_concept = ? AND instance_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
+            statement.setLong(1, incarnation);
+            statement.setString(2, componentId);
+            statement.setTimestamp(3, Timestamp.from(now));
+            statement.setTimestamp(4, Timestamp.from(now));
+            statement.setTimestamp(5, Timestamp.from(now.plus(heartbeatLease)));
+            setReference(statement, 6, reference);
+            if (statement.executeUpdate() != 1) {
+                throw new SQLException("REGISTRATION_UPDATE_LOST", "40001");
+            }
+        }
+    }
+
+    /** Renews only the exact incarnation already locked by the lifecycle transaction. */
+    public static void updateHeartbeat(Connection connection, ComponentIdentity identity, Instant now,
+                                       Duration lease) throws SQLException {
+        String sql = "UPDATE kybernetes_component_registration SET heartbeat_at = ?, lease_until = ? "
+                + "WHERE solution_name = ? AND component_concept = ? AND instance_id = ? AND incarnation = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
+            statement.setTimestamp(1, Timestamp.from(now));
+            statement.setTimestamp(2, Timestamp.from(now.plus(lease)));
+            setReference(statement, 3, identity.reference());
+            statement.setLong(6, identity.incarnation());
+            if (statement.executeUpdate() != 1) {
+                throw new SQLException("REGISTRATION_UPDATE_LOST", "40001");
+            }
+        }
+    }
+
+    /** Reads one registration row, optionally locking it for the caller's lifecycle transition. */
+    public static RegistrationRow loadRegistration(Connection connection,
+                                                   SoftwareComponentInstanceReference reference,
+                                                   boolean lock) throws SQLException {
+        String sql = "SELECT incarnation, component_id, lifecycle, registered_at, heartbeat_at, lease_until, terminated_at "
+                + "FROM kybernetes_component_registration WHERE solution_name = ? AND component_concept = ? "
+                + "AND instance_id = ?" + (lock ? " FOR UPDATE" : "");
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
+            setReference(statement, 1, reference);
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return null;
+                }
+                Timestamp terminated = result.getTimestamp("terminated_at");
+                return new RegistrationRow(new ComponentIdentity(reference, result.getLong("incarnation")),
+                        result.getString("component_id"), result.getString("lifecycle"),
+                        result.getTimestamp("registered_at").toInstant(),
+                        result.getTimestamp("heartbeat_at").toInstant(),
+                        result.getTimestamp("lease_until").toInstant(),
+                        terminated == null ? null : terminated.toInstant());
+            }
+        }
+    }
+
+    /** Records a lifecycle operation for idempotent retry resolution in the same caller-owned transaction. */
+    public static void saveHistory(Connection connection, UUID operationId,
+                                   SoftwareComponentInstanceReference reference, long incarnation,
+                                   String componentId, String event, Instant now) throws SQLException {
+        String sql = "INSERT INTO kybernetes_registration_history "
+                + "(operation_id, solution_name, component_concept, instance_id, incarnation, component_id, event_type, occurred_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
+            statement.setObject(1, operationId);
+            setReference(statement, 2, reference);
+            statement.setLong(5, incarnation);
+            statement.setString(6, componentId);
+            statement.setString(7, event);
+            statement.setTimestamp(8, Timestamp.from(now));
+            statement.executeUpdate();
+        }
+    }
+
+    /** Reads the idempotency row for a registration operation, optionally locking it against concurrent retries. */
+    public static RegistrationEvent loadHistory(Connection connection, UUID operationId, boolean lock)
+            throws SQLException {
+        String sql = "SELECT solution_name, component_concept, instance_id, incarnation, component_id, event_type "
+                + "FROM kybernetes_registration_history WHERE operation_id = ?" + (lock ? " FOR UPDATE" : "");
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
+            statement.setObject(1, operationId);
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return null;
+                }
+                return new RegistrationEvent(operationId, reference(result), result.getLong("incarnation"),
+                        result.getString("component_id"), result.getString("event_type"));
+            }
+        }
+    }
+
     /**
      * Binds one exact canonical Calliope instance-reference tuple to SQL parameters.
      *
@@ -218,5 +337,15 @@ public final class JdbcCurrentStateQueries {
         return new ComponentObservation(identity, componentId, capabilities,
                 Availability.valueOf(result.getString("availability")),
                 EvidenceQuality.valueOf(result.getString("evidence_quality")), observedAt, validUntil);
+    }
+
+    /** Registration metadata mapped from its authoritative PostgreSQL row. */
+    record RegistrationRow(ComponentIdentity identity, String componentId, String lifecycle,
+                           Instant registeredAt, Instant heartbeatAt, Instant leaseUntil, Instant terminatedAt) {
+    }
+
+    /** Durable idempotency record for one registration or deregistration operation. */
+    record RegistrationEvent(UUID operationId, SoftwareComponentInstanceReference reference,
+                             long incarnation, String componentId, String eventType) {
     }
 }

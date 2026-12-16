@@ -1,0 +1,7 @@
+COMMAND: python3 -B kybernetes/participants/python/test_kybernetes_participant.py
+CANDIDATE: working tree based on 137d79165f98539beee44b5faa6906d692894158
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.034s
+
+OK

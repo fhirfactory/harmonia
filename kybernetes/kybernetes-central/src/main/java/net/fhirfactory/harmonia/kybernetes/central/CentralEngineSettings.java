@@ -98,7 +98,7 @@ public record CentralEngineSettings(String nodeId, String clusterName, InetSocke
     }
 
     /**
-     * Accepts only explicit {@code /host:port} physical addresses used by the JGroups sender mapping.
+     * Accepts only explicit {@code host/port} physical addresses used by the JGroups sender mapping.
      *
      * @param value configured physical address
      * @return true when it has a bounded non-empty host and valid TCP port

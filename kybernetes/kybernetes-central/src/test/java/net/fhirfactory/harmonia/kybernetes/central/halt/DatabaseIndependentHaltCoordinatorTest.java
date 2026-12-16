@@ -80,18 +80,65 @@ class DatabaseIndependentHaltCoordinatorTest {
         coordinator.evaluatePairLoss(confirmedPair(START), 4, 7);
         clock.advance(Duration.ofSeconds(1));
         coordinator.evaluatePairLoss(confirmedPair(START.plusSeconds(1)), 4, 7);
+        clock.advance(Duration.ofSeconds(10));
+        coordinator.evaluatePairLoss(confirmedPair(START.plusSeconds(11)), 4, 7);
         clock.advance(Duration.ofSeconds(1));
         List<DatabaseMemberEvidence> survivor = List.of(
-                member("observer-a", "pg-primary", true, START.plusSeconds(2)),
-                member("observer-a", "pg-standby", false, START.plusSeconds(2)));
+                member("observer-a", "pg-primary", true, START.plusSeconds(12)),
+                member("observer-a", "pg-standby", false, START.plusSeconds(12)));
         assertTrue(coordinator.evaluatePairLoss(survivor, 4, 7).halted(), "a survivor alone does not clear");
 
-        assertEquals(3, published.size(), "the same halt directive is re-published on every evaluation");
+        assertEquals(4, published.size(), "the halt remains published through the sustained outage");
         assertTrue(published.stream().allMatch(directive -> directive.action() == ControlDirective.Action.SYSTEM_HALT
                 && directive.haltEpoch() == 8));
+        assertTrue(published.get(2).issuedAt().isAfter(published.get(1).issuedAt()),
+                "sustained-halt confirmation must carry a fresh issue time");
         DatabaseIndependentHaltCoordinator idle = coordinator(clock, published::add);
         idle.evaluatePairLoss(survivor, 4, 7);
-        assertEquals(3, published.size(), "nothing is published when no halt is active");
+        assertEquals(4, published.size(), "nothing is published when no halt is active");
+    }
+
+    @Test
+    @DisplayName("KYBERNETES-HALT-0002 failed clear restores halt frame and retries with clear catch-up")
+    void failedClearRestoresHaltAndClearIsRepublishedForCatchUp() {
+        MutableClock clock = new MutableClock(START);
+        List<ControlDirective> published = new ArrayList<>();
+        java.util.concurrent.atomic.AtomicBoolean failClear = new java.util.concurrent.atomic.AtomicBoolean(true);
+        DatabaseIndependentHaltCoordinator coordinator = coordinator(clock, directive -> {
+            if (directive.action() == ControlDirective.Action.SYSTEM_HALT_CLEAR
+                    && failClear.compareAndSet(true, false)) {
+                throw new IllegalStateException("clear transport unavailable");
+            }
+            published.add(directive);
+        });
+        coordinator.evaluatePairLoss(confirmedPair(START), 4, 7);
+        assertTrue(coordinator.isHalted());
+        assertEquals(4, coordinator.haltControlEpoch());
+        clock.advance(Duration.ofSeconds(1));
+        List<DatabaseMemberEvidence> survivor = List.of(
+                member("observer-a", "pg-primary", true, START.plusSeconds(1)),
+                member("observer-a", "pg-standby", false, START.plusSeconds(1)),
+                member("observer-b", "pg-primary", true, START.plusSeconds(1)),
+                member("observer-b", "pg-standby", false, START.plusSeconds(1)));
+        coordinator.evaluatePairLoss(survivor, 4, 7);
+
+        HaltPropagationState failed = coordinator.clearAfterVerifiedRecovery(recovery(5, 8, START.plusSeconds(1)));
+
+        assertTrue(failed.halted());
+        assertEquals("SYSTEM_HALT_CLEAR_PROPAGATION_UNRESOLVED", failed.reasonCode());
+        assertTrue(coordinator.isHalted());
+        assertTrue(coordinator.evaluatePairLoss(survivor, 4, 7).halted());
+        assertEquals(ControlDirective.Action.SYSTEM_HALT, published.getLast().action(),
+                "the halt frame is restored and republished after the failed clear");
+
+        HaltPropagationState cleared = coordinator.clearAfterVerifiedRecovery(recovery(5, 8, START.plusSeconds(1)));
+        assertFalse(cleared.halted());
+        assertFalse(coordinator.isHalted());
+        assertEquals(ControlDirective.Action.SYSTEM_HALT_CLEAR, published.getLast().action());
+
+        coordinator.evaluatePairLoss(survivor, 5, 8);
+        assertEquals(ControlDirective.Action.SYSTEM_HALT_CLEAR, published.getLast().action(),
+                "the latest clear remains available for peers that missed its first publication");
     }
 
     private static DatabaseIndependentHaltCoordinator coordinator(MutableClock clock,

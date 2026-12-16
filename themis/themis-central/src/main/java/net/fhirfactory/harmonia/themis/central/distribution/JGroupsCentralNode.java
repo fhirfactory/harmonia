@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
 import net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
@@ -64,6 +65,8 @@ public final class JGroupsCentralNode implements AutoCloseable {
     private final Clock clock;
     private final Duration heartbeatInterval;
     private final ConcurrentMap<Address, RegisteredSatellite> registeredSatellites = new ConcurrentHashMap<>();
+    private volatile String lastPublicationOutcome = "NOT_ATTEMPTED";
+    private volatile String lastMembershipOutcome = "NOT_OBSERVED";
     private final ScheduledExecutorService publisher;
     private volatile JChannel channel;
 
@@ -120,7 +123,7 @@ public final class JGroupsCentralNode implements AutoCloseable {
      * @param heartbeatSigner Central currency signing service
      * @param clock trusted timestamp source
      * @param heartbeatInterval signed heartbeat publication interval
-     * @param operationalGate readiness gate for every normal control operation
+     * @param operationalGate readiness gate for essential Satellite lifecycle/publication operations
      * @param managementEndpoint optional unicast management dispatcher; null disables management traffic
      */
     public JGroupsCentralNode(String centralNodeId,
@@ -193,7 +196,10 @@ public final class JGroupsCentralNode implements AutoCloseable {
              */
             @Override
             public void viewAccepted(View view) {
+                int registeredBefore = registeredSatellites.size();
                 registeredSatellites.keySet().retainAll(view.getMembers());
+                lastMembershipOutcome = registeredSatellites.size() < registeredBefore
+                        ? "REGISTRATION_REMOVED_BY_MEMBERSHIP_VIEW" : "MEMBERSHIP_VIEW_ACCEPTED";
             }
         });
         try {
@@ -246,7 +252,7 @@ public final class JGroupsCentralNode implements AutoCloseable {
     }
 
     private void register(Address address, SatelliteControlMessage.Register request) {
-        if (!operationalGate.permitsNormalOperation()) {
+        if (!operationalGate.permitsEssentialOperation()) {
             reject(address, request.satelliteNodeId(), "CENTRAL_NOT_READY");
             return;
         }
@@ -279,7 +285,7 @@ public final class JGroupsCentralNode implements AutoCloseable {
     }
 
     private void poll(Address address, SatelliteControlMessage.Poll request) {
-        if (!operationalGate.permitsNormalOperation()) {
+        if (!operationalGate.permitsEssentialOperation()) {
             send(address, new SatelliteControlMessage.Failure("CENTRAL_NOT_READY"));
             return;
         }
@@ -327,20 +333,39 @@ public final class JGroupsCentralNode implements AutoCloseable {
 
     private void publishSafely() {
         try {
-            if (!operationalGate.permitsNormalOperation()) {
+            if (!operationalGate.permitsEssentialOperation()) {
+                lastPublicationOutcome = "ESSENTIAL_GATE_WITHHELD";
                 return;
             }
             AuthorityMaterial current = currentAuthority(false);
+            if (registeredSatellites.isEmpty()) {
+                lastPublicationOutcome = "NO_REGISTERED_SATELLITES";
+                return;
+            }
+            AtomicInteger eligible = new AtomicInteger();
             registeredSatellites.forEach((address, registered) -> {
                 if (!authorize(registered, SatelliteControlOperation.HEARTBEAT, current)) {
                     withdraw(address, registered);
                 } else {
+                    eligible.incrementAndGet();
                     send(address, new SatelliteControlMessage.Heartbeat(current.heartbeat()));
                 }
             });
+            lastPublicationOutcome = eligible.get() == 0 ? "NO_AUTHORIZED_SATELLITES" : "HEARTBEAT_SEND_ATTEMPTED";
         } catch (RuntimeException unavailable) {
+            lastPublicationOutcome = "AUTHORITY_OR_PUBLICATION_FAILED";
             // A missing heartbeat causes Satellites to block at their configured local bound.
         }
+    }
+
+    /** Returns the latest bounded periodic publication outcome without exposing exception or payload details. */
+    String lastPublicationOutcome() {
+        return lastPublicationOutcome;
+    }
+
+    /** Returns a bounded membership reconciliation outcome without exposing address or identity details. */
+    String lastMembershipOutcome() {
+        return lastMembershipOutcome;
     }
 
     private boolean authorize(RegisteredSatellite satellite, SatelliteControlOperation operation,

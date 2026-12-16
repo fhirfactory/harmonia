@@ -1,7 +1,6 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.kybernetes.agent.mesh;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -25,8 +24,6 @@ import net.fhirfactory.harmonia.kybernetes.api.domain.Availability;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ComponentIdentity;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ComponentObservation;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ControlState;
-import net.fhirfactory.harmonia.kybernetes.api.domain.PermissionGrant;
-import net.fhirfactory.harmonia.kybernetes.api.domain.PermissionScope;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ServiceMemberObservation;
 import net.fhirfactory.harmonia.kybernetes.api.domain.SystemReadiness;
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
@@ -38,13 +35,10 @@ import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
  * grant; notices from JGroups never substitute for this authority read. TLS trust is supplied by the injected
  * {@link HttpClient} configuration, while this class refuses non-HTTPS endpoints and bounds request/response bytes.
  *
- * <p><b>Current producer incompatibility.</b> This consumer accepts exactly 14 top-level state fields. The current
- * Central producer emits 16, adding {@code operationalStatus} and {@code essentialServices}. The closed-shape check
- * rejects those otherwise valid responses as {@code STATE_RESPONSE_INVALID} and latches an integrity hold before any
- * grant or recovery result can be applied. This Java HTTP participant is therefore not currently interoperable with
- * the bundled producer.</p>
+ * <p>The Agent accepts the Central's exact 16-field Agent-state document. It validates the status enums and bounded
+ * essential-service assessments as part of the closed protocol before applying authority or permission.</p>
  */
-public final class KybernetesHttpStateClient implements AgentControlClient {
+public final class KybernetesHttpStateClient implements AgentControlClient, AgentServiceObservationClient {
     private static final int MAX_RESPONSE_BYTES = 64 * 1024;
     private final HttpClient client;
     private final URI centralBaseUri;
@@ -52,11 +46,11 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
     private final CanonicalJsonCodec jsonCodec;
     private final Clock clock;
     private final Duration requestTimeout;
+    private final KybernetesHttpStateResponseDecoder stateResponseDecoder;
 
     /**
-     * Binds an HTTP client to the configured HTTPS Central endpoint and renewable Passport source. Certificate and
-     * hostname validation depend on the supplied client's TLS configuration; this constructor does not install a
-     * trust store or create a credential.
+     * Binds an HTTP client to an HTTPS endpoint and renewable Passport source; certificate/hostname validation uses
+     * the supplied client's TLS configuration, and this constructor neither installs trust nor creates credentials.
      *
      * @param client configured HTTPS client with bounded connection behavior
      * @param centralBaseUri Central base URI (HTTPS, with no user info or query)
@@ -76,6 +70,7 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
         this.jsonCodec = Objects.requireNonNull(jsonCodec, "jsonCodec");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.requestTimeout = Objects.requireNonNull(requestTimeout, "requestTimeout");
+        this.stateResponseDecoder = new KybernetesHttpStateResponseDecoder(clock);
         if (!"https".equalsIgnoreCase(centralBaseUri.getScheme()) || centralBaseUri.getHost() == null
                 || centralBaseUri.getUserInfo() != null || centralBaseUri.getQuery() != null
                 || requestTimeout.isZero() || requestTimeout.isNegative()) {
@@ -182,6 +177,7 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
      * @throws IOException if transport or response processing fails
      * @throws InterruptedException if the request is interrupted
      */
+    @Override
     public AgentUpdateResponse reportServiceObservation(ComponentIdentity identity, String componentId,
                                                         ServiceMemberObservation observation)
             throws IOException, InterruptedException {
@@ -195,6 +191,8 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
         body.put("memberId", observation.memberId());
         body.put("evidenceType", observation.evidenceType().name());
         body.put("functional", observation.functional());
+        body.put("capabilityPath", observation.capabilityPath());
+        body.put("decisionEpoch", observation.decisionEpoch());
         body.put("observedAt", observation.observedAt().toString());
         body.put("validUntil", observation.validUntil().toString());
         return update(post("/mesh/v1/service-observation", body));
@@ -238,9 +236,7 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
     /**
      * Polls authoritative Central state and applies only a grant for this exact host identity and epochs. A failed
      * network read leaves any previously installed grant bounded by its original expiry; malformed authority latches
-     * an integrity denial, while Themis denial revokes local Themis authority. With the current producer, every state
-     * response has two extra top-level fields and follows the malformed-authority path, so this poll cannot currently
-     * install a real Central grant or convey recovery proof.
+     * an integrity denial, while Themis denial revokes local Themis authority.
      *
      * @param self exact registered host incarnation
      * @param gate local permission enforcement state machine
@@ -284,117 +280,22 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
     }
 
     /**
-     * Validates the consumer's exact 14-field state response and applies its authority tuple before considering an
-     * optional grant. The current Central producer sends two additional fields ({@code operationalStatus} and
-     * {@code essentialServices}), so its response is rejected before this method can apply state.
+     * Validates the Central producer's exact 16-field Agent state response, including service evidence, before
+     * applying its authority tuple or optional grant.
      *
      * <p>With current authority and an active target, an expired grant returns {@code NO_GRANT / GRANT_EXPIRED}.
-     * If the host rejects installation, the result is {@code UNVERIFIED / GRANT_REJECTED_BY_HOST}. Both retain
-     * {@code authoritative=true} and set {@code recoveryVerified=false}.</p>
+     * If the host rejects installation, the result is {@code UNVERIFIED / GRANT_REJECTED_BY_HOST}. Both outcomes
+     * retain the reported recovery proof because recovery evidence is independent of permission installation.</p>
      *
-     * <p>Successful installation and an accepted no-grant response both preserve the reported recovery proof.
-     * While {@code SYSTEM_HALT} is latched the host rejects installation, so only the no-grant path can preserve
-     * proof. An integrity hold alone allows installation. Clearing that hold discards the grant and the Agent
-     * polls again for fresh permission.</p>
+     * <p>Successful installation and an accepted no-grant response preserve the reported recovery proof. A host may
+     * reject permission while still receiving valid recovery evidence; the Agent handles clearance and then polls
+     * again for fresh permission.</p>
      */
     AgentStatePollResult applyState(Map<String, Object> response,
                                     ComponentIdentity self, HostProcessingGate gate, long pollSequence) {
-        requireExactKeys(response, Set.of("sourceCentralId", "targetRevision", "targetId", "readiness", "controlState",
-                "controlEpoch", "stateEpoch", "currentStateAuthoritative", "readAt", "validUntil",
-                "requirements", "participantIncarnation", "permissionGrant", "recoveryVerified"));
-        String sourceCentralId = text(response, "sourceCentralId");
-        long epoch = positive(number(response.get("controlEpoch")));
-        long stateEpoch = number(response.get("stateEpoch"));
-        ControlState controlState = ControlState.valueOf(text(response, "controlState"));
-        SystemReadiness readiness = SystemReadiness.valueOf(text(response, "readiness"));
-        boolean reportedAuthoritative = Boolean.TRUE.equals(response.get("currentStateAuthoritative"));
-        boolean reportedRecoveryVerified = Boolean.TRUE.equals(response.get("recoveryVerified"));
-        Instant readAt = Instant.parse(text(response, "readAt"));
-        Instant validUntil = Instant.parse(text(response, "validUntil"));
-        Instant now = clock.instant();
-        boolean freshAuthority = reportedAuthoritative && !readAt.isAfter(now) && validUntil.isAfter(now);
-        if (stateEpoch < 0 || positive(number(response.get("participantIncarnation"))) != self.incarnation()) {
-            gate.reportIntegrityFailure();
-            return pollResult(AgentStatePollResult.Status.UNVERIFIED, "STATE_IDENTITY_INVALID",
-                    sourceCentralId, controlState, readiness, epoch, false, false, null);
-        }
-        Object revisionValue = response.get("targetRevision");
-        if (revisionValue == null) {
-            if (!gate.applyNoTarget(epoch, stateEpoch, controlState, freshAuthority, pollSequence)) {
-                return pollResult(AgentStatePollResult.Status.UNVERIFIED,
-                        freshAuthority ? "AUTHORITY_EPOCH_STALE" : "CURRENT_STATE_UNVERIFIED",
-                        sourceCentralId, controlState, readiness, epoch, false, false, null);
-            }
-            gate.restoreThemisAuthority(true);
-            return pollResult(AgentStatePollResult.Status.NO_TARGET, "NO_ACTIVE_TARGET", sourceCentralId,
-                    controlState, readiness, epoch, true, false, validUntil);
-        }
-        long revision = positive(number(revisionValue));
-        if (!freshAuthority) {
-            gate.applyAuthority(revision, epoch, stateEpoch, controlState, false, pollSequence);
-            return pollResult(AgentStatePollResult.Status.UNVERIFIED, "CURRENT_STATE_UNVERIFIED",
-                    sourceCentralId, controlState, readiness, epoch, false, false, null);
-        }
-        if (!gate.applyAuthority(revision, epoch, stateEpoch, controlState, true, pollSequence)) {
-            if (!gate.isLatestAuthorityPoll(pollSequence)) {
-                return pollResult(AgentStatePollResult.Status.UNVERIFIED, "POLL_SUPERSEDED",
-                        sourceCentralId, controlState, readiness, epoch, false, false, null);
-            }
-            gate.beginRejoin();
-            return pollResult(AgentStatePollResult.Status.UNVERIFIED, "AUTHORITY_EPOCH_STALE",
-                    sourceCentralId, controlState, readiness, epoch, true, false, validUntil);
-        }
-        gate.restoreThemisAuthority(true);
-        Object grantValue = response.get("permissionGrant");
-        if (grantValue == null) {
-            if (!gate.withdrawGrant(pollSequence)) {
-                return pollResult(AgentStatePollResult.Status.UNVERIFIED, "POLL_SUPERSEDED",
-                        sourceCentralId, controlState, readiness, epoch, false, false, null);
-            }
-            return pollResult(AgentStatePollResult.Status.NO_GRANT, "NO_PERMISSION_GRANT",
-                    sourceCentralId, controlState, readiness, epoch, true, reportedRecoveryVerified, validUntil);
-        }
-        if (!(grantValue instanceof Map<?, ?> map)
-                || map.keySet().stream().anyMatch(key -> !(key instanceof String))) {
-            gate.reportIntegrityFailure();
-            return pollResult(AgentStatePollResult.Status.UNVERIFIED, "GRANT_SHAPE_INVALID",
-                    sourceCentralId, controlState, readiness, epoch, true, false, validUntil);
-        }
-        @SuppressWarnings("unchecked")
-        Map<String, Object> grantFields = (Map<String, Object>) map;
-        requireExactKeys(grantFields, Set.of("grantId", "solutionName", "componentConcept", "instanceId",
-                "incarnation", "scope", "targetRevision", "controlEpoch", "issuedAt", "validUntil",
-                "essentialDesignated"));
-        if (!(grantFields.get("essentialDesignated") instanceof Boolean essentialDesignated)) {
-            gate.reportIntegrityFailure();
-            return pollResult(AgentStatePollResult.Status.UNVERIFIED, "GRANT_SHAPE_INVALID",
-                    sourceCentralId, controlState, readiness, epoch, true, false, validUntil);
-        }
-        if (!text(grantFields, "solutionName").equals(self.reference().solutionName())
-                || !text(grantFields, "componentConcept").equals(self.reference().concept().getCanonicalNameWithVersion())
-                || !text(grantFields, "instanceId").equals(self.reference().id().toString())
-                || positive(number(grantFields.get("incarnation"))) != self.incarnation()
-                || positive(number(grantFields.get("targetRevision"))) != revision
-                || positive(number(grantFields.get("controlEpoch"))) != epoch) {
-            gate.reportIntegrityFailure();
-            return pollResult(AgentStatePollResult.Status.UNVERIFIED, "GRANT_IDENTITY_OR_EPOCH_MISMATCH",
-                    sourceCentralId, controlState, readiness, epoch, true, false, validUntil);
-        }
-        PermissionGrant grant = new PermissionGrant(UUID.fromString(text(grantFields, "grantId")), self,
-                PermissionScope.valueOf(text(grantFields, "scope")), revision, epoch,
-                Instant.parse(text(grantFields, "issuedAt")), Instant.parse(text(grantFields, "validUntil")),
-                essentialDesignated);
-        if (!grant.isCurrentAt(now, revision, epoch)) {
-            return pollResult(AgentStatePollResult.Status.NO_GRANT, "GRANT_EXPIRED",
-                    sourceCentralId, controlState, readiness, epoch, true, false, validUntil);
-        }
-        if (!gate.installGrant(grant, stateEpoch, pollSequence)) {
-            return pollResult(AgentStatePollResult.Status.UNVERIFIED, "GRANT_REJECTED_BY_HOST",
-                    sourceCentralId, controlState, readiness, epoch, true, false, validUntil);
-        }
-        return pollResult(AgentStatePollResult.Status.GRANT_INSTALLED, "GRANT_INSTALLED",
-                sourceCentralId, controlState, readiness, epoch, true, reportedRecoveryVerified, validUntil);
+        return stateResponseDecoder.applyState(response, self, gate, pollSequence);
     }
+
 
     /** Maps HTTP status and the bounded response code without treating server errors as confirmed rejection. */
     AgentUpdateResponse update(HttpReply reply) {
@@ -402,7 +303,13 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
             return new AgentUpdateResponse(AgentUpdateResponse.Status.REJECTED, "THEMIS_DENIED");
         }
         if (reply.status() >= 500) {
-            return new AgentUpdateResponse(AgentUpdateResponse.Status.UNRESOLVED, "REMOTE_OUTCOME_UNRESOLVED");
+            String reasonCode;
+            try {
+                reasonCode = reason(decodeObject(reply.body()));
+            } catch (RuntimeException malformedErrorBody) {
+                reasonCode = "REMOTE_OUTCOME_UNRESOLVED";
+            }
+            return new AgentUpdateResponse(AgentUpdateResponse.Status.UNRESOLVED, reasonCode);
         }
         if (reply.status() != 200 && reply.status() != 202) {
             if (reply.status() == 409) {
@@ -436,26 +343,21 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
 
     /** Reads and closes the response stream while enforcing the global response-body bound. */
     private HttpReply send(HttpRequest request) throws IOException, InterruptedException {
+        long deadline = System.nanoTime() + requestTimeout.toNanos();
         HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-        try (InputStream input = response.body()) {
-            return new HttpReply(response.statusCode(), readBounded(input));
+        long remaining = deadline - System.nanoTime();
+        if (remaining <= 0) {
+            try (InputStream ignored = response.body()) {
+                throw new IOException("CP_MESH_RESPONSE_BODY_TIMEOUT");
+            }
         }
+        return new HttpReply(response.statusCode(), BoundedHttpResponseBodyReader.read(response.body(),
+                Duration.ofNanos(remaining), MAX_RESPONSE_BYTES));
     }
 
-    /** Rejects oversized bodies before canonical JSON decoding can allocate an unbounded response tree. */
-    private byte[] readBounded(InputStream input) throws IOException {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        byte[] buffer = new byte[4096];
-        int total = 0;
-        int read;
-        while ((read = input.read(buffer)) != -1) {
-            total += read;
-            if (total > MAX_RESPONSE_BYTES) {
-                throw new IOException("CP_MESH_RESPONSE_TOO_LARGE");
-            }
-            output.write(buffer, 0, read);
-        }
-        return output.toByteArray();
+    /** Test seam for the same bounded body-reader used by production requests. */
+    static byte[] readBounded(InputStream input, Duration timeout) throws IOException, InterruptedException {
+        return BoundedHttpResponseBodyReader.read(input, timeout, MAX_RESPONSE_BYTES);
     }
 
     /** Decodes canonical JSON and requires a string-keyed object as the root protocol value. */
@@ -501,7 +403,7 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
 
 
     /** Requires a string-valued protocol field rather than coercing arbitrary JSON values. */
-    private static String text(Map<String, Object> fields, String key) {
+    static String text(Map<String, Object> fields, String key) {
         Object value = fields.get(key);
         if (!(value instanceof String text)) {
             throw new IllegalArgumentException("CP-Mesh response text field is invalid");
@@ -510,14 +412,14 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
     }
 
     /** Makes protocol evolution explicit: unknown or missing fields are not silently interpreted. */
-    private static void requireExactKeys(Map<String, Object> fields, Set<String> expected) {
+    static void requireExactKeys(Map<String, Object> fields, Set<String> expected) {
         if (!fields.keySet().equals(expected)) {
             throw new IllegalArgumentException("CP-Mesh response fields do not match the protocol schema");
         }
     }
 
     /** Converts JSON numbers exactly so epochs and incarnations are never truncated. */
-    private static long number(Object value) {
+    static long number(Object value) {
         if (!(value instanceof Number number)) {
             throw new IllegalArgumentException("CP-Mesh response numeric field is invalid");
         }
@@ -529,7 +431,7 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
     }
 
     /** Requires a positive revision or incarnation from a protocol response. */
-    private static long positive(long value) {
+    static long positive(long value) {
         if (value < 1) {
             throw new IllegalArgumentException("CP-Mesh response version is invalid");
         }
@@ -539,10 +441,12 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
     /** Returns only a bounded safe reason code and substitutes a generic unresolved result for malformed text. */
     private static String reason(Map<String, Object> fields) {
         Object value = fields.get("reasonCode");
+        if (!(value instanceof String)) {
+            value = fields.get("error");
+        }
         return value instanceof String reason && reason.matches("[A-Z][A-Z0-9_]{0,63}")
                 ? reason : "REMOTE_OUTCOME_UNRESOLVED";
     }
-
     /** Converts a closed status enum; unknown values fail response decoding rather than defaulting to success. */
     private static <E extends Enum<E>> E status(Class<E> type, Map<String, Object> fields) {
         return Enum.valueOf(type, text(fields, "status"));
@@ -566,11 +470,11 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
         return new AgentStatePollResult(status, reason);
     }
 
-    private static AgentStatePollResult pollResult(AgentStatePollResult.Status status, String reason,
-                                                   String sourceCentralId, ControlState controlState,
-                                                   SystemReadiness readiness, long controlEpoch,
-                                                   boolean authoritative, boolean recoveryVerified,
-                                                   Instant validUntil) {
+    static AgentStatePollResult pollResult(AgentStatePollResult.Status status, String reason,
+                                           String sourceCentralId, ControlState controlState,
+                                           SystemReadiness readiness, long controlEpoch,
+                                           boolean authoritative, boolean recoveryVerified,
+                                           Instant validUntil) {
         return new AgentStatePollResult(status, reason, sourceCentralId, controlState, readiness,
                 controlEpoch, authoritative, recoveryVerified, validUntil);
     }
@@ -578,7 +482,6 @@ public final class KybernetesHttpStateClient implements AgentControlClient {
     private static AgentRegistrationResponse registration(AgentRegistrationResponse.Status status, String reason) {
         return new AgentRegistrationResponse(status, null, reason);
     }
-
 
     /**
      * Bounded HTTP status/body pair retained only for one response mapping operation.

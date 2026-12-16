@@ -18,9 +18,9 @@ import javax.sql.DataSource;
  * Probes one configured PostgreSQL HA member independently for role, timeline and functional read/write. The direct
  * DataSource avoids routing both probes through the current writer. Query statements have two-second bounds after a
  * connection is acquired, but that bound does not cover {@link DataSource#getConnection()}; acquisition latency depends
- * on the supplied DataSource. An acquisition failure becomes unreachable/UNKNOWN evidence, which the current pair-loss
- * qualifier can accept as unavailable when observer coverage matches, so it is not by itself proof of member loss.
- * Primary write capability is checked using a rollback-only transaction, and no patient or workload content is read.
+ * on the supplied DataSource. Only a JDBC connection-class (08) acquisition failure is qualified as unreachable;
+ * authentication, configuration and unknown acquisition failures remain non-authoritative. Primary write capability
+ * is checked using a rollback-only transaction, and no patient or workload content is read.
  */
 public final class PostgresMemberProbe {
     private static final int QUERY_TIMEOUT_SECONDS = 2;
@@ -65,8 +65,7 @@ public final class PostgresMemberProbe {
      * bounded after connection acquisition; acquisition itself follows the supplied DataSource's timeout behavior.
      * SQL failures become conservative evidence values rather than escaping or being logged with database details.
      *
-     * @return one probe sample; an acquisition failure is recorded as unreachable/UNKNOWN and may contribute to a
-     *         qualified-unavailable pair-loss assessment
+     * @return one probe sample; only a connection-class acquisition failure can contribute to pair-loss assessment
      */
     public DatabaseMemberEvidence probe() {
         boolean reachable = false;
@@ -76,6 +75,7 @@ public final class PostgresMemberProbe {
         long timeline = 0;
         DatabaseMemberRole role = DatabaseMemberRole.UNKNOWN;
         boolean fenced = false;
+        boolean authoritative = true;
         try (Connection connection = memberDataSource.getConnection()) {
             reachable = true;
             try (PreparedStatement statement = connection.prepareStatement(
@@ -98,11 +98,18 @@ public final class PostgresMemberProbe {
             if (!readFunctional) {
                 role = DatabaseMemberRole.UNKNOWN;
                 timeline = 0;
+                authoritative = isConnectionFailure(unavailable);
             }
         }
         Instant observedAt = clock.instant();
         return new DatabaseMemberEvidence(deploymentScope, memberId, observerId, reachable, readFunctional,
-                writeFunctional, role, timeline, fenced, observedAt, observedAt.plus(evidenceLifetime), true);
+                writeFunctional, role, timeline, fenced, observedAt, observedAt.plus(evidenceLifetime), authoritative);
+    }
+
+    /** Classifies only JDBC SQLState class 08 as established connection failure; unknown causes fail closed. */
+    private static boolean isConnectionFailure(SQLException failure) {
+        String sqlState = failure.getSQLState();
+        return sqlState != null && sqlState.startsWith("08");
     }
 
     /** Executes a small primary-only write transaction and rolls it back to test capability without retaining a row. */
