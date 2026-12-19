@@ -1,0 +1,241 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Harmonia Platform Parent                                           [pom]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library)            [jar]
+[INFO] Harmonia :: Kleio (Audit & Provenance Subsystem)                   [pom]
+[INFO] Harmonia :: Kleio Core (Audit & Provenance Foundation)             [jar]
+[INFO] Harmonia :: Kleio (FHIR Mapper)                                    [jar]
+[INFO] Harmonia :: Kleio (Durable Persistence)                            [jar]
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:harmonia-parent >--------------
+[INFO] Building Harmonia Platform Parent 0.1.0-SNAPSHOT                   [1/6]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -----------------< net.fhirfactory.harmonia:calliope >------------------
+[INFO] Building Harmonia :: Calliope (Canonical Model & Schema Library) 0.1.0-SNAPSHOT [2/6]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ calliope ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/calliope/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ calliope ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 5 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ calliope ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingXmlCodecTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.108 s -- in net.fhirfactory.harmonia.model.core.naming.NamingXmlCodecTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.canonical.CanonicalParserTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in net.fhirfactory.harmonia.model.core.naming.canonical.CanonicalParserTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in net.fhirfactory.harmonia.model.core.naming.NamingBoundaryTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingStructureTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in net.fhirfactory.harmonia.model.core.naming.NamingStructureTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.MaskCanonicalExpressionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.model.core.naming.MaskCanonicalExpressionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in net.fhirfactory.harmonia.model.core.naming.TopicTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.MatchDiagnosticsTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in net.fhirfactory.harmonia.model.core.naming.MatchDiagnosticsTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.VersionConstraintTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in net.fhirfactory.harmonia.model.core.naming.VersionConstraintTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.SerializationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in net.fhirfactory.harmonia.model.core.naming.SerializationTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.ConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.core.naming.ConcurrencyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicMaskTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.core.naming.TopicMaskTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicBuilderTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.naming.TopicBuilderTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.matching.FieldPatternTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in net.fhirfactory.harmonia.model.core.naming.matching.FieldPatternTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.ResourceBoundsTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in net.fhirfactory.harmonia.model.core.naming.ResourceBoundsTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicCanonicalParserTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in net.fhirfactory.harmonia.model.core.naming.TopicCanonicalParserTest
+[INFO] Running net.fhirfactory.harmonia.model.core.workflow.entity.DeltionMetadataTransitionTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in net.fhirfactory.harmonia.model.core.workflow.entity.DeltionMetadataTransitionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.workflow.entity.PragmaAssemblyTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in net.fhirfactory.harmonia.model.core.workflow.entity.PragmaAssemblyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.CalliopePackageBoundaryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in net.fhirfactory.harmonia.model.core.CalliopePackageBoundaryTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRevisionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRevisionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestMaskTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestMaskTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationVocabularyTest
+[INFO] Tests run: 156, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationVocabularyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationMetadataTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationMetadataTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.PragmaAdapterCompatibilityTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.model.core.information.entity.PragmaAdapterCompatibilityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.AuditParcelContentTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in net.fhirfactory.harmonia.model.core.information.entity.AuditParcelContentTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRelationshipTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRelationshipTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.StandardDefinedTopicHierarchyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.core.information.entity.StandardDefinedTopicHierarchyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitIdentityTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitIdentityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestRevisionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestRevisionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.AuditParcelTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.information.entity.AuditParcelTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationStructureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationStructureTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationRepresentationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationRepresentationTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationQualityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationQualityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.security.RoleRetrievalScopeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.model.core.security.RoleRetrievalScopeTest
+[INFO] Running net.fhirfactory.harmonia.model.core.security.ThemisSecurityModelTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.security.ThemisSecurityModelTest
+[INFO] Running net.fhirfactory.harmonia.model.core.operations.entity.DeltionContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.core.operations.entity.DeltionContractTest
+[INFO] Running net.fhirfactory.harmonia.model.core.operations.entity.datatypes.OperationalReferenceTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in net.fhirfactory.harmonia.model.core.operations.entity.datatypes.OperationalReferenceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 449, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -------------------< net.fhirfactory.harmonia:kleio >-------------------
+[INFO] Building Harmonia :: Kleio (Audit & Provenance Subsystem) 0.1.0-SNAPSHOT [3/6]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:kleio-core >-----------------
+[INFO] Building Harmonia :: Kleio Core (Audit & Provenance Foundation) 0.1.0-SNAPSHOT [4/6]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ kleio-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/kleio/kleio-core/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ kleio-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ kleio-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/kleio/kleio-core/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ kleio-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ kleio-core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.kleio.core.AuditPersistenceResultTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in net.fhirfactory.harmonia.kleio.core.AuditPersistenceResultTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ----------------< net.fhirfactory.harmonia:kleio-fhir >-----------------
+[INFO] Building Harmonia :: Kleio (FHIR Mapper) 0.1.0-SNAPSHOT            [5/6]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ kleio-fhir ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/kleio/kleio-fhir/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ kleio-fhir ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ kleio-fhir ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/kleio/kleio-fhir/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ kleio-fhir ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ kleio-fhir ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.kleio.fhir.AuditEventMapperTest
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.403 s -- in net.fhirfactory.harmonia.kleio.fhir.AuditEventMapperTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -------------< net.fhirfactory.harmonia:kleio-persistence >-------------
+[INFO] Building Harmonia :: Kleio (Durable Persistence) 0.1.0-SNAPSHOT    [6/6]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ kleio-persistence ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ kleio-persistence ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ kleio-persistence ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/kleio/kleio-persistence/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ kleio-persistence ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ kleio-persistence ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.kleio.persistence.KleioPersistenceStartupConfigurationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in net.fhirfactory.harmonia.kleio.persistence.KleioPersistenceStartupConfigurationTest
+[INFO] Running net.fhirfactory.harmonia.kleio.persistence.PostgreSqlAuditEventStoreIntegrationTest
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.111 s -- in net.fhirfactory.harmonia.kleio.persistence.PostgreSqlAuditEventStoreIntegrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Harmonia Platform Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] Harmonia Platform Parent ........................... SUCCESS [  0.001 s]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library) SUCCESS [  1.475 s]
+[INFO] Harmonia :: Kleio (Audit & Provenance Subsystem) ... SUCCESS [  0.001 s]
+[INFO] Harmonia :: Kleio Core (Audit & Provenance Foundation) SUCCESS [  0.287 s]
+[INFO] Harmonia :: Kleio (FHIR Mapper) .................... SUCCESS [  7.015 s]
+[INFO] Harmonia :: Kleio (Durable Persistence) ............ SUCCESS [  5.540 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  14.473 s
+[INFO] Finished at: 2026-12-20T10:16:36+11:00
+[INFO] ------------------------------------------------------------------------
