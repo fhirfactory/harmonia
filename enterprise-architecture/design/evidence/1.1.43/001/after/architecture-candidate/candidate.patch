@@ -1,0 +1,756 @@
+diff --git a/enterprise-architecture/continuum/MANIFEST.md b/enterprise-architecture/continuum/MANIFEST.md
+index 1a78c8ccda54f1322d45c48ff7d7c9424bbdc5a3..dc1cdbaefcb8b617839a478c2fe7f7688d944878 100644
+--- a/enterprise-architecture/continuum/MANIFEST.md
++++ b/enterprise-architecture/continuum/MANIFEST.md
+@@ -6,9 +6,9 @@ Canonical elements supply architectural meaning and immutable identity.
+ [navigation.json](navigation.json) supplies the governed architectural organisation.
+ This derived Manifest supplies navigation and a qualified catalogue; it confers no acceptance.
+ 
+-**6,563 elements; 6,563 numbered element locations.**
++**6,565 elements; 6,565 numbered element locations.**
+ 
+-Currentness: current: 5,598; historical&#95;reference: 81; pending&#95;adjudication: 37; retired: 1; superseded: 846.
++Currentness: current: 5,600; historical&#95;reference: 81; pending&#95;adjudication: 37; retired: 1; superseded: 846.
+ 
+ Canonical ID identifies an element; its name supplies meaning; its number is a mutable location.
+ Hierarchy asserts no semantic containment. Native types, relationships and independent standing
+@@ -6922,6 +6922,8 @@ the architectural decomposition. Contextual occurrences explicitly link to canon
+       - [IV.1.2.5 Topic](application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md)
+       - [IV.1.2.6 TopicMask](application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md)
+       - [IV.1.2.7 Outcome](application/data-object/6d43c35381a9438f9101cf1d8b530b19.md)
++      - [IV.1.2.8 AuditParcelContent](application/data-object/17b8c41c04234f4c834de1fa6fce4591.md)
++      - [IV.1.2.9 AuditParcel](application/data-object/fe1004a41192482bbf2bc1e2d2e505eb.md)
+     - [IV.1.3 Logical Packages](#nav-IV-1-3)
+       - [IV.1.3.1 &#91;Package&#93; model](grouping/package/6bb218f2128e463482f505585e624889.md)
+         - [IV.1.3.1.1 &#91;Package&#93; core](grouping/package/2d587cb7547e4e6a8c20aa64da0da78a.md)
+@@ -16424,11 +16426,13 @@ The existing application responsibilities form the system map. These links ident
+ | IV.1.1.11.7 | &#91;Topic&#93; Registration | DataObject | Topic | Semantic: Established Package1 conceptual information meaning; residual qualifications in selected section remain unchanged.<br>Currentness: current | TOPIC-Workforce.TOPIC-Registration | <a id="element-26c72794993044af98b5329b8b14ae89"></a>26c72794993044af98b5329b8b14ae89 | [application/data-object/topic/26c72794993044af98b5329b8b14ae89.md](application/data-object/topic/26c72794993044af98b5329b8b14ae89.md) | standing.representationDecision: Accepted RAD-1.1.0 CR CR-061 |
+ | IV.1.2.1 | PractitionerCapacity | DataObject | — | Semantic: Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing<br>Currentness: current | **Unresolved** | <a id="element-008f622bf9ce4d40b8a85024748bd485"></a>008f622bf9ce4d40b8a85024748bd485 | [application/data-object/008f622bf9ce4d40b8a85024748bd485.md](application/data-object/008f622bf9ce4d40b8a85024748bd485.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native DataObject is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.1.2.2 | Provenance | DataObject | — | Semantic: Candidate — Solution Architect intent agreed; HCRL 1.1.19-001 DR-18/DR-19 candidate acceptance pending<br>Currentness: current | **Unresolved** | <a id="element-e282811b51274649816566aac7edeb8a"></a>e282811b51274649816566aac7edeb8a | [application/data-object/e282811b51274649816566aac7edeb8a.md](application/data-object/e282811b51274649816566aac7edeb8a.md) | Unresolved canonicalName: Formal qualifier for native DataObject is not established by the current naming contract (HCRL 1.1.5-002 DR-5); this ADD supplies no new qualifier or ancestry.<br>Unresolved clientLibraryDetail: Detailed client-library contracts and deployment arrangements remain unresolved; Task §4.5(6), DR-18.<br>Unresolved executionAttempts: Detailed representation of execution attempts remains unresolved; Task §4.5(2), DR-18/19.<br>Unresolved provenanceRepresentation: Detailed schemas, cardinalities and lifecycle states remain unresolved; Task §4.5(5), DR-18/19.<br>Unresolved publicationRecovery: Publication acknowledgement and recovery semantics remain unresolved; Task §4.5(4), DR-18.<br>Unresolved publicationTiming: Synchronous versus asynchronous Provenance reporting/publication remains unresolved; Task §4.5(3), DR-18.<br>Unresolved retryPragma: Whether an Ergon retry uses the original Pragma or creates a new linked Pragma remains unresolved; Task §4.5(1), DR-18/19. |
+-| IV.1.2.3 | InformationRepresentation | DataObject | — | Semantic: Accepted DRP semantics; authorised incorporation; resulting 1.1.22 increment awaiting Solution Architect confirmation<br>Currentness: current | **Unresolved** | <a id="element-b9891b88150840ada3daefdec6f26c35"></a>b9891b88150840ada3daefdec6f26c35 | [application/data-object/b9891b88150840ada3daefdec6f26c35.md](application/data-object/b9891b88150840ada3daefdec6f26c35.md) | standing.reconciliation: Final.002/Topic conceptual reconciliation authorised; 1.1.25/001 actual-result confirmation pending; predecessor standing and qualifications retained<br>Unresolved canonicalName: No governed formal qualifier for an unspecialised logical DataObject; do not infer Class or Topic specialisation to populate a name. HCRL 1.1.22/001 DR-4. Identity, type and definition are established. |
++| IV.1.2.3 | InformationRepresentation | DataObject | — | Semantic: Accepted DRP semantics; authorised incorporation; resulting 1.1.22 increment awaiting Solution Architect confirmation &#124; HCRL 1.1.43/001 DR-1 accepted for bounded representation reuse only. Result pending inspection. Prior qualifications otherwise retained.<br>Currentness: current | **Unresolved** | <a id="element-b9891b88150840ada3daefdec6f26c35"></a>b9891b88150840ada3daefdec6f26c35 | [application/data-object/b9891b88150840ada3daefdec6f26c35.md](application/data-object/b9891b88150840ada3daefdec6f26c35.md) | standing.reconciliation: Final.002/Topic conceptual reconciliation authorised; 1.1.25/001 actual-result confirmation pending; predecessor standing and qualifications retained<br>Unresolved canonicalName: No governed formal qualifier for an unspecialised logical DataObject; do not infer Class or Topic specialisation to populate a name. HCRL 1.1.22/001 DR-4. Identity, type and definition are established. |
+ | IV.1.2.4 | Information Unit Metadata | DataObject | — | Semantic: Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing<br>Currentness: current | **Unresolved** | <a id="element-c05b7e37278141488ecc90b9a9ef96eb"></a>c05b7e37278141488ecc90b9a9ef96eb | [application/data-object/c05b7e37278141488ecc90b9a9ef96eb.md](application/data-object/c05b7e37278141488ecc90b9a9ef96eb.md) | standing.reconciliation: Final.002/Topic conceptual reconciliation authorised; 1.1.25/001 actual-result confirmation pending; predecessor standing and qualifications retained<br>Unresolved canonicalName: No governed formal qualifier for an unspecialised logical DataObject; do not infer Class or Topic specialisation to populate a name. HCRL 1.1.22/001 DR-4. Identity, type and definition are established. |
+ | IV.1.2.5 | Topic | DataObject | — | Semantic: Accepted Final.003 design semantics<br>Currentness: current | **Unresolved** | <a id="element-9e2ffa9b4a1d4422a33c2a4bbcfc86ef"></a>9e2ffa9b4a1d4422a33c2a4bbcfc86ef | [application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md](application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md) | standing.reconciliation: Predecessor Architecture 1.1.22 and 1.1.25 incorporated contracts and qualifications remain in history<br>Unresolved canonicalName: No governed formal qualifier for an unspecialised logical DataObject; do not infer Class or Topic specialisation to populate a name. HCRL 1.1.22/001 DR-4. Identity, type and definition are established. |
+ | IV.1.2.6 | TopicMask | DataObject | — | Semantic: Accepted Final.003 design semantics<br>Currentness: current | **Unresolved** | <a id="element-bb489157a6bf48be926c5a601bb0a6c3"></a>bb489157a6bf48be926c5a601bb0a6c3 | [application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md](application/data-object/bb489157a6bf48be926c5a601bb0a6c3.md) | standing.reconciliation: Predecessor Architecture 1.1.22 and 1.1.25 incorporated contracts and qualifications remain in history<br>Unresolved canonicalName: No governed formal qualifier for an unspecialised logical DataObject; do not infer Class or Topic specialisation to populate a name. HCRL 1.1.22/001 DR-4. Identity, type and definition are established. |
+ | IV.1.2.7 | Outcome | DataObject | — | Semantic: Accepted Mnemosyne Final.001 semantics; authorised incorporation; exact resulting candidate awaiting Solution Architect confirmation<br>Currentness: current | **Unresolved** | <a id="element-6d43c35381a9438f9101cf1d8b530b19"></a>6d43c35381a9438f9101cf1d8b530b19 | [application/data-object/6d43c35381a9438f9101cf1d8b530b19.md](application/data-object/6d43c35381a9438f9101cf1d8b530b19.md) | Unresolved canonicalName: No governed formal qualifier for this unspecialised native logical type/context; enterprise-architecture/design/review/1.1.23/hcrl-1.1.23-001.pending.md#dr-4; preserve Q-01 naming qualification, no implementation Class inferred. |
++| IV.1.2.8 | AuditParcelContent | DataObject | — | Semantic: HCRL 1.1.43/001 DR-1 accepted. Incorporated result pending Solution Architect inspection.<br>Currentness: current | **Unresolved** | <a id="element-17b8c41c04234f4c834de1fa6fce4591"></a>17b8c41c04234f4c834de1fa6fce4591 | [application/data-object/17b8c41c04234f4c834de1fa6fce4591.md](application/data-object/17b8c41c04234f4c834de1fa6fce4591.md) | Unresolved canonicalName: HCRL 1.1.43/001 DR-1 establishes a logical DataObject. No formal qualifier for an unspecialised DataObject is established. See 1.1.22/001 DR-4. |
++| IV.1.2.9 | AuditParcel | DataObject | — | Semantic: HCRL 1.1.43/001 DR-1 accepted. Incorporated result pending Solution Architect inspection.<br>Currentness: current | **Unresolved** | <a id="element-fe1004a41192482bbf2bc1e2d2e505eb"></a>fe1004a41192482bbf2bc1e2d2e505eb | [application/data-object/fe1004a41192482bbf2bc1e2d2e505eb.md](application/data-object/fe1004a41192482bbf2bc1e2d2e505eb.md) | Unresolved canonicalName: HCRL 1.1.43/001 DR-1 establishes a logical DataObject. No formal qualifier for an unspecialised DataObject is established. See 1.1.22/001 DR-4. |
+ | IV.1.3.1 | &#91;Package&#93; model | Grouping | Package | Semantic: Accepted bounded architecture — HCRL 1.1.15-001 DR-1<br>Currentness: current | PKG-Model | <a id="element-6bb218f2128e463482f505585e624889"></a>6bb218f2128e463482f505585e624889 | [grouping/package/6bb218f2128e463482f505585e624889.md](grouping/package/6bb218f2128e463482f505585e624889.md) | None recorded |
+ | IV.1.3.1.1 | &#91;Package&#93; core | Grouping | Package | Semantic: Accepted bounded architecture — HCRL 1.1.15-001 DR-1<br>Currentness: current | PKG-Model.PKG-Core | <a id="element-2d587cb7547e4e6a8c20aa64da0da78a"></a>2d587cb7547e4e6a8c20aa64da0da78a | [grouping/package/2d587cb7547e4e6a8c20aa64da0da78a.md](grouping/package/2d587cb7547e4e6a8c20aa64da0da78a.md) | None recorded |
+ | IV.1.3.1.1.1 | &#91;Package&#93; information | Grouping | Package | Semantic: Accepted bounded architecture — HCRL 1.1.15-001 DR-1<br>Currentness: current | PKG-Model.PKG-Core.PKG-Information | <a id="element-13c028886fde4682812b45772e21522f"></a>13c028886fde4682812b45772e21522f | [grouping/package/13c028886fde4682812b45772e21522f.md](grouping/package/13c028886fde4682812b45772e21522f.md) | None recorded |
+@@ -16437,7 +16441,7 @@ The existing application responsibilities form the system map. These links ident
+ | IV.2.3.1.1.1 | Petasos | ApplicationComponent | — | Semantic: Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing<br>Currentness: current | **Unresolved** | <a id="element-195e5f10db8e419391354197b5d7a8cc"></a>195e5f10db8e419391354197b5d7a8cc | [application/application-component/195e5f10db8e419391354197b5d7a8cc.md](application/application-component/195e5f10db8e419391354197b5d7a8cc.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.2.3.1.2.1 | PetasosParcel Topic | DataObject | — | Semantic: Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing<br>Currentness: current | TOPIC-PetasosParcelTopic | <a id="element-f0a88f05a0cb438cb42572ec07fb8513"></a>f0a88f05a0cb438cb42572ec07fb8513 | [application/data-object/f0a88f05a0cb438cb42572ec07fb8513.md](application/data-object/f0a88f05a0cb438cb42572ec07fb8513.md) | None recorded |
+ | IV.3.1.1.1 | Agora | ApplicationComponent | — | Semantic: Candidate — accepted Step-B baseline; final Solution Architecture unapproved<br>Currentness: current | **Unresolved** | <a id="element-d1c4053e68384080b8eb79d2008632ba"></a>d1c4053e68384080b8eb79d2008632ba | [application/application-component/d1c4053e68384080b8eb79d2008632ba.md](application/application-component/d1c4053e68384080b8eb79d2008632ba.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+-| IV.3.2.1.1 | Calliope | ApplicationComponent | — | Semantic: Candidate — accepted Step-B baseline; final Solution Architecture unapproved<br>Currentness: current | **Unresolved** | <a id="element-466ad8f75a954c0581b5bba090443849"></a>466ad8f75a954c0581b5bba090443849 | [application/application-component/466ad8f75a954c0581b5bba090443849.md](application/application-component/466ad8f75a954c0581b5bba090443849.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
++| IV.3.2.1.1 | Calliope | ApplicationComponent | — | Semantic: Candidate — accepted Step-B baseline; final Solution Architecture unapproved &#124; HCRL 1.1.43/001 DR-1 accepted for Calliope-Models ownership only. Result pending inspection. Prior qualifications otherwise retained.<br>Currentness: current | **Unresolved** | <a id="element-466ad8f75a954c0581b5bba090443849"></a>466ad8f75a954c0581b5bba090443849 | [application/application-component/466ad8f75a954c0581b5bba090443849.md](application/application-component/466ad8f75a954c0581b5bba090443849.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.2.2.1 | Calliope-Models | ApplicationComponent | — | Semantic: Candidate — accepted Step-B baseline; final Solution Architecture unapproved<br>Currentness: current | **Unresolved** | <a id="element-307b3440a507403f8bc214d290bffb6a"></a>307b3440a507403f8bc214d290bffb6a | [application/application-component/307b3440a507403f8bc214d290bffb6a.md](application/application-component/307b3440a507403f8bc214d290bffb6a.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.2.2.2 | Calliope-DataSets | ApplicationComponent | — | Semantic: Candidate — accepted Step-B baseline; final Solution Architecture unapproved<br>Currentness: current | **Unresolved** | <a id="element-53bf6815c7a54ed0abde9b1aad311843"></a>53bf6815c7a54ed0abde9b1aad311843 | [application/application-component/53bf6815c7a54ed0abde9b1aad311843.md](application/application-component/53bf6815c7a54ed0abde9b1aad311843.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.3.1.1 | DigitalTwin | ApplicationComponent | — | Semantic: Candidate — accepted Step-B baseline; final Solution Architecture unapproved<br>Currentness: current | **Unresolved** | <a id="element-3f64d339648246e99e8866c8089f8960"></a>3f64d339648246e99e8866c8089f8960 | [application/application-component/3f64d339648246e99e8866c8089f8960.md](application/application-component/3f64d339648246e99e8866c8089f8960.md) | standing.incorporation124: Accepted complete Final.001 DRP semantics; authorised 1.1.24 ADD; actual incorporated candidate awaiting Solution Architect confirmation<br>standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+@@ -16455,7 +16459,7 @@ The existing application responsibilities form the system map. These links ident
+ | IV.3.8.1.1 | Harmonia.Sylloge | ApplicationComponent | — | Semantic: Candidate — accepted Step-B baseline; final Solution Architecture unapproved<br>Currentness: current | **Unresolved** | <a id="element-feea742463b84021b66853d287d8916f"></a>feea742463b84021b66853d287d8916f | [application/application-component/feea742463b84021b66853d287d8916f.md](application/application-component/feea742463b84021b66853d287d8916f.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.9.1.1 | Iris | ApplicationComponent | — | Semantic: Candidate — accepted Step-B baseline; final Solution Architecture unapproved<br>Currentness: current | **Unresolved** | <a id="element-e927c1af96c64fcd979be659bee2cbe3"></a>e927c1af96c64fcd979be659bee2cbe3 | [application/application-component/e927c1af96c64fcd979be659bee2cbe3.md](application/application-component/e927c1af96c64fcd979be659bee2cbe3.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.9.2.1 | Iris backend-for-frontend mediation | ApplicationComponent | — | Semantic: Candidate — accepted Step-B baseline; final Solution Architecture unapproved<br>Currentness: current | **Unresolved** | <a id="element-37b82d161c5640298e951acc361b338a"></a>37b82d161c5640298e951acc361b338a | [application/application-component/37b82d161c5640298e951acc361b338a.md](application/application-component/37b82d161c5640298e951acc361b338a.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+-| IV.3.10.1.1 | Kleio | ApplicationComponent | — | Semantic: Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing<br>Currentness: current | **Unresolved** | <a id="element-fefda110e2274884ad58906733606efd"></a>fefda110e2274884ad58906733606efd | [application/application-component/fefda110e2274884ad58906733606efd.md](application/application-component/fefda110e2274884ad58906733606efd.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
++| IV.3.10.1.1 | Kleio | ApplicationComponent | — | Semantic: Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing &#124; HCRL 1.1.43/001 DR-1–4 accepted for capture, trusted authority, R5 evidence and acknowledgement only. Result pending inspection. Prior qualifications otherwise retained.<br>Currentness: current | **Unresolved** | <a id="element-fefda110e2274884ad58906733606efd"></a>fefda110e2274884ad58906733606efd | [application/application-component/fefda110e2274884ad58906733606efd.md](application/application-component/fefda110e2274884ad58906733606efd.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.11.1.1 | Mneme | ApplicationComponent | — | Semantic: Candidate — accepted Step-B baseline; final Solution Architecture unapproved<br>Currentness: current | **Unresolved** | <a id="element-1af8a56358f7429fabfb57be66542a99"></a>1af8a56358f7429fabfb57be66542a99 | [application/application-component/1af8a56358f7429fabfb57be66542a99.md](application/application-component/1af8a56358f7429fabfb57be66542a99.md) | standing.incorporation124: Accepted complete Final.001 DRP semantics; authorised 1.1.24 ADD; actual incorporated candidate awaiting Solution Architect confirmation<br>standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.11.2.1 | PragmaFactory | ApplicationComponent | — | Semantic: Candidate — accepted Step-B baseline; final Solution Architecture unapproved<br>Currentness: current | **Unresolved** | <a id="element-75e77d8dfd1d4870aa6151485d28d1dd"></a>75e77d8dfd1d4870aa6151485d28d1dd | [application/application-component/75e77d8dfd1d4870aa6151485d28d1dd.md](application/application-component/75e77d8dfd1d4870aa6151485d28d1dd.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.11.3.1 | Pragma Topic | DataObject | — | Semantic: Bounded adjudicated application information meaning; Domain05 remains the accepted candidate Step-B baseline, not final Solution Architecture. Detailed representation is deferred; only this defined logical object is projected.<br>Currentness: current | TOPIC-PragmaTopic | <a id="element-27ad143e7c784e378556af8a57c438f7"></a>27ad143e7c784e378556af8a57c438f7 | [application/data-object/27ad143e7c784e378556af8a57c438f7.md](application/data-object/27ad143e7c784e378556af8a57c438f7.md) | None recorded |
+@@ -16487,7 +16491,7 @@ The existing application responsibilities form the system map. These links ident
+ | IV.3.14.1.1 | Pylai | ApplicationComponent | — | Semantic: Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing<br>Currentness: current | **Unresolved** | <a id="element-e3e4147fea3640198dc251ed41ee854d"></a>e3e4147fea3640198dc251ed41ee854d | [application/application-component/e3e4147fea3640198dc251ed41ee854d.md](application/application-component/e3e4147fea3640198dc251ed41ee854d.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.14.2.1 | Pylai.Diadromí Topic | DataObject | — | Semantic: Bounded adjudicated application information meaning; Domain05 remains the accepted candidate Step-B baseline, not final Solution Architecture. Detailed representation is deferred; only this defined logical object is projected.<br>Currentness: current | TOPIC-PylaiDiadromíTopic | <a id="element-978f5c2bd2d343ffaf3a13dff700c258"></a>978f5c2bd2d343ffaf3a13dff700c258 | [application/data-object/978f5c2bd2d343ffaf3a13dff700c258.md](application/data-object/978f5c2bd2d343ffaf3a13dff700c258.md) | None recorded |
+ | IV.3.14.3.1 | External Interoperability Service | ApplicationService | — | Semantic: Candidate — adjudicated Domain05 Step-B baseline; final Solution Architecture unapproved<br>Currentness: current | **Unresolved** | <a id="element-43b79574792443faa57daa76b9a47a19"></a>43b79574792443faa57daa76b9a47a19 | [application/application-service/43b79574792443faa57daa76b9a47a19.md](application/application-service/43b79574792443faa57daa76b9a47a19.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationService is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+-| IV.3.15.1.1 | Themis | ApplicationComponent | — | Semantic: Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing<br>Currentness: current | **Unresolved** | <a id="element-899d34ec491948b68aad09e507dea6d1"></a>899d34ec491948b68aad09e507dea6d1 | [application/application-component/899d34ec491948b68aad09e507dea6d1.md](application/application-component/899d34ec491948b68aad09e507dea6d1.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
++| IV.3.15.1.1 | Themis | ApplicationComponent | — | Semantic: Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing &#124; HCRL 1.1.43/001 DR-2 and DR-4 accepted for capture authorisation and Themis reconciliation only. Result pending inspection. Prior qualifications otherwise retained.<br>Currentness: current | **Unresolved** | <a id="element-899d34ec491948b68aad09e507dea6d1"></a>899d34ec491948b68aad09e507dea6d1 | [application/application-component/899d34ec491948b68aad09e507dea6d1.md](application/application-component/899d34ec491948b68aad09e507dea6d1.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native ApplicationComponent is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.15.2.1 | PEP-Context | DataObject | — | Semantic: Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing<br>Currentness: current | **Unresolved** | <a id="element-90c3f7e03448452baec5c425c34fd77a"></a>90c3f7e03448452baec5c425c34fd77a | [application/data-object/90c3f7e03448452baec5c425c34fd77a.md](application/data-object/90c3f7e03448452baec5c425c34fd77a.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native DataObject is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.15.2.2 | PEP-Criteria | DataObject | — | Semantic: Historical representation — superseded by Architecture 1.1.29 infrastructure reconciliation<br>Currentness: superseded | **Unresolved** | <a id="element-7e10287b7e634bce8aa2481eb481bb76"></a>7e10287b7e634bce8aa2481eb481bb76 | [application/data-object/7e10287b7e634bce8aa2481eb481bb76.md](application/data-object/7e10287b7e634bce8aa2481eb481bb76.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native DataObject is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+ | IV.3.15.2.3 | Criterion | DataObject | — | Semantic: Historical representation — superseded by Architecture 1.1.29 infrastructure reconciliation<br>Currentness: superseded | **Unresolved** | <a id="element-b5be4886ec77466e860209443a03771b"></a>b5be4886ec77466e860209443a03771b | [application/data-object/b5be4886ec77466e860209443a03771b.md](application/data-object/b5be4886ec77466e860209443a03771b.md) | standing.qualification: Exact source standing retained; migration/identity allocation does not approve architectural assertions.<br>Unresolved canonicalName: Formal qualifier for native DataObject is not established in the current naming contract; HCRL 1.1.5-002 DR-5. Identity and source content are independently determinate. |
+diff --git a/enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md b/enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md
+index d7cab5bb1547bb0652fe0301ef5f0f5e274bbbc8..736af4002de5d309baf929a86cb5e543fc1c8dbb 100644
+--- a/enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md
++++ b/enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md
+@@ -8,7 +8,7 @@
+   "friendlyName": "Calliope",
+   "canonicalName": null,
+   "standing": {
+-    "semantic": "Candidate — accepted Step-B baseline; final Solution Architecture unapproved",
++    "semantic": "Candidate — accepted Step-B baseline; final Solution Architecture unapproved | HCRL 1.1.43/001 DR-1 accepted for Calliope-Models ownership only. Result pending inspection. Prior qualifications otherwise retained.",
+     "currentness": "current",
+     "qualification": "Exact source standing retained; migration/identity allocation does not approve architectural assertions."
+   },
+@@ -1089,6 +1089,27 @@
+       "retainedAt": "enterprise-architecture/design/evidence/1.1.23/001/before/accepted-input/DRP-Mnemosyne-Authoritative-Persistence-Service-Model.Final.001.md",
+       "sha256": "16317e70ff491ffe501eaae3e2cd64a293f4c42871302951b28c1ceac4e36d2a",
+       "authority": "enterprise-architecture/design/evidence/1.1.23/001/before/ai-agent-tasks/unresolved-mnemosyne-authoritative-persistence-incorporation.md"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "selector": "DR-1 — Calliope-Models ownership",
++      "role": "Solution Architect disposition and application authority, Architecture 1.1.43/001. Exact candidate pending inspection.",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "sha256": "91103289c066c153356fd4d1e45e7d7112951d88e6fa8a9ac1e361e85c0b7bd1"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "selector": "DR-1 — Calliope-Models ownership",
++      "role": "Reviewed HCRL proposal as qualified by the Solution Architect dispositions",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "sha256": "2dd022b638f6d63a8dc0e255205dd5e068db0977f1ac3ae73026a1944a2f55ec"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "selector": "§§2–3 — Calliope-Models ownership",
++      "role": "Draft 004 review input within the adjudicated scope",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "sha256": "d4733471a2143f62bfff05ab87eb188f855e7eb69509da0662798efca9c69601"
+     }
+   ],
+   "sourceBindings": [
+@@ -1640,6 +1661,18 @@
+ 
+ ## Architectural content
+ 
++<a id="calliope-audit-parcel"></a>
++
++### Audit information model
++
++Calliope-Models owns [AuditParcel](../data-object/fe1004a41192482bbf2bc1e2d2e505eb.md)
++and [AuditParcelContent](../data-object/17b8c41c04234f4c834de1fa6fce4591.md).
++The latter extends InformationRepresentation for audit evidence. Reuse
++SoftwareComponentInstanceReference and Topic. This library responsibility
++adds no higher-layer dependency, runtime capture, transport or persistence
++to Calliope. [Kleio](fefda110e2274884ad58906733606efd.md#kleio-agent-contract)
++owns the capture contract and authoritative AuditEvent.
++
+ ### Accepted common Outcome model ownership — 1.1.23/001
+ 
+ Calliope owns the generic Harmonia Outcome model and its common closed Status/Reason semantics, including governed closed domain-specific Reason extensions. Calliope model ownership remains the default across Harmonia; operation execution does not confer ownership of the models used. The logical Outcome DataObject defines exact Success/Failure/Indeterminate status semantics without inventing Reason members, Java types, a runtime data store or physical packaging. Models and mutable governed DataSets retain their accepted separate responsibilities.
+diff --git a/enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md b/enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md
+index 62c9e96064ce7db51ee63e34436fe01b43644a2d..03ce3fe2efd52828decf7b864b8dbe2e4d5a0f56 100644
+--- a/enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md
++++ b/enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md
+@@ -8,7 +8,7 @@
+   "friendlyName": "Themis",
+   "canonicalName": null,
+   "standing": {
+-    "semantic": "Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing",
++    "semantic": "Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing | HCRL 1.1.43/001 DR-2 and DR-4 accepted for capture authorisation and Themis reconciliation only. Result pending inspection. Prior qualifications otherwise retained.",
+     "currentness": "current",
+     "qualification": "Exact source standing retained; migration/identity allocation does not approve architectural assertions."
+   },
+@@ -1998,6 +1998,27 @@
+       "role": "Solution Architect Passport lifecycle and Identity amendment",
+       "retainedAt": "enterprise-architecture/design/evidence/1.1.29/001/after/passport-lifecycle/amended-drps/DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+       "authority": "enterprise-architecture/design/evidence/1.1.29/001/before/ai-agent-tasks/unresolved-themis-passport-lifecycle-and-identity.md"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "selector": "DR-2 and DR-4 — capture authorisation and Themis reconciliation",
++      "role": "Solution Architect disposition and application authority, Architecture 1.1.43/001. Exact candidate pending inspection.",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "sha256": "91103289c066c153356fd4d1e45e7d7112951d88e6fa8a9ac1e361e85c0b7bd1"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "selector": "DR-2 and DR-4 — capture authorisation and Themis reconciliation",
++      "role": "Reviewed HCRL proposal as qualified by the Solution Architect dispositions",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "sha256": "2dd022b638f6d63a8dc0e255205dd5e068db0977f1ac3ae73026a1944a2f55ec"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "selector": "§§6–8 — capture authorisation and Themis reconciliation",
++      "role": "Draft 004 review input within the adjudicated scope",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "sha256": "d4733471a2143f62bfff05ab87eb188f855e7eb69509da0662798efca9c69601"
+     }
+   ],
+   "sourceBindings": [
+@@ -3068,6 +3089,40 @@
+ 
+ **Bootstrap and recovery.** Protected filesystem mounts supply deployment secrets. The immutable Themis bootstrap policy defines a restricted Bootstrap Role that specialises AuthorisationProfile, the deployment identities eligible to assume it, and only the privileges necessary for essential bootstrap and recovery. Themis verifies the deployment identity and its authority to assume the Role independently of PostgreSQL, Kleio and other Harmonia services. The Bootstrap Role uses the existing Role/Profile composition and complete-profile-item adjudication semantics. Themis makes Bootstrap Role authority unavailable during normal OPERATIONAL operation even while valid bootstrap credentials remain present. The immutable bootstrap policy has no authority as an operational Policy Repository. Initial load and migration use the Themis API; confirmed committed PostgreSQL state is authoritative. Essential recovery can run independently of PostgreSQL, Kleio and other Harmonia services. Themis retains protected durable bootstrap and recovery occurrences in a bounded journal available independently of both PostgreSQL and Kleio. Kleio later validates, reconciles and imports them as authoritative FHIR AuditEvents. Normal mandatory audit remains with Kleio. A recovering Central validates repository integrity before resuming. Authoritative repository integrity failure calls for HOLD_GLOBAL; a local instance fault or Satellite verification failure establishes only its applicable local condition. Follow the [Kybernetes halt and recovery contract](../../strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md#kybernetes-halt-and-recovery) for loss of both database instances.
+ 
++<a id="themis-kleio-reconciliation"></a>
++
++**Kleio acknowledgement and reconciliation.** Apply the [capture authority
++and evidence contract](fefda110e2274884ad58906733606efd.md#kleio-point-in-time).
++Themis Central reconciles its own pending operations and alone applies
++eligibility. A production acknowledgement, including for Bootstrap, requires
++a verified Kleio Central durable result bound to the original assertion,
++occurrence identity, operation ID and exact revision where applicable.
++Only this result permits a positive mandatory capture response. Preserve
++uncertainty for reconciliation even when a boolean gate withholds success.
++
++A COMMITTED revision awaits mandatory release evidence. On exact confirmation
++Themis Central atomically persists eligibility in its authoritative repository.
++Repeated confirmations are idempotent. Only ELIGIBLE revisions can become
++EFFECTIVE for authorised consumers. While pending, block subsequent commits
++and preserve the latest eligible authority subject to independent withholding
++and revocation. Reconcile from persisted state across restart and failover.
++
++Themis supplies protected journal source attribution for essential bootstrap
++and recovery only. Preserve original occurrence identity, originating instance,
++original event and capture times with their respective meanings, applicable
++actor and context, and recorded outcome. Distinguish later import from original
++capture. Kleio validates the correspondence and reconciles duplicates before
++authoritative establishment. Retain unverifiable or unconfirmed occurrences
++for reconciliation. Journal custody supplies no release evidence or general
++access right.
++
++Kybernetes alone reconciles operational causes and grants processing permission.
++Verify the affected function, original scope, starting decision and outcome
++through clearance commit. Require current operation designation, host
++permission and host-local Themis Satellite authority under the applicable
++normal or restricted rules. Clearance or a fresh grant cannot confirm a
++missing historical capture. A local fault alone cannot establish HA pair loss.
++
+ **Retained decision boundaries.** Neither Themis nor the journal assumes Kleio’s general audit authority. Existing G01 and G03 provider, delegation and checkpoint duties continue. A complete policy replica does not itself establish Passport authority.
+ 
+ [Authentication and Authorisation Framework Draft.000.010, Passport lifecycle amendment](../../../design/evidence/1.1.29/001/after/passport-lifecycle/amended-drps/DRP-Authentication-Authorisation-Framework.Draft.000.010.md) · [Policy Encapsulation and Adjudication Draft.000.009, Passport lifecycle amendment](../../../design/evidence/1.1.29/001/after/passport-lifecycle/amended-drps/DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md)
+diff --git a/enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md b/enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md
+index 12d75f30b234abc2fec6a3a94653475e978724b0..3ccc42938820f423c28f040f2ccc4514d30881f9 100644
+--- a/enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md
++++ b/enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md
+@@ -8,7 +8,7 @@
+   "friendlyName": "Kleio",
+   "canonicalName": null,
+   "standing": {
+-    "semantic": "Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing",
++    "semantic": "Architecture 1.1.29 scoped infrastructure reconciliation accepted; other assertions retain their prior standing | HCRL 1.1.43/001 DR-1–4 accepted for capture, trusted authority, R5 evidence and acknowledgement only. Result pending inspection. Prior qualifications otherwise retained.",
+     "currentness": "current",
+     "qualification": "Exact source standing retained; migration/identity allocation does not approve architectural assertions."
+   },
+@@ -1307,6 +1307,34 @@
+       "selector": "§9.1",
+       "role": "Solution Architect-accepted design input for proposed Continuum incorporation",
+       "retainedAt": "enterprise-architecture/design/evidence/1.1.29/001/before/accepted-inputs/DRP-Authentication-Authorisation-Framework.Draft.000.010.md"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "selector": "DR-1–4 — capture, trusted authority, R5 evidence and acknowledgement",
++      "role": "Solution Architect disposition and application authority, Architecture 1.1.43/001. Exact candidate pending inspection.",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "sha256": "91103289c066c153356fd4d1e45e7d7112951d88e6fa8a9ac1e361e85c0b7bd1"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "selector": "DR-1–4 — capture, trusted authority, R5 evidence and acknowledgement",
++      "role": "Reviewed HCRL proposal as qualified by the Solution Architect dispositions",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "sha256": "2dd022b638f6d63a8dc0e255205dd5e068db0977f1ac3ae73026a1944a2f55ec"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "selector": "§§2–8 and 11 — capture, trusted authority, R5 evidence and acknowledgement",
++      "role": "Draft 004 review input within the adjudicated scope",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "sha256": "d4733471a2143f62bfff05ab87eb188f855e7eb69509da0662798efca9c69601"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T041148Z-bl-0015-agent-instructions.md",
++      "selector": "Refinements 1–8",
++      "role": "Agreed Agent API and configuration superseding the narrower Draft 004 signatures",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T041148Z-bl-0015-agent-instructions.md",
++      "sha256": "e80a2555d015173d408d61927be8e87c15d1fc566aef7ecc0eab4d4bb8024bbf"
+     }
+   ],
+   "sourceBindings": [
+@@ -2035,7 +2063,7 @@
+ 
+ Kleio owns capture, construction, immutability, retention, reconciliation and retrieval of authoritative FHIR AuditEvents. Producers supply occurrences. The local Audit Agent exposes governed occurrence capture and applies applicable filtering. The local Audit Satellite submits occurrences, manages eligible bounded buffering and acknowledgement, and supports recovery. These responsibilities require neither a separate deployed process nor a Calliope CoreObject or IU representation for audit occurrences or AuditEvents. Native authenticated and encrypted JGroups carries common capture traffic and Themis authorises governed operations. Kleio directly establishes durable state in its own store on the [Harmonia-core PostgreSQL HA pair](../../strategy/capability/feature/5201fc52992d4eaba0cd2e8efbc2c3f2.md#harmonia-core-postgresql-ha-pair). Its own persistence and recovery do not require Mneme/Mnemosyne. A protected IU or work record keeps its existing authoritative persistence path. Physical database replication of Kleio’s one logical store does not imply convergence between independent historical audit stores.
+ 
+-MANDATORY capture bypasses ordinary granularity thresholds and best-effort loss rules. Producers cannot weaken the requirement by selecting a lower priority. A required audit outcome succeeds on confirmed authoritative durable capture. Receipt, transport acknowledgement, buffering or staging supplies no durable audit outcome. Preserve capture failure and uncertainty distinctly and reconcile by occurrence identity. If necessary capture is unavailable, affected normal operation fails closed and Kleio’s essential-service rule applies. Kleio performs mandatory capture under its existing intrinsic platform authority. The originating Identity is attributable evidence.
++MANDATORY capture bypasses ordinary granularity thresholds and best-effort loss rules. Producers cannot weaken the requirement by selecting a lower priority. A required audit outcome succeeds on confirmed authoritative durable capture. Receipt, transport acknowledgement, buffering or staging supplies no durable audit outcome. Preserve capture failure and uncertainty distinctly and reconcile by occurrence identity. If necessary capture is unavailable, affected normal operation fails closed and Kleio’s essential-service rule applies. Kleio performs mandatory capture under its existing intrinsic platform authority. Preserve the audited Identity as attributable evidence where applicable.
+ 
+ Kleio validates and reconciles the essential Themis bootstrap and recovery journal on later import. Preserve occurrence identity, original event time, actor/context and outcome, and reconcile replay by stable occurrence identity. Failed validation or import leaves capture unconfirmed and the source occurrence retained for reconciliation. The journal is source evidence under the bounded AX-07 treatment; the import establishes the authoritative AuditEvent.
+ 
+@@ -2043,6 +2071,97 @@ Confirmed durable Pragmatosis establishment through Mneme/Mnemosyne is significa
+ 
+ [Kleio Audit Agent and Satellite Draft.000.003](../../../design/evidence/1.1.29/001/before/accepted-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md) · [Framework §9.1](../../../design/evidence/1.1.29/001/before/accepted-inputs/DRP-Authentication-Authorisation-Framework.Draft.000.010.md)
+ 
++<a id="kleio-agent-contract"></a>
++
++#### Audit Agent and dispatch
++
++At instantiation each Audit Agent obtains the configuration of its component
++or module, including `defaultPriority` (AuditPriority) and
++`granularityThreshold` (AuditLevelAssignment). The developer supplies a
++SoftwareComponentInstanceReference for the origin, followed by one input
++form and the capture instructions. Each row defines two `AuditAgent.auditContent`
++overloads returning `AuditCaptureOutcome`.
++
++| Input after origin | Explicit instructions | Convenience instructions |
++| --- | --- | --- |
++| InformationUnit | AuditGranularity, AuditPriority | AuditGranularity |
++| ContainerMetadata, ContentMetadata, String data | AuditGranularity, AuditPriority | AuditGranularity |
++| ContainerMetadata, ContentMetadata, String data, Topic classification | AuditGranularity, AuditPriority | AuditGranularity |
++
++Use the component-wide default only when priority is omitted. Explicit
++priority may raise or lower urgency for this invocation. A governed mandatory
++obligation always requires MANDATORY, including Themis mandatory capture.
++Priority and granularity are capture instructions. Neither they nor the
++threshold are [AuditParcel](../data-object/fe1004a41192482bbf2bc1e2d2e505eb.md)
++attributes or sources of authority.
++
++AuditGranularity declares resolution. AuditLevelAssignment sets the inclusive
++threshold on the same scale, finest to coarsest, `VERY_FINE`, `FINE`, `NORMAL`,
++`COARSE`, `ANECDOTAL`. For authorised optional capture the Agent admits
++the threshold and coarser levels. A finer request is a definitive local
++no-op without submission, failure or confirmation. Denial and uncertainty
++cannot become filtered outcomes. MANDATORY bypasses filtering and remains
++subject to Themis.
++
++| AuditPriority | Dispatch |
++| --- | --- |
++| MANDATORY | Wait synchronously within bounds for correlated authoritative durable confirmation. Bypass deferred batching and best-effort loss. Fail closed on failure or uncertainty. |
++| HIGH | Expedite without waiting behind local MEDIUM or LOW batches. |
++| MEDIUM | Use ordinary configured dispatch, including permitted batching or streaming. |
++| LOW | Permit bounded deferred buffering, batching or streaming under policy. |
++
++For eligible capture the Agent constructs and validates the parcel,
++assigns its stable identity and original capture time, preserves the
++representation and applicable classification and computes the payload
++checksum. The local Satellite manages protected JGroups submission,
++bounded buffering and waits, reply correlation and retransmission.
++Preserve individual identities and outcomes across batches and streams.
++No priority permits silent loss. Clients need no knowledge of FHIR
++construction, transport or storage.
++
++<a id="kleio-point-in-time"></a>
++
++#### Authority and point-in-time evidence
++
++The host binds the authenticated producer and actual operation to the
++governed capture obligation. The Agent enforces it under Themis. Verify
++trusted facts for the exact IU revision or, without an IU, at the consuming
++boundary. Withhold affected progression for unknown obligations, missing
++authority or missing or conflicting required facts. Apply release-governed
++registration, local adjudication and independent provider enforcement.
++Scope submission and resend, Central establishment and confirmation,
++reconciliation and status, journal import, historical read and disclosure
++separately where rights differ. Cluster membership grants no permission.
++
++Distinguish the audited identity where applicable, the authenticated
++originating component and the authority performing capture. A system
++observation can have no audited human. Kleio need not interpret the
++domain semantics of the information. Its intrinsic authority applies
++only to mandatory capture, including evidence of a denied act.
++
++Kleio Central independently validates the assertion and establishes the
++immutable **FHIR R5 AuditEvent** as the authoritative persisted audit
++representation. It attests to capture of point-in-time information.
++Represent the actual capture, participating agent, source observer,
++recorded time and applicable context truthfully. Preserve the information
++and its native semantics without inventing domain actions, actors, times
++or outcomes. Keep subject time, capture time and durable establishment
++distinct. Preserve recoverable correspondence to the original assertion,
++checksum and lineage through native fields and, as necessary, bound
++protected evidence under the longitudinal rules below. Withhold
++confirmation where required facts or evidence cannot be established.
++Govern retrieval and disclosure separately and keep independent access
++history without recursive AuditEvents.
++
++Distinguish filtered, denied, pending, failed, indeterminate and confirmed
++capture from each other and from any subject outcome. Only a correlated
++authoritative durable result confirms capture. Reconcile uncertain commits
++by stable identity and complete assertion. Return original evidence on
++exact replay. A conflicting assertion cannot replace or claim it. Record
++corrections as linked new events. For [Themis reconciliation](899d34ec491948b68aad09e507dea6d1.md#themis-kleio-reconciliation),
++Kleio verifies source correspondence, reconciles duplicates and supplies
++the exact protected result. Operational recovery remains with Kybernetes.
++
+ ### Accepted Information Unit Framework incorporation — 1.1.22
+ 
+ The [InformationUnit](../data-object/class/74ec609de1ae498fbf9d13e4ef8c6cbe.md) framework reuses Kleio's established AuditEvent management, immutable authoritative capture and evidence-preservation boundary. IU metadata may reference relevant evidence; an IU relationship, operational log, Provenance record or security requirement is not an AuditEvent. IU access/manifestation or transformation does not confer audit orchestration on the IU or change Kleio's intrinsic capture authority and fail-closed obligations.
+@@ -2056,8 +2175,9 @@ The [InformationUnit](../data-object/class/74ec609de1ae498fbf9d13e4ef8c6cbe.md)
+ - **Audit Capture:** clients report semantically significant auditable occurrences
+   and necessary context through a **Kleio-provided contract/library/API**.
+   **Clients SHALL NOT be required to construct FHIR AuditEvent resources.** Kleio
+-  constructs and manages the authoritative representation; client API and mapping
+-  details remain unresolved.
++  constructs and manages the authoritative representation. The [Agent contract](#kleio-agent-contract)
++  fixes the input forms and capture semantics. Field encoding and binding details
++  remain engineering work.
+ - **Information:** FHIR AuditEvent is the authoritative audit-event representation,
+   without requiring every internal Kleio structure to be an AuditEvent. Indexes,
+   correlation structures and prepared historical context may support management.
+@@ -2086,8 +2206,8 @@ The [InformationUnit](../data-object/class/74ec609de1ae498fbf9d13e4ef8c6cbe.md)
+ 
+ Kleio performs mandatory authoritative audit capture under **intrinsic platform
+ authority** associated with its established architectural audit responsibility.
+-The originating/acting Identity remains evidence recorded by Kleio; it is not
+-the authority under which the mandatory AuditEvent is persisted. Kleio uses its own governed capture authority to record the activity, including activity denied to the audited Identity. See [AX-07](../../motivation/principle/architectural-axiom/5de2ae2c3b794c2d9f3a14efd51d564f.md#kleio-mandatory-capture-authority) for the retained obligation and historical PEP-Criteria wording.
++Where applicable, the audited Identity remains evidence recorded by Kleio.
++It grants no authority to persist the mandatory AuditEvent. Kleio uses its own governed capture authority to record the activity, including activity denied to the audited Identity. See [AX-07](../../motivation/principle/architectural-axiom/5de2ae2c3b794c2d9f3a14efd51d564f.md#kleio-mandatory-capture-authority) for the retained obligation and historical PEP-Criteria wording.
+ 
+ Identity-derived authority granted to human/system Identities remains resolved
+ and enforced through Themis. Kleio capture executes within established security
+diff --git a/enterprise-architecture/continuum/application/data-object/b9891b88150840ada3daefdec6f26c35.md b/enterprise-architecture/continuum/application/data-object/b9891b88150840ada3daefdec6f26c35.md
+index 02fae3cfa4e23f31f7f977b070d19c1d84741182..e91f6b1fa096eae5d99244f8c10cdcd2d9081019 100644
+--- a/enterprise-architecture/continuum/application/data-object/b9891b88150840ada3daefdec6f26c35.md
++++ b/enterprise-architecture/continuum/application/data-object/b9891b88150840ada3daefdec6f26c35.md
+@@ -8,7 +8,7 @@
+   "friendlyName": "model.core.information.InformationUnit.InformationRepresentation",
+   "canonicalName": null,
+   "standing": {
+-    "semantic": "Accepted DRP semantics; authorised incorporation; resulting 1.1.22 increment awaiting Solution Architect confirmation",
++    "semantic": "Accepted DRP semantics; authorised incorporation; resulting 1.1.22 increment awaiting Solution Architect confirmation | HCRL 1.1.43/001 DR-1 accepted for bounded representation reuse only. Result pending inspection. Prior qualifications otherwise retained.",
+     "currentness": "current",
+     "reconciliation": "Final.002/Topic conceptual reconciliation authorised; 1.1.25/001 actual-result confirmation pending; predecessor standing and qualifications retained"
+   },
+@@ -40,6 +40,27 @@
+       "retainedAt": "enterprise-architecture/design/evidence/1.1.25/001/before/accepted-input/DRP-Information-Unit-Framework.Final.002.md",
+       "sha256": "3735ec2968ffced91119b00ca623f66edce1b9d0364b1d3870401c3dc7ac5097",
+       "authority": "enterprise-architecture/design/evidence/1.1.25/001/before/ai-agent-tasks/unresolved-information-unit-final002-reconciliation.md"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "selector": "DR-1 — bounded representation reuse",
++      "role": "Solution Architect disposition and application authority, Architecture 1.1.43/001. Exact candidate pending inspection.",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "sha256": "91103289c066c153356fd4d1e45e7d7112951d88e6fa8a9ac1e361e85c0b7bd1"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "selector": "DR-1 — bounded representation reuse",
++      "role": "Reviewed HCRL proposal as qualified by the Solution Architect dispositions",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "sha256": "2dd022b638f6d63a8dc0e255205dd5e068db0977f1ac3ae73026a1944a2f55ec"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "selector": "§3.3 — bounded representation reuse",
++      "role": "Draft 004 review input within the adjudicated scope",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "sha256": "d4733471a2143f62bfff05ab87eb188f855e7eb69509da0662798efca9c69601"
+     }
+   ],
+   "sourceBindings": [
+@@ -104,11 +125,18 @@
+ 
+ ## Architectural content
+ 
+-An InformationRepresentation is the singular governed presentation of the Content
+-of one InformationUnit. Each IU contains **exactly one InformationRepresentation
++Within an InformationUnit, InformationRepresentation is the singular governed
++presentation of its Content. Each IU contains **exactly one InformationRepresentation
+ [1..1]**. This is a logical structured DataObject; it establishes no implementation
+ Class, independently governed nested IU or additional information identity.
+ 
++Outside the IU, [AuditParcelContent](17b8c41c04234f4c834de1fa6fce4591.md)
++may extend this structure for point-in-time audit evidence. Preserve validation,
++immutable construction, defensive copying, representation identity, symmetric
++value equality and consistent hashing across the base and extension. This
++bounded reuse creates no IU, alternate representation or mutation authority.
++The single-representation and new-IU transformation rules continue to apply.
++
+ | Constituent concern | Accepted meaning |
+ | --- | --- |
+ | ContainerMetadata | Native container, envelope, assembly and carriage semantics: relevant source/destination, author/recipient, assembly and interaction context. Native envelope semantics are preserved where governed; they are not invariably disposable transport state or IU Metadata. |
+diff --git a/enterprise-architecture/continuum/navigation.json b/enterprise-architecture/continuum/navigation.json
+index 59d459d9fcf3cce9e963319aa8828a29630ae758..29b4c6512ff58c38b019b77aec330e15c36a427b 100644
+--- a/enterprise-architecture/continuum/navigation.json
++++ b/enterprise-architecture/continuum/navigation.json
+@@ -38046,6 +38046,16 @@
+                   "canonicalId": "6d43c35381a9438f9101cf1d8b530b19",
+                   "kind": "element",
+                   "basis": "Explicit authorised creation placement"
++                },
++                {
++                  "canonicalId": "17b8c41c04234f4c834de1fa6fce4591",
++                  "kind": "element",
++                  "basis": "Explicit authorised creation placement"
++                },
++                {
++                  "canonicalId": "fe1004a41192482bbf2bc1e2d2e505eb",
++                  "kind": "element",
++                  "basis": "Explicit authorised creation placement"
+                 }
+               ]
+             },
+diff --git a/enterprise-architecture/tooling/tests/test_continuum.py b/enterprise-architecture/tooling/tests/test_continuum.py
+index 14cc3a3b512ed1498fee67afb154af0883bde1b3..3d6a3ee65e902dbdd9f447e1e1f431ba8ed5c914 100644
+--- a/enterprise-architecture/tooling/tests/test_continuum.py
++++ b/enterprise-architecture/tooling/tests/test_continuum.py
+@@ -19,6 +19,7 @@ import continuum_navigation as nav
+ import markdown
+ from lxml import html
+ from current_source_fixture import copy_retained_inputs
++from ea_references import HISTORY_INDEX
+ 
+ 
+ class ContinuumTests(unittest.TestCase):
+@@ -30,6 +31,7 @@ class ContinuumTests(unittest.TestCase):
+             shutil.copytree(c.ROOT/rel,cls.root/rel,ignore=shutil.ignore_patterns('published','__pycache__'))
+         shutil.copyfile(c.ROOT/'architecture-release.json',cls.root/'architecture-release.json')
+         shutil.copyfile(c.ROOT/'enterprise-architecture/governance/authority-successors.json',cls.root/'enterprise-architecture/governance/authority-successors.json')
++        shutil.copyfile(c.ROOT / HISTORY_INDEX, cls.root / HISTORY_INDEX)
+         copy_retained_inputs(c.ROOT, cls.root)
+         cls.catalogue,cls.elements=c.load(cls.root)
+         cls.cid=next(cid for cid,(m,_,_) in cls.elements.items() if m['archimateType']=='Principle')
+@@ -48,7 +50,7 @@ class ContinuumTests(unittest.TestCase):
+ 
+     def test_population_and_provenance(self):
+         r=c.validate(self.root)
+-        self.assertEqual((r['elements'],r['relationships'],r['qualifiedSourcePredicates']),(6563,9427,462))
++        self.assertEqual((r['elements'],r['relationships'],r['qualifiedSourcePredicates']),(6565,9427,462))
+         self.assertEqual(r['elements'],r['provenanceCoverage'])
+ 
+     def test_journey_and_independent_requirement_projection_retains_context(self):
+@@ -141,7 +143,8 @@ class ContinuumTests(unittest.TestCase):
+             c.validate(self.root)
+ 
+     def test_reserved_historical_identity_cannot_become_a_second_current_capability(self):
+-        cid = next(cid for cid, (m, _, _) in self.elements.items() if m['identity'].get('correspondence'))
++        cid = next(cid for cid, (m, _, _) in self.elements.items()
++                   if m['archimateType'] == 'Capability' and m['identity'].get('correspondence'))
+         standing = copy.deepcopy(self.elements[cid][0]['standing']); standing['currentness'] = 'current'
+         with self.changed(cid, standing=standing), self.assertRaisesRegex(ValueError, 'remain reserved'):
+             c.validate(self.root)
+diff --git a/enterprise-architecture/tooling/tests/test_continuum_navigation.py b/enterprise-architecture/tooling/tests/test_continuum_navigation.py
+index 68651e3fd27ebdbc87b1a796932b62c35c126f89..4fc281c4da6aea1edbac2a0c7d765da2a0ec7ad0 100644
+--- a/enterprise-architecture/tooling/tests/test_continuum_navigation.py
++++ b/enterprise-architecture/tooling/tests/test_continuum_navigation.py
+@@ -15,6 +15,7 @@ import architecture_continuum as c
+ import continuum_navigation as nav
+ import publish_continuum as pub
+ from current_source_fixture import copy_retained_inputs
++from ea_references import HISTORY_INDEX
+ 
+ 
+ class ContinuumNavigationTests(unittest.TestCase):
+@@ -26,6 +27,7 @@ class ContinuumNavigationTests(unittest.TestCase):
+             shutil.copytree(c.ROOT / rel, cls.root / rel, ignore=shutil.ignore_patterns('published', '__pycache__'))
+         shutil.copyfile(c.ROOT / 'architecture-release.json', cls.root / 'architecture-release.json')
+         shutil.copyfile(c.ROOT / 'enterprise-architecture/governance/authority-successors.json', cls.root / 'enterprise-architecture/governance/authority-successors.json')
++        shutil.copyfile(c.ROOT / HISTORY_INDEX, cls.root / HISTORY_INDEX)
+         copy_retained_inputs(c.ROOT, cls.root)
+         cls.elements = c.load(cls.root)[1]
+         cls.raw = c.read_json(cls.root / nav.SOURCE)
+diff --git a/enterprise-architecture/continuum/application/data-object/17b8c41c04234f4c834de1fa6fce4591.md b/enterprise-architecture/continuum/application/data-object/17b8c41c04234f4c834de1fa6fce4591.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f591fd7eea1b44987532c89d9ea09a0c09768bcc
+--- /dev/null
++++ b/enterprise-architecture/continuum/application/data-object/17b8c41c04234f4c834de1fa6fce4591.md
+@@ -0,0 +1,93 @@
++---
++{
++  "schemaVersion": 1,
++  "canonicalId": "17b8c41c04234f4c834de1fa6fce4591",
++  "archimateType": "DataObject",
++  "specialization": null,
++  "displayName": "AuditParcelContent",
++  "friendlyName": "AuditParcelContent",
++  "canonicalName": null,
++  "standing": {
++    "currentness": "current",
++    "semantic": "HCRL 1.1.43/001 DR-1 accepted. Incorporated result pending Solution Architect inspection."
++  },
++  "identity": {
++    "authority": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++    "allocation": "UUIDv4 allocated once by explicit create"
++  },
++  "naming": {
++    "authority": "enterprise-architecture/governance/canonical-identity-and-naming.md",
++    "mode": "Local lexical component without inferred ancestry",
++    "expected": {
++      "displayName": "AuditParcelContent",
++      "friendlyName": "AuditParcelContent",
++      "canonicalName": null
++    }
++  },
++  "provenance": [
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "selector": "DR-1 — AuditParcelContent",
++      "role": "Solution Architect disposition and application authority, Architecture 1.1.43/001. Exact candidate pending inspection.",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "sha256": "91103289c066c153356fd4d1e45e7d7112951d88e6fa8a9ac1e361e85c0b7bd1"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "selector": "DR-1 — AuditParcelContent",
++      "role": "Reviewed HCRL proposal as qualified by the Solution Architect dispositions",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "sha256": "2dd022b638f6d63a8dc0e255205dd5e068db0977f1ac3ae73026a1944a2f55ec"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "selector": "§3 and §3.3 — AuditParcelContent",
++      "role": "Draft 004 review input within the adjudicated scope",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "sha256": "d4733471a2143f62bfff05ab87eb188f855e7eb69509da0662798efca9c69601"
++    }
++  ],
++  "sourceBindings": [
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "selector": "§3 and §3.3 — AuditParcelContent"
++    }
++  ],
++  "relationships": [],
++  "unresolvedProperties": {
++    "canonicalName": "HCRL 1.1.43/001 DR-1 establishes a logical DataObject. No formal qualifier for an unspecialised DataObject is established. See 1.1.22/001 DR-4."
++  },
++  "exchange": {
++    "identifier": "id-1ffadb598cf05860a0d5551b33c94f4d",
++    "properties": []
++  }
++}
++---
++
++# AuditParcelContent
++
++## Architectural content
++
++AuditParcelContent preserves the information captured at a point in time. It
++extends [InformationRepresentation](b9891b88150840ada3daefdec6f26c35.md)
++with one required String `auditChecksum`. Retain the validated, immutable
++ContainerMetadata, ContentMetadata and Content, including defensive copying
++and consistent equality and hashing. The extension confers no IU identity
++or permission to change an IU representation.
++
++Calculate the checksum at initial capture over the actual Content payload
++bytes only. For text use the declared interoperable encoding. For a reference
++resolve the exact historical bytes under authority. Exclude locator text,
++metadata, parcel fields and routing. Preserve and verify the checksum across
++submission, replay and persistence. Missing, inaccessible or mismatched evidence
++precludes confirmation. A matching checksum alone establishes neither origin
++authenticity nor equality of complete assertions.
++
++Preserve native content semantics. For IU evidence retain the necessary
++identity, revision, provenance and temporal context. Reference reliably
++resolvable historical state by default. If subsequent retrieval cannot be
++guaranteed, preserve the necessary verified evidence with the authoritative
++event. A mutable current value cannot stand in for the audited state.
++[Longitudinal evidence](../application-component/fefda110e2274884ad58906733606efd.md#audit-history-and-evidence)
++governs that choice. Specify the checksum algorithm, encoding, representation
++and bounded verification limits in the interoperable implementation contract.
+diff --git a/enterprise-architecture/continuum/application/data-object/fe1004a41192482bbf2bc1e2d2e505eb.md b/enterprise-architecture/continuum/application/data-object/fe1004a41192482bbf2bc1e2d2e505eb.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..370b605d612458196accc8934d8ceaa3dcad9fe5
+--- /dev/null
++++ b/enterprise-architecture/continuum/application/data-object/fe1004a41192482bbf2bc1e2d2e505eb.md
+@@ -0,0 +1,100 @@
++---
++{
++  "schemaVersion": 1,
++  "canonicalId": "fe1004a41192482bbf2bc1e2d2e505eb",
++  "archimateType": "DataObject",
++  "specialization": null,
++  "displayName": "AuditParcel",
++  "friendlyName": "AuditParcel",
++  "canonicalName": null,
++  "standing": {
++    "currentness": "current",
++    "semantic": "HCRL 1.1.43/001 DR-1 accepted. Incorporated result pending Solution Architect inspection."
++  },
++  "identity": {
++    "authority": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++    "allocation": "UUIDv4 allocated once by explicit create"
++  },
++  "naming": {
++    "authority": "enterprise-architecture/governance/canonical-identity-and-naming.md",
++    "mode": "Local lexical component without inferred ancestry",
++    "expected": {
++      "displayName": "AuditParcel",
++      "friendlyName": "AuditParcel",
++      "canonicalName": null
++    }
++  },
++  "provenance": [
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "selector": "DR-1 — AuditParcel",
++      "role": "Solution Architect disposition and application authority, Architecture 1.1.43/001. Exact candidate pending inspection.",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md",
++      "sha256": "91103289c066c153356fd4d1e45e7d7112951d88e6fa8a9ac1e361e85c0b7bd1"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "selector": "DR-1 — AuditParcel",
++      "role": "Reviewed HCRL proposal as qualified by the Solution Architect dispositions",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/reviewed-for-incorporation/hcrl-1.1.43-001.pending.md.txt",
++      "sha256": "2dd022b638f6d63a8dc0e255205dd5e068db0977f1ac3ae73026a1944a2f55ec"
++    },
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "selector": "§§2–3.2 and 8 — AuditParcel",
++      "role": "Draft 004 review input within the adjudicated scope",
++      "retainedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "sha256": "d4733471a2143f62bfff05ab87eb188f855e7eb69509da0662798efca9c69601"
++    }
++  ],
++  "sourceBindings": [
++    {
++      "source": "enterprise-architecture/design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md",
++      "selector": "§§2–3.2 and 8 — AuditParcel"
++    }
++  ],
++  "relationships": [],
++  "unresolvedProperties": {
++    "canonicalName": "HCRL 1.1.43/001 DR-1 establishes a logical DataObject. No formal qualifier for an unspecialised DataObject is established. See 1.1.22/001 DR-4."
++  },
++  "exchange": {
++    "identifier": "id-9809553e143d5e0eac1c76a4687fc11c",
++    "properties": []
++  }
++}
++---
++
++# AuditParcel
++
++## Architectural content
++
++AuditParcel carries significant point-in-time information from the originating
++component to [Kleio](../application-component/fefda110e2274884ad58906733606efd.md#kleio-agent-contract).
++[Calliope-Models](../application-component/466ad8f75a954c0581b5bba090443849.md#calliope-audit-parcel)
++owns this immutable information contract. Kleio constructs the authoritative
++FHIR R5 AuditEvent. The parcel needs neither IU identity nor CoreObject inheritance.
++
++| Attribute | Type and multiplicity | Meaning |
++| --- | --- | --- |
++| identifier | UUID, one | Stable identity assigned at initial capture and retained across retry and reconciliation. |
++| timeCaptured | Instant, one | Original capture time. The underlying subject may have a different time. |
++| timePersisted | Instant, absent before establishment, one on establishment | Kleio establishes this value for durable persistence. Receipt or an uncertain commit cannot establish it for the caller. |
++| origin | `SoftwareComponentInstanceReference`, one | Original capturing component instance. |
++| routing | Integer sequence key to `SoftwareComponentInstanceReference`, zero or more entries | Parcel traversal ordered by key. Include the establishing Kleio instance as the final entry on success. |
++| classification | [Topic](9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md), optional | Replicated classification of the contained information, supplied or extracted where available. |
++| information | [AuditParcelContent](17b8c41c04234f4c834de1fa6fce4591.md), one | Captured information with its payload checksum. |
++
++Each component reference preserves the case-sensitive solution namespace,
++complete versioned component Topic and instance UUID. Authenticate the source
++independently. Preserve origin separately from routing. Reject ambiguous sequence
++keys and allow a component at multiple positions. Routing describes the parcel's
++path only. Validate classification correspondence when both supplied and
++extractable. Govern missing or conflicting facts through Themis. Neither an
++activity taxonomy nor a classification invented by Kleio is required.
++
++Keep priority, granularity and the configured threshold outside the parcel.
++Preserve the original assertion independently of later route enrichment and
++persistence-assigned values. On exact replay preserve the established route,
++times and event identity. A conflicting assertion under the same identifier
++cannot replace or confirm the original. Arrival order and timestamps alone
++cannot establish causality or completeness.
+diff --git a/enterprise-architecture/tooling/tests/test_continuum_rad.py b/enterprise-architecture/tooling/tests/test_continuum_rad.py
+index b9366d6a35eec70017e04bf445faf0b89d88ee78..b33f698e179a87c5ad9d21979c418fad72a1045b 100644
+--- a/enterprise-architecture/tooling/tests/test_continuum_rad.py
++++ b/enterprise-architecture/tooling/tests/test_continuum_rad.py
+@@ -81,10 +81,13 @@ class ContinuumRadTests(unittest.TestCase):
+         self.assertEqual({name for name in self.artifacts if name.startswith('parts/')},expected)
+         for name in expected:
+             self.assertIn(r'\input{'+name+'}',master)
+-        for part in ['technology','implementation-and-migration']:
+-            text=self.artifacts['parts/'+part+'.tex'].decode()
+-            self.assertIn('No individually represented',text)
+-            self.assertNotIn(r'\chapter',text)
++        technology = self.artifacts['parts/technology.tex'].decode()
++        self.assertEqual(technology.count(r'\chapter*{'), 2)
++        self.assertIn(r'\label{element:c2b216d461b24d659c202268f0ec7fb7}', technology)
++        self.assertIn(r'\label{element:4048a6c775c542b6a29610d9e248a4d8}', technology)
++        text = self.artifacts['parts/implementation-and-migration.tex'].decode()
++        self.assertIn('No individually represented', text)
++        self.assertNotIn(r'\chapter', text)
+         metadata=json.loads(self.artifacts['publication.json'])
+         self.assertEqual(set(metadata['sha256']),set(self.artifacts)-{'publication.json'})
+ 

@@ -1,0 +1,128 @@
+<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
+
+| Decision Review | Subject | Solution Architect Disposition | Comment |
+| --- | --- | --- | --- |
+| [DR-1](#dr-1) | Record the agreed parcel and capture contract | Not recorded | Draft 004 conceptual agreement recorded below |
+| [DR-2](#dr-2) | Bind capture instructions and Themis authority | Not recorded | Trusted facts and scopes |
+| [DR-3](#dr-3) | Establish native AuditEvent meaning and evidence | Not recorded | Internal release and minimum truthful mapping |
+| [DR-4](#dr-4) | Resolve Themis production acknowledgement and reconciliation (Q3) | Not recorded | Includes protected journal provenance |
+| [DR-5](#dr-5) | Bounded Minutiae | Not recorded | — |
+
+# HCRL — BL-0015 Kleio initial capture contract
+
+**Pending Architecture 1.1.43/001** · Prepared by Codex for Mark Hunter, Solution Architect, 17 December 2026.
+[Architecture 1.1.42](../../../design/register/1.1.42/hcrl-1.1.42-001.complete.md) at `57ebcbdb8e02d57c4c24133886cf323cdd648884` on
+`feature/BL-0015-Kleio-Implementation` is the origin. This prospective patch key reserves no release.
+The [Task](../../../design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T031819Z-bl-0015-kleio-scope.md) records agreement on the concept in [Draft 004](../../../design/evidence/1.1.43/001/before/review-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md) and requests preparation only.
+No per-DR disposition, application, publication or final confirmation has occurred.
+[Detailed Architecture Review and readiness](../../../design/evidence/1.1.43/001/after/bl-0015-architecture-review.md) · [Proposed BL-0015 revision 000.001](../../../backlog/BacklogItem-0015-Kleio-Initial-Implementation.v000.001.md)
+
+[Software 0.0.2](../../../design/register/software-0.0.2/hcrl-software-0.0.2-001.complete.md#dr-9) remains restricted to isolated synthetic engineering.
+Software 0.0.3 is the requested separate planning target. Keep [BL-0014](../../../backlog/BacklogItem-0014-Kybernetes-Corrections-and-Integrated-Assurance.v000.001.md) in force.
+Neither this record nor the concept agreement authorises engineering or changes that baseline.
+
+<a id="dr-1"></a>
+## DR-1 — Bounded incorporation of Draft 004 §§2–6 and 8–9
+
+**Proposed incorporation.** Keep [1.1.29 DR-2–4](../../../design/register/1.1.29/hcrl-1.1.29-001.complete.md#dr-4) and [AX-07](../../../governance/architectural-axioms.md#ax-07)
+intact. Record two logical DataObjects, AuditParcel and its required AuditParcelContent,
+in the Calliope model. Clarify reuse of [InformationRepresentation](../../../continuum/application/data-object/b9891b88150840ada3daefdec6f26c35.md)
+outside the IU without changing IU cardinality, transformation or identity.
+The [element mapping](../../../design/evidence/1.1.43/001/after/bl-0015-architecture-review.md#mapping) specifies the seven attributes, payload-only checksum,
+point-in-time preservation, lineage, and the two existing component paragraphs to refine.
+No new authority, IU, CoreObject obligation, service boundary or generic model is proposed.
+
+Record the three information inputs under [Kleio](../../../continuum/application/application-component/fefda110e2274884ad58906733606efd.md#foundational-kleio-capture).
+Keep exact Java signatures in the work specification. The Agent constructs and filters,
+the local Satellite participates in the protected JGroups cluster, and Kleio Central
+constructs and commits the immutable native event. Mandatory bypasses optional filtering
+and deferred dispatch. Distinguish filtered, denied, pending, failed, indeterminate
+and durably confirmed capture from each other and from the subject outcome.
+Only correlated authoritative commit qualifies. An identical replay returns original
+evidence. A conflicting assertion cannot replace it. A correction creates a linked event.
+These refinements preserve direct Kleio persistence, the sole bounded Themis journal
+exception and independent work recovery. No decision on those settled matters is requested.
+
+<a id="dr-2"></a>
+## DR-2 — Capture policy and operation authority
+
+**Decision requested.** Approve a trusted source of audit obligations and the bounded
+operation scopes under [Themis](../../../continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md#foundational-infrastructure-authorisation).
+The three inputs alone cannot establish subject actor, required capture or permissible
+disclosure. [1.1.29 DR-6](../../../design/register/1.1.29/hcrl-1.1.29-001.complete.md#dr-6) leaves trusted facts and vocabulary correspondence
+for affected consumers. [Software DR-8.1](../../../design/register/software-0.0.2/hcrl-software-0.0.2-001.complete.md#dr-8) covers Kybernetes only.
+
+**Recommendation.** Bind the known operation and authenticated producer to a governed
+capture rule at the host. The Agent enforces that rule under Themis with trusted
+exact-revision or IU-less facts. Apply deployment thresholds only to established optional
+capture. Themis's mandatory port always requires mandatory treatment. Missing authority,
+unknown obligation or conflicting required facts withhold progression. Recognise
+submission/resend, Central establishment and confirmation, reconciliation/status,
+journal import and historical read/disclosure as separately scoped operations where
+their rights differ. Use existing registration, local adjudication and provider checks.
+Reserve intrinsic authority for mandatory capture, including evidence of a denied act.
+Approve the scope and trusted sources before registering any missing terms or granting
+access. Preserve the release-governed vocabulary. Identify the authorised source for each
+operation designation, exact IU fact and IU-less requirement, including missing or
+conflicting classification. No implicit permission, new PDP or privileged generic
+audit role follows.
+See [authority and implementation gaps](../../../design/evidence/1.1.43/001/after/bl-0015-architecture-review.md#authority).
+
+<a id="dr-3"></a>
+## DR-3 — Authoritative native representation
+
+**Decision requested.** Confirm the authoritative internal FHIR release and what the
+event attests when the input is a state, configuration or observation. [INT-004](../../../continuum/motivation/requirement/927b0cf4710e424391120b124067051e.md)
+governs FHIR-facing APIs. Calliope's R4 resource enumeration does not select an internal
+AuditEvent profile. Draft 004 §11 leaves this choice open.
+
+**Recommendation.** Use native R5. Represent the actual significant act when known.
+For a point-in-time observation, identify the true observation or evidence collection
+and its subject, with no invented clinical action, actor, time or outcome. Require
+truthful event coding, participating agent, source observer, recorded time and applicable
+subject/context. Withhold confirmation if the required meaning cannot be established.
+Permit linked protected evidence where native fields cannot carry the original
+assertion faithfully. Require recoverability from the authoritative record and its
+binding to that evidence. Keep disclosure separately authorised and record independent access history without recursive AuditEvents. Field syntax,
+library, timestamp precision and physical storage remain engineering within this decision.
+[Mapping and failure examples](../../../design/evidence/1.1.43/001/after/bl-0015-architecture-review.md#native)
+
+<a id="dr-4"></a>
+## DR-4 — Production Themis receipt and recovery
+
+[Software 0.0.0 DR-11](../../../design/register/software-0.0.0/hcrl-software-0.0.0-001.complete.md#dr-11-qualified-acceptance) retains Q3 on reconciliation
+ownership, production Bootstrap acknowledgement and receipt binding. The existing
+boolean port and protected source journal cannot alone prove the exact authoritative result.
+
+**Decision requested.** Confirm Themis Central as owner of reconciling its pending
+operations and applying eligibility, using only a verified Kleio Central durable result
+bound to the original assertion, occurrence, operation and exact revision where applicable.
+Themis supplies protected source attribution for import. Kleio validates the correspondence,
+reconciles duplicates and owns authoritative establishment. Preserve original time
+separately from later import capture when different. Require attributable source evidence
+for original origin and capture time, leaving unverifiable historical inputs unconfirmed.
+Do not grant journal access to unrelated callers or promote custody into release evidence.
+
+This retains COMMITTED, ELIGIBLE and EFFECTIVE and the [existing clearance rule](../../../design/register/software-0.0.2/hcrl-software-0.0.2-001.complete.md#dr-8).
+K01 must prove the affected function restored through clearance commit. K03 must
+enforce current operation designation, host permission and local Satellite authority.
+Neither function recovery nor a new grant certifies a missing historical event.
+Themis's local journal failure signal cannot establish pair loss. The in-process
+Kybernetes sink rejects a SYSTEM_HALT request. Preserve actual local denial and
+verify operational handoff before relying on it under K10.
+[Integration evidence and prerequisites](../../../design/evidence/1.1.43/001/after/bl-0015-architecture-review.md#recovery) · [K01–K13](../../../design/evidence/software-0.0.2/001/after/kybernetes-outstanding-issues.md)
+
+<a id="dr-5"></a>
+## DR-5 — Bounded Minutiae
+
+The disclosed supporting group covers the [Task](../../../design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T031819Z-bl-0015-kleio-scope.md), exact input preservation,
+[Report](../../evidence/1.1.43/001/after/ai-agent-reports/20261217T032921Z-bl-0015-kleio-scope.md), cross-references, source comparisons and backlog formatting.
+DR-1–4 retain the material proposals. The review confirmed baseline and input
+correspondence by inspection. No software verification or changed architecture
+validation is claimed. Pending decisions and engineering gates are listed in the
+[readiness assessment](../../../design/evidence/1.1.43/001/after/bl-0015-architecture-review.md#readiness).
+
+```text
+Minutiae-Accepted: [awaiting Solution Architect entry: Yes | No]
+Comment: [awaiting Solution Architect / ARB comment]
+```

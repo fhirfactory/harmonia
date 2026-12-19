@@ -58,6 +58,8 @@ From 0.0.3 bind every run to complete source and effective configuration invento
 
 ## Subsystem plans
 
+- [Kleio 000.001](kleio-test-plan.md) is proposed for BL-0015 and software 0.0.3.
+  The integrated Paradeigma gate and existing case ownership remain unchanged.
 - [Kybernetes 000.004](kybernetes-test-plan.v000.004.md) covers distributed control and host effects.
 - [Logging 000.007](logging-test-plan.md) covers Echo delivery, control observations and Audit separation.
 

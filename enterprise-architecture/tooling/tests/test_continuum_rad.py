@@ -81,10 +81,13 @@ class ContinuumRadTests(unittest.TestCase):
         self.assertEqual({name for name in self.artifacts if name.startswith('parts/')},expected)
         for name in expected:
             self.assertIn(r'\input{'+name+'}',master)
-        for part in ['technology','implementation-and-migration']:
-            text=self.artifacts['parts/'+part+'.tex'].decode()
-            self.assertIn('No individually represented',text)
-            self.assertNotIn(r'\chapter',text)
+        technology = self.artifacts['parts/technology.tex'].decode()
+        self.assertEqual(technology.count(r'\chapter*{'), 2)
+        self.assertIn(r'\label{element:c2b216d461b24d659c202268f0ec7fb7}', technology)
+        self.assertIn(r'\label{element:4048a6c775c542b6a29610d9e248a4d8}', technology)
+        text = self.artifacts['parts/implementation-and-migration.tex'].decode()
+        self.assertIn('No individually represented', text)
+        self.assertNotIn(r'\chapter', text)
         metadata=json.loads(self.artifacts['publication.json'])
         self.assertEqual(set(metadata['sha256']),set(self.artifacts)-{'publication.json'})
 

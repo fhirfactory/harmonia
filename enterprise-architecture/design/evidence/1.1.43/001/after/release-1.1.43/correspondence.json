@@ -1,0 +1,103 @@
+{
+  "origin": "57ebcbdb8e02d57c4c24133886cf323cdd648884",
+  "acceptedPatch": "49d8a9c36673d42f46a7f512c07de06bad8558996c466b368bc9c249cd435f4c",
+  "acceptedHCRL": "e5c62fb8bda651f16afbe7bff9f6543970a61964e5ac824197b976b22b7e91e4",
+  "confirmation": "enterprise-architecture/design/evidence/1.1.43/001/before/ai-agent-tasks/20261217T062630Z-bl-0015-architecture-closure.md",
+  "confirmationSha256": "c149a7778a85ac261a8b19466366e33727aa473fe096342f36abcb64a40e1957",
+  "candidateChecks": 53,
+  "candidateInventory": "enterprise-architecture/design/evidence/1.1.43/001/after/architecture-candidate/SHA256SUMS",
+  "preservedInputs": {
+    "architecture-release.json": {
+      "preservedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/accepted-candidate/architecture-release.json",
+      "candidate": "ebf59108f496307cea3d53fa974ced85e801c233dba552357f4a183ab8352dca",
+      "released": "aaaa8ba9a147ddc989ead33ed3a8de91f307ddbfc90cdd0930a3fbfbc9dec3c4"
+    },
+    "enterprise-architecture/backlog/BacklogItem-0015-Kleio-Initial-Implementation.v000.001.md": {
+      "preservedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/accepted-candidate/enterprise-architecture/backlog/BacklogItem-0015-Kleio-Initial-Implementation.v000.001.md",
+      "candidate": "73c573c7d8711dc0d5271c0d2e8dd7e847c9c1008dc23fccc53dae9a3c1489e3",
+      "released": "498dd97ee68da14239cf23c7ac8697f70d7798b00ebd41138f922371ded2c204"
+    },
+    "enterprise-architecture/continuum/MANIFEST.md": {
+      "preservedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/accepted-candidate/enterprise-architecture/continuum/MANIFEST.md",
+      "candidate": "3e85716d1781fee89c819485bcf854db61e89c8751d46bd310d09ec2b8972426",
+      "released": "54c2713f205b276cdddbb9291d9f04a3179d53d680ab6843e2598f0a242eb6d6"
+    },
+    "enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md": {
+      "preservedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/accepted-candidate/enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md",
+      "candidate": "7ce4e34681d33934ef4a9b492bfe93a6254c9334c7aea5bfe2c92b0ee39ecae5",
+      "released": "051186d3f4722f74b429af3c253105b8b69661c5dd6f18a64f4336ee6b4426a4"
+    },
+    "enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md": {
+      "preservedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/accepted-candidate/enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md",
+      "candidate": "c81a7813f6fef27bf648706e4c677e6fbb115e7b41bba693c60969e29b1dca96",
+      "released": "e58eaae2ee0400cf4f9cf5d5c61c5eb282668b847db13f16d58944b7f6d66a15"
+    },
+    "enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md": {
+      "preservedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/accepted-candidate/enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md",
+      "candidate": "965da78159952238a293b390b8d6b27ccc0747958a59c1eec09d8588ff98900f",
+      "released": "7bc13e3e6463d469981faa04d7fb4e15752ba7ee561e9f081fcfd739c7d317c6"
+    },
+    "enterprise-architecture/continuum/application/data-object/17b8c41c04234f4c834de1fa6fce4591.md": {
+      "preservedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/accepted-candidate/enterprise-architecture/continuum/application/data-object/17b8c41c04234f4c834de1fa6fce4591.md",
+      "candidate": "884e666439aad5b78cf20c351211b53dbd711f62b968ced3c7e402d9170f80d5",
+      "released": "c80a4ffa7ed0123d5d0a94ab7a5e9c5375d91b1b7e159bbb89ee32e385f2017d"
+    },
+    "enterprise-architecture/continuum/application/data-object/b9891b88150840ada3daefdec6f26c35.md": {
+      "preservedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/accepted-candidate/enterprise-architecture/continuum/application/data-object/b9891b88150840ada3daefdec6f26c35.md",
+      "candidate": "b061c137587656fb2a3a3eaaf24063d9a8cd0b2a8fbc68648ef8a92d74008fbc",
+      "released": "4e9b9f335184cb7d1ffcb56d0ee48e4236845442fbf99edf14bf7de437876c2b"
+    },
+    "enterprise-architecture/continuum/application/data-object/fe1004a41192482bbf2bc1e2d2e505eb.md": {
+      "preservedAt": "enterprise-architecture/design/evidence/1.1.43/001/before/accepted-candidate/enterprise-architecture/continuum/application/data-object/fe1004a41192482bbf2bc1e2d2e505eb.md",
+      "candidate": "fdb6566a1c2cb2200e098f4ae12cf4eeb917e36041556a87ee76bc9f013d81b4",
+      "released": "b43cff8cc81f8517eb1a35cfba29b01895ee51b5fe7616c3697b666bc6ab3d25"
+    }
+  },
+  "predecessorAndReviewedEvidence": {
+    "enterprise-architecture/design/archimate/published/1.1.42/Harmonia-Architecture.xml": "4955e043585349da0772653c9873e6fb68e0144d1f76d9bc0369f24106d80a8f",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.42/Harmonia-Architecture.xml": "4955e043585349da0772653c9873e6fb68e0144d1f76d9bc0369f24106d80a8f",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.42/navigation.json": "78fc1bb9cbe7625d50dc7e20a2c2be1c00ca08abdd6d93a6d0d69546dfc36419",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.42/continuum-catalogue.tex": "b15ab551ab44a0b574e8275599038f91dc54fe59ad136ddfa200aa2f3094b759",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.42/continuum.html": "6f10c6ef9aa1e98af890a61236e0085afaedfdd7afa7f3f21145e5e92cd265f4",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.42/README.md": "af32bfc735102db2c40b5e18dc4c8f3736cb45db775f35241173bf5c5719802a",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.42/publication.json": "0c5e0ba7b0deb36c3851c0a62af909f21168c4267ae4c770f8b60b4a7f0bda1c",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/continuum-rad.tex": "a9764f2f8a8d7dd483701acf2f6b827bf0ec58005c3fc9563218c85a997f8498",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/structure.json": "40b66d95941b61dc7f1a522afc3bcb03b910952da7abe33fa722d296adff1408",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/README.md": "0087b491cc5b6d389535e20ecaf2033de94d14df40740b25b08de0aa12cc5dec",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/publication.json": "45342e7d44439a47733cced780b2412e1af83162df1a1e573d25feb783e6d213",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/parts/business.tex": "fd1b5b1d70ff1da94afe207b49a3eda271da661a99e99153f453702be17581ee",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/parts/architecture-governance.tex": "bb8b35a7b23d47c22c5d0ef8eaf7ac926f2f4f2ddc5c082cb7eaf4a350e13821",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/parts/application.tex": "332a86697b8d85c4db53930339ee3ebc88ea403b0f998f7b845942d351b5be53",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/parts/cross-cutting-references.tex": "75bf79e567c6609d96ccf3ea5965e1ee00739e4e26577e664181150142657248",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/parts/implementation-and-migration.tex": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/parts/strategy.tex": "08ec6e44cf0e99f6af6688e4cc992abd38d693b56102987319b1aaee6f9cd273",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/parts/technology.tex": "a87c87047219e0a44ad3f04382c5ad534ae99da21a5bfd37595dc3bf0c09869d",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.42/parts/motivation.tex": "68e16fadf5a3970a1fa41fba6ceb110cc82ead16fa4e81eca757285716a7da47",
+    "enterprise-architecture/design/review/1.1.43/hcrl-1.1.43-001.pending.md": "e5c62fb8bda651f16afbe7bff9f6543970a61964e5ac824197b976b22b7e91e4",
+    "enterprise-architecture/design/register/1.1.42/hcrl-1.1.42-001.complete.md": "03755aa4adbf21f4f32a1059d4a5184da391ce24d64ade733253edfe2cfc0a77",
+    "enterprise-architecture/design/evidence/1.1.43/001/after/architecture-candidate/SHA256SUMS": "e7b0aab305a319ffff413950080479bccc98917c85c72452d4d95b724d7037dc",
+    "enterprise-architecture/design/offline-design/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.004.md": "d4733471a2143f62bfff05ab87eb188f855e7eb69509da0662798efca9c69601"
+  },
+  "scope": "Closure Task added to provenance. Sole change to existing metadata is the acceptance status of six scoped assertions. All six Markdown bodies and other metadata match the accepted patch. BL-0015 standing and context aligned. Activities, outcomes and all 13 acceptance criteria unchanged.",
+  "comparison": {
+    "candidateXml": "2491dc0b2ba85f52be486b66389f8ac7f248aae061988caabe606d4abe37faaf",
+    "publishedXml": "453439d7a6abb4499099d53afab379e11353b2e6fb05b06deaa740a437ab9905",
+    "duplicateXml": "453439d7a6abb4499099d53afab379e11353b2e6fb05b06deaa740a437ab9905",
+    "normalisedParsedTreeEquality": true,
+    "normalisation": "Only root release property and six semantic standing values restored in memory to candidate values before exact serialised tree comparison.",
+    "elementCount": 6565,
+    "unchangedDocumentation": 6565,
+    "unchangedRelationships": 9427,
+    "unchangedViews": 1304,
+    "unchangedReaderNavigationSha256": "dc94c0c1b1fdc579cc595c5c412124fa25c5cfd45eed1dbaf1a06ff92120ce9f",
+    "standingUpdates": [
+      "id-c870b3bd8d3c5a1686648ec78539bd50",
+      "id-3e045743cb6f5764a05a74a9870c8425",
+      "id-d6e1b1c535985930a5d9805d0f3f0c53",
+      "id-1ffadb598cf05860a0d5551b33c94f4d",
+      "id-0cda04bcee235976b2b0b322ac01cfd4",
+      "id-9809553e143d5e0eac1c76a4687fc11c"
+    ]
+  },
+  "status": "PASS"
+}

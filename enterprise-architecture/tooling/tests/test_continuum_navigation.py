@@ -15,6 +15,7 @@ import architecture_continuum as c
 import continuum_navigation as nav
 import publish_continuum as pub
 from current_source_fixture import copy_retained_inputs
+from ea_references import HISTORY_INDEX
 
 
 class ContinuumNavigationTests(unittest.TestCase):
@@ -26,6 +27,7 @@ class ContinuumNavigationTests(unittest.TestCase):
             shutil.copytree(c.ROOT / rel, cls.root / rel, ignore=shutil.ignore_patterns('published', '__pycache__'))
         shutil.copyfile(c.ROOT / 'architecture-release.json', cls.root / 'architecture-release.json')
         shutil.copyfile(c.ROOT / 'enterprise-architecture/governance/authority-successors.json', cls.root / 'enterprise-architecture/governance/authority-successors.json')
+        shutil.copyfile(c.ROOT / HISTORY_INDEX, cls.root / HISTORY_INDEX)
         copy_retained_inputs(c.ROOT, cls.root)
         cls.elements = c.load(cls.root)[1]
         cls.raw = c.read_json(cls.root / nav.SOURCE)

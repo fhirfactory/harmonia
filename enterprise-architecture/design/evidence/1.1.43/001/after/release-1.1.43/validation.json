@@ -1,0 +1,355 @@
+{
+  "release": {
+    "version": "1.1.43",
+    "previous_version": "1.1.42"
+  },
+  "head": "57ebcbdb8e02d57c4c24133886cf323cdd648884",
+  "branch": "feature/BL-0015-Kleio-Implementation",
+  "acceptedPatchSha256": "49d8a9c36673d42f46a7f512c07de06bad8558996c466b368bc9c249cd435f4c",
+  "correspondenceSha256": "8d626dbfc300b1db08a4190daec50e7e708b45ac805be8e524e26a1619d9aa47",
+  "commands": [
+    "python3 -B enterprise-architecture/tooling/architecture_release.py bump --expect 1.1.42",
+    "make -C enterprise-architecture/tooling continuum",
+    "make -C enterprise-architecture/tooling continuum-rad",
+    "make -C enterprise-architecture/tooling check",
+    "make -C enterprise-architecture/tooling browser-test",
+    "SOURCE_DATE_EPOCH=1792627200 FORCE_SOURCE_DATE=1 timeout -k 5s 240s latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=<temporary> continuum-rad.tex"
+  ],
+  "environment": {
+    "python": "3.12.3",
+    "node": "v24.22.1",
+    "platform": "Linux"
+  },
+  "publication": {
+    "manifest": {
+      "status": "PASS",
+      "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+      "check": true,
+      "sha256": "54c2713f205b276cdddbb9291d9f04a3179d53d680ab6843e2598f0a242eb6d6"
+    },
+    "exchange": {
+      "status": "PASS",
+      "elements": 6565,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6565,
+      "representationIdentities": 6565,
+      "provenanceCoverage": 6565,
+      "sourceBindings": 8468,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+      "archiCatalogue": {
+        "elementEntries": 6565,
+        "nativeTypeDirectories": 28,
+        "relationshipEntries": 9427,
+        "sourceDirectories": 2518
+      },
+      "containment": "PASS",
+      "informationNaming": {
+        "information_elements": 103,
+        "native_types": {
+          "DataObject": 90,
+          "BusinessObject": 13
+        },
+        "classifications": {
+          "Topic": 70,
+          "BusinessObject": 13,
+          "UNRESOLVED": 19,
+          "Class": 1
+        },
+        "fully_derived": 84,
+        "unresolved": 19,
+        "contextual": 60,
+        "preserved_identity": 103,
+        "absent_identity": 0,
+        "canonical_ids_allocated": 0,
+        "metadata_changes": {}
+      },
+      "offlineXsd": "PASS",
+      "exchangeReferences": "PASS",
+      "outputSha256": "453439d7a6abb4499099d53afab379e11353b2e6fb05b06deaa740a437ab9905",
+      "publicationAllocatedIdentities": 0,
+      "actualArchiTransport": "NOT_PERFORMED",
+      "publishedProjection": "enterprise-architecture/design/archimate/published/1.1.43/Harmonia-Architecture.xml"
+    },
+    "reader": {
+      "status": "PASS",
+      "artifacts": 5,
+      "check": true
+    },
+    "narrative": {
+      "status": "PASS",
+      "artifacts": 12,
+      "check": true
+    },
+    "links": {
+      "status": "PASS",
+      "renderedLocalLinksChecked": 3188,
+      "promotedAuthorityLinks": 15,
+      "historicalProvenanceLinks": 0,
+      "indexedHistoricalLinks": 283,
+      "repositoryInstructionSourceCitations": 2,
+      "missingTargetFiles": [],
+      "unresolvedAnchors": [],
+      "unresolvedHistoryLinks": [],
+      "limit": "Maintained targets and indexed archive locators are checked offline. Network access and recovery of historical bytes are verified separately."
+    },
+    "browser": {
+      "status": "PASS",
+      "elements": 6565,
+      "checks": [
+        "initial population",
+        "identity search",
+        "selection",
+        "Feature filter",
+        "combined currentness filter"
+      ],
+      "limits": "DOM-contract smoke test; no pixel/visual browser claim"
+    },
+    "sameFileReview": {
+      "schemaVersion": 1,
+      "standing": "UNREVIEWED; no application authority",
+      "baselineSha256": "453439d7a6abb4499099d53afab379e11353b2e6fb05b06deaa740a437ab9905",
+      "submissionSha256": "453439d7a6abb4499099d53afab379e11353b2e6fb05b06deaa740a437ab9905",
+      "elementChanges": [],
+      "relationshipAndViewChanges": [],
+      "unresolved": [],
+      "canonicalIdsAllocated": 0,
+      "canonicalSourcesChanged": 0
+    },
+    "rawComparison": "EQUIVALENT",
+    "pdf": {
+      "status": "PASS",
+      "title": "Harmonia Architecture Continuum RAD 1.1.43",
+      "pages": 2114,
+      "overfullWarnings": 32,
+      "missingCharacters": 0,
+      "unresolvedReferences": 0,
+      "visualSample": [
+        1640,
+        1661,
+        1662,
+        1695
+      ],
+      "scope": "Agent inspection of selected rendered narrative pages only. Fixed build timestamp is unrelated to acceptance."
+    }
+  },
+  "reproduction": {
+    "status": "PASS",
+    "sourceFiles": 6565,
+    "isolatedGeneratedFiles": {
+      "enterprise-architecture/design/archimate/published/1.1.43/Harmonia-Architecture.xml": "453439d7a6abb4499099d53afab379e11353b2e6fb05b06deaa740a437ab9905",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.43/Harmonia-Architecture.xml": "453439d7a6abb4499099d53afab379e11353b2e6fb05b06deaa740a437ab9905",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.43/README.md": "bcce6d6cb235627def12a27ff2150d04772e6cfa561edfc79c8556b178a423a1",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.43/continuum-catalogue.tex": "39ca8c87b5b378983c90035550fc428bcf489bca0ae1dbb397eefa41868bfa8a",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.43/continuum.html": "c5dc54c89fd777fff3a5398f293ae8258a8d21fea9986203b275dc72b0d5ba24",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.43/navigation.json": "dc94c0c1b1fdc579cc595c5c412124fa25c5cfd45eed1dbaf1a06ff92120ce9f",
+      "enterprise-architecture/documentation/continuum-manifest/published/1.1.43/publication.json": "4614bb30d61f635bc1fd232b1dcdd6ae879b034f6ac533820b7648fd96163ecb",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/README.md": "a79c276018b0abdf3c4c4074c44b89f45bd94dabb4be6b706f123edc91d3ebf5",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/continuum-rad.tex": "fc61ed9d5978e58bb0cd5594e4e72b754feea89e23df1e23fd6bd64c3ebb676e",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/parts/application.tex": "8dd9cc4641879b1eb3aa0be05b6b3b63da787be37ef69c9d702d1bee38ee4ab3",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/parts/architecture-governance.tex": "bb8b35a7b23d47c22c5d0ef8eaf7ac926f2f4f2ddc5c082cb7eaf4a350e13821",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/parts/business.tex": "fd1b5b1d70ff1da94afe207b49a3eda271da661a99e99153f453702be17581ee",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/parts/cross-cutting-references.tex": "75bf79e567c6609d96ccf3ea5965e1ee00739e4e26577e664181150142657248",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/parts/implementation-and-migration.tex": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/parts/motivation.tex": "68e16fadf5a3970a1fa41fba6ceb110cc82ead16fa4e81eca757285716a7da47",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/parts/strategy.tex": "08ec6e44cf0e99f6af6688e4cc992abd38d693b56102987319b1aaee6f9cd273",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/parts/technology.tex": "a87c87047219e0a44ad3f04382c5ad534ae99da21a5bfd37595dc3bf0c09869d",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/publication.json": "828e20b26fd8cd5894be9bc098613c55cb3b2b09ed517a7013e7fb04cad55aed",
+      "enterprise-architecture/documentation/continuum-rad/published/1.1.43/structure.json": "5583a971f600515e7d2cb139978720349cc9654e60715a58aaf380beaa3c8280",
+      "enterprise-architecture/continuum/MANIFEST.md": "54c2713f205b276cdddbb9291d9f04a3179d53d680ab6843e2598f0a242eb6d6"
+    },
+    "excludedInputs": [
+      ".git",
+      "docs",
+      "scripts"
+    ],
+    "scope": "Direct byte comparison with the temporary tree populated by verify_continuum_reproducibility.py. The compiled PDF was validated separately."
+  },
+  "combinedVerifier": {
+    "command": "timeout -k 5s 600s python3 -B enterprise-architecture/tooling/verify_continuum_reproducibility.py --report <temporary>/independent.json",
+    "exit": 124,
+    "passedBeforeDiscovery": [
+      "enterprise-architecture/tooling/architecture_continuum.py validate",
+      "enterprise-architecture/tooling/continuum_manifest.py",
+      "enterprise-architecture/tooling/architecture_continuum.py project --output enterprise-architecture/documentation/continuum-manifest/published/1.1.43/Harmonia-Architecture.xml --publish",
+      "enterprise-architecture/tooling/publish_continuum.py --output enterprise-architecture/documentation/continuum-manifest/published/1.1.43",
+      "enterprise-architecture/tooling/publish_continuum_rad.py --output enterprise-architecture/documentation/continuum-rad/published/1.1.43",
+      "enterprise-architecture/tooling/continuum_manifest.py --check",
+      "enterprise-architecture/tooling/architecture_continuum.py project --output enterprise-architecture/documentation/continuum-manifest/published/1.1.43/Harmonia-Architecture.xml --publish --check",
+      "enterprise-architecture/tooling/publish_continuum.py --output enterprise-architecture/documentation/continuum-manifest/published/1.1.43 --check",
+      "enterprise-architecture/tooling/publish_continuum_rad.py --output enterprise-architecture/documentation/continuum-rad/published/1.1.43 --check",
+      "enterprise-architecture/tooling/verify_continuum_links.py --report links.json",
+      "enterprise-architecture/tooling/continuum_workbench.py review --baseline enterprise-architecture/documentation/continuum-manifest/published/1.1.43/Harmonia-Architecture.xml --submitted enterprise-architecture/documentation/continuum-manifest/published/1.1.43/Harmonia-Architecture.xml --output review.json",
+      "enterprise-architecture/tooling/exchange_compare.py compare --baseline enterprise-architecture/documentation/continuum-manifest/published/1.1.43/Harmonia-Architecture.xml --submitted enterprise-architecture/documentation/continuum-manifest/published/1.1.43/Harmonia-Architecture.xml --report raw.json"
+    ],
+    "discovery": "-m unittest discover -s enterprise-architecture/tooling/tests -v",
+    "serialPassLines": 47,
+    "lastTest": "test_qualified_predicates_keep_subject_target_and_standing (test_continuum.ContinuumTests.test_qualified_predicates_keep_subject_target_and_standing) ...",
+    "canonicalComparison": {
+      "method": "SHA-256 of sorted UTF-8 lines, each consisting of lowercase SHA-256, two spaces, repository-relative path and LF. Includes all canonical element files.",
+      "sourceFileCount": 6565,
+      "matchingLiveAndBothIsolatedSources": "7443a779a2518f73928c03f7fc5bf21c2f8d7e1cf06dd0c30af7e956bb8aa531"
+    },
+    "testCoverage": {
+      "method": "Compared unittest discovery against the multiset of passing test IDs from the 14 groups in each tree. SHA-256 of fully qualified IDs sorted lexically, UTF-8 with LF after each.",
+      "matchedTests": 105,
+      "sha256": "7a012f3fe585dbbb8d9800c535c51d94a4c380abef5707289126fd230a33ce04"
+    },
+    "status": "TIMEOUT",
+    "durationSeconds": 600,
+    "termination": "Outer timeout sent TERM at its elapsed limit during serial discovery. The process was progressing. No final combined report was emitted.",
+    "recovery": "Compared generated files directly and checked the canonical files. Ran the full discovered suite separately in bounded groups in both environments. See reproduction and tests. For serial timing analysis, profile per-test duration in a separate tooling task."
+  },
+  "tests": {
+    "status": "PASS",
+    "distinctTests": 105,
+    "repositoryPassed": 105,
+    "isolatedPassed": 105,
+    "workingDirectory": "enterprise-architecture/tooling/tests in the release tree and separately in a copy of the verifier’s isolated root",
+    "groups": [
+      {
+        "group": 0,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_architecture_release",
+        "seconds": 0.06,
+        "exit": 0,
+        "count": 3,
+        "status": "PASS",
+        "isolatedSeconds": 0.05,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 1,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_architecture_review_evidence",
+        "seconds": 0.23,
+        "exit": 0,
+        "count": 24,
+        "status": "PASS",
+        "isolatedSeconds": 0.23,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 2,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_continuum.ContinuumTests.test_population_and_provenance test_continuum.ContinuumTests.test_containment_cycle_is_rejected test_continuum.ContinuumTests.test_creation_then_duplicate_retry_preserves_one_identity test_continuum.ContinuumTests.test_manifest_check_rejects_missing_stale_and_changed_metadata_without_writing",
+        "seconds": 106.8,
+        "exit": 0,
+        "count": 4,
+        "status": "PASS",
+        "isolatedSeconds": 95.57,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 3,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_continuum.ContinuumTests.test_journey_and_independent_requirement_projection_retains_context test_continuum.ContinuumTests.test_creation_invalid_input_allocates_and_writes_nothing test_continuum.ContinuumTests.test_projection_and_publication_are_deterministic_and_allocate_nothing test_continuum.ContinuumTests.test_manifest_exclusion_is_exact_and_invalid_elements_still_fail",
+        "seconds": 114.69,
+        "exit": 0,
+        "count": 4,
+        "status": "PASS",
+        "isolatedSeconds": 103.08,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 4,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_continuum.ContinuumTests.test_identity_type_location_and_standing_fail_closed test_continuum.ContinuumTests.test_native_endpoints_reject_schema_valid_but_illegal_relationship test_continuum.ContinuumTests.test_published_projection_matches_source_and_checks_fail_without_writes test_continuum.ContinuumTests.test_manifest_is_deterministic_and_changes_no_sources_or_projection",
+        "seconds": 175.87,
+        "exit": 0,
+        "count": 4,
+        "status": "PASS",
+        "isolatedSeconds": 158.29,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 5,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_continuum.ContinuumTests.test_duplicate_binding_and_withdrawn_id test_continuum.ContinuumTests.test_reserved_historical_identity_cannot_become_a_second_current_capability test_continuum.ContinuumTests.test_next_release_publication_retains_predecessor_and_does_not_increment test_continuum.ContinuumTests.test_workbench_exact_baseline_and_complete_dispositions",
+        "seconds": 231.11,
+        "exit": 0,
+        "count": 4,
+        "status": "PASS",
+        "isolatedSeconds": 218.34,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 6,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_continuum.ContinuumTests.test_qualified_predicates_keep_subject_target_and_standing test_continuum.ContinuumTests.test_native_predicate_cannot_lose_qualification_or_reverse_enablement test_continuum.ContinuumTests.test_manifest_covers_each_element_once_in_canonical_navigation_with_source_values test_continuum.ContinuumTests.test_default_review_detects_view_folder_edits_and_refuses_element_only_apply",
+        "seconds": 114.24,
+        "exit": 0,
+        "count": 4,
+        "status": "PASS",
+        "isolatedSeconds": 102.02,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 7,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_continuum.ContinuumTests.test_native_information_naming_is_checked_independently test_continuum.ContinuumTests.test_implementation_guideline_keeps_course_of_action_semantics test_continuum.ContinuumTests.test_manifest_escapes_source_text_without_hiding_qualifications test_continuum.ContinuumTests.test_review_hash_must_match",
+        "seconds": 48.36,
+        "exit": 0,
+        "count": 4,
+        "status": "PASS",
+        "isolatedSeconds": 47.0,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 8,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_continuum_navigation",
+        "seconds": 119.73,
+        "exit": 0,
+        "count": 15,
+        "status": "PASS",
+        "isolatedSeconds": 102.66,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 9,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_continuum_rad",
+        "seconds": 119.04,
+        "exit": 0,
+        "count": 6,
+        "status": "PASS",
+        "isolatedSeconds": 102.84,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 10,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_current_ea",
+        "seconds": 5.21,
+        "exit": 0,
+        "count": 12,
+        "status": "PASS",
+        "isolatedSeconds": 4.23,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 11,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_journey_requirements",
+        "seconds": 0.14,
+        "exit": 0,
+        "count": 7,
+        "status": "PASS",
+        "isolatedSeconds": 0.13,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 12,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_normalised_review",
+        "seconds": 0.27,
+        "exit": 0,
+        "count": 10,
+        "status": "PASS",
+        "isolatedSeconds": 0.28,
+        "isolatedStatus": "PASS"
+      },
+      {
+        "group": 13,
+        "command": "timeout -k 5s 420s python3 -B -m unittest -v test_statement_specializations",
+        "seconds": 50.52,
+        "exit": 0,
+        "count": 4,
+        "status": "PASS",
+        "isolatedSeconds": 48.62,
+        "isolatedStatus": "PASS"
+      }
+    ]
+  },
+  "limits": "Architecture only. Published XML was compared with itself for the no-edit checks and with the accepted candidate separately. No native Archi transport, view or navigation redesign, software testing or acceptance, or Git transition."
+}

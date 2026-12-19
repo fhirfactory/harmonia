@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "baselineSha256": "4955e043585349da0772653c9873e6fb68e0144d1f76d9bc0369f24106d80a8f",
+  "candidateSha256": "2491dc0b2ba85f52be486b66389f8ac7f248aae061988caabe606d4abe37faaf",
+  "elementsBefore": 6563,
+  "elementsAfter": 6565,
+  "preservedIdentities": 6563,
+  "unchangedElements": 6559,
+  "unchangedRelationships": 9427,
+  "unchangedViews": 1304,
+  "unchangedViewsSha256": "ffe81ef7fa2cfcd11bfe43c7b94c4dee69932d27c29abe6ce7ecf6ef1e381234",
+  "organisation": "Prior tree preserved after removing exactly two DataObject references",
+  "priorElementDelta": "Only documentation and semantic standing differ on the four refined elements",
+  "canonicalDocumentationMatches": 6565,
+  "readerEntries": 6565,
+  "correspondence": {
+    "Calliope": {
+      "change": "refined",
+      "source": "enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md",
+      "canonicalId": "466ad8f75a954c0581b5bba090443849",
+      "exchangeId": "id-c870b3bd8d3c5a1686648ec78539bd50",
+      "number": "IV.3.2.1.1",
+      "sha256": "7ce4e34681d33934ef4a9b492bfe93a6254c9334c7aea5bfe2c92b0ee39ecae5"
+    },
+    "Themis": {
+      "change": "refined",
+      "source": "enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md",
+      "canonicalId": "899d34ec491948b68aad09e507dea6d1",
+      "exchangeId": "id-3e045743cb6f5764a05a74a9870c8425",
+      "number": "IV.3.15.1.1",
+      "sha256": "c81a7813f6fef27bf648706e4c677e6fbb115e7b41bba693c60969e29b1dca96"
+    },
+    "Kleio": {
+      "change": "refined",
+      "source": "enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md",
+      "canonicalId": "fefda110e2274884ad58906733606efd",
+      "exchangeId": "id-d6e1b1c535985930a5d9805d0f3f0c53",
+      "number": "IV.3.10.1.1",
+      "sha256": "965da78159952238a293b390b8d6b27ccc0747958a59c1eec09d8588ff98900f"
+    },
+    "AuditParcelContent": {
+      "change": "added",
+      "source": "enterprise-architecture/continuum/application/data-object/17b8c41c04234f4c834de1fa6fce4591.md",
+      "canonicalId": "17b8c41c04234f4c834de1fa6fce4591",
+      "exchangeId": "id-1ffadb598cf05860a0d5551b33c94f4d",
+      "number": "IV.1.2.8",
+      "sha256": "884e666439aad5b78cf20c351211b53dbd711f62b968ced3c7e402d9170f80d5"
+    },
+    "InformationRepresentation": {
+      "change": "refined",
+      "source": "enterprise-architecture/continuum/application/data-object/b9891b88150840ada3daefdec6f26c35.md",
+      "canonicalId": "b9891b88150840ada3daefdec6f26c35",
+      "exchangeId": "id-0cda04bcee235976b2b0b322ac01cfd4",
+      "number": "IV.1.2.3",
+      "sha256": "b061c137587656fb2a3a3eaaf24063d9a8cd0b2a8fbc68648ef8a92d74008fbc"
+    },
+    "AuditParcel": {
+      "change": "added",
+      "source": "enterprise-architecture/continuum/application/data-object/fe1004a41192482bbf2bc1e2d2e505eb.md",
+      "canonicalId": "fe1004a41192482bbf2bc1e2d2e505eb",
+      "exchangeId": "id-9809553e143d5e0eac1c76a4687fc11c",
+      "number": "IV.1.2.9",
+      "sha256": "fdb6566a1c2cb2200e098f4ae12cf4eeb917e36041556a87ee76bc9f013d81b4"
+    }
+  }
+}

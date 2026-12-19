@@ -19,6 +19,7 @@ import continuum_navigation as nav
 import markdown
 from lxml import html
 from current_source_fixture import copy_retained_inputs
+from ea_references import HISTORY_INDEX
 
 
 class ContinuumTests(unittest.TestCase):
@@ -30,6 +31,7 @@ class ContinuumTests(unittest.TestCase):
             shutil.copytree(c.ROOT/rel,cls.root/rel,ignore=shutil.ignore_patterns('published','__pycache__'))
         shutil.copyfile(c.ROOT/'architecture-release.json',cls.root/'architecture-release.json')
         shutil.copyfile(c.ROOT/'enterprise-architecture/governance/authority-successors.json',cls.root/'enterprise-architecture/governance/authority-successors.json')
+        shutil.copyfile(c.ROOT / HISTORY_INDEX, cls.root / HISTORY_INDEX)
         copy_retained_inputs(c.ROOT, cls.root)
         cls.catalogue,cls.elements=c.load(cls.root)
         cls.cid=next(cid for cid,(m,_,_) in cls.elements.items() if m['archimateType']=='Principle')
@@ -48,7 +50,7 @@ class ContinuumTests(unittest.TestCase):
 
     def test_population_and_provenance(self):
         r=c.validate(self.root)
-        self.assertEqual((r['elements'],r['relationships'],r['qualifiedSourcePredicates']),(6563,9427,462))
+        self.assertEqual((r['elements'],r['relationships'],r['qualifiedSourcePredicates']),(6565,9427,462))
         self.assertEqual(r['elements'],r['provenanceCoverage'])
 
     def test_journey_and_independent_requirement_projection_retains_context(self):
@@ -141,7 +143,8 @@ class ContinuumTests(unittest.TestCase):
             c.validate(self.root)
 
     def test_reserved_historical_identity_cannot_become_a_second_current_capability(self):
-        cid = next(cid for cid, (m, _, _) in self.elements.items() if m['identity'].get('correspondence'))
+        cid = next(cid for cid, (m, _, _) in self.elements.items()
+                   if m['archimateType'] == 'Capability' and m['identity'].get('correspondence'))
         standing = copy.deepcopy(self.elements[cid][0]['standing']); standing['currentness'] = 'current'
         with self.changed(cid, standing=standing), self.assertRaisesRegex(ValueError, 'remain reserved'):
             c.validate(self.root)

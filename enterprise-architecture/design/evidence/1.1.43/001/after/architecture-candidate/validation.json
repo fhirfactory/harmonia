@@ -1,0 +1,328 @@
+{
+  "standing": "Architecture 1.1.43/001 pending. Architecture checks only. No software or architectural acceptance.",
+  "origin": "57ebcbdb8e02d57c4c24133886cf323cdd648884",
+  "rootRelease": {
+    "version": "1.1.42",
+    "previous_version": "1.1.41"
+  },
+  "sourcePatch": "49d8a9c36673d42f46a7f512c07de06bad8558996c466b368bc9c249cd435f4c",
+  "environment": {
+    "python": "3.12.3",
+    "node": "v24.22.1",
+    "system": "Linux"
+  },
+  "commands": {
+    "base": "From repository root. EA tools under enterprise-architecture/tooling. C is the directory containing this file. Each Python operation bounded by timeout -k 5s 90s unless identified separately.",
+    "inputs": [
+      "architecture_release.py check",
+      "architecture_continuum.py validate --report <temporary report>",
+      "continuum_manifest.py",
+      "continuum_manifest.py --check"
+    ],
+    "candidates": [
+      "architecture_continuum.py project --output C/manifest/Harmonia-Architecture.xml",
+      "publish_continuum.py --output C/manifest",
+      "publish_continuum_rad.py --output C/rad",
+      "Repeat each candidate operation with --check",
+      "verify_continuum_links.py --report <temporary report>",
+      "timeout -k 5s 30s node enterprise-architecture/tooling/tests/continuum-browser-smoke.js C/manifest/continuum.html",
+      "continuum_workbench.py review --baseline C/manifest/Harmonia-Architecture.xml --submitted C/manifest/Harmonia-Architecture.xml --output <temporary report>"
+    ],
+    "pdf": "From C/rad with SOURCE_DATE_EPOCH=1792627200 FORCE_SOURCE_DATE=1 timeout -k 5s 240s latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=<temporary build> continuum-rad.tex"
+  },
+  "baseline": {
+    "status": "PASS",
+    "elements": 6563,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6563,
+    "representationIdentities": 6563,
+    "provenanceCoverage": 6563,
+    "sourceBindings": 8466,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+    "archiCatalogue": {
+      "elementEntries": 6563,
+      "nativeTypeDirectories": 28,
+      "relationshipEntries": 9427,
+      "sourceDirectories": 2518
+    },
+    "containment": "PASS",
+    "informationNaming": {
+      "information_elements": 101,
+      "native_types": {
+        "DataObject": 88,
+        "BusinessObject": 13
+      },
+      "classifications": {
+        "Topic": 70,
+        "BusinessObject": 13,
+        "UNRESOLVED": 17,
+        "Class": 1
+      },
+      "fully_derived": 84,
+      "unresolved": 17,
+      "contextual": 60,
+      "preserved_identity": 101,
+      "absent_identity": 0,
+      "canonical_ids_allocated": 0,
+      "metadata_changes": {}
+    },
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "outputSha256": "4955e043585349da0772653c9873e6fb68e0144d1f76d9bc0369f24106d80a8f",
+    "publicationAllocatedIdentities": 0,
+    "actualArchiTransport": "NOT_PERFORMED"
+  },
+  "validation": {
+    "status": "PASS",
+    "elements": 6565,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6565,
+    "representationIdentities": 6565,
+    "provenanceCoverage": 6565,
+    "sourceBindings": 8468,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+  },
+  "projection": {
+    "status": "PASS",
+    "elements": 6565,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6565,
+    "representationIdentities": 6565,
+    "provenanceCoverage": 6565,
+    "sourceBindings": 8468,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+    "archiCatalogue": {
+      "elementEntries": 6565,
+      "nativeTypeDirectories": 28,
+      "relationshipEntries": 9427,
+      "sourceDirectories": 2518
+    },
+    "containment": "PASS",
+    "informationNaming": {
+      "information_elements": 103,
+      "native_types": {
+        "DataObject": 90,
+        "BusinessObject": 13
+      },
+      "classifications": {
+        "Topic": 70,
+        "BusinessObject": 13,
+        "UNRESOLVED": 19,
+        "Class": 1
+      },
+      "fully_derived": 84,
+      "unresolved": 19,
+      "contextual": 60,
+      "preserved_identity": 103,
+      "absent_identity": 0,
+      "canonical_ids_allocated": 0,
+      "metadata_changes": {}
+    },
+    "offlineXsd": "PASS",
+    "exchangeReferences": "PASS",
+    "outputSha256": "2491dc0b2ba85f52be486b66389f8ac7f248aae061988caabe606d4abe37faaf",
+    "publicationAllocatedIdentities": 0,
+    "actualArchiTransport": "NOT_PERFORMED"
+  },
+  "manifest": {
+    "status": "PASS",
+    "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+    "check": true,
+    "sha256": "3e85716d1781fee89c819485bcf854db61e89c8751d46bd310d09ec2b8972426"
+  },
+  "reader": {
+    "status": "PASS",
+    "artifacts": 5,
+    "check": true
+  },
+  "narrative": {
+    "status": "PASS",
+    "artifacts": 12,
+    "check": true
+  },
+  "browser": {
+    "status": "PASS",
+    "elements": 6565,
+    "checks": [
+      "initial population",
+      "identity search",
+      "selection",
+      "Feature filter",
+      "combined currentness filter"
+    ],
+    "limits": "DOM-contract smoke test; no pixel/visual browser claim"
+  },
+  "links": {
+    "status": "PASS",
+    "renderedLocalLinksChecked": 3188,
+    "promotedAuthorityLinks": 15,
+    "historicalProvenanceLinks": 0,
+    "indexedHistoricalLinks": 283,
+    "repositoryInstructionSourceCitations": 2,
+    "missingTargetFiles": [],
+    "unresolvedAnchors": [],
+    "unresolvedHistoryLinks": [],
+    "limit": "Maintained targets and indexed archive locators are checked offline. Network access and recovery of historical bytes are verified separately."
+  },
+  "noEditReview": {
+    "schemaVersion": 1,
+    "standing": "UNREVIEWED; no application authority",
+    "baselineSha256": "2491dc0b2ba85f52be486b66389f8ac7f248aae061988caabe606d4abe37faaf",
+    "submissionSha256": "2491dc0b2ba85f52be486b66389f8ac7f248aae061988caabe606d4abe37faaf",
+    "elementChanges": [],
+    "relationshipAndViewChanges": [],
+    "unresolved": [],
+    "canonicalIdsAllocated": 0,
+    "canonicalSourcesChanged": 0
+  },
+  "negativeControls": [
+    {
+      "element": "AuditParcel",
+      "attempt": "unqualified absent formal name",
+      "rejected": "Missing/unqualified canonicalName: fe1004a41192482bbf2bc1e2d2e505eb",
+      "status": "PASS"
+    },
+    {
+      "element": "AuditParcelContent",
+      "attempt": "unsupported friendly name",
+      "rejected": "Persisted naming mismatch friendlyName: 17b8c41c04234f4c834de1fa6fce4591",
+      "status": "PASS"
+    },
+    {
+      "element": "Kleio",
+      "attempt": "unrecoverable disposition",
+      "rejected": "Missing retained evidence: enterprise-architecture/design/absent.md",
+      "status": "PASS"
+    },
+    {
+      "element": "Themis",
+      "attempt": "missing disposition selector",
+      "rejected": "Schema violation 899d34ec491948b68aad09e507dea6d1: 'selector' is a required property",
+      "status": "PASS"
+    },
+    {
+      "element": "Calliope",
+      "attempt": "template semantic standing",
+      "rejected": "Unpopulated authority/standing: 466ad8f75a954c0581b5bba090443849",
+      "status": "PASS"
+    },
+    {
+      "element": "InformationRepresentation",
+      "attempt": "missing source authority",
+      "rejected": "Schema violation b9891b88150840ada3daefdec6f26c35: '' is too short",
+      "status": "PASS"
+    }
+  ],
+  "sourceReplay": {
+    "status": "PASS",
+    "files": 11,
+    "elements": 6565,
+    "identicalGeneratedFiles": 18,
+    "details": "source-replay.json",
+    "scope": "Selected HEAD archive, exact patch, maintained inputs and explicit evidence in an isolated directory without Git, scripts, legacy docs or prior publications. Identical output paths relative to that root. PDF compilation separate."
+  },
+  "pdf": {
+    "status": "PASS",
+    "pages": 2114,
+    "visualSample": [
+      1640,
+      1661
+    ],
+    "limitations": "32 overfull box warnings in unrelated existing text. New table overlap corrected. No full visual or human inspection claimed."
+  },
+  "toolingTests": {
+    "status": "PASS",
+    "passed": 105,
+    "workingDirectory": "enterprise-architecture/tooling/tests",
+    "scope": "All nine architecture tooling test modules. Grouped runs with corrected RAD module rerun replacing its earlier result. No software tests.",
+    "groups": [
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_architecture_release",
+        "passed": 3,
+        "seconds": 0.006
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_architecture_review_evidence",
+        "passed": 24,
+        "seconds": 0.486
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_continuum.ContinuumTests.test_population_and_provenance test_continuum.ContinuumTests.test_containment_cycle_is_rejected test_continuum.ContinuumTests.test_creation_then_duplicate_retry_preserves_one_identity test_continuum.ContinuumTests.test_manifest_check_rejects_missing_stale_and_changed_metadata_without_writing",
+        "passed": 4,
+        "seconds": 153.405
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_continuum.ContinuumTests.test_journey_and_independent_requirement_projection_retains_context test_continuum.ContinuumTests.test_creation_invalid_input_allocates_and_writes_nothing test_continuum.ContinuumTests.test_projection_and_publication_are_deterministic_and_allocate_nothing test_continuum.ContinuumTests.test_manifest_exclusion_is_exact_and_invalid_elements_still_fail",
+        "passed": 4,
+        "seconds": 160.131
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_continuum.ContinuumTests.test_identity_type_location_and_standing_fail_closed test_continuum.ContinuumTests.test_native_endpoints_reject_schema_valid_but_illegal_relationship test_continuum.ContinuumTests.test_published_projection_matches_source_and_checks_fail_without_writes test_continuum.ContinuumTests.test_manifest_is_deterministic_and_changes_no_sources_or_projection",
+        "passed": 4,
+        "seconds": 216.195
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_continuum.ContinuumTests.test_duplicate_binding_and_withdrawn_id test_continuum.ContinuumTests.test_reserved_historical_identity_cannot_become_a_second_current_capability test_continuum.ContinuumTests.test_next_release_publication_retains_predecessor_and_does_not_increment test_continuum.ContinuumTests.test_workbench_exact_baseline_and_complete_dispositions",
+        "passed": 4,
+        "seconds": 282.69
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_continuum.ContinuumTests.test_qualified_predicates_keep_subject_target_and_standing test_continuum.ContinuumTests.test_native_predicate_cannot_lose_qualification_or_reverse_enablement test_continuum.ContinuumTests.test_manifest_covers_each_element_once_in_canonical_navigation_with_source_values test_continuum.ContinuumTests.test_default_review_detects_view_folder_edits_and_refuses_element_only_apply",
+        "passed": 4,
+        "seconds": 161.632
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_continuum.ContinuumTests.test_native_information_naming_is_checked_independently test_continuum.ContinuumTests.test_implementation_guideline_keeps_course_of_action_semantics test_continuum.ContinuumTests.test_manifest_escapes_source_text_without_hiding_qualifications test_continuum.ContinuumTests.test_review_hash_must_match",
+        "passed": 4,
+        "seconds": 95.635
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_continuum_navigation",
+        "passed": 15,
+        "seconds": 162.829
+      },
+      {
+        "command": "timeout -k 5s 260s python3 -B -m unittest -v test_continuum_rad",
+        "passed": 6,
+        "seconds": 96.328
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_current_ea",
+        "passed": 12,
+        "seconds": 6.705
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_journey_requirements",
+        "passed": 7,
+        "seconds": 0.007
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_normalised_review",
+        "passed": 10,
+        "seconds": 0.183
+      },
+      {
+        "command": "timeout -k 5s 360s python3 -B -m unittest -v test_statement_specializations",
+        "passed": 4,
+        "seconds": 70.779
+      }
+    ]
+  },
+  "priorOutcomes": [
+    "TIMEOUT at 420s with exit 124 from python3 -B -m unittest discover -s enterprise-architecture/tooling/tests -v. Last in progress was test_published_projection_matches_source_and_checks_fail_without_writes. Population FAIL and missing index ERROR observed before timeout. Retested in narrower groups.",
+    "FAIL in initial groups. Reader fixtures omitted legacy-rad-history.json. Historical capability test selected the Patient stakeholder, so inverse lineage rejected the mutation before the expected diagnostic. RAD expected empty Technology despite two accepted 1.1.24 selections. Updated only fixtures and population expectations. Repeated RAD failure in already running group 9 before its corrected six-test rerun.",
+    "FAIL in initial temporary independence harness. Symlinked or absent design targets prevented isolated link resolution. Rebuilt from archived inputs with concrete copies of required design targets and retained evidence at matching paths. Independent candidate reconstruction passed. No accepted-release reproducibility claim.",
+    "FAIL in first mutation harness expectation. The schema rejected missing Themis selector before the semantic check. Verified the actual specific rejection and reran all controls.",
+    "First render had an overlapping component reference. Only Markdown inline code formatting of the two type references changed. Earlier render retained separately as first-render.tar.gz."
+  ],
+  "limits": "Actual Archi transport, human inspection, closure and release operations remain outside these automated results."
+}

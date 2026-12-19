@@ -1,0 +1,16 @@
+{
+  "outcome": "PASS",
+  "version": "1.1.43",
+  "iteration": "001",
+  "records": [
+    "evidence/1.1.43/001/after/ai-agent-reports/20261217T032921Z-bl-0015-kleio-scope.md",
+    "evidence/1.1.43/001/after/ai-agent-reports/20261217T041411Z-bl-0015-agent-instructions.md",
+    "evidence/1.1.43/001/after/ai-agent-reports/20261217T050809Z-bl-0015-incorporation.md",
+    "evidence/1.1.43/001/before/ai-agent-tasks/20261217T031819Z-bl-0015-kleio-scope.md",
+    "evidence/1.1.43/001/before/ai-agent-tasks/20261217T041148Z-bl-0015-agent-instructions.md",
+    "evidence/1.1.43/001/before/ai-agent-tasks/20261217T045321Z-bl-0015-incorporation.md"
+  ],
+  "errors": [],
+  "unresolved": [],
+  "limits": "Layout and recorded event/prefix correspondence only; no semantic coverage, authenticity or acceptance claim"
+}
