@@ -1,0 +1,25 @@
+{
+  "outcome": "PASS",
+  "version": "1.1.44",
+  "iteration": "001",
+  "records": [
+    "evidence/1.1.44/001/after/ai-agent-reports/20261219T071005Z-stage-a.md",
+    "evidence/1.1.44/001/after/ai-agent-reports/20261219T083020Z-whole-hcrl-disposition-review.md",
+    "evidence/1.1.44/001/after/ai-agent-reports/20261219T083557Z-binding-investigation.md",
+    "evidence/1.1.44/001/after/ai-agent-reports/20261219T084117Z-exact-binding-candidate.md",
+    "evidence/1.1.44/001/before/ai-agent-tasks/20261219T065849Z-stage-a.md",
+    "evidence/1.1.44/001/before/ai-agent-tasks/20261219T073559Z-stage-a-boundary-confirmation.md",
+    "evidence/1.1.44/001/before/ai-agent-tasks/20261219T073721Z-dr-1-disposition.md",
+    "evidence/1.1.44/001/before/ai-agent-tasks/20261219T073811Z-dr-2-disposition.md",
+    "evidence/1.1.44/001/before/ai-agent-tasks/20261219T073916Z-dr-3-disposition.md",
+    "evidence/1.1.44/001/before/ai-agent-tasks/20261219T074027Z-dr-4-disposition.md",
+    "evidence/1.1.44/001/before/ai-agent-tasks/20261219T074205Z-dr-5-disposition.md",
+    "evidence/1.1.44/001/before/ai-agent-tasks/20261219T074313Z-dr-5-clarification.md",
+    "evidence/1.1.44/001/before/ai-agent-tasks/20261219T082903Z-dr-6-and-whole-hcrl-review.md",
+    "evidence/1.1.44/001/before/ai-agent-tasks/20261219T083103Z-summary-confirmation-and-binding-investigation.md",
+    "evidence/1.1.44/001/before/ai-agent-tasks/20261219T083648Z-binding-disposition.md"
+  ],
+  "errors": [],
+  "unresolved": [],
+  "limits": "Layout and recorded event/prefix correspondence only; no semantic coverage, authenticity or acceptance claim"
+}

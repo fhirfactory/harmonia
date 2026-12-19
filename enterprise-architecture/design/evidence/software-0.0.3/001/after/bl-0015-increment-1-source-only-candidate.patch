@@ -1,0 +1,2196 @@
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationRepresentation.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationRepresentation.java
+index 878516ff..24258aa0 100644
+--- a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationRepresentation.java
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationRepresentation.java
+@@ -4,9 +4,11 @@ package net.fhirfactory.harmonia.model.core.information.entity.datatypes;
+ import java.util.Objects;
+ 
+ /**
+- * The single governed representation of an InformationUnit.
++ * Reusable immutable representation of validated container, content metadata and Content.
+  *
+- * <p>Each IU has exactly one representation (Draft 002.005 §1.6). Governed
++ * <p>Each IU has exactly one representation (Draft 002.005 §1.6). The same
++ * validated value may be reused by an explicitly governed non-IU information
++ * model without creating an IU or changing IU cardinality. Governed
+  * revisions preserve it, and this class deliberately offers no "with" methods:
+  * a transformation that produces a new representation - even a semantically
+  * equivalent one - must create a new IU with a new UUID and provenance
+@@ -16,16 +18,15 @@ import java.util.Objects;
+  *
+  * <p>Immutable and safe for concurrent use.</p>
+  */
+-public final class InformationRepresentation {
++public sealed class InformationRepresentation permits AuditParcelContent {
+     private final ContainerMetadata containerMetadata;
+     private final ContentMetadata contentMetadata;
+     private final Content content;
+ 
+-    private InformationRepresentation(ContainerMetadata containerMetadata, ContentMetadata contentMetadata,
+-                                      Content content) {
+-        this.containerMetadata = containerMetadata;
+-        this.contentMetadata = contentMetadata;
+-        this.content = content;
++    InformationRepresentation(ContainerMetadata containerMetadata, ContentMetadata contentMetadata, Content content) {
++        this.containerMetadata = ModelChecks.required(containerMetadata, "representation.containerMetadata");
++        this.contentMetadata = ModelChecks.required(contentMetadata, "representation.contentMetadata");
++        this.content = ModelChecks.required(content, "representation.content");
+     }
+ 
+     /**
+@@ -39,10 +40,7 @@ public final class InformationRepresentation {
+      */
+     public static InformationRepresentation of(ContainerMetadata containerMetadata,
+                                                ContentMetadata contentMetadata, Content content) {
+-        return new InformationRepresentation(
+-                ModelChecks.required(containerMetadata, "representation.containerMetadata"),
+-                ModelChecks.required(contentMetadata, "representation.contentMetadata"),
+-                ModelChecks.required(content, "representation.content"));
++        return new InformationRepresentation(containerMetadata, contentMetadata, content);
+     }
+ 
+     /**
+@@ -50,7 +48,7 @@ public final class InformationRepresentation {
+      *
+      * @return the container description
+      */
+-    public ContainerMetadata getContainerMetadata() {
++    public final ContainerMetadata getContainerMetadata() {
+         return containerMetadata;
+     }
+ 
+@@ -59,7 +57,7 @@ public final class InformationRepresentation {
+      *
+      * @return the Content description
+      */
+-    public ContentMetadata getContentMetadata() {
++    public final ContentMetadata getContentMetadata() {
+         return contentMetadata;
+     }
+ 
+@@ -68,7 +66,7 @@ public final class InformationRepresentation {
+      *
+      * @return the Content carrier, which defensively copies inline bytes
+      */
+-    public Content getContent() {
++    public final Content getContent() {
+         return content;
+     }
+ 
+@@ -77,9 +75,10 @@ public final class InformationRepresentation {
+         if (this == other) {
+             return true;
+         }
+-        if (!(other instanceof InformationRepresentation that)) {
++        if (other == null || getClass() != other.getClass()) {
+             return false;
+         }
++        InformationRepresentation that = (InformationRepresentation) other;
+         return containerMetadata.equals(that.containerMetadata) && contentMetadata.equals(that.contentMetadata)
+                 && content.equals(that.content);
+     }
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationStructureTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationStructureTest.java
+index 04bc9864..fbe87f9c 100644
+--- a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationStructureTest.java
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationStructureTest.java
+@@ -17,6 +17,7 @@ import java.util.Map;
+ import java.util.Set;
+ import java.util.stream.Collectors;
+ import java.util.stream.Stream;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.AuditParcelContent;
+ import org.junit.jupiter.api.Test;
+ 
+ /**
+@@ -98,7 +99,12 @@ class InformationStructureTest {
+             if (type.isEnum()) {
+                 continue;
+             }
+-            assertTrue(Modifier.isFinal(type.getModifiers()), type.getName());
++            if (type.getName().equals("net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationRepresentation")) {
++                assertTrue(type.isSealed(), type.getName());
++                assertEquals(Set.of(AuditParcelContent.class), Set.of(type.getPermittedSubclasses()), type.getName());
++            } else {
++                assertTrue(Modifier.isFinal(type.getModifiers()), type.getName());
++            }
+             for (Constructor<?> constructor : type.getDeclaredConstructors()) {
+                 assertFalse(Modifier.isPublic(constructor.getModifiers()), type.getName());
+             }
+diff --git a/kleio/kleio-core/pom.xml b/kleio/kleio-core/pom.xml
+index 76a3f3ed..dad71c29 100644
+--- a/kleio/kleio-core/pom.xml
++++ b/kleio/kleio-core/pom.xml
+@@ -33,4 +33,18 @@
+     <packaging>jar</packaging>
+     <name>Harmonia :: Kleio Core (Audit &amp; Provenance Foundation)</name>
+     <description>Canonical audit event record definitions, immutable target and evidence projections, and append-only audit service contracts</description>
++
++    <dependencies>
++        <dependency>
++            <groupId>net.fhirfactory.harmonia</groupId>
++            <artifactId>calliope</artifactId>
++            <version>${project.version}</version>
++        </dependency>
++        <dependency>
++            <groupId>org.junit.jupiter</groupId>
++            <artifactId>junit-jupiter</artifactId>
++            <version>5.10.2</version>
++            <scope>test</scope>
++        </dependency>
++    </dependencies>
+ </project>
+diff --git a/kleio/kleio-fhir/pom.xml b/kleio/kleio-fhir/pom.xml
+index a02b2b80..9ac8ec8f 100644
+--- a/kleio/kleio-fhir/pom.xml
++++ b/kleio/kleio-fhir/pom.xml
+@@ -14,4 +14,23 @@
+     <version>0.1.0-SNAPSHOT</version>
+     <name>Harmonia :: Kleio (FHIR Mapper)</name>
+     <description>Kleio — FHIR Mapping and Persistence representation for Harmonia audit events</description>
++
++    <dependencies>
++        <dependency>
++            <groupId>net.fhirfactory.harmonia</groupId>
++            <artifactId>calliope</artifactId>
++            <version>${project.version}</version>
++        </dependency>
++        <dependency>
++            <groupId>ca.uhn.hapi.fhir</groupId>
++            <artifactId>hapi-fhir-structures-r5</artifactId>
++            <version>9.0.1</version>
++        </dependency>
++        <dependency>
++            <groupId>org.junit.jupiter</groupId>
++            <artifactId>junit-jupiter</artifactId>
++            <version>5.10.2</version>
++            <scope>test</scope>
++        </dependency>
++    </dependencies>
+ </project>
+diff --git a/kleio/kleio-persistence/pom.xml b/kleio/kleio-persistence/pom.xml
+index 2439829e..2f4577d2 100644
+--- a/kleio/kleio-persistence/pom.xml
++++ b/kleio/kleio-persistence/pom.xml
+@@ -30,4 +30,45 @@
+     <version>0.1.0-SNAPSHOT</version>
+     <name>Harmonia :: Kleio (Durable Persistence)</name>
+     <description>Kleio — Durable append-only audit persistence implementation with Jakarta EE 10 and JDBC</description>
++
++    <dependencies>
++        <dependency>
++            <groupId>net.fhirfactory.harmonia</groupId>
++            <artifactId>kleio-core</artifactId>
++            <version>${project.version}</version>
++        </dependency>
++        <dependency>
++            <groupId>net.fhirfactory.harmonia</groupId>
++            <artifactId>kleio-fhir</artifactId>
++            <version>${project.version}</version>
++        </dependency>
++        <dependency>
++            <groupId>org.postgresql</groupId>
++            <artifactId>postgresql</artifactId>
++            <version>42.7.3</version>
++        </dependency>
++        <dependency>
++            <groupId>com.fasterxml.jackson.core</groupId>
++            <artifactId>jackson-annotations</artifactId>
++            <version>2.21</version>
++        </dependency>
++        <dependency>
++            <groupId>org.junit.jupiter</groupId>
++            <artifactId>junit-jupiter</artifactId>
++            <version>5.10.2</version>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.testcontainers</groupId>
++            <artifactId>testcontainers</artifactId>
++            <version>2.0.5</version>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.testcontainers</groupId>
++            <artifactId>testcontainers-postgresql</artifactId>
++            <version>2.0.5</version>
++            <scope>test</scope>
++        </dependency>
++    </dependencies>
+ </project>
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/audit/AuditParcel.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/audit/AuditParcel.java
+new file mode 100644
+index 00000000..a0f88355
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/audit/AuditParcel.java
+@@ -0,0 +1,194 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.audit;
++
++import java.time.Instant;
++import java.util.Collections;
++import java.util.Map;
++import java.util.Objects;
++import java.util.Optional;
++import java.util.TreeMap;
++import java.util.UUID;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.AuditParcelContent;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ModelChecks;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
++
++/**
++ * Immutable point-in-time information captured by an originating software component for Kleio.
++ *
++ * <p>The capture assertion is the identifier, original capture time, origin, optional classification and
++ * immutable information. Routing and Kleio-assigned persistence time are establishment facts, not part of
++ * assertion identity. A successful establishment returns a new parcel with the committing Kleio instance
++ * appended as the final numeric route hop; it never mutates the submitted value.</p>
++ */
++public final class AuditParcel {
++    private final UUID identifier;
++    private final Instant timeCaptured;
++    private final Instant timePersisted;
++    private final SoftwareComponentInstanceReference origin;
++    private final Map<Integer, SoftwareComponentInstanceReference> routing;
++    private final Topic classification;
++    private final AuditParcelContent information;
++
++    private AuditParcel(UUID identifier, Instant timeCaptured, Instant timePersisted,
++                        SoftwareComponentInstanceReference origin,
++                        Map<Integer, SoftwareComponentInstanceReference> routing,
++                        Topic classification, AuditParcelContent information) {
++        this.identifier = ModelChecks.required(identifier, "auditParcel.identifier");
++        this.timeCaptured = ModelChecks.required(timeCaptured, "auditParcel.timeCaptured");
++        this.timePersisted = timePersisted;
++        this.origin = ModelChecks.required(origin, "auditParcel.origin");
++        this.routing = immutableRoute(routing);
++        this.classification = classification;
++        this.information = ModelChecks.required(information, "auditParcel.information");
++    }
++
++    /**
++     * Creates a captured assertion. Persistence time is absent until a Kleio store confirms establishment.
++     *
++     * @param identifier stable UUID allocated by the originating capture
++     * @param timeCaptured original capture time, never substituted with receipt or persistence time
++     * @param origin original component instance
++     * @param routing ordered route hops already traversed, possibly empty
++     * @param classification optional classification of the contained information
++     * @param information captured content and payload checksum
++     * @return immutable captured assertion
++     */
++    public static AuditParcel captured(UUID identifier, Instant timeCaptured,
++                                       SoftwareComponentInstanceReference origin,
++                                       Map<Integer, SoftwareComponentInstanceReference> routing,
++                                       Topic classification, AuditParcelContent information) {
++        return new AuditParcel(identifier, timeCaptured, null, origin, routing, classification, information);
++    }
++
++    /**
++     * Returns a new established parcel with the committing Kleio instance appended to its route.
++     *
++     * @param persistedAt Kleio-assigned time made visible only after durable commit is confirmed
++     * @param kleioInstance component instance that actually established the event
++     * @return immutable established parcel
++     * @throws InformationModelException when this parcel is already established or an argument is missing
++     */
++    public AuditParcel established(Instant persistedAt, SoftwareComponentInstanceReference kleioInstance) {
++        if (timePersisted != null) {
++            throw InformationModelException.of(InformationFailureCategory.IMMUTABILITY_VIOLATION,
++                    "auditParcel.timePersisted");
++        }
++        Instant establishedAt = ModelChecks.required(persistedAt, "auditParcel.timePersisted");
++        SoftwareComponentInstanceReference establishingInstance =
++                ModelChecks.required(kleioInstance, "auditParcel.kleioInstance");
++        TreeMap<Integer, SoftwareComponentInstanceReference> establishedRoute = new TreeMap<>(routing);
++        int nextSequence;
++        try {
++            nextSequence = establishedRoute.isEmpty() ? 0 : Math.addExact(establishedRoute.lastKey(), 1);
++        } catch (ArithmeticException exhausted) {
++            throw InformationModelException.of(InformationFailureCategory.INVALID_INPUT,
++                    "auditParcel.routing.sequence");
++        }
++        establishedRoute.put(nextSequence, establishingInstance);
++        return new AuditParcel(identifier, timeCaptured, establishedAt, origin, establishedRoute,
++                classification, information);
++    }
++
++    /** @return stable capture identity */
++    public UUID getIdentifier() {
++        return identifier;
++    }
++
++    /** @return original capture time */
++    public Instant getTimeCaptured() {
++        return timeCaptured;
++    }
++
++    /** @return Kleio persistence time only after establishment; otherwise empty */
++    public Optional<Instant> getTimePersisted() {
++        return Optional.ofNullable(timePersisted);
++    }
++
++    /** @return original capturing component instance */
++    public SoftwareComponentInstanceReference getOrigin() {
++        return origin;
++    }
++
++    /** @return immutable route snapshot in ascending numeric sequence order */
++    public Map<Integer, SoftwareComponentInstanceReference> getRouting() {
++        return routing;
++    }
++
++    /** @return optional versioned classification of the captured information */
++    public Optional<Topic> getClassification() {
++        return Optional.ofNullable(classification);
++    }
++
++    /** @return immutable captured information and payload checksum */
++    public AuditParcelContent getInformation() {
++        return information;
++    }
++
++    /**
++     * Compares immutable capture assertions while deliberately excluding delivery route and persistence facts.
++     *
++     * @param other candidate assertion
++     * @return true only when every original assertion value is identical
++     */
++    public boolean sameAssertion(AuditParcel other) {
++        return other != null && identifier.equals(other.identifier) && timeCaptured.equals(other.timeCaptured)
++                && origin.equals(other.origin) && sameVersionedTopic(classification, other.classification)
++                && information.equals(other.information);
++    }
++
++    private static Map<Integer, SoftwareComponentInstanceReference> immutableRoute(
++            Map<Integer, SoftwareComponentInstanceReference> route) {
++        ModelChecks.required(route, "auditParcel.routing");
++        TreeMap<Integer, SoftwareComponentInstanceReference> ordered = new TreeMap<>();
++        for (Map.Entry<Integer, SoftwareComponentInstanceReference> entry : route.entrySet()) {
++            Integer sequence = ModelChecks.required(entry.getKey(), "auditParcel.routing.sequence");
++            SoftwareComponentInstanceReference component = ModelChecks.required(entry.getValue(),
++                    "auditParcel.routing.component");
++            if (sequence < 0) {
++                throw InformationModelException.of(InformationFailureCategory.INVALID_INPUT,
++                        "auditParcel.routing.sequence");
++            }
++            ordered.put(sequence, component);
++        }
++        return Collections.unmodifiableMap(ordered);
++    }
++
++    private static boolean sameVersionedTopic(Topic left, Topic right) {
++        return left == null || right == null ? left == right
++                : left.getCanonicalNameWithVersion().equals(right.getCanonicalNameWithVersion());
++    }
++
++    private static String versionedTopicValue(Topic topic) {
++        return topic == null ? null : topic.getCanonicalNameWithVersion();
++    }
++
++    @Override
++    public boolean equals(Object other) {
++        if (this == other) {
++            return true;
++        }
++        if (!(other instanceof AuditParcel that)) {
++            return false;
++        }
++        return identifier.equals(that.identifier) && timeCaptured.equals(that.timeCaptured)
++                && Objects.equals(timePersisted, that.timePersisted) && origin.equals(that.origin)
++                && routing.equals(that.routing) && sameVersionedTopic(classification, that.classification)
++                && information.equals(that.information);
++    }
++
++    @Override
++    public int hashCode() {
++        return Objects.hash(identifier, timeCaptured, timePersisted, origin, routing,
++                versionedTopicValue(classification), information);
++    }
++
++    /** Omits captured payload and locator values from diagnostics. */
++    @Override
++    public String toString() {
++        return "AuditParcel{identifier=" + identifier + ", established=" + (timePersisted != null)
++                + ", routeHops=" + routing.size() + "}";
++    }
++}
+\ No newline at end of file
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/audit/package-info.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/audit/package-info.java
+new file mode 100644
+index 00000000..d8bdb4c3
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/audit/package-info.java
+@@ -0,0 +1,3 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++/** Immutable audit information values owned by Calliope and independent of persistence or transport. */
++package net.fhirfactory.harmonia.model.core.information.audit;
+\ No newline at end of file
+diff --git a/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/AuditParcelContent.java b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/AuditParcelContent.java
+new file mode 100644
+index 00000000..1569cdc3
+--- /dev/null
++++ b/calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/AuditParcelContent.java
+@@ -0,0 +1,102 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity.datatypes;
++
++import java.security.MessageDigest;
++import java.security.NoSuchAlgorithmException;
++import java.util.HexFormat;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
++
++/**
++ * Immutable captured payload metadata and bytes, with a SHA-256 checksum of the Content payload alone.
++ *
++ * <p>This is the sole permitted extension of {@link InformationRepresentation}. The inherited constituents
++ * are validated and immutable; inline content is checked against the supplied checksum at construction. For
++ * reference content, the caller must resolve and verify the exact historical bytes under its authority before
++ * supplying their checksum. Locator text and metadata are never included in the digest.</p>
++ */
++public final class AuditParcelContent extends InformationRepresentation {
++    private static final String CHECKSUM_PREFIX = "sha-256:";
++    private static final int SHA_256_HEX_LENGTH = 64;
++
++    private final String auditChecksum;
++
++    private AuditParcelContent(ContainerMetadata containerMetadata, ContentMetadata contentMetadata, Content content,
++                               String auditChecksum) {
++        super(containerMetadata, contentMetadata, content);
++        this.auditChecksum = validateChecksum(auditChecksum);
++        content.getData().ifPresent(bytes -> {
++            if (!this.auditChecksum.equals(checksum(bytes))) {
++                throw InformationModelException.of(InformationFailureCategory.INVALID_INPUT,
++                        "auditParcelContent.auditChecksum");
++            }
++        });
++    }
++
++    /**
++     * Creates an audit content value and verifies the checksum when the payload is inline.
++     *
++     * @param containerMetadata validated container metadata
++     * @param contentMetadata validated content metadata
++     * @param content exact inline bytes or an opaque historical locator
++     * @param auditChecksum canonical {@code sha-256:<64 lowercase hex digits>} digest of the payload bytes
++     * @return an immutable audit content value
++     * @throws InformationModelException for missing or invalid values, or a mismatched inline checksum
++     */
++    public static AuditParcelContent of(ContainerMetadata containerMetadata, ContentMetadata contentMetadata,
++                                        Content content, String auditChecksum) {
++        return new AuditParcelContent(containerMetadata, contentMetadata, content, auditChecksum);
++    }
++
++    /**
++     * Computes the canonical checksum for exact Content payload bytes.
++     *
++     * @param payload payload bytes, never metadata or a locator
++     * @return the SHA-256 digest prefixed by {@code sha-256:}
++     * @throws InformationModelException when the payload is missing
++     */
++    public static String checksum(byte[] payload) {
++        byte[] bytes = ModelChecks.required(payload, "auditParcelContent.payload");
++        try {
++            return CHECKSUM_PREFIX + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
++        } catch (NoSuchAlgorithmException unavailable) {
++            throw new IllegalStateException("The Java runtime does not provide SHA-256", unavailable);
++        }
++    }
++
++    /**
++     * Returns the checksum of the captured Content payload, excluding metadata and reference spelling.
++     *
++     * @return canonical SHA-256 checksum
++     */
++    public String getAuditChecksum() {
++        return auditChecksum;
++    }
++
++    private static String validateChecksum(String checksum) {
++        String value = ModelChecks.requiredText(checksum, "auditParcelContent.auditChecksum");
++        if (value.length() != CHECKSUM_PREFIX.length() + SHA_256_HEX_LENGTH
++                || !value.startsWith(CHECKSUM_PREFIX)
++                || !value.substring(CHECKSUM_PREFIX.length()).matches("[0-9a-f]{64}")) {
++            throw InformationModelException.of(InformationFailureCategory.INVALID_INPUT,
++                    "auditParcelContent.auditChecksum");
++        }
++        return value;
++    }
++
++    @Override
++    public boolean equals(Object other) {
++        return this == other || other instanceof AuditParcelContent that
++                && super.equals(other) && auditChecksum.equals(that.auditChecksum);
++    }
++
++    @Override
++    public int hashCode() {
++        return 31 * super.hashCode() + auditChecksum.hashCode();
++    }
++
++    /** Omits payload bytes, locator and digest from diagnostics. */
++    @Override
++    public String toString() {
++        return "AuditParcelContent{carrier=" + (getContent().isInline() ? "inline" : "reference") + "}";
++    }
++}
+\ No newline at end of file
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/AuditParcelContentTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/AuditParcelContentTest.java
+new file mode 100644
+index 00000000..0dff7f52
+--- /dev/null
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/AuditParcelContentTest.java
+@@ -0,0 +1,103 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertNotEquals;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.net.URI;
++import java.util.HexFormat;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.AuditParcelContent;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Content;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationRepresentation;
++import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++
++/** Focused content and representation extension tests for KLEIO-REP-0001 and KLEIO-BYTES-0001. */
++class AuditParcelContentTest {
++    @Test
++    @DisplayName("KLEIO-REP-0001.01 exposes the same validated representation values")
++    void auditContentUsesTheCalliopeRepresentation() {
++        var base = InformationFixtures.representation();
++        byte[] payload = base.getContent().getData().orElseThrow();
++        AuditParcelContent content = AuditParcelContent.of(base.getContainerMetadata(), base.getContentMetadata(),
++                base.getContent(), AuditParcelContent.checksum(payload));
++
++        assertEquals(base.getContainerMetadata(), content.getContainerMetadata());
++        assertEquals(base.getContentMetadata(), content.getContentMetadata());
++        assertEquals(base.getContent(), content.getContent());
++    }
++
++    @Test
++    @DisplayName("KLEIO-REP-0001.02 and .04 constrain extension and preserve symmetric equality")
++    void representationExtensionIsSealedAndBaseEqualityIsSymmetric() {
++        InformationRepresentation base = InformationFixtures.representation();
++        byte[] payload = base.getContent().getData().orElseThrow();
++        AuditParcelContent audit = AuditParcelContent.of(base.getContainerMetadata(), base.getContentMetadata(),
++                base.getContent(), AuditParcelContent.checksum(payload));
++
++        assertTrue(InformationRepresentation.class.isSealed());
++        assertEquals(1, InformationRepresentation.class.getPermittedSubclasses().length);
++        assertEquals(AuditParcelContent.class, InformationRepresentation.class.getPermittedSubclasses()[0]);
++        assertNotEquals(base, audit);
++        assertNotEquals(audit, base);
++    }
++
++    @Test
++    @DisplayName("KLEIO-REP-0001.03 preserves inherited validation")
++    void invalidInheritedMetadataIsRejectedBeforeConstruction() {
++        var base = InformationFixtures.representation();
++        byte[] payload = base.getContent().getData().orElseThrow();
++
++        InformationModelException failure = assertThrows(InformationModelException.class,
++                () -> AuditParcelContent.of(null, base.getContentMetadata(), base.getContent(),
++                        AuditParcelContent.checksum(payload)));
++
++        assertEquals("representation.containerMetadata", failure.getField());
++    }
++
++    @Test
++    @DisplayName("KLEIO-BYTES-0001.01 and .02 checksum the exact payload octets")
++    void checksumUsesPayloadBytesWithoutTextReencoding() throws java.security.NoSuchAlgorithmException {
++        byte[] bytes = {(byte) 0x41, (byte) 0xC3, (byte) 0xA9, (byte) 0x0A};
++        String independentlyExpected = "sha-256:" + HexFormat.of().formatHex(
++                java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
++
++        assertEquals(independentlyExpected, AuditParcelContent.checksum(bytes));
++        assertNotEquals(AuditParcelContent.checksum(bytes), AuditParcelContent.checksum(new byte[] {0, (byte) 0xFF}));
++    }
++
++    @Test
++    @DisplayName("KLEIO-BYTES-0001.04 and .05 exclude metadata and locator spelling")
++    void checksumIsIndependentOfMetadataAndReferenceLocator() {
++        String checksum = AuditParcelContent.checksum(new byte[] {0, (byte) 0xFF});
++        var base = InformationFixtures.representation();
++        var first = AuditParcelContent.of(base.getContainerMetadata(), base.getContentMetadata(),
++                Content.reference(URI.create("urn:source:one")), checksum);
++        var second = AuditParcelContent.of(base.getContainerMetadata(), base.getContentMetadata(),
++                Content.reference(URI.create("urn:source:alias")), checksum);
++
++        assertEquals(checksum, first.getAuditChecksum());
++        assertEquals(checksum, second.getAuditChecksum());
++        assertNotEquals(first, second, "the complete assertion still retains locator spelling");
++    }
++
++    @Test
++    @DisplayName("KLEIO-MODEL-0001.13 rejects absent or mismatched checksums without echoing payload")
++    void missingOrIncorrectChecksumIsRejected() {
++        var base = InformationFixtures.representation();
++        InformationModelException missing = assertThrows(InformationModelException.class,
++                () -> AuditParcelContent.of(base.getContainerMetadata(), base.getContentMetadata(),
++                        base.getContent(), null));
++        InformationModelException mismatch = assertThrows(InformationModelException.class,
++                () -> AuditParcelContent.of(base.getContainerMetadata(), base.getContentMetadata(),
++                        base.getContent(), AuditParcelContent.checksum(new byte[] {1})));
++
++        assertEquals(InformationFailureCategory.MISSING_INPUT, missing.getCategory());
++        assertEquals(InformationFailureCategory.INVALID_INPUT, mismatch.getCategory());
++        assertTrue(missing.getMessage().contains("auditParcelContent.auditChecksum"));
++    }
++}
+\ No newline at end of file
+diff --git a/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/AuditParcelTest.java b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/AuditParcelTest.java
+new file mode 100644
+index 00000000..9aca3c66
+--- /dev/null
++++ b/calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/AuditParcelTest.java
+@@ -0,0 +1,117 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.model.core.information.entity;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNotEquals;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.time.Instant;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.UUID;
++import net.fhirfactory.harmonia.model.core.information.audit.AuditParcel;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.AuditParcelContent;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Content;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationModelException;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++
++/** Focused Calliope audit parcel value tests for KLEIO-MODEL-0001. */
++class AuditParcelTest {
++    private static final UUID IDENTIFIER = UUID.fromString("b5a9a870-b490-4fc6-9cd4-e334bf90b9e8");
++    private static final Instant CAPTURED_AT = Instant.parse("2026-12-19T02:00:00Z");
++    private static final Instant PERSISTED_AT = Instant.parse("2026-12-19T02:00:02Z");
++
++    @Test
++    @DisplayName("KLEIO-MODEL-0001.01 and .03 preserve capture identity and reject a missing time")
++    void capturedParcelRequiresItsOriginalFacts() {
++        AuditParcel parcel = AuditParcel.captured(IDENTIFIER, CAPTURED_AT, origin(), Map.of(), null, content());
++
++        assertEquals(IDENTIFIER, parcel.getIdentifier());
++        assertEquals(CAPTURED_AT, parcel.getTimeCaptured());
++        assertTrue(parcel.getTimePersisted().isEmpty());
++        assertTrue(parcel.getRouting().isEmpty());
++        assertTrue(parcel.getClassification().isEmpty());
++        assertThrows(InformationModelException.class, () -> AuditParcel.captured(
++                IDENTIFIER, null, origin(), Map.of(), classification(), content()));
++    }
++
++    @Test
++    @DisplayName("KLEIO-MODEL-0001.05 orders route hops by numeric sequence")
++    void routingIsCopiedAndNumericallyOrdered() {
++        SoftwareComponentInstanceReference first = reference("route-1", 1);
++        SoftwareComponentInstanceReference middle = reference("route-2", 2);
++        Map<Integer, SoftwareComponentInstanceReference> supplied = new LinkedHashMap<>();
++        supplied.put(10, first);
++        supplied.put(2, first);
++        supplied.put(7, middle);
++
++        AuditParcel parcel = parcel(supplied);
++        supplied.clear();
++
++        assertEquals(List.of(first, middle, first), List.copyOf(parcel.getRouting().values()));
++        assertThrows(UnsupportedOperationException.class, () -> parcel.getRouting().clear());
++    }
++
++    @Test
++    @DisplayName("KLEIO-MODEL-0001.12 and .17 establish a new value without changing the assertion")
++    void establishmentAddsTheKleioHopAndPersistenceTimeImmutably() {
++        AuditParcel submitted = parcel(Map.of(4, reference("earlier", 4)));
++        SoftwareComponentInstanceReference kleio = reference("kleio-central", 5);
++
++        AuditParcel established = submitted.established(PERSISTED_AT, kleio);
++
++        assertTrue(submitted.getTimePersisted().isEmpty());
++        assertEquals(PERSISTED_AT, established.getTimePersisted().orElseThrow());
++        assertEquals(kleio, established.getRouting().get(5));
++        assertTrue(submitted.sameAssertion(established));
++        assertNotEquals(submitted, established);
++        assertThrows(InformationModelException.class, () -> established.established(PERSISTED_AT, kleio));
++    }
++
++    @Test
++    @DisplayName("KLEIO-MODEL-0001.14 and .15 retain classification versions and complete assertion identity")
++    void assertionEqualityIncludesVersionedClassificationAndContent() {
++        Topic firstClassification = Topic.builder().addEntry("Domain", "Test")
++                .addEntry("Classification", "Audit", "1").build();
++        Topic secondClassification = Topic.builder().addEntry("Domain", "Test")
++                .addEntry("Classification", "Audit", "2").build();
++        AuditParcel first = AuditParcel.captured(IDENTIFIER, CAPTURED_AT, origin(), Map.of(), firstClassification,
++                content());
++        AuditParcel second = AuditParcel.captured(IDENTIFIER, CAPTURED_AT, origin(), Map.of(), secondClassification,
++                content());
++
++        assertFalse(first.sameAssertion(second));
++        assertNotEquals(first, second);
++    }
++
++    private static AuditParcel parcel(Map<Integer, SoftwareComponentInstanceReference> routing) {
++        return AuditParcel.captured(IDENTIFIER, CAPTURED_AT, origin(), routing, classification(), content());
++    }
++
++    private static Topic classification() {
++        return Topic.builder().addEntry("Domain", "Test").addEntry("Classification", "Capture", "1").build();
++    }
++
++    private static AuditParcelContent content() {
++        var representation = InformationFixtures.representation();
++        byte[] bytes = representation.getContent().getData().orElseThrow();
++        return AuditParcelContent.of(representation.getContainerMetadata(), representation.getContentMetadata(),
++                Content.inline(bytes), AuditParcelContent.checksum(bytes));
++    }
++
++    private static SoftwareComponentInstanceReference origin() {
++        return reference("origin", 0);
++    }
++
++    private static SoftwareComponentInstanceReference reference(String name, int id) {
++        Topic concept = Topic.builder().addEntry("System", "Harmonia").addEntry("Component", name).build();
++        return new SoftwareComponentInstanceReference("Harmonia", concept,
++                UUID.nameUUIDFromBytes((name + id).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
++    }
++}
+\ No newline at end of file
+diff --git a/kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditEventStore.java b/kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditEventStore.java
+new file mode 100644
+index 00000000..52d3f32a
+--- /dev/null
++++ b/kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditEventStore.java
+@@ -0,0 +1,33 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.kleio.core;
++
++import java.util.Optional;
++import java.util.UUID;
++import net.fhirfactory.harmonia.model.core.information.audit.AuditParcel;
++
++/**
++ * Kleio-owned persistence boundary for immutable audit capture assertions.
++ *
++ * <p>This contract is format- and database-neutral. Retrieval is an internal Kleio persistence operation, not an
++ * application-facing disclosure service. Implementations must not report a positive result before commit is
++ * authoritatively confirmed; an uncertain commit remains explicitly unconfirmed and is reconciled by stable UUID.</p>
++ */
++public interface AuditEventStore {
++    /**
++     * Establishes an assertion or reconciles it against an existing event with the same stable identity.
++     *
++     * @param assertion immutable source assertion
++     * @return committed, unconfirmed, or definitive-failure result; only committed results contain a persisted parcel
++     */
++    AuditPersistenceResult establish(AuditParcel assertion);
++
++    /**
++     * Retrieves the exact committed assertion and its persistence facts by stable identity.
++     *
++     * @param identifier parcel UUID
++     * @return the committed parcel, or empty when no authoritative row exists
++     * @throws AuditStoreException when retrieval fails or a stored event/evidence association is corrupt; failure
++     *         is never represented as absence
++     */
++    Optional<AuditParcel> retrieve(UUID identifier);
++}
+\ No newline at end of file
+diff --git a/kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditPersistenceResult.java b/kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditPersistenceResult.java
+new file mode 100644
+index 00000000..08a9dd10
+--- /dev/null
++++ b/kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditPersistenceResult.java
+@@ -0,0 +1,70 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.kleio.core;
++
++import java.util.Objects;
++import java.util.Optional;
++import java.util.UUID;
++import net.fhirfactory.harmonia.model.core.information.audit.AuditParcel;
++
++/**
++ * Immutable outcome of one audit persistence attempt.
++ *
++ * <p>{@link Status#COMMITTED} is the only positive result and must carry the authoritative persisted parcel.
++ * {@link Status#UNCONFIRMED} means no success may be credited because commit or required evidence is unresolved.
++ * {@link Status#DEFINITIVE_FAILURE} identifies a known rejection, including a conflicting assertion.</p>
++ */
++public record AuditPersistenceResult(UUID identifier, Status status, Optional<AuditParcel> persistedParcel,
++                                     Optional<FailureCode> failureCode) {
++    public AuditPersistenceResult {
++        Objects.requireNonNull(identifier, "identifier");
++        Objects.requireNonNull(status, "status");
++        Objects.requireNonNull(persistedParcel, "persistedParcel");
++        Objects.requireNonNull(failureCode, "failureCode");
++        if (status == Status.COMMITTED && (persistedParcel.isEmpty() || failureCode.isPresent())) {
++            throw new IllegalArgumentException("A committed result requires only its persisted parcel");
++        }
++        if (status != Status.COMMITTED && (persistedParcel.isPresent() || failureCode.isEmpty())) {
++            throw new IllegalArgumentException("A non-committed result requires only a failure code");
++        }
++        if (persistedParcel.isPresent() && !identifier.equals(persistedParcel.orElseThrow().getIdentifier())) {
++            throw new IllegalArgumentException("The persisted parcel identity must match the result identity");
++        }
++    }
++
++    /** @return outcome category */
++    public enum Status {
++        COMMITTED,
++        UNCONFIRMED,
++        DEFINITIVE_FAILURE
++    }
++
++    /** @return bounded reason code that never includes payload or diagnostic text */
++    public enum FailureCode {
++        COMMIT_OUTCOME_UNCERTAIN,
++        SOURCE_EVIDENCE_UNVERIFIED,
++        CONFLICTING_ASSERTION,
++        STORAGE_FAILURE,
++        INVALID_ASSERTION
++    }
++
++    /** Creates a positive result only for the exact parcel returned after authoritative commit. */
++    public static AuditPersistenceResult committed(AuditParcel parcel) {
++        AuditParcel value = Objects.requireNonNull(parcel, "parcel");
++        if (value.getTimePersisted().isEmpty()) {
++            throw new IllegalArgumentException("A committed parcel requires a persistence time");
++        }
++        return new AuditPersistenceResult(value.getIdentifier(), Status.COMMITTED, Optional.of(value), Optional.empty());
++    }
++
++    /** Creates a non-positive result without exposing an uncommitted parcel. */
++    public static AuditPersistenceResult unresolved(UUID identifier, FailureCode reason) {
++        return new AuditPersistenceResult(identifier, Status.UNCONFIRMED, Optional.empty(),
++                Optional.of(Objects.requireNonNull(reason, "reason")));
++    }
++
++    /** Creates a definitive rejection without exposing a partial record. */
++    public static AuditPersistenceResult rejected(UUID identifier, FailureCode reason) {
++        return new AuditPersistenceResult(identifier, Status.DEFINITIVE_FAILURE, Optional.empty(),
++                Optional.of(Objects.requireNonNull(reason, "reason")));
++    }
++}
+\ No newline at end of file
+diff --git a/kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditStoreException.java b/kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditStoreException.java
+new file mode 100644
+index 00000000..c03b91ad
+--- /dev/null
++++ b/kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditStoreException.java
+@@ -0,0 +1,36 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.kleio.core;
++
++import java.util.Objects;
++
++/** Safe retrieval failure with bounded cause codes and no database or source payload diagnostics. */
++public final class AuditStoreException extends RuntimeException {
++    private final Code code;
++
++    /** Creates a safe store exception without retaining implementation diagnostics that may disclose data. */
++    public AuditStoreException(Code code) {
++        super(Objects.requireNonNull(code, "code").safeMessage());
++        this.code = code;
++    }
++
++    /** @return bounded failure code */
++    public Code getCode() {
++        return code;
++    }
++
++    /** Bounded retrieval failure categories. */
++    public enum Code {
++        STORAGE_UNAVAILABLE("Authoritative audit storage is unavailable"),
++        CORRUPT_RECORD("The authoritative audit record failed integrity checks");
++
++        private final String safeMessage;
++
++        Code(String safeMessage) {
++            this.safeMessage = safeMessage;
++        }
++
++        private String safeMessage() {
++            return safeMessage;
++        }
++    }
++}
+\ No newline at end of file
+diff --git a/kleio/kleio-core/src/test/java/net/fhirfactory/harmonia/kleio/core/AuditPersistenceResultTest.java b/kleio/kleio-core/src/test/java/net/fhirfactory/harmonia/kleio/core/AuditPersistenceResultTest.java
+new file mode 100644
+index 00000000..eae46425
+--- /dev/null
++++ b/kleio/kleio-core/src/test/java/net/fhirfactory/harmonia/kleio/core/AuditPersistenceResultTest.java
+@@ -0,0 +1,77 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.kleio.core;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++
++import java.time.Instant;
++import java.util.Map;
++import java.util.UUID;
++import net.fhirfactory.harmonia.kleio.core.AuditPersistenceResult.FailureCode;
++import net.fhirfactory.harmonia.kleio.core.AuditPersistenceResult.Status;
++import net.fhirfactory.harmonia.model.core.information.audit.AuditParcel;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.AuditParcelContent;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContainerMetadata;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Content;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentDetail;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentMetadata;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++
++/** Focused persistence outcome contract tests for KLEIO-REPLAY-0001.03 and .07. */
++class AuditPersistenceResultTest {
++    @Test
++    @DisplayName("KLEIO-REPLAY-0001.03 only a confirmed commit carries an established parcel")
++    void committedResultRequiresPersistenceFacts() {
++        AuditParcel captured = parcel();
++        AuditParcel established = captured.established(Instant.parse("2026-12-19T02:00:02Z"), component());
++
++        AuditPersistenceResult result = AuditPersistenceResult.committed(established);
++
++        assertEquals(Status.COMMITTED, result.status());
++        assertEquals(established, result.persistedParcel().orElseThrow());
++        assertThrows(IllegalArgumentException.class, () -> AuditPersistenceResult.committed(captured));
++    }
++
++    @Test
++    @DisplayName("KLEIO-REPLAY-0001.03 and .07 retain conflict and uncertain commit as distinct outcomes")
++    void nonCommittedOutcomesCannotCarryAParcel() {
++        UUID identifier = UUID.randomUUID();
++
++        AuditPersistenceResult unresolved = AuditPersistenceResult.unresolved(identifier,
++                FailureCode.COMMIT_OUTCOME_UNCERTAIN);
++        AuditPersistenceResult rejected = AuditPersistenceResult.rejected(identifier,
++                FailureCode.CONFLICTING_ASSERTION);
++
++        assertEquals(Status.UNCONFIRMED, unresolved.status());
++        assertEquals(Status.DEFINITIVE_FAILURE, rejected.status());
++        assertEquals(FailureCode.COMMIT_OUTCOME_UNCERTAIN, unresolved.failureCode().orElseThrow());
++        assertEquals(FailureCode.CONFLICTING_ASSERTION, rejected.failureCode().orElseThrow());
++        assertThrows(IllegalArgumentException.class, () -> new AuditPersistenceResult(identifier, Status.COMMITTED,
++                java.util.Optional.empty(), java.util.Optional.empty()));
++    }
++
++    private static AuditParcel parcel() {
++        byte[] bytes = {1, 2, 3};
++        Topic contentTopic = Topic.builder().addEntry("Domain", "Test").addEntry("Content", "Raw").build();
++        Topic containerTopic = Topic.builder().addEntry("Domain", "Test").addEntry("Container", "Raw").build();
++        ContentMetadata contentMetadata = ContentMetadata.of(contentTopic, contentTopic,
++                "application/octet-stream", ContentDetail.empty());
++        ContainerMetadata container = ContainerMetadata.of(containerTopic, containerTopic,
++                "application/octet-stream");
++        AuditParcelContent information = AuditParcelContent.of(container, contentMetadata, Content.inline(bytes),
++                AuditParcelContent.checksum(bytes));
++        Topic classification = Topic.builder().addEntry("Domain", "Test")
++                .addEntry("Classification", "Capture", "1").build();
++        return AuditParcel.captured(UUID.fromString("8a4487cb-8aa4-402c-8610-55c30160c333"),
++                Instant.parse("2026-12-19T02:00:00Z"), component(), Map.of(), classification, information);
++    }
++
++    private static SoftwareComponentInstanceReference component() {
++        Topic concept = Topic.builder().addEntry("System", "Harmonia").addEntry("Component", "kleio-test").build();
++        return new SoftwareComponentInstanceReference("Harmonia", concept,
++                UUID.fromString("ef27611c-8a3c-4e16-a111-28582b267e77"));
++    }
++}
+\ No newline at end of file
+diff --git a/kleio/kleio-fhir/src/main/java/net/fhirfactory/harmonia/kleio/fhir/AuditEventMapper.java b/kleio/kleio-fhir/src/main/java/net/fhirfactory/harmonia/kleio/fhir/AuditEventMapper.java
+new file mode 100644
+index 00000000..ac969ca6
+--- /dev/null
++++ b/kleio/kleio-fhir/src/main/java/net/fhirfactory/harmonia/kleio/fhir/AuditEventMapper.java
+@@ -0,0 +1,345 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.kleio.fhir;
++
++import java.net.URI;
++import java.time.Duration;
++import java.time.Instant;
++import java.util.List;
++import java.util.Map;
++import java.util.Objects;
++import java.util.Optional;
++import java.util.Set;
++import java.util.TreeMap;
++import java.util.UUID;
++import ca.uhn.fhir.context.FhirContext;
++import net.fhirfactory.harmonia.model.core.information.audit.AuditParcel;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.AuditParcelContent;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContainerMetadata;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Content;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentDetail;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentDetailBuilder;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentMetadata;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
++import org.hl7.fhir.r5.model.AuditEvent;
++import org.hl7.fhir.r5.model.Binary;
++import org.hl7.fhir.r5.model.CodeableConcept;
++import org.hl7.fhir.r5.model.Coding;
++import org.hl7.fhir.r5.model.DataType;
++import org.hl7.fhir.r5.model.Identifier;
++import org.hl7.fhir.r5.model.InstantType;
++import org.hl7.fhir.r5.model.IntegerType;
++import org.hl7.fhir.r5.model.Parameters;
++import org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent;
++import org.hl7.fhir.r5.model.Reference;
++import org.hl7.fhir.r5.model.StringType;
++import org.hl7.fhir.r5.model.UriType;
++import org.hl7.fhir.r5.model.UuidType;
++
++/**
++ * Maps an established AuditParcel to a native FHIR R5 AuditEvent and exact linked capture evidence.
++ *
++ * <p>The AuditEvent attests to Kleio capture, not to an action on the captured subject; {@code action} is omitted
++ * because AuditParcel carries no subject-action fact. Its generic DICOM Application Activity coding does not
++ * classify the payload.
++ * The producer is {@code origin}; the explicitly identified final route hop is the Kleio source observer. The R5
++ * {@code recorded} value is the Kleio-assigned persistence time. Original capture time, classification, complete
++ * routing, payload metadata, exact bytes or opaque locator, and checksum remain in the referenced Parameters
++ * evidence. Subject, patient, encounter, occurrence time and outcome facts are not inferred.</p>
++ *
++ * <p>Inline payload bytes are checksum-verified by {@link AuditParcelContent} and may be confirmed by persistence.
++ * A reference-only payload is preserved but cannot be verified in this bounded increment; persistence must leave
++ * that assertion unconfirmed rather than treating its supplied checksum as proof of the referenced bytes.</p>
++ */
++public final class AuditEventMapper {
++    private static final String DICOM_SYSTEM = "http://dicom.nema.org/resources/ontology/DCM";
++    private static final String APPLICATION_ACTIVITY = "110100";
++    private static final String APPLICATION_ACTIVITY_DISPLAY = "Application Activity";
++    private static final String EVIDENCE_ID_SUFFIX = "-evidence";
++    private static final FhirContext FHIR_CONTEXT = FhirContext.forR5();
++
++    /**
++     * Maps a persisted parcel and verifies that the expected Kleio instance is its actual final route hop.
++     *
++     * @param parcel parcel carrying a persistence time and complete successful route
++     * @param expectedObserver configured Kleio instance that established this record
++     * @return immutable event/evidence JSON snapshots
++     * @throws IllegalArgumentException when the parcel is not established or its final route does not match
++     */
++    public FhirAuditEventDocument map(AuditParcel parcel,
++                                      SoftwareComponentInstanceReference expectedObserver) {
++        AuditParcel established = Objects.requireNonNull(parcel, "parcel");
++        SoftwareComponentInstanceReference observer = Objects.requireNonNull(expectedObserver, "expectedObserver");
++        Instant persistedAt = established.getTimePersisted()
++                .orElseThrow(() -> new IllegalArgumentException("An AuditEvent requires a persistence time"));
++        Map<Integer, SoftwareComponentInstanceReference> route = established.getRouting();
++        Map.Entry<Integer, SoftwareComponentInstanceReference> finalHop = new TreeMap<>(route).lastEntry();
++        if (finalHop == null || !observer.equals(finalHop.getValue())) {
++            throw new IllegalArgumentException("The configured observer must be the final established route hop");
++        }
++
++        Parameters evidence = parameters(established, true);
++        Parameters assertion = parameters(established, false);
++        AuditEvent event = auditEvent(established, observer, persistedAt);
++        String evidenceJson = encode(evidence);
++        String assertionJson = encode(assertion);
++        String eventJson = encode(event);
++        return new FhirAuditEventDocument(established.getIdentifier(), eventJson, assertionJson, evidenceJson,
++                established.getInformation().getContent().isInline());
++    }
++
++    /**
++     * Reconstitutes an established parcel from its linked, exact Parameters evidence.
++     *
++     * @param evidenceJson persisted linked evidence bytes decoded as UTF-8
++     * @return exact immutable parcel including the original route and persistence time
++     * @throws IllegalArgumentException when evidence is incomplete, malformed or not a valid established route
++     */
++    public AuditParcel restore(String evidenceJson) {
++        Parameters evidence = FHIR_CONTEXT.newJsonParser().parseResource(Parameters.class,
++                Objects.requireNonNull(evidenceJson, "evidenceJson"));
++        validateEvidenceParameters(evidence);
++        UUID identifier = UUID.fromString(value(evidence, "identifier"));
++        if (!"Parameters".equals(evidence.fhirType())
++                || !(identifier + EVIDENCE_ID_SUFFIX).equals(evidence.getIdElement().getIdPart())
++                || !"1".equals(value(evidence, "formatVersion"))) {
++            throw new IllegalArgumentException("Supporting evidence identity or format version is invalid");
++        }
++        Instant capturedAt = Instant.parse(value(evidence, "timeCaptured"));
++        Instant persistedAt = Instant.parse(value(evidence, "timePersisted"));
++        SoftwareComponentInstanceReference origin = component(value(evidence, "origin"));
++        Optional<Topic> classification = optionalValue(evidence, "classification").map(Topic::fromCanonicalNameWithVersion);
++        AuditParcelContent information = information(evidence);
++        Map<Integer, SoftwareComponentInstanceReference> route = routing(evidence);
++        if (route.isEmpty()) {
++            throw new IllegalArgumentException("Established evidence must include its Kleio observer route");
++        }
++        TreeMap<Integer, SoftwareComponentInstanceReference> priorRoute = new TreeMap<>(route);
++        Map.Entry<Integer, SoftwareComponentInstanceReference> observer = priorRoute.pollLastEntry();
++        AuditParcel parcel = AuditParcel.captured(identifier, capturedAt, origin, priorRoute,
++                classification.orElse(null), information).established(persistedAt, observer.getValue());
++        if (!parcel.getRouting().equals(route)) {
++            throw new IllegalArgumentException("Evidence route does not match the established route sequence");
++        }
++        return parcel;
++    }
++
++    /**
++     * Reconstitutes a record only after checking its native event and linked evidence agree.
++     *
++     * @param auditEventJson persisted native R5 AuditEvent JSON
++     * @param evidenceJson persisted linked Parameters JSON
++     * @return verified established source parcel
++     * @throws IllegalArgumentException when resource identity, attribution, recorded time, or evidence link conflicts
++     */
++    public AuditParcel restore(String auditEventJson, String evidenceJson) {
++        AuditParcel parcel = restore(evidenceJson);
++        AuditEvent event = FHIR_CONTEXT.newJsonParser().parseResource(AuditEvent.class,
++                Objects.requireNonNull(auditEventJson, "auditEventJson"));
++        SoftwareComponentInstanceReference observer = new TreeMap<>(parcel.getRouting()).lastEntry().getValue();
++        String evidenceReference = "Parameters/" + parcel.getIdentifier() + EVIDENCE_ID_SUFFIX;
++        boolean eventMatches = parcel.getIdentifier().toString().equals(event.getIdElement().getIdPart())
++                && parcel.getTimePersisted().orElseThrow().equals(Instant.parse(event.getRecordedElement().primitiveValue()))
++                && !event.hasAction()
++                && event.getAgent().size() == 1
++                && parcel.getOrigin().toCanonicalString().equals(
++                        event.getAgentFirstRep().getWho().getIdentifier().getValue())
++                && observer.toCanonicalString().equals(event.getSource().getObserver().getIdentifier().getValue())
++                && event.getEntity().size() == 1
++                && evidenceReference.equals(event.getEntityFirstRep().getWhat().getReference())
++                && !event.hasPatient() && !event.hasEncounter() && !event.hasOccurred() && !event.hasOutcome();
++        if (!eventMatches) {
++            throw new IllegalArgumentException("Native AuditEvent does not agree with its supporting evidence");
++        }
++        return parcel;
++    }
++
++    private static AuditEvent auditEvent(AuditParcel parcel, SoftwareComponentInstanceReference observer,
++                                         Instant persistedAt) {
++        AuditEvent event = new AuditEvent();
++        event.setId(parcel.getIdentifier().toString());
++        Coding coding = new Coding().setSystem(DICOM_SYSTEM).setCode(APPLICATION_ACTIVITY)
++                .setDisplay(APPLICATION_ACTIVITY_DISPLAY);
++        event.addCategory().addCoding(coding.copy());
++        event.setCode(new CodeableConcept().addCoding(coding.copy()));
++        event.setRecordedElement(new InstantType(persistedAt.toString()));
++        event.addAgent().setWho(componentReference(parcel.getOrigin()));
++        event.setSource(new AuditEvent.AuditEventSourceComponent().setObserver(componentReference(observer)));
++        event.addEntity().setWhat(new Reference("Parameters/" + parcel.getIdentifier() + EVIDENCE_ID_SUFFIX));
++        return event;
++    }
++
++    private static Parameters parameters(AuditParcel parcel, boolean includeEstablishmentFacts) {
++        Parameters parameters = new Parameters();
++        if (includeEstablishmentFacts) {
++            parameters.setId(parcel.getIdentifier() + EVIDENCE_ID_SUFFIX);
++        }
++        add(parameters, "formatVersion", new IntegerType(1));
++        add(parameters, "identifier", new UuidType(parcel.getIdentifier().toString()));
++        add(parameters, "timeCaptured", instant(parcel.getTimeCaptured()));
++        if (includeEstablishmentFacts) {
++            add(parameters, "timePersisted", instant(parcel.getTimePersisted().orElseThrow()));
++        }
++        add(parameters, "origin", new StringType(parcel.getOrigin().toCanonicalString()));
++        parcel.getClassification().ifPresent(classification -> add(parameters, "classification",
++                new StringType(classification.getCanonicalNameWithVersion())));
++        if (includeEstablishmentFacts) {
++            parcel.getRouting().forEach((sequence, component) -> {
++                ParametersParameterComponent route = parameters.addParameter().setName("routing");
++                route.addPart().setName("sequence").setValue(new IntegerType(sequence));
++                route.addPart().setName("component").setValue(new StringType(component.toCanonicalString()));
++            });
++        }
++
++        ContainerMetadata container = parcel.getInformation().getContainerMetadata();
++        add(parameters, "containerConcept", new StringType(container.getContainerConcept().getCanonicalNameWithVersion()));
++        add(parameters, "containerSchema", new StringType(container.getContainerSchema().getCanonicalNameWithVersion()));
++        add(parameters, "containerMediaType", new StringType(container.getContainerMediaType()));
++
++        ContentMetadata contentMetadata = parcel.getInformation().getContentMetadata();
++        add(parameters, "contentConcept", new StringType(contentMetadata.getContentConcept().getCanonicalNameWithVersion()));
++        add(parameters, "contentSchema", new StringType(contentMetadata.getContentSchema().getCanonicalNameWithVersion()));
++        add(parameters, "contentMediaType", new StringType(contentMetadata.getContentMediaType()));
++        addDetails(parameters, contentMetadata.getContentDetail());
++        add(parameters, "auditChecksum", new StringType(parcel.getInformation().getAuditChecksum()));
++
++        Content content = parcel.getInformation().getContent();
++        if (content.isInline()) {
++            Binary binary = new Binary();
++            binary.setContentType(contentMetadata.getContentMediaType());
++            binary.setData(content.getData().orElseThrow());
++            parameters.addParameter().setName("content").setResource(binary);
++        } else {
++            add(parameters, "contentReference", new UriType(content.getReference().orElseThrow().toString()));
++        }
++        return parameters;
++    }
++
++    private static void addDetails(Parameters parameters, ContentDetail detail) {
++        detail.getSize().ifPresent(value -> add(parameters, "detail.size", new StringType(value.toString())));
++        detail.getLanguage().ifPresent(value -> add(parameters, "detail.language", new StringType(value)));
++        detail.getHeight().ifPresent(value -> add(parameters, "detail.height", new StringType(value.toString())));
++        detail.getWidth().ifPresent(value -> add(parameters, "detail.width", new StringType(value.toString())));
++        detail.getFrames().ifPresent(value -> add(parameters, "detail.frames", new StringType(value.toString())));
++        detail.getDuration().ifPresent(value -> add(parameters, "detail.duration", new StringType(value.toString())));
++        detail.getPages().ifPresent(value -> add(parameters, "detail.pages", new StringType(value.toString())));
++        detail.getChecksum().ifPresent(value -> add(parameters, "detail.checksum", new StringType(value)));
++        detail.getChecksumAlgorithm().ifPresent(value -> add(parameters, "detail.checksumAlgorithm", new StringType(value)));
++    }
++
++    private static AuditParcelContent information(Parameters parameters) {
++        Topic containerConcept = topic(value(parameters, "containerConcept"));
++        Topic containerSchema = topic(value(parameters, "containerSchema"));
++        ContainerMetadata container = ContainerMetadata.of(containerConcept, containerSchema,
++                value(parameters, "containerMediaType"));
++        Topic contentConcept = topic(value(parameters, "contentConcept"));
++        Topic contentSchema = topic(value(parameters, "contentSchema"));
++        ContentDetailBuilder detail = ContentDetail.builder();
++        optionalValue(parameters, "detail.size").map(Long::valueOf).ifPresent(detail::size);
++        optionalValue(parameters, "detail.language").ifPresent(detail::language);
++        optionalValue(parameters, "detail.height").map(Long::valueOf).ifPresent(detail::height);
++        optionalValue(parameters, "detail.width").map(Long::valueOf).ifPresent(detail::width);
++        optionalValue(parameters, "detail.frames").map(Long::valueOf).ifPresent(detail::frames);
++        optionalValue(parameters, "detail.duration").map(Duration::parse).ifPresent(detail::duration);
++        optionalValue(parameters, "detail.pages").map(Long::valueOf).ifPresent(detail::pages);
++        String suppliedChecksum = optionalValue(parameters, "detail.checksum").orElse(null);
++        String suppliedAlgorithm = optionalValue(parameters, "detail.checksumAlgorithm").orElse(null);
++        if (suppliedChecksum != null || suppliedAlgorithm != null) {
++            detail.checksum(suppliedChecksum, suppliedAlgorithm);
++        }
++        ContentMetadata contentMetadata = ContentMetadata.of(contentConcept, contentSchema,
++                value(parameters, "contentMediaType"), detail.build());
++        Content content;
++        Optional<ParametersParameterComponent> inline = optionalParameter(parameters, "content");
++        if (inline.isPresent() && inline.orElseThrow().getResource() instanceof Binary binary) {
++            content = Content.inline(binary.getData());
++        } else if (optionalValue(parameters, "contentReference").isPresent()) {
++            content = Content.reference(URI.create(value(parameters, "contentReference")));
++        } else {
++            throw new IllegalArgumentException("Supporting evidence has no recoverable Content carrier");
++        }
++        return AuditParcelContent.of(container, contentMetadata, content, value(parameters, "auditChecksum"));
++    }
++
++    private static Map<Integer, SoftwareComponentInstanceReference> routing(Parameters parameters) {
++        TreeMap<Integer, SoftwareComponentInstanceReference> route = new TreeMap<>();
++        for (ParametersParameterComponent parameter : parameters.getParameter()) {
++            if (!"routing".equals(parameter.getName())) {
++                continue;
++            }
++            int sequence = Integer.parseInt(partValue(parameter, "sequence"));
++            SoftwareComponentInstanceReference component = component(partValue(parameter, "component"));
++            if (route.put(sequence, component) != null) {
++                throw new IllegalArgumentException("Supporting evidence contains a duplicate route sequence");
++            }
++        }
++        return route;
++    }
++
++    private static SoftwareComponentInstanceReference component(String canonical) {
++        return SoftwareComponentInstanceReference.fromCanonicalString(canonical);
++    }
++
++    private static Topic topic(String canonical) {
++        return Topic.fromCanonicalNameWithVersion(canonical);
++    }
++
++    private static Reference componentReference(SoftwareComponentInstanceReference component) {
++        return new Reference().setIdentifier(new Identifier().setValue(component.toCanonicalString()));
++    }
++
++    private static InstantType instant(Instant value) {
++        return new InstantType(value.toString());
++    }
++
++    private static void add(Parameters parameters, String name, DataType value) {
++        parameters.addParameter().setName(name).setValue(value);
++    }
++
++    private static String value(Parameters parameters, String name) {
++        return optionalValue(parameters, name)
++                .orElseThrow(() -> new IllegalArgumentException("Supporting evidence is missing " + name));
++    }
++
++    private static Optional<String> optionalValue(Parameters parameters, String name) {
++        return optionalParameter(parameters, name).map(ParametersParameterComponent::getValue)
++                .filter(Objects::nonNull).map(DataType::primitiveValue);
++    }
++
++    private static Optional<ParametersParameterComponent> optionalParameter(Parameters parameters, String name) {
++        List<ParametersParameterComponent> matching = parameters.getParameter().stream()
++                .filter(parameter -> name.equals(parameter.getName())).toList();
++        if (matching.size() > 1) {
++            throw new IllegalArgumentException("Supporting evidence repeats scalar field " + name);
++        }
++        return matching.stream().findFirst();
++    }
++
++    private static void validateEvidenceParameters(Parameters parameters) {
++        Set<String> allowed = Set.of("formatVersion", "identifier", "timeCaptured", "timePersisted", "origin",
++                "classification", "routing", "containerConcept", "containerSchema", "containerMediaType",
++                "contentConcept", "contentSchema", "contentMediaType", "detail.size", "detail.language",
++                "detail.height", "detail.width", "detail.frames", "detail.duration", "detail.pages",
++                "detail.checksum", "detail.checksumAlgorithm", "auditChecksum", "content", "contentReference");
++        for (ParametersParameterComponent parameter : parameters.getParameter()) {
++            if (!allowed.contains(parameter.getName())) {
++                throw new IllegalArgumentException("Supporting evidence contains an unknown field");
++            }
++        }
++        boolean inline = optionalParameter(parameters, "content").isPresent();
++        boolean reference = optionalParameter(parameters, "contentReference").isPresent();
++        if (inline == reference) {
++            throw new IllegalArgumentException("Supporting evidence must contain exactly one Content carrier");
++        }
++    }
++
++    private static String partValue(ParametersParameterComponent parameter, String name) {
++        return parameter.getPart().stream().filter(part -> name.equals(part.getName()))
++                .map(ParametersParameterComponent::getValue).filter(Objects::nonNull).map(DataType::primitiveValue)
++                .findFirst().orElseThrow(() -> new IllegalArgumentException("Supporting evidence is missing " + name));
++    }
++
++    private static String encode(org.hl7.fhir.r5.model.Resource resource) {
++        return FHIR_CONTEXT.newJsonParser().setPrettyPrint(false).encodeResourceToString(resource);
++    }
++}
+\ No newline at end of file
+diff --git a/kleio/kleio-fhir/src/main/java/net/fhirfactory/harmonia/kleio/fhir/FhirAuditEventDocument.java b/kleio/kleio-fhir/src/main/java/net/fhirfactory/harmonia/kleio/fhir/FhirAuditEventDocument.java
+new file mode 100644
+index 00000000..08b00bda
+--- /dev/null
++++ b/kleio/kleio-fhir/src/main/java/net/fhirfactory/harmonia/kleio/fhir/FhirAuditEventDocument.java
+@@ -0,0 +1,59 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.kleio.fhir;
++
++import java.util.Objects;
++import java.util.UUID;
++
++/**
++ * Immutable native R5 event and linked supporting-evidence snapshots produced together by the mapper.
++ *
++ * <p>The evidence is a FHIR {@code Parameters} resource referenced by the event. The JSON strings are immutable
++ * snapshots; callers cannot mutate a HAPI resource and silently change the bytes later persisted.</p>
++ */
++public final class FhirAuditEventDocument {
++    private final UUID identifier;
++    private final String auditEventJson;
++    private final String assertionJson;
++    private final String supportingEvidenceJson;
++    private final boolean contentVerified;
++
++    FhirAuditEventDocument(UUID identifier, String auditEventJson, String assertionJson,
++                           String supportingEvidenceJson, boolean contentVerified) {
++        this.identifier = Objects.requireNonNull(identifier, "identifier");
++        this.auditEventJson = Objects.requireNonNull(auditEventJson, "auditEventJson");
++        this.assertionJson = Objects.requireNonNull(assertionJson, "assertionJson");
++        this.supportingEvidenceJson = Objects.requireNonNull(supportingEvidenceJson, "supportingEvidenceJson");
++        this.contentVerified = contentVerified;
++    }
++
++    /** @return stable AuditParcel identity */
++    public UUID getIdentifier() {
++        return identifier;
++    }
++
++    /** @return compact JSON snapshot for the native R5 AuditEvent */
++    public String getAuditEventJson() {
++        return auditEventJson;
++    }
++
++    /** @return compact assertion JSON snapshot, excluding route and persistence facts */
++    public String getAssertionJson() {
++        return assertionJson;
++    }
++
++    /** @return compact linked Parameters evidence JSON snapshot */
++    public String getSupportingEvidenceJson() {
++        return supportingEvidenceJson;
++    }
++
++    /** @return true only when the exact inline Content bytes were available and checksum-verified */
++    public boolean isContentVerified() {
++        return contentVerified;
++    }
++
++    /** Omits all source content, component identities and JSON from diagnostics. */
++    @Override
++    public String toString() {
++        return "FhirAuditEventDocument{identifier=" + identifier + ", contentVerified=" + contentVerified + "}";
++    }
++}
+\ No newline at end of file
+diff --git a/kleio/kleio-fhir/src/test/java/net/fhirfactory/harmonia/kleio/fhir/AuditEventMapperTest.java b/kleio/kleio-fhir/src/test/java/net/fhirfactory/harmonia/kleio/fhir/AuditEventMapperTest.java
+new file mode 100644
+index 00000000..ccb928c8
+--- /dev/null
++++ b/kleio/kleio-fhir/src/test/java/net/fhirfactory/harmonia/kleio/fhir/AuditEventMapperTest.java
+@@ -0,0 +1,162 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.kleio.fhir;
++
++import static org.junit.jupiter.api.Assertions.assertArrayEquals;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.net.URI;
++import java.time.Instant;
++import java.util.Map;
++import java.util.UUID;
++import ca.uhn.fhir.context.FhirContext;
++import net.fhirfactory.harmonia.model.core.information.audit.AuditParcel;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.AuditParcelContent;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContainerMetadata;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Content;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentDetail;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentMetadata;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
++import org.hl7.fhir.r5.model.AuditEvent;
++import org.hl7.fhir.r5.model.Binary;
++import org.hl7.fhir.r5.model.Parameters;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++
++/** Focused R5 fidelity tests for KLEIO-NATIVE-0001.01, .02, .03 and .06. */
++class AuditEventMapperTest {
++    private static final UUID IDENTIFIER = UUID.fromString("1f7e3c9b-e223-4bf8-9560-8d51604b9f08");
++    private static final Instant CAPTURED_AT = Instant.parse("2026-12-19T02:00:00.123456789Z");
++    private static final Instant PERSISTED_AT = Instant.parse("2026-12-19T02:00:02.987654321Z");
++    private static final String MEDIA_TYPE = "application/octet-stream";
++    private static final byte[] RAW_BYTES = {(byte) 0x41, (byte) 0xC3, (byte) 0xA9, (byte) 0x0A, 0, (byte) 0xFF};
++    private static final FhirContext FHIR_CONTEXT = FhirContext.forR5();
++
++    private final AuditEventMapper mapper = new AuditEventMapper();
++
++    @Test
++    @DisplayName("KLEIO-NATIVE-0001.02/.03 maps capture facts without inventing subject action or time")
++    void mapsNativeCaptureAndLinkedEvidence() {
++        AuditParcel established = parcel(Content.inline(RAW_BYTES), Map.of()).established(PERSISTED_AT, observer());
++
++        FhirAuditEventDocument document = mapper.map(established, observer());
++        AuditEvent event = FHIR_CONTEXT.newJsonParser().parseResource(AuditEvent.class, document.getAuditEventJson());
++        Parameters evidence = FHIR_CONTEXT.newJsonParser().parseResource(Parameters.class,
++                document.getSupportingEvidenceJson());
++
++        assertEquals(IDENTIFIER.toString(), event.getIdElement().getIdPart());
++        assertFalse(event.hasAction(), "the source assertion contains no subject action");
++        assertEquals("110100", event.getCategoryFirstRep().getCodingFirstRep().getCode());
++        assertEquals("110100", event.getCode().getCodingFirstRep().getCode());
++        assertEquals(PERSISTED_AT.toString(), event.getRecordedElement().primitiveValue());
++        assertEquals(origin().toCanonicalString(), event.getAgentFirstRep().getWho().getIdentifier().getValue());
++        assertEquals(observer().toCanonicalString(), event.getSource().getObserver().getIdentifier().getValue());
++        assertFalse(event.hasPatient());
++        assertFalse(event.hasEncounter());
++        assertFalse(event.hasOccurred());
++        assertFalse(event.hasOutcome());
++        assertEquals("Parameters/" + IDENTIFIER + "-evidence",
++                event.getEntityFirstRep().getWhat().getReference());
++        assertArrayEquals(RAW_BYTES, ((Binary) evidence.getParameter("content").getResource()).getData());
++        assertTrue(document.isContentVerified());
++        assertEquals(established, mapper.restore(document.getSupportingEvidenceJson()));
++    }
++
++    @Test
++    @DisplayName("KLEIO-NATIVE-0001.05 excludes persistence time and route from assertion identity")
++    void assertionProjectionIsStableAcrossRouteAndPersistenceFacts() {
++        Map<Integer, SoftwareComponentInstanceReference> firstRoute = Map.of(2, origin());
++        Map<Integer, SoftwareComponentInstanceReference> secondRoute = Map.of(2, origin());
++        AuditParcel first = parcel(Content.inline(RAW_BYTES), firstRoute).established(PERSISTED_AT, observer());
++        SoftwareComponentInstanceReference anotherObserver = component("other-kleio", 6);
++        AuditParcel second = parcel(Content.inline(RAW_BYTES), secondRoute)
++                .established(PERSISTED_AT.plusSeconds(5), anotherObserver);
++
++        FhirAuditEventDocument firstDocument = mapper.map(first, observer());
++        FhirAuditEventDocument secondDocument = mapper.map(second, anotherObserver);
++
++        assertEquals(firstDocument.getAssertionJson(), secondDocument.getAssertionJson());
++        assertEquals(first.getIdentifier(), second.getIdentifier());
++        assertTrue(first.sameAssertion(second));
++    }
++
++    @Test
++    @DisplayName("KLEIO-NATIVE-0001.06 withholds a mapping when the established observer is missing")
++    void rejectsUnestablishedOrMismatchedObserverFacts() {
++        AuditParcel captured = parcel(Content.inline(RAW_BYTES), Map.of());
++        AuditParcel established = captured.established(PERSISTED_AT, observer());
++
++        assertThrows(IllegalArgumentException.class, () -> mapper.map(captured, observer()));
++        assertThrows(IllegalArgumentException.class, () -> mapper.map(established, origin()));
++    }
++
++    @Test
++    @DisplayName("KLEIO-NATIVE-0001.11 preserves an opaque locator without claiming content verification")
++    void referenceEvidenceCannotBeMistakenForVerifiedContent() {
++        String referenceChecksum = "sha-256:" + "a".repeat(64);
++        AuditParcelContent referenceContent = AuditParcelContent.of(container(), contentMetadata(),
++                Content.reference(URI.create("urn:source:protected-content")), referenceChecksum);
++        AuditParcel established = AuditParcel.captured(IDENTIFIER, CAPTURED_AT, origin(), Map.of(), classification(),
++                referenceContent).established(PERSISTED_AT, observer());
++
++        FhirAuditEventDocument document = mapper.map(established, observer());
++        Parameters evidence = FHIR_CONTEXT.newJsonParser().parseResource(Parameters.class,
++                document.getSupportingEvidenceJson());
++
++        assertFalse(document.isContentVerified());
++        assertEquals("urn:source:protected-content", evidence.getParameter("contentReference").getValue().primitiveValue());
++        assertEquals(referenceChecksum, evidence.getParameter("auditChecksum").getValue().primitiveValue());
++    }
++
++    @Test
++    @DisplayName("KLEIO-MODEL-0001.01 preserves absence of an optional classification")
++    void classificationIsNotInventedWhenAbsent() {
++        AuditParcel captured = AuditParcel.captured(IDENTIFIER, CAPTURED_AT, origin(), Map.of(), null,
++                AuditParcelContent.of(container(), contentMetadata(), Content.inline(RAW_BYTES),
++                        AuditParcelContent.checksum(RAW_BYTES)));
++        AuditParcel established = captured.established(PERSISTED_AT, observer());
++
++        FhirAuditEventDocument document = mapper.map(established, observer());
++        Parameters evidence = FHIR_CONTEXT.newJsonParser().parseResource(Parameters.class,
++                document.getSupportingEvidenceJson());
++
++        assertFalse(evidence.getParameter().stream().anyMatch(parameter -> "classification".equals(parameter.getName())));
++        assertTrue(mapper.restore(document.getSupportingEvidenceJson()).getClassification().isEmpty());
++    }
++
++    private static AuditParcel parcel(Content content, Map<Integer, SoftwareComponentInstanceReference> routing) {
++        return AuditParcel.captured(IDENTIFIER, CAPTURED_AT, origin(), routing, classification(),
++                AuditParcelContent.of(container(), contentMetadata(), content, AuditParcelContent.checksum(RAW_BYTES)));
++    }
++
++    private static Topic classification() {
++        return Topic.builder().addEntry("Domain", "Test").addEntry("Classification", "Capture", "1").build();
++    }
++
++    private static ContainerMetadata container() {
++        Topic topic = Topic.builder().addEntry("Domain", "Test").addEntry("Container", "Raw").build();
++        return ContainerMetadata.of(topic, topic, MEDIA_TYPE);
++    }
++
++    private static ContentMetadata contentMetadata() {
++        Topic topic = Topic.builder().addEntry("Domain", "Test").addEntry("Content", "Raw").build();
++        return ContentMetadata.of(topic, topic, MEDIA_TYPE, ContentDetail.empty());
++    }
++
++    private static SoftwareComponentInstanceReference origin() {
++        return component("capture-origin", 1);
++    }
++
++    private static SoftwareComponentInstanceReference observer() {
++        return component("kleio-central", 5);
++    }
++
++    private static SoftwareComponentInstanceReference component(String name, int id) {
++        Topic topic = Topic.builder().addEntry("System", "Harmonia").addEntry("Component", name).build();
++        return new SoftwareComponentInstanceReference("Harmonia", topic,
++                UUID.nameUUIDFromBytes((name + id).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
++    }
++}
+\ No newline at end of file
+diff --git a/kleio/kleio-persistence/src/main/java/net/fhirfactory/harmonia/kleio/persistence/PostgreSqlAuditEventStore.java b/kleio/kleio-persistence/src/main/java/net/fhirfactory/harmonia/kleio/persistence/PostgreSqlAuditEventStore.java
+new file mode 100644
+index 00000000..e2f94e8c
+--- /dev/null
++++ b/kleio/kleio-persistence/src/main/java/net/fhirfactory/harmonia/kleio/persistence/PostgreSqlAuditEventStore.java
+@@ -0,0 +1,283 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.kleio.persistence;
++
++import java.nio.charset.StandardCharsets;
++import java.security.MessageDigest;
++import java.security.NoSuchAlgorithmException;
++import java.sql.Connection;
++import java.sql.PreparedStatement;
++import java.sql.ResultSet;
++import java.sql.SQLException;
++import java.sql.Timestamp;
++import java.time.Instant;
++import java.util.Arrays;
++import java.util.Objects;
++import java.util.Optional;
++import java.util.UUID;
++import javax.sql.DataSource;
++import net.fhirfactory.harmonia.kleio.core.AuditEventStore;
++import net.fhirfactory.harmonia.kleio.core.AuditPersistenceResult;
++import net.fhirfactory.harmonia.kleio.core.AuditPersistenceResult.FailureCode;
++import net.fhirfactory.harmonia.kleio.core.AuditStoreException;
++import net.fhirfactory.harmonia.kleio.fhir.AuditEventMapper;
++import net.fhirfactory.harmonia.kleio.fhir.FhirAuditEventDocument;
++import net.fhirfactory.harmonia.model.core.information.audit.AuditParcel;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
++
++/**
++ * Kleio-owned PostgreSQL implementation of the append-only audit persistence contract.
++ *
++ * <p>Each establishment uses one explicit JDBC transaction. PostgreSQL supplies {@code clock_timestamp()} for the
++ * persisted fact; a native AuditEvent and its linked FHIR Parameters evidence are inserted in the same row and
++ * transaction. The unique event UUID serializes concurrent writers. {@code ON CONFLICT DO NOTHING} is followed by
++ * an internal identity read: byte-preserved source assertions are reconciled as the original committed parcel,
++ * while different assertions with that UUID are rejected. This scoped read is required for Kleio idempotency and is
++ * not exposed as an application-facing retrieval service.</p>
++ *
++ * <p>A positive result is returned only after {@link Connection#commit()} returns successfully, or after an
++ * identical previously committed row is independently read and verified. A commit exception is always
++ * {@code UNCONFIRMED}; it is never converted to success or definitive failure. A later retry reconciles that state
++ * using the UUID. No queue, buffering, batching, replication, Echo dependency or service endpoint is introduced.</p>
++ *
++ * <p>The host supplies a preconfigured DataSource and Kleio instance identity. Production connection and socket
++ * timeouts, primary/HA routing, and least-privilege writer credentials are host configuration responsibilities;
++ * this class never reads credentials or emits database/source diagnostics.</p>
++ */
++public final class PostgreSqlAuditEventStore implements AuditEventStore {
++    private static final String INSERT_SQL = "INSERT INTO kleio.audit_event (event_id, assertion_json, "
++            + "assertion_digest, fhir_audit_event_json, event_digest, supporting_evidence_json, evidence_digest, "
++            + "persisted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (event_id) DO NOTHING";
++    private static final String SELECT_SQL = "SELECT assertion_json, assertion_digest, fhir_audit_event_json, "
++            + "event_digest, supporting_evidence_json, evidence_digest, persisted_at "
++            + "FROM kleio.audit_event WHERE event_id = ?";
++    private static final String DATABASE_TIME_SQL = "SELECT clock_timestamp()";
++
++    private final DataSource dataSource;
++    private final SoftwareComponentInstanceReference kleioInstance;
++    private final AuditEventMapper mapper;
++
++    /**
++     * Creates a store over the host's Kleio-owned PostgreSQL DataSource.
++     *
++     * @param dataSource preconfigured Kleio persistence DataSource
++     * @param kleioInstance instance that will be recorded as the final observer route hop
++     * @param mapper FHIR R5 mapper for native event/evidence persistence
++     */
++    public PostgreSqlAuditEventStore(DataSource dataSource, SoftwareComponentInstanceReference kleioInstance,
++                                     AuditEventMapper mapper) {
++        this.dataSource = Objects.requireNonNull(dataSource, "dataSource");
++        this.kleioInstance = Objects.requireNonNull(kleioInstance, "kleioInstance");
++        this.mapper = Objects.requireNonNull(mapper, "mapper");
++    }
++
++    /**
++     * Establishes or reconciles one immutable audit assertion.
++     *
++     * @param assertion captured source assertion with no Kleio persistence time
++     * @return explicit committed, unconfirmed or definitive-failure status
++     */
++    @Override
++    public AuditPersistenceResult establish(AuditParcel assertion) {
++        AuditParcel source = Objects.requireNonNull(assertion, "assertion");
++        UUID identifier = source.getIdentifier();
++        if (source.getTimePersisted().isPresent()) {
++            return AuditPersistenceResult.rejected(identifier, FailureCode.INVALID_ASSERTION);
++        }
++        if (!source.getInformation().getContent().isInline()) {
++            return AuditPersistenceResult.unresolved(identifier, FailureCode.SOURCE_EVIDENCE_UNVERIFIED);
++        }
++
++        Connection connection = null;
++        boolean transactionStarted = false;
++        boolean commitAttempted = false;
++        boolean reconciliationRequired = false;
++        try {
++            connection = dataSource.getConnection();
++            connection.setAutoCommit(false);
++            transactionStarted = true;
++            Instant persistedAt = databaseTime(connection);
++            AuditParcel candidate = source.established(persistedAt, kleioInstance);
++            FhirAuditEventDocument document = mapper.map(candidate, kleioInstance);
++            int inserted = insert(connection, document, persistedAt);
++            if (inserted == 1) {
++                commitAttempted = true;
++                connection.commit();
++                return AuditPersistenceResult.committed(candidate);
++            }
++            if (inserted != 0) {
++                rollback(connection);
++                return AuditPersistenceResult.rejected(identifier, FailureCode.STORAGE_FAILURE);
++            }
++
++            reconciliationRequired = true;
++            StoredRow row = readRow(connection, identifier);
++            if (row == null) {
++                return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
++            }
++            AuditParcel existing;
++            try {
++                existing = verifiedParcel(identifier, row);
++            } catch (AuditStoreException corrupt) {
++                return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
++            }
++            rollback(connection);
++            if (!existing.sameAssertion(source)) {
++                return AuditPersistenceResult.rejected(identifier, FailureCode.CONFLICTING_ASSERTION);
++            }
++            return AuditPersistenceResult.committed(existing);
++        } catch (SQLException unavailable) {
++            if (commitAttempted) {
++                return AuditPersistenceResult.unresolved(identifier, FailureCode.COMMIT_OUTCOME_UNCERTAIN);
++            }
++            if (reconciliationRequired) {
++                return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
++            }
++            if (transactionStarted) {
++                rollback(connection);
++            }
++            return AuditPersistenceResult.rejected(identifier, FailureCode.STORAGE_FAILURE);
++        } catch (RuntimeException invalid) {
++            if (commitAttempted) {
++                return AuditPersistenceResult.unresolved(identifier, FailureCode.COMMIT_OUTCOME_UNCERTAIN);
++            }
++            if (reconciliationRequired) {
++                return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
++            }
++            if (transactionStarted) {
++                rollback(connection);
++            }
++            return AuditPersistenceResult.rejected(identifier, FailureCode.INVALID_ASSERTION);
++        } finally {
++            close(connection);
++        }
++    }
++
++    /**
++     * Retrieves a committed parcel by UUID; storage failure and record-integrity failure are not treated as absence.
++     *
++     * @param identifier stable audit UUID
++     * @return verified committed parcel, or empty only when no row exists
++     * @throws AuditStoreException when PostgreSQL is unavailable or the event/evidence row fails integrity checks
++     */
++    @Override
++    public Optional<AuditParcel> retrieve(UUID identifier) {
++        UUID key = Objects.requireNonNull(identifier, "identifier");
++        try (Connection connection = dataSource.getConnection()) {
++            connection.setReadOnly(true);
++            StoredRow row = readRow(connection, key);
++            return row == null ? Optional.empty() : Optional.of(verifiedParcel(key, row));
++        } catch (SQLException unavailable) {
++            throw new AuditStoreException(AuditStoreException.Code.STORAGE_UNAVAILABLE);
++        } catch (AuditStoreException corrupt) {
++            throw corrupt;
++        } catch (RuntimeException corrupt) {
++            throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
++        }
++    }
++
++    private static Instant databaseTime(Connection connection) throws SQLException {
++        try (PreparedStatement statement = connection.prepareStatement(DATABASE_TIME_SQL);
++             ResultSet rows = statement.executeQuery()) {
++            if (!rows.next()) {
++                throw new SQLException("database did not return a persistence timestamp");
++            }
++            Timestamp timestamp = rows.getTimestamp(1);
++            if (timestamp == null) {
++                throw new SQLException("database persistence timestamp is absent");
++            }
++            return timestamp.toInstant();
++        }
++    }
++
++    private static int insert(Connection connection, FhirAuditEventDocument document, Instant persistedAt)
++            throws SQLException {
++        try (PreparedStatement statement = connection.prepareStatement(INSERT_SQL)) {
++            statement.setObject(1, document.getIdentifier());
++            statement.setString(2, document.getAssertionJson());
++            statement.setBytes(3, digest(document.getAssertionJson()));
++            statement.setString(4, document.getAuditEventJson());
++            statement.setBytes(5, digest(document.getAuditEventJson()));
++            statement.setString(6, document.getSupportingEvidenceJson());
++            statement.setBytes(7, digest(document.getSupportingEvidenceJson()));
++            statement.setTimestamp(8, Timestamp.from(persistedAt));
++            return statement.executeUpdate();
++        }
++    }
++
++    private static StoredRow readRow(Connection connection, UUID identifier) throws SQLException {
++        try (PreparedStatement statement = connection.prepareStatement(SELECT_SQL)) {
++            statement.setObject(1, identifier);
++            try (ResultSet rows = statement.executeQuery()) {
++                if (!rows.next()) {
++                    return null;
++                }
++                Timestamp timestamp = rows.getTimestamp("persisted_at");
++                if (timestamp == null) {
++                    throw new SQLException("stored persistence timestamp is absent");
++                }
++                return new StoredRow(rows.getString("assertion_json"), rows.getBytes("assertion_digest"),
++                        rows.getString("fhir_audit_event_json"), rows.getBytes("event_digest"),
++                        rows.getString("supporting_evidence_json"), rows.getBytes("evidence_digest"),
++                        timestamp.toInstant());
++            }
++        }
++    }
++
++    private AuditParcel verifiedParcel(UUID identifier, StoredRow row) {
++        if (!digestMatches(row.assertionJson(), row.assertionDigest())
++                || !digestMatches(row.auditEventJson(), row.eventDigest())
++                || !digestMatches(row.evidenceJson(), row.evidenceDigest())) {
++            throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
++        }
++        try {
++            AuditParcel restored = mapper.restore(row.auditEventJson(), row.evidenceJson());
++            if (!identifier.equals(restored.getIdentifier())
++                    || !row.persistedAt().equals(restored.getTimePersisted().orElseThrow())) {
++                throw new IllegalArgumentException("stored identity or persistence timestamp does not agree");
++            }
++            return restored;
++        } catch (RuntimeException corrupt) {
++            throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
++        }
++    }
++
++    private static byte[] digest(String value) {
++        try {
++            return MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
++        } catch (NoSuchAlgorithmException unavailable) {
++            throw new IllegalStateException("The Java runtime does not provide SHA-256", unavailable);
++        }
++    }
++
++    private static boolean digestMatches(String value, byte[] expected) {
++        return value != null && expected != null && MessageDigest.isEqual(digest(value), expected);
++    }
++
++    private static boolean rollback(Connection connection) {
++        try {
++            connection.rollback();
++            return true;
++        } catch (SQLException unavailable) {
++            return false;
++        }
++    }
++
++    private static void close(Connection connection) {
++        if (connection != null) {
++            try {
++                connection.close();
++            } catch (SQLException ignored) {
++                // A close failure after commit cannot reverse a confirmed durable result.
++            }
++        }
++    }
++
++    private record StoredRow(String assertionJson, byte[] assertionDigest, String auditEventJson, byte[] eventDigest,
++                             String evidenceJson, byte[] evidenceDigest, Instant persistedAt) {
++        private StoredRow {
++            assertionDigest = assertionDigest == null ? null : Arrays.copyOf(assertionDigest, assertionDigest.length);
++            eventDigest = eventDigest == null ? null : Arrays.copyOf(eventDigest, eventDigest.length);
++            evidenceDigest = evidenceDigest == null ? null : Arrays.copyOf(evidenceDigest, evidenceDigest.length);
++        }
++    }
++}
+\ No newline at end of file
+diff --git a/kleio/kleio-persistence/src/main/resources/db/kleio-audit-schema.sql b/kleio/kleio-persistence/src/main/resources/db/kleio-audit-schema.sql
+new file mode 100644
+index 00000000..526ba07c
+--- /dev/null
++++ b/kleio/kleio-persistence/src/main/resources/db/kleio-audit-schema.sql
+@@ -0,0 +1,32 @@
++-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
++-- Apply once to the Kleio-owned Harmonia-core PostgreSQL HA database using its schema-owner account.
++-- The runtime DataSource is supplied by the host and must not expose this store as an application retrieval API.
++CREATE SCHEMA IF NOT EXISTS kleio;
++
++CREATE TABLE IF NOT EXISTS kleio.audit_event (
++    event_id UUID PRIMARY KEY,
++    assertion_json TEXT NOT NULL,
++    assertion_digest BYTEA NOT NULL CHECK (octet_length(assertion_digest) = 32),
++    fhir_audit_event_json TEXT NOT NULL,
++    event_digest BYTEA NOT NULL CHECK (octet_length(event_digest) = 32),
++    supporting_evidence_json TEXT NOT NULL,
++    evidence_digest BYTEA NOT NULL CHECK (octet_length(evidence_digest) = 32),
++    persisted_at TIMESTAMPTZ NOT NULL
++);
++
++CREATE OR REPLACE FUNCTION kleio.reject_audit_event_mutation()
++RETURNS TRIGGER
++LANGUAGE plpgsql
++AS $$
++BEGIN
++    RAISE EXCEPTION 'Kleio audit events are immutable' USING ERRCODE = '55000';
++END;
++$$;
++
++CREATE TRIGGER audit_event_no_update_or_delete
++    BEFORE UPDATE OR DELETE ON kleio.audit_event
++    FOR EACH ROW EXECUTE FUNCTION kleio.reject_audit_event_mutation();
++
++CREATE TRIGGER audit_event_no_truncate
++    BEFORE TRUNCATE ON kleio.audit_event
++    FOR EACH STATEMENT EXECUTE FUNCTION kleio.reject_audit_event_mutation();
+\ No newline at end of file
+diff --git a/kleio/kleio-persistence/src/test/java/net/fhirfactory/harmonia/kleio/persistence/PostgreSqlAuditEventStoreIntegrationTest.java b/kleio/kleio-persistence/src/test/java/net/fhirfactory/harmonia/kleio/persistence/PostgreSqlAuditEventStoreIntegrationTest.java
+new file mode 100644
+index 00000000..142f6b30
+--- /dev/null
++++ b/kleio/kleio-persistence/src/test/java/net/fhirfactory/harmonia/kleio/persistence/PostgreSqlAuditEventStoreIntegrationTest.java
+@@ -0,0 +1,257 @@
++/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
++package net.fhirfactory.harmonia.kleio.persistence;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.io.IOException;
++import java.lang.reflect.InvocationTargetException;
++import java.lang.reflect.Proxy;
++import java.net.URI;
++import java.nio.charset.StandardCharsets;
++import java.sql.Connection;
++import java.sql.SQLException;
++import java.time.Instant;
++import java.util.Map;
++import java.util.Optional;
++import java.util.TreeMap;
++import java.util.UUID;
++import javax.sql.DataSource;
++import net.fhirfactory.harmonia.kleio.core.AuditPersistenceResult;
++import net.fhirfactory.harmonia.kleio.core.AuditPersistenceResult.FailureCode;
++import net.fhirfactory.harmonia.kleio.core.AuditPersistenceResult.Status;
++import net.fhirfactory.harmonia.kleio.fhir.AuditEventMapper;
++import net.fhirfactory.harmonia.model.core.information.audit.AuditParcel;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.AuditParcelContent;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContainerMetadata;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Content;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentDetail;
++import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentMetadata;
++import net.fhirfactory.harmonia.model.core.naming.Topic;
++import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
++import org.junit.jupiter.api.AfterAll;
++import org.junit.jupiter.api.BeforeAll;
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.Timeout;
++import org.postgresql.ds.PGSimpleDataSource;
++import org.testcontainers.postgresql.PostgreSQLContainer;
++
++/** Real PostgreSQL verification of authoritative commit, replay, conflict, and ambiguous commit reconciliation. */
++class PostgreSqlAuditEventStoreIntegrationTest {
++    private static final UUID REPLAY_ID = UUID.fromString("7ef8c530-4582-412b-af90-feb7dca95982");
++    private static final UUID UNCERTAIN_ID = UUID.fromString("7a846a36-00df-40e1-b0db-cd43062b0809");
++    private static final UUID IMMUTABLE_ID = UUID.fromString("96669b8a-4896-4089-a69a-55d8a8bdf3c4");
++    private static final UUID UNVERIFIED_ID = UUID.fromString("6cbb5975-6887-44b3-8730-a426c9c1a616");
++    private static final Instant CAPTURED_AT = Instant.parse("2026-12-19T02:00:00.123456Z");
++    private static final byte[] PAYLOAD = {(byte) 0x41, (byte) 0xC3, (byte) 0xA9, (byte) 0x0A, 0, (byte) 0xFF};
++    private static final SoftwareComponentInstanceReference KLEIO_INSTANCE = component("kleio-central", 5);
++    private static PostgreSQLContainer database;
++    private static DataSource administratorDataSource;
++    private static DataSource dataSource;
++
++    @BeforeAll
++    static void startDatabase() throws Exception {
++        database = new PostgreSQLContainer("postgres:16-alpine");
++        database.withStartupTimeout(java.time.Duration.ofMinutes(2));
++        database.start();
++        administratorDataSource = dataSource(database.getUsername(), database.getPassword());
++        applySchema(administratorDataSource);
++        createWriterRole(administratorDataSource);
++        dataSource = dataSource("kleio_test_writer", "kleio-test-writer-password");
++    }
++
++    @AfterAll
++    static void stopDatabase() {
++        if (database != null) {
++            database.stop();
++        }
++    }
++
++    @Test
++    @Timeout(value = 3, unit = java.util.concurrent.TimeUnit.MINUTES)
++    @DisplayName("Focused KLEIO-STORE-0001.01 and KLEIO-REPLAY-0001.02/.03 establish, retrieve, replay and reject conflict")
++    void establishesAndReconcilesByStableIdentity() {
++        PostgreSqlAuditEventStore store = store(dataSource);
++        AuditParcel initial = parcel(REPLAY_ID, PAYLOAD, Map.of());
++
++        AuditPersistenceResult created = store.establish(initial);
++        AuditParcel committed = created.persistedParcel().orElseThrow();
++
++        assertEquals(Status.COMMITTED, created.status());
++        assertTrue(committed.getTimePersisted().isPresent());
++        assertEquals(KLEIO_INSTANCE, new TreeMap<>(committed.getRouting()).lastEntry().getValue());
++        assertEquals(committed, store.retrieve(REPLAY_ID).orElseThrow());
++        assertTrue(store.retrieve(UUID.randomUUID()).isEmpty());
++
++        AuditParcel replay = parcel(REPLAY_ID, PAYLOAD, Map.of(11, component("relay", 4)));
++        AuditPersistenceResult replayed = store.establish(replay);
++        assertEquals(Status.COMMITTED, replayed.status());
++        assertEquals(committed, replayed.persistedParcel().orElseThrow());
++        assertEquals(committed.getTimePersisted(), replayed.persistedParcel().orElseThrow().getTimePersisted());
++
++        byte[] conflictingPayload = {(byte) 0x41, (byte) 0xC3, (byte) 0xA9, (byte) 0x0A, 1, (byte) 0xFF};
++        AuditPersistenceResult conflict = store.establish(parcel(REPLAY_ID, conflictingPayload, Map.of()));
++        assertEquals(Status.DEFINITIVE_FAILURE, conflict.status());
++        assertEquals(FailureCode.CONFLICTING_ASSERTION, conflict.failureCode().orElseThrow());
++        assertEquals(committed, store.retrieve(REPLAY_ID).orElseThrow());
++    }
++
++    @Test
++    @Timeout(value = 3, unit = java.util.concurrent.TimeUnit.MINUTES)
++    @DisplayName("Focused KLEIO-REPLAY-0001.07 preserves commit ambiguity for exact retry")
++    void uncertainCommitIsNotReportedAsSuccessOrFailure() {
++        AuditParcel source = parcel(UNCERTAIN_ID, PAYLOAD, Map.of());
++        PostgreSqlAuditEventStore uncertainStore = store(loseCommitAcknowledgement(dataSource));
++
++        AuditPersistenceResult firstAttempt = uncertainStore.establish(source);
++
++        assertEquals(Status.UNCONFIRMED, firstAttempt.status());
++        assertEquals(FailureCode.COMMIT_OUTCOME_UNCERTAIN, firstAttempt.failureCode().orElseThrow());
++        assertTrue(store(dataSource).retrieve(UNCERTAIN_ID).isPresent());
++        AuditPersistenceResult reconciled = store(dataSource).establish(source);
++        assertEquals(Status.COMMITTED, reconciled.status());
++        assertEquals(source.getIdentifier(), reconciled.persistedParcel().orElseThrow().getIdentifier());
++        assertEquals(reconciled.persistedParcel(), store(dataSource).retrieve(UNCERTAIN_ID));
++    }
++
++    @Test
++    @Timeout(value = 3, unit = java.util.concurrent.TimeUnit.MINUTES)
++    @DisplayName("Focused KLEIO-NATIVE-0001.11 withholds confirmation for unverified reference content")
++    void referenceContentIsNotPersistedAsVerifiedEvidence() {
++        Topic contentTopic = Topic.builder().addEntry("Domain", "Test").addEntry("Content", "Raw").build();
++        Topic containerTopic = Topic.builder().addEntry("Domain", "Test").addEntry("Container", "Raw").build();
++        ContentMetadata contentMetadata = ContentMetadata.of(contentTopic, contentTopic,
++                "application/octet-stream", ContentDetail.empty());
++        ContainerMetadata container = ContainerMetadata.of(containerTopic, containerTopic,
++                "application/octet-stream");
++        AuditParcelContent information = AuditParcelContent.of(container, contentMetadata,
++                Content.reference(URI.create("urn:source:historical-content")), "sha-256:" + "a".repeat(64));
++        Topic classification = Topic.builder().addEntry("Domain", "Test")
++                .addEntry("Classification", "Capture", "1").build();
++        AuditParcel source = AuditParcel.captured(UNVERIFIED_ID, CAPTURED_AT,
++                component("capture-origin", 1), Map.of(), classification, information);
++
++        AuditPersistenceResult outcome = store(dataSource).establish(source);
++
++        assertEquals(Status.UNCONFIRMED, outcome.status());
++        assertEquals(FailureCode.SOURCE_EVIDENCE_UNVERIFIED, outcome.failureCode().orElseThrow());
++        assertTrue(store(dataSource).retrieve(UNVERIFIED_ID).isEmpty());
++    }
++
++    @Test
++    @Timeout(value = 3, unit = java.util.concurrent.TimeUnit.MINUTES)
++    @DisplayName("KLEIO-STORE-0001.02/.03 prevent update and removal, including truncate")
++    void committedRowsCannotBeUpdatedDeletedOrTruncated() throws SQLException {
++        PostgreSqlAuditEventStore store = store(dataSource);
++        assertEquals(Status.COMMITTED, store.establish(parcel(IMMUTABLE_ID, PAYLOAD, Map.of())).status());
++
++        try (Connection connection = administratorDataSource.getConnection(); var statement = connection.createStatement()) {
++            SQLException update = assertThrows(SQLException.class, () -> statement.executeUpdate(
++                    "UPDATE kleio.audit_event SET assertion_json = '{}' WHERE event_id = '" + IMMUTABLE_ID + "'"));
++            assertEquals("55000", update.getSQLState());
++        }
++        try (Connection connection = administratorDataSource.getConnection(); var statement = connection.createStatement()) {
++            SQLException delete = assertThrows(SQLException.class, () -> statement.executeUpdate(
++                    "DELETE FROM kleio.audit_event WHERE event_id = '" + IMMUTABLE_ID + "'"));
++            assertEquals("55000", delete.getSQLState());
++        }
++        try (Connection connection = administratorDataSource.getConnection(); var statement = connection.createStatement()) {
++            SQLException truncate = assertThrows(SQLException.class,
++                    () -> statement.execute("TRUNCATE TABLE kleio.audit_event"));
++            assertEquals("55000", truncate.getSQLState());
++        }
++        try (Connection connection = dataSource.getConnection(); var statement = connection.createStatement()) {
++            SQLException deniedUpdate = assertThrows(SQLException.class, () -> statement.executeUpdate(
++                    "UPDATE kleio.audit_event SET assertion_json = '{}' WHERE event_id = '" + IMMUTABLE_ID + "'"));
++            assertEquals("42501", deniedUpdate.getSQLState());
++        }
++        assertEquals(Optional.of(IMMUTABLE_ID), store.retrieve(IMMUTABLE_ID).map(AuditParcel::getIdentifier));
++    }
++
++    private static PostgreSqlAuditEventStore store(DataSource source) {
++        return new PostgreSqlAuditEventStore(source, KLEIO_INSTANCE, new AuditEventMapper());
++    }
++
++    private static AuditParcel parcel(UUID identifier, byte[] bytes,
++                                      Map<Integer, SoftwareComponentInstanceReference> route) {
++        Topic contentTopic = Topic.builder().addEntry("Domain", "Test").addEntry("Content", "Raw").build();
++        Topic containerTopic = Topic.builder().addEntry("Domain", "Test").addEntry("Container", "Raw").build();
++        ContentMetadata contentMetadata = ContentMetadata.of(contentTopic, contentTopic,
++                "application/octet-stream", ContentDetail.empty());
++        ContainerMetadata container = ContainerMetadata.of(containerTopic, containerTopic,
++                "application/octet-stream");
++        AuditParcelContent information = AuditParcelContent.of(container, contentMetadata, Content.inline(bytes),
++                AuditParcelContent.checksum(bytes));
++        Topic classification = Topic.builder().addEntry("Domain", "Test")
++                .addEntry("Classification", "Capture", "1").build();
++        return AuditParcel.captured(identifier, CAPTURED_AT, component("capture-origin", 1), route,
++                classification, information);
++    }
++
++    private static SoftwareComponentInstanceReference component(String name, int id) {
++        Topic concept = Topic.builder().addEntry("System", "Harmonia").addEntry("Component", name).build();
++        return new SoftwareComponentInstanceReference("Harmonia", concept,
++                UUID.nameUUIDFromBytes((name + id).getBytes(StandardCharsets.UTF_8)));
++    }
++
++    private static void applySchema(DataSource source) throws SQLException, IOException {
++        try (var input = PostgreSqlAuditEventStoreIntegrationTest.class.getResourceAsStream(
++                "/db/kleio-audit-schema.sql")) {
++            if (input == null) {
++                throw new IOException("Kleio audit schema resource is missing");
++            }
++            String schema = new String(input.readAllBytes(), StandardCharsets.UTF_8);
++            try (Connection connection = source.getConnection(); var statement = connection.createStatement()) {
++                statement.execute(schema);
++            }
++        }
++    }
++
++    private static void createWriterRole(DataSource source) throws SQLException {
++        try (Connection connection = source.getConnection(); var statement = connection.createStatement()) {
++            statement.execute("CREATE ROLE kleio_test_writer LOGIN PASSWORD 'kleio-test-writer-password'");
++            statement.execute("GRANT USAGE ON SCHEMA kleio TO kleio_test_writer");
++            statement.execute("GRANT SELECT, INSERT ON kleio.audit_event TO kleio_test_writer");
++        }
++    }
++
++    private static DataSource dataSource(String username, String password) {
++        PGSimpleDataSource postgres = new PGSimpleDataSource();
++        postgres.setURL(database.getJdbcUrl());
++        postgres.setUser(username);
++        postgres.setPassword(password);
++        postgres.setConnectTimeout(5);
++        postgres.setSocketTimeout(10);
++        return postgres;
++    }
++
++    private static DataSource loseCommitAcknowledgement(DataSource delegate) {
++        return (DataSource) Proxy.newProxyInstance(DataSource.class.getClassLoader(),
++                new Class<?>[] {DataSource.class}, (proxy, method, arguments) -> {
++                    try {
++                        Object result = method.invoke(delegate, arguments);
++                        return "getConnection".equals(method.getName())
++                                ? loseConnectionCommitAcknowledgement((Connection) result) : result;
++                    } catch (InvocationTargetException failure) {
++                        throw failure.getCause();
++                    }
++                });
++    }
++
++    private static Connection loseConnectionCommitAcknowledgement(Connection delegate) {
++        return (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(),
++                new Class<?>[] {Connection.class}, (proxy, method, arguments) -> {
++                    try {
++                        Object result = method.invoke(delegate, arguments);
++                        if ("commit".equals(method.getName())) {
++                            throw new SQLException("simulated loss of commit acknowledgement");
++                        }
++                        return result;
++                    } catch (InvocationTargetException failure) {
++                        throw failure.getCause();
++                    }
++                });
++    }
++}
+\ No newline at end of file

@@ -1,0 +1,252 @@
+<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
+
+| Decision Review | Subject | Solution Architect Disposition | Comment |
+| --- | --- | --- | --- |
+| [DR-1](#dr-1) | Owner services, R1 transaction and technology | ACCEPT | Internal services, one local PostgreSQL transaction and existing canonical elements. Preserve owner boundaries and infrastructure obligations. |
+| [DR-2](#dr-2) | Native evidence and reference priority | ACCEPT WITH QUALIFICATIONS | Require demonstrably protected, retrievable and governed exact history. Resolve bindings and obtain Solution Architect acceptance before dependent implementation. Independent FHIR R5 instance validation is mandatory. |
+| [DR-3](#dr-3) | Parcel security and assignment authority | ACCEPT WITH QUALIFICATIONS | Require whole-parcel SecurityMetadata, pre-dispatch binding and persistence-boundary verification. Resolve security bindings and obtain Solution Architect acceptance before dependent implementation. |
+| [DR-4](#dr-4) | Mnemosyne scope and search horizon | ACCEPT | Preserve R1 IU tiers and authority boundaries. Retain the HAPI JPA proof of concept before implementation. Defer optional governed search design to R2. |
+| [DR-5](#dr-5) | Corrective increment and verification | ACCEPT WITH QUALIFICATIONS | Accept corrective Increment 1, BL-0015 000.002 and the Test Plan amendment subject to DR-2 and DR-3. Separate assignment required. See the release preservation clarification and outstanding governance question below. |
+| [DR-6](#dr-6) | Bounded Minutiae | Not recorded | — |
+
+# HCRL · Context and Value Persistence
+
+**Pending · Architecture [1.1.43](../../register/1.1.43/hcrl-1.1.43-001.complete.md) → proposed 1.1.44/001.**
+The Solution Architect [confirmed the Stage A boundary](../../evidence/1.1.44/001/before/ai-agent-tasks/20261219T073559Z-stage-a-boundary-confirmation.md)
+after the original Report. This resolves its boundary question only. Stage B
+remains explicitly unauthorised. DR-1 and DR-4 are accepted. DR-2, DR-3 and DR-5 are accepted with qualifications.
+DR-6 remains open.
+Review the exact [candidate patch][patch]
+(SHA-256 `194a9d41e24dc5bda3f509bee2ec461bfdf37749686b04ba1f717e1e27e01b52`).
+The [Stage A Task][task] attributes design direction to the Solution Architect.
+It qualifies [Draft 000.001][draft] without accepting this result.
+[Architecture Review][review] and [correspondence][mapping] identify the source
+at 7aa6808758c71f74383a5aed5e46ce344b3ba990 and the isolated proposal.
+The live Continuum, release, software and accepted publications remain unchanged.
+No application, whole-result acceptance, completion or release allocation is recorded.
+
+<a id="dr-1"></a>
+## DR-1 — Owner services, R1 transaction and technology
+
+D-01–03 and D-06–07. Confirm distinct internal Context and Value services in
+each owner, with relational PostgreSQL selectors and separately bound immutable
+BYTEA in one local transaction. Preserve global uniqueness, complete original
+assertion comparison, immutable children, verified exact replay and indeterminate
+commit reconciliation. No shared authority, partition scheme or new deployment.
+Kleio alone owns the audit store on the established core pair. Retain
+[1.1.29 DR-2–4](../../register/1.1.29/hcrl-1.1.29-001.complete.md#dr-2)
+including journal limits, halt, direct capture and separate work recovery.
+The candidate uses existing owner elements. Confirm no independent service
+identities or technology allocation beyond these scoped contracts.
+
+**Solution Architect disposition · ACCEPT** · [Issued 2026-12-19T07:37:21.585Z](../../evidence/1.1.44/001/before/ai-agent-tasks/20261219T073721Z-dr-1-disposition.md)
+
+> Context and Value Persistence are distinct logical services realised internally within each owning subsystem, not a new subsystem or independently deployed persistence service.
+>
+> Accept relational PostgreSQL Context persistence and immutable BYTEA Value persistence, with atomicity across both within a single local PostgreSQL transaction.
+>
+> Preserve existing ownership, integrity, replay, reconciliation, recovery and infrastructure obligations. No additional service identities, shared persistence authority, partitioning strategy or deployment allocation are authorised.
+>
+> Reuse of existing canonical architectural elements is accepted.
+
+<a id="dr-2"></a>
+## DR-2 — Native evidence and reference priority
+
+D-04. Confirm the 1.1.43 DR-3 native immutable capture obligation across
+decomposition. Prefer authorised exact protected longitudinal history whenever
+guaranteed, including for inline submissions. Otherwise retain necessary verified
+bytes once or withhold success. The payload detail has required coded type and
+one base64Binary value reconstructed from decoded bytes. Preserve positions,
+all native facts, payload-only checksum and additional protected evidence.
+Resolve or explicitly defer the detail CodeableConcept system, code and version,
+event coding, attribution and time mapping and reference-only linkage. No
+authority for DICOM 110100 as payload type was established. Block dependent
+implementation pending binding and require independent R5 validation.
+
+**Solution Architect disposition · ACCEPT WITH QUALIFICATIONS** · [Issued 2026-12-19T07:38:11.718Z](../../evidence/1.1.44/001/before/ai-agent-tasks/20261219T073811Z-dr-2-disposition.md)
+
+> Accept the reference-first persistence strategy, conditional retention of exact captured bytes, native FHIR R5 AuditEvent reconstruction, payload-only checksum and preservation of complete native evidence.
+>
+> Reference-only persistence shall satisfy the audit obligation only where the exact referenced historical information is demonstrably protected, retrievable and governed.
+>
+> The payload detail coding, event coding, attribution and time mapping, and reference-only linkage remain unresolved semantic bindings. No authority is granted to infer or invent these bindings, including the proposed use of DICOM 110100.
+>
+> Require explicit resolution and Solution Architect acceptance of these bindings before dependent implementation is authorised.
+>
+> Independent FHIR R5 instance conformance validation remains a mandatory implementation verification obligation.
+
+**Implementation gate.** The qualification governs the original proposal above.
+Deferral leaves dependent implementation blocked. DICOM 110100 remains
+unapproved for both event and payload detail coding.
+
+<a id="dr-3"></a>
+## DR-3 — Parcel security and assignment authority
+
+D-05. Explicitly amend 1.1.43 DR-1's seven-attribute model with a required
+eighth SecurityMetadata set. Confirm reuse of concrete version-qualified
+requirement Topics, mandatory AuditCompartment, conditional Themis-authorised
+AssuranceCompartment and separate preserved source markings. Govern metadata,
+bytes, evidence, projections and disclosure independently. Confirm the proposed
+pre-dispatch binding point. Identify the trusted assigner, applicable trigger
+and verification policy, exact compartment vocabulary and native security-label
+mapping or give explicit deferred treatment with dependent use blocked.
+IU change authority and implementation types cannot decide these questions.
+
+**Solution Architect disposition · ACCEPT WITH QUALIFICATIONS** · [Issued 2026-12-19T07:39:16.808Z](../../evidence/1.1.44/001/before/ai-agent-tasks/20261219T073916Z-dr-3-disposition.md)
+
+> Accept the explicit amendment to Architecture 1.1.43 DR-1 introducing SecurityMetadata as the eighth required AuditParcel attribute.
+>
+> Security governance applies to the complete AuditParcel, including Context, Value, associated evidence and derived projections. Physical decomposition shall not weaken the security obligations applicable to any constituent.
+>
+> Accept mandatory AuditCompartment membership, conditional Themis-authorised AssuranceCompartment membership, independent preservation of source security markings and reuse of governed, concrete, version-qualified Topics.
+>
+> Accept pre-dispatch security binding and persistence-boundary verification as architectural requirements.
+>
+> Distinguish security assignment authority, security marking assignment and enforcement responsibilities.
+>
+> The exact compartment vocabulary, trusted assigner, assignment triggers, verification policy and native FHIR security-label mapping require explicit resolution and Solution Architect acceptance before dependent implementation is authorised.
+>
+> No authority is granted to infer these bindings from existing InformationUnit implementation types or to introduce ungoverned vocabulary.
+
+**Incorporation and implementation conditions.** At incorporation, make both
+checkpoints explicit and distinguish who authorises assignment, who assigns
+the markings and who enforces them. The reviewed patch remains unchanged.
+No assigner or vocabulary is selected here. Deferral keeps dependent
+implementation blocked until the Solution Architect accepts the resolved bindings.
+
+<a id="dr-4"></a>
+## DR-4 — Mnemosyne scope and search horizon
+
+D-03, D-08 and D-09. Confirm the R1 IU provider constraint within existing
+[1.1.23](../../register/1.1.23/hcrl-1.1.23-001.complete.md) tiers and
+[1.1.25](../../register/1.1.25/hcrl-1.1.25-001.complete.md) representation,
+version and historical guarantees. Preserve Mneme active access and Mnemosyne
+durable progression. No extension of the core HA allocation. Retain a separate
+HAPI JPA evaluation before Mnemosyne implementation. R1 relational retrieval
+remains sufficient for this pattern. R2 specialised search is optional, derived,
+rebuildable and governed. Defer product, ingestion and topology selection.
+
+**Solution Architect disposition · ACCEPT** · [Issued 2026-12-19T07:40:27.922Z](../../evidence/1.1.44/001/before/ai-agent-tasks/20261219T074027Z-dr-4-disposition.md)
+
+> Accept the application of the Context and Value Persistence architectural pattern to Mnemosyne within the existing R1 InformationUnit persistence tiers, representation, versioning and historical guarantees.
+>
+> Preserve the established distinction between Mneme active InformationUnit access and Mnemosyne durable InformationUnit progression.
+>
+> No extension of the existing core HA infrastructure allocation or premature Mnemosyne implementation is authorised.
+>
+> Retain the separate HAPI JPA proof-of-concept before Mnemosyne implementation.
+>
+> Accept relational Context retrieval as sufficient for this R1 persistence pattern.
+>
+> R2 specialised search capabilities shall be optional, derived, rebuildable and security-governed. They shall not constitute an alternative authoritative information store or circumvent Themis governance.
+>
+> Defer search product selection, ingestion mechanisms and deployment topology to the appropriate R2 architectural review.
+
+<a id="dr-5"></a>
+## DR-5 — Corrective increment and verification
+
+§§8–9. Review [BL-0015 revision 000.002][bl] and the [plan change][plan].
+The 20-file engineering candidate replays exactly but lacks parcel markings,
+relational selectors and native inline detail storage. Its public result
+constructor permits a positive outcome without persistence time. Preserve the
+original candidate and correct these under separate authority before Increment 2.
+Keep all eight refinements, six overloads, AC-1–13, K01/K03 before reliance,
+K12/K13 and both deployed 0.0.3 System witnesses. Preserve the separate
+ArchiMate presentation deferral. No software assignment, test waiver or acceptance.
+The [Increment 1 Report][prior] production time and separate follow-up entry
+time are unavailable. Require Solution Architect treatment in the originating
+software boundary before its closure. No time is inferred here.
+
+**Solution Architect disposition · ACCEPT WITH QUALIFICATIONS** · [Issued 2026-12-19T07:42:05.764Z](../../evidence/1.1.44/001/before/ai-agent-tasks/20261219T074205Z-dr-5-disposition.md)
+
+> Accept the corrective Increment 1 scope and proposed BL-0015 revision 000.002, subject to resolution of the outstanding semantic and security bindings established under DR-2 and DR-3.
+>
+> The existing Increment 1 implementation is an unaccepted engineering candidate. It may be modified, refactored or replaced as necessary. No preservation of superseded candidate source, intermediate changes or associated implementation evidence is required.
+>
+> Accept correction of the AuditParcel model, Context and Value persistence, native FHIR representation and AuditPersistenceResult persisted-time invariant.
+>
+> Preserve all eight Agent refinements, six overloads, AC-1–13, existing test vectors, K01/K03, K12/K13, both deployed software-0.0.3 System witnesses and the separate ArchiMate presentation deferral.
+>
+> Accept the addition of the 19 targeted test vectors and retain the incremental implementation and verification strategy. Deferred test execution does not constitute a test waiver.
+>
+> Retain formal Task and Report provenance in accordance with existing governance. Address unresolved timestamps within the originating software governance boundary.
+>
+> Corrective implementation requires a separate authorised software assignment following architecture closure and resolution of the applicable qualifications.
+>
+> No software acceptance, implementation authority or commencement of Increment 2 is granted by this disposition.
+
+**Effect on the reviewed proposal.** This disposition supersedes the candidate
+preservation wording above and in BL-0015 000.002, Context and Correct Increment 1
+before advancing. Carry this qualification into backlog finalisation. Retain
+BL-0015 000.001 as history. Future authorised corrective work may replace the
+unaccepted implementation without retaining superseded source, intermediate
+changes or associated implementation evidence. Preserve formal Tasks and Reports.
+Resolve the missing times in software-0.0.3/001. No files were discarded.
+
+**Implementation gate.** Require architecture closure, Solution Architect
+acceptance of the resolved DR-2 and DR-3 bindings and a separate authorised
+software assignment. All deferred verification obligations remain in force.
+
+**Solution Architect clarification · ACCEPT WITH QUALIFICATIONS** · [Issued 2026-12-19T07:43:13.771Z](../../evidence/1.1.44/001/before/ai-agent-tasks/20261219T074313Z-dr-5-clarification.md)
+
+> Accept the corrective Increment 1 scope, proposed BL-0015 revision 000.002 and Test Plan amendment, subject to resolution of the outstanding bindings established under DR-2 and DR-3.
+>
+> All software implementation and associated engineering artefacts remain mutable until formally released as part of software-x.x.x.
+>
+> There is no requirement to preserve superseded candidate implementations, intermediate changes, test results or associated engineering evidence.
+>
+> Preserve the established architectural requirements, acceptance criteria and verification obligations, including the incremental implementation strategy and existing deferrals.
+>
+> The formal software release constitutes the preservation boundary.
+>
+> Corrective implementation requires a separately authorised software assignment. No implementation authority, software release acceptance or commencement of Increment 2 is granted by this disposition.
+
+**Effect on DR-5.** The clarification expressly includes the Test Plan amendment
+and extends the preservation direction to superseded engineering artefacts and
+test results. The formal software release is the preservation boundary for
+the released implementation. Keep the existing acceptance criteria, incremental
+verification strategy and deferrals. No implementation or disposal occurred.
+
+**Outstanding scope question under AGENTS.md §1.5.** The
+[Software Development Praxis](../../../governance/software-development-praxis.md)
+§§4, 6 and 7 require exact submitted candidate correspondence, review history
+and verification evidence before release, including after corrections.
+[Architecture Change Provenance](../../../governance/architecture-change-provenance.md#representation-and-recovery)
+also protects required evidence. The isolated Increment 1 work has no submitted
+software HCRL. Confirm whether the direction applies only to superseded
+engineering material outside those retention duties or whether a governance
+change is intended. Preserve required records pending disposition. No waiver
+of formal Task and Report provenance or authority to discard records is inferred.
+
+<a id="dr-6"></a>
+## DR-6 — Bounded Minutiae
+
+Minutiae-Accepted: Not recorded
+Comment: —
+
+Only evidence placement, hashes, links and reproducibility records are grouped.
+The [verification record][checks] supports the material DRs. Validation,
+offline XSD and references passed. All 6,565 elements, 9,427 relationships
+and 1,304 Views survived. Only five element descriptions changed in XML.
+Both builds matched on all 18 generated XML, reader and RAD source files.
+[XML][xml] · [Reader][reader] · [RAD][rad] display the unchanged 1.1.43
+authority. No real Archi transport, software run, human acceptance or final
+release verification is asserted. Recheck the exact incorporated result and
+obtain whole-HCRL confirmation before closure.
+
+[task]: ../../evidence/1.1.44/001/before/ai-agent-tasks/20261219T065849Z-stage-a.md
+[draft]: ../../evidence/1.1.44/001/before/review-inputs/DRP-Harmonia-Context-and-Value-Persistence.Draft.000.001.md
+[patch]: ../../evidence/1.1.44/001/after/candidate.patch
+[review]: ../../evidence/1.1.44/001/after/review.md
+[mapping]: ../../evidence/1.1.44/001/after/mapping.json
+[checks]: ../../evidence/1.1.44/001/after/verification.md
+[xml]: ../../evidence/1.1.44/001/after/manifest/Harmonia-Architecture.xml
+[reader]: ../../evidence/1.1.44/001/after/manifest/continuum.html
+[rad]: ../../evidence/1.1.44/001/after/rad/continuum-rad.pdf
+[bl]: ../../../backlog/BacklogItem-0015-Kleio-Initial-Implementation.v000.002.md
+[plan]: ../../evidence/1.1.44/001/after/test-plan-amendment.md
+[prior]: ../../evidence/software-0.0.3/001/after/ai-agent-reports/UNRESOLVED-bl-0015-increment-1-report.md
+
+[Stage A Report](../../evidence/1.1.44/001/after/ai-agent-reports/20261219T071005Z-stage-a.md) ·
+[Iteration check](../../evidence/1.1.44/001/after/iteration-check.json) ·
+[Hash inventory](../../evidence/1.1.44/001/after/SHA256SUMS)

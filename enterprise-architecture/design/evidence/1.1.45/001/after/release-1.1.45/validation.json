@@ -1,0 +1,184 @@
+{
+  "status": "PASS",
+  "release": {
+    "version": "1.1.45",
+    "previous_version": "1.1.44"
+  },
+  "continuum": [
+    {
+      "status": "PASS",
+      "elements": 6565,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6565,
+      "representationIdentities": 6565,
+      "provenanceCoverage": 6565,
+      "sourceBindings": 8468,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+    },
+    {
+      "status": "PASS",
+      "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+      "check": false,
+      "sha256": "7dd7f041bc7966bbec01c24b93fd1db0898dc32ae45c6950535a8957e6c8cfac"
+    },
+    {
+      "status": "PASS",
+      "elements": 6565,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6565,
+      "representationIdentities": 6565,
+      "provenanceCoverage": 6565,
+      "sourceBindings": 8468,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+      "archiCatalogue": {
+        "elementEntries": 6565,
+        "nativeTypeDirectories": 28,
+        "relationshipEntries": 9427,
+        "sourceDirectories": 2518
+      },
+      "containment": "PASS",
+      "informationNaming": {
+        "information_elements": 103,
+        "native_types": {
+          "DataObject": 90,
+          "BusinessObject": 13
+        },
+        "classifications": {
+          "Topic": 70,
+          "BusinessObject": 13,
+          "UNRESOLVED": 19,
+          "Class": 1
+        },
+        "fully_derived": 84,
+        "unresolved": 19,
+        "contextual": 60,
+        "preserved_identity": 103,
+        "absent_identity": 0,
+        "canonical_ids_allocated": 0,
+        "metadata_changes": {}
+      },
+      "offlineXsd": "PASS",
+      "exchangeReferences": "PASS",
+      "outputSha256": "a6a67a499164ee3e0bebcb60868f04225cbf4138523e8342882dff34c47a92ec",
+      "publicationAllocatedIdentities": 0,
+      "actualArchiTransport": "NOT_PERFORMED",
+      "publishedProjection": "enterprise-architecture/design/archimate/published/1.1.45/Harmonia-Architecture.xml"
+    },
+    {
+      "status": "PASS",
+      "artifacts": 5,
+      "check": false
+    }
+  ],
+  "continuumRad": [
+    {
+      "status": "PASS",
+      "elements": 6565,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6565,
+      "representationIdentities": 6565,
+      "provenanceCoverage": 6565,
+      "sourceBindings": 8468,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+    },
+    {
+      "status": "PASS",
+      "artifacts": 12,
+      "check": false
+    }
+  ],
+  "makeCheck": [
+    {
+      "status": "PASS",
+      "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+      "check": true,
+      "sha256": "7dd7f041bc7966bbec01c24b93fd1db0898dc32ae45c6950535a8957e6c8cfac"
+    },
+    {
+      "status": "PASS",
+      "elements": 6565,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6565,
+      "representationIdentities": 6565,
+      "provenanceCoverage": 6565,
+      "sourceBindings": 8468,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+      "archiCatalogue": {
+        "elementEntries": 6565,
+        "nativeTypeDirectories": 28,
+        "relationshipEntries": 9427,
+        "sourceDirectories": 2518
+      },
+      "containment": "PASS",
+      "informationNaming": {
+        "information_elements": 103,
+        "native_types": {
+          "DataObject": 90,
+          "BusinessObject": 13
+        },
+        "classifications": {
+          "Topic": 70,
+          "BusinessObject": 13,
+          "UNRESOLVED": 19,
+          "Class": 1
+        },
+        "fully_derived": 84,
+        "unresolved": 19,
+        "contextual": 60,
+        "preserved_identity": 103,
+        "absent_identity": 0,
+        "canonical_ids_allocated": 0,
+        "metadata_changes": {}
+      },
+      "offlineXsd": "PASS",
+      "exchangeReferences": "PASS",
+      "outputSha256": "a6a67a499164ee3e0bebcb60868f04225cbf4138523e8342882dff34c47a92ec",
+      "publicationAllocatedIdentities": 0,
+      "actualArchiTransport": "NOT_PERFORMED",
+      "publishedProjection": "enterprise-architecture/design/archimate/published/1.1.45/Harmonia-Architecture.xml"
+    },
+    {
+      "status": "PASS",
+      "artifacts": 5,
+      "check": true
+    },
+    {
+      "status": "PASS",
+      "artifacts": 12,
+      "check": true
+    }
+  ],
+  "links": {
+    "status": "PASS",
+    "renderedLocalLinksChecked": 3189,
+    "promotedAuthorityLinks": 15,
+    "historicalProvenanceLinks": 0,
+    "indexedHistoricalLinks": 283,
+    "repositoryInstructionSourceCitations": 2,
+    "missingTargetFiles": [],
+    "unresolvedAnchors": [],
+    "unresolvedHistoryLinks": [],
+    "limit": "Maintained targets and indexed archive locators are checked offline. Network access and recovery of historical bytes are verified separately."
+  },
+  "readerSmoke": "PASS",
+  "governanceAnchorChecks": 4,
+  "evidenceTests": 24,
+  "pdf": {
+    "pages": 2117,
+    "overfull": 32,
+    "sha256": "71c18de36a623598afe3da43ece3de6605d4f3d3e46e49525c3cf24d84528391"
+  },
+  "limits": "Reader DOM and PDF title checks only. No Archi transport, full tooling suite, exhaustive visual inspection, PDF binary reproducibility, independent workspace rebuild or software verification."
+}

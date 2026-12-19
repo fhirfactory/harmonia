@@ -59,6 +59,44 @@ do not establish acceptance. If none exists, the Solution Architect must explici
 establish the first baseline or accept a first release with no asserted predecessor.
 There is no retrospective acceptance of current source through adoption of this Praxis.
 
+### Software preservation boundary
+
+Formal release as `software-X.Y.Z` establishes mandatory historical preservation
+of the software implementation and the engineering evidence needed to substantiate
+that release. Apply this rule at every software version. Establish formal release
+through the existing §8 closure checks, including the completed software HCRL,
+the accepted implementation commit and verified immutable release tag.
+A candidate submission, iteration advance, incremental acceptance or acceptance
+awaiting closure does not establish that boundary.
+
+Before release, engineering artefacts may change within the authorised assignment.
+Make the exact current candidate and its evidence available for independent
+verification, adjudication, correction, recovery and closure while needed.
+Never silently substitute changed material for what was reviewed. Identify the
+replacement, reassess affected conclusions, repeat required verification and
+obtain renewed confirmation where the approved result changes. Keep unresolved
+effects visible. When an engineering artefact serves no remaining active purpose
+and no release claim relies on it, there is no mandatory historical archive of
+superseded source, patches, intermediate builds, test results or supporting files.
+This applies equally to rejected and abandoned work. A candidate that changes
+while review or closure is pending loses any reliance on invalidated approvals
+or results. Re-establish the exact basis before proceeding.
+
+For software Test Plans, execution records and candidate submissions, a duty
+to capture, report or supply evidence for each run applies when the work is
+performed. Apply this section to how long that material must remain available.
+Keep every applicable test obligation, independent witness and reporting duty.
+Where another binding obligation requires preservation, identify its authority
+and obtain disposition of any conflict before acting.
+
+Preserve formal Tasks, Reports, decision history, applicable requirements,
+acceptance criteria, test identities and outstanding obligations under their
+own contracts. These records describe the work and material findings without
+requiring a reconstructable copy of each superseded implementation or run.
+This rule does not change Architecture preservation, permit deletion of required
+records, authorise repository operations or relax independent verification,
+Solution Architect authority or release gates.
+
 ### Pre-1.0.0 implementation coherence
 
 Before Harmonia Software `1.0.0`, the solution evolves as one implementation
@@ -87,7 +125,7 @@ release and interface contracts.
 | Implementation specification or guidance | [implementation/](../implementation/) holds maintained implementation specifications and guidance with their recorded standing. Executable implementation stays in its owning modules. |
 | Test Plan | [testing/plans/](../testing/plans/) holds reusable, versioned verification specifications. The [System Test Plan](../testing/plans/system-test-plan.md) references applicable subsystem plans. Each test retains the classification of its executable scope. Apply the [Test Identification Convention](test-identification.md) to maintained case and vector identifiers. |
 | Executable test | The owning module or applicable solution-level harness holds the implementation of the test. |
-| Test Report and execution evidence | Retain candidate-specific coverage, environment, executable references and outcomes in the applicable HCRL evidence iteration under the [Provenance contract](architecture-change-provenance.md). Cite the exact Test Plan revision where applicable. |
+| Test Report and execution evidence | Record candidate-specific coverage, environment, executable references and outcomes in the applicable HCRL evidence iteration under the [Provenance contract](architecture-change-provenance.md). Apply the [software preservation boundary](#software-preservation-boundary) to their retention. Cite the exact Test Plan revision where applicable. |
 | Acceptance and dispositions | The applicable HCRL records the Solution Architect's dispositions and exact accepted result. |
 | Published documentation | [`docs/`](../../docs/) is the intended publication destination. Existing immutable publications and historical and qualified sources retain their current standing and locations. |
 
@@ -163,7 +201,7 @@ assignment or candidate; preserve the referenced revision and material changes.
 | Accepted baseline | Establish accepted software predecessor and relevant accepted Architecture release, exact sources, qualifications and existing work. |
 | Bounded assignment | Reference the originating Backlog Item(s) and their revision; retain issued execution authority, baseline, exclusions, additional verification and permitted repository/release actions. This authorises engineering work, not acceptance. An item's existence supplies no implementation authority. |
 | Implementation and testing | Agent performs ordinary design, code, tests, documentation and evidence work autonomously within the assignment. Internal failures/corrections are normal development. |
-| Candidate submitted | Preserve an exact integrated Harmonia solution candidate, originating Backlog Item references, Report, required solution-wide verification/conformance evidence and pending HCRL requesting implementation acceptance. Any software PR/HCRL submission is always solution-wide. A PR is optional transport where repository interaction is authorised, not another acceptance gate. |
+| Candidate submitted | Make available for review an exact integrated Harmonia solution candidate, originating Backlog Item references, Report, required solution-wide verification/conformance evidence and pending HCRL requesting implementation acceptance. Any software PR/HCRL submission is always solution-wide. A PR is optional transport where repository interaction is authorised, not another acceptance gate. |
 | Review and correction | Solution Architect records acceptance, qualifications, changes requested or rejection against the exact candidate. Corrections within delegated scope proceed under the assignment and attributable review directions; resubmit changed candidate and affected verification. |
 | Accepted release closure | After exact-result confirmation, complete the software HCRL, perform authorised Git/release operations, verify correspondence and establish the next software baseline. Report partial closure if any mandatory step remains incomplete. |
 
@@ -247,17 +285,23 @@ corresponding Reports and purpose-selected evidence using the common provenance
 contract, irrespective of architectural materiality. Do not issue a Task for
 every command, test, review comment or mechanical evidence update. Retain material
 correction instructions and resulting activity correspondence within that model.
-Later iterations reference earlier evidence at its original location.
+Later iterations reference applicable earlier evidence at its original location.
+Distinguish results still relied upon from superseded observations. Record
+material discrepancies and their treatment even when underlying working files
+cease to be needed. Apply §2 to the duration of software evidence custody.
 
 A submission SHALL establish, without copying the Backlog specifications:
 
 - Exact accepted predecessor and candidate source: commit/tree and bounded diff,
-  or a retained patch plus exact base and necessary new files while uncommitted.
-  Preserve reviewed candidate correspondence through later corrections; Git is
-  the source-history authority. A hash cannot replace missing source bytes.
+  or a patch plus exact base and necessary new files while uncommitted.
+  Identify which candidate each review concerned and what a correction changed.
+  Keep the exact inputs available for as long as the review or a continuing
+  claim depends on them. A hash cannot replace required source bytes.
 - Required tests actually executed: command, source state, relevant environment,
-  scenario/suite scope, outcomes and material failure diagnostics. Retain useful
-  summaries/results; retain detailed logs only where needed for review/recovery.
+  scenario/suite scope, outcomes and material failure diagnostics. Bind each
+  run to its complete source and effective configuration inventory. Preserve
+  results and supporting detail as required for active use and release proof
+  under §2. This includes independent verification and material adverse findings.
   Apply bounded execution and distinguish PASS, FAIL, TIMEOUT, STALLED and UNRESOLVED;
   identify unperformed checks and reasons separately. Passing unit tests do not
   imply integration, operational or deployment verification.
@@ -285,9 +329,9 @@ Keep evidence free of PHI and respect existing security/logging boundaries.
 | --- | --- |
 | Accepted | Attributable Solution Architect confirmation binds the exact source candidate, incorporated result, conformance evidence and release scope. Proceed only to authorised closure actions. |
 | Qualified acceptance | Record each limitation/failed or unperformed check, accepted risk, affected usage/release restrictions, remediation responsibility and trigger or due point. Distinguish a condition required before closure from an explicitly permitted post-release obligation. Unmet preconditions prevent closure; agents cannot waive mandatory gates. |
-| Changes requested | Retain the reviewed candidate and disposition; correct within the same development increment and proposed software release where authorised. Retest affected behaviour and required component, solution-wide regression/integration and conformance checks; identify superseded results and re-establish integrated readiness for resubmission. No fresh approval is needed for ordinary in-scope corrections. |
-| Rejected candidate | Preserve the rejection, reason and sufficient candidate/evidence correspondence. It establishes no accepted baseline, consumes no software or Architecture release and does not erase the previous baseline. Resume remediation only within continuing assignment/review authority; rejection alone does not authorise expanded scope. |
-| Abandoned increment | Record the attributable cancellation/disposition and actual remaining Git state in the pending HCRL. Mark review closed without acceptance; retain it in `review/`, not the completed register. Allocate no release. Preserve required evidence and isolate/revert only the authorised work. |
+| Changes requested | Preserve the disposition and identify the reviewed candidate. Apply §2 to superseded engineering material. Correct within the same development increment and proposed software release where authorised. Retest affected behaviour and required component, solution-wide regression/integration and conformance checks; identify superseded results and re-establish integrated readiness for resubmission. No fresh approval is needed for ordinary in-scope corrections. |
+| Rejected candidate | Record the rejection, reason, candidate identity and material conclusions. Apply §2 to the engineering material. It establishes no accepted baseline, consumes no software or Architecture release and does not erase the previous baseline. Resume remediation only within continuing assignment/review authority; rejection alone does not authorise expanded scope. |
+| Abandoned increment | Record the attributable cancellation/disposition and actual remaining Git state in the pending HCRL. Mark review closed without acceptance; retain it in `review/`, not the completed register. Allocate no release. Preserve required governance records and unresolved obligations. Apply §2 to engineering material and isolate or revert only the authorised work. |
 | Rollback | Before acceptance, reversible local corrections within the assignment are engineering work. After acceptance, source reversion is a new bounded software transition with its own HCRL/release; preserve prior tags and completed HCRLs. An operational redeployment of a previously accepted artefact follows explicit existing rollback authority and records the actual deployed version, rather than inventing a new source release. |
 
 Uncertain rollback, migration or distributed effects remain UNRESOLVED under
@@ -300,8 +344,8 @@ Preserve attributable decisions and candidate changes in the same HCRL history.
 controls, using software-qualified paths. It neither accepts nor allocates a release.
 Ordinary development/test retries do not each create a review iteration. A
 successor carries forward decisions, unresolved matters, obligations and links.
-An agent cannot overwrite reviewed inputs or convert a recorded disposition into
-an agent status. Reassessment is required when the baseline or candidate changes
+Identify and resubmit changes to inputs under active review. Preserve the
+recorded disposition separately from agent status. Reassessment is required when the baseline or candidate changes
 in a way that invalidates reviewed evidence or acceptance.
 
 ## 8. Closure, Git verification and next baseline
@@ -318,6 +362,19 @@ records; no record must contain its own final commit hash. Verify the authorised
 merge's implementation tree against the accepted candidate; code changes require
 affected revalidation and renewed exact-candidate confirmation. Mechanical HCRL
 completion/evidence updates remain provenance maintenance.
+
+Before closure, verify that the final implementation and every item needed to
+substantiate the release are retrievable. Preserve them against the resulting
+`software-X.Y.Z` through its completed HCRL and originating evidence links.
+Include the exact accepted source and build correspondence, applicable artefact
+identities, Architecture baseline, Backlog and Test Plan revisions, criteria and
+conformance mapping, complete source and effective configuration attribution,
+commands, environment, independently verified outcomes, discrepancies, exceptions,
+Solution Architect dispositions and continuing obligations. Retain earlier
+observations used for a release claim with evidence of applicability to the
+final source. Otherwise reverify or obtain an explicit permitted disposition.
+Missing substantiation blocks closure. Retain required originals once and use
+stable references. No full development archive is required.
 
 Register only the confirmed accepted solution-wide result, preserving originating
 Backlog Item links, conditions and original history. Perform only authorised

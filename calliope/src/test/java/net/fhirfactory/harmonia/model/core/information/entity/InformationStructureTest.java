@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.fhirfactory.harmonia.model.core.information.entity.datatypes.AuditParcelContent;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -28,6 +29,8 @@ import org.junit.jupiter.api.Test;
 class InformationStructureTest {
     private static final String ROOT = "net.fhirfactory.harmonia.model.core.information.entity";
     private static final String NAMING = "net.fhirfactory.harmonia.model.core.naming";
+    private static final String COMPONENT_REFERENCE =
+            "net.fhirfactory.harmonia.model.core.operations.entity.datatypes";
     private static final Path SOURCE_ROOT = Path.of(
             "src/main/java/net/fhirfactory/harmonia/model/core/information/entity");
 
@@ -49,6 +52,11 @@ class InformationStructureTest {
                 String imported = line.substring("import ".length(), line.lastIndexOf('.'))
                         .replace("static ", "");
                 if (imported.startsWith("java.") || imported.equals(packageName)) {
+                    continue;
+                }
+                // AuditParcel's accepted root-level model explicitly reuses this Calliope-owned component identity.
+                if (source.getFileName().toString().equals("AuditParcel.java")
+                        && packageName.equals(ROOT) && imported.equals(COMPONENT_REFERENCE)) {
                     continue;
                 }
                 assertTrue(allowed.get(packageName).contains(imported), source + " imports " + imported);
@@ -98,7 +106,12 @@ class InformationStructureTest {
             if (type.isEnum()) {
                 continue;
             }
-            assertTrue(Modifier.isFinal(type.getModifiers()), type.getName());
+            if (type.getName().equals("net.fhirfactory.harmonia.model.core.information.entity.datatypes.InformationRepresentation")) {
+                assertTrue(type.isSealed(), type.getName());
+                assertEquals(Set.of(AuditParcelContent.class), Set.of(type.getPermittedSubclasses()), type.getName());
+            } else {
+                assertTrue(Modifier.isFinal(type.getModifiers()), type.getName());
+            }
             for (Constructor<?> constructor : type.getDeclaredConstructors()) {
                 assertFalse(Modifier.isPublic(constructor.getModifiers()), type.getName());
             }

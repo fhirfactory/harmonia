@@ -1,0 +1,185 @@
+{
+  "status": "PASS",
+  "release": {
+    "version": "1.1.44",
+    "previous_version": "1.1.43"
+  },
+  "beforeAllocation": {
+    "status": "PASS",
+    "elements": 6565,
+    "relationships": 9427,
+    "qualifiedSourcePredicates": 462,
+    "canonicalIdentities": 6565,
+    "representationIdentities": 6565,
+    "provenanceCoverage": 6565,
+    "sourceBindings": 8468,
+    "supportedNativeTypes": 60,
+    "navigation": "PASS",
+    "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+  },
+  "continuum": [
+    {
+      "status": "PASS",
+      "elements": 6565,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6565,
+      "representationIdentities": 6565,
+      "provenanceCoverage": 6565,
+      "sourceBindings": 8468,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+    },
+    {
+      "status": "PASS",
+      "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+      "check": false,
+      "sha256": "1ea6cc738b6e59c4ddee47deecf9b7c605dbf1c31c6a00db10a49ba208649a6c"
+    },
+    {
+      "status": "PASS",
+      "elements": 6565,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6565,
+      "representationIdentities": 6565,
+      "provenanceCoverage": 6565,
+      "sourceBindings": 8468,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+      "archiCatalogue": {
+        "elementEntries": 6565,
+        "nativeTypeDirectories": 28,
+        "relationshipEntries": 9427,
+        "sourceDirectories": 2518
+      },
+      "containment": "PASS",
+      "informationNaming": {
+        "information_elements": 103,
+        "native_types": {
+          "DataObject": 90,
+          "BusinessObject": 13
+        },
+        "classifications": {
+          "Topic": 70,
+          "BusinessObject": 13,
+          "UNRESOLVED": 19,
+          "Class": 1
+        },
+        "fully_derived": 84,
+        "unresolved": 19,
+        "contextual": 60,
+        "preserved_identity": 103,
+        "absent_identity": 0,
+        "canonical_ids_allocated": 0,
+        "metadata_changes": {}
+      },
+      "offlineXsd": "PASS",
+      "exchangeReferences": "PASS",
+      "outputSha256": "e1af2cdb8c13f115cfe9207141d0ba466b156773bedd6a2057bf99ecabe9fdcc",
+      "publicationAllocatedIdentities": 0,
+      "actualArchiTransport": "NOT_PERFORMED",
+      "publishedProjection": "enterprise-architecture/design/archimate/published/1.1.44/Harmonia-Architecture.xml"
+    },
+    {
+      "status": "PASS",
+      "artifacts": 5,
+      "check": false
+    }
+  ],
+  "continuumRad": [
+    {
+      "status": "PASS",
+      "elements": 6565,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6565,
+      "representationIdentities": 6565,
+      "provenanceCoverage": 6565,
+      "sourceBindings": 8468,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"
+    },
+    {
+      "status": "PASS",
+      "artifacts": 12,
+      "check": false
+    }
+  ],
+  "makeCheck": [
+    {
+      "status": "PASS",
+      "manifest": "enterprise-architecture/continuum/MANIFEST.md",
+      "check": true,
+      "sha256": "1ea6cc738b6e59c4ddee47deecf9b7c605dbf1c31c6a00db10a49ba208649a6c"
+    },
+    {
+      "status": "PASS",
+      "elements": 6565,
+      "relationships": 9427,
+      "qualifiedSourcePredicates": 462,
+      "canonicalIdentities": 6565,
+      "representationIdentities": 6565,
+      "provenanceCoverage": 6565,
+      "sourceBindings": 8468,
+      "supportedNativeTypes": 60,
+      "navigation": "PASS",
+      "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+      "archiCatalogue": {
+        "elementEntries": 6565,
+        "nativeTypeDirectories": 28,
+        "relationshipEntries": 9427,
+        "sourceDirectories": 2518
+      },
+      "containment": "PASS",
+      "informationNaming": {
+        "information_elements": 103,
+        "native_types": {
+          "DataObject": 90,
+          "BusinessObject": 13
+        },
+        "classifications": {
+          "Topic": 70,
+          "BusinessObject": 13,
+          "UNRESOLVED": 19,
+          "Class": 1
+        },
+        "fully_derived": 84,
+        "unresolved": 19,
+        "contextual": 60,
+        "preserved_identity": 103,
+        "absent_identity": 0,
+        "canonical_ids_allocated": 0,
+        "metadata_changes": {}
+      },
+      "offlineXsd": "PASS",
+      "exchangeReferences": "PASS",
+      "outputSha256": "e1af2cdb8c13f115cfe9207141d0ba466b156773bedd6a2057bf99ecabe9fdcc",
+      "publicationAllocatedIdentities": 0,
+      "actualArchiTransport": "NOT_PERFORMED",
+      "publishedProjection": "enterprise-architecture/design/archimate/published/1.1.44/Harmonia-Architecture.xml"
+    },
+    {
+      "status": "PASS",
+      "artifacts": 5,
+      "check": true
+    },
+    {
+      "status": "PASS",
+      "artifacts": 12,
+      "check": true
+    }
+  ],
+  "readerSmoke": "PASS",
+  "renderedLinks": "PASS",
+  "pdf": {
+    "pages": 2117,
+    "overfull": 32,
+    "extractedPage": 1649,
+    "sha256": "1cd942245aa680680b59617374a17c3e13d8b4a12501e604c4ea17bd39d0cd4c"
+  },
+  "limits": "No Archi transport, exhaustive visual inspection, full tooling suite, independent historical workspace verifier, PDF byte reproduction, R5 instance or software tests."
+}

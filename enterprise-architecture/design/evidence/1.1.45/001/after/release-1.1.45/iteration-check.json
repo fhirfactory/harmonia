@@ -1,0 +1,18 @@
+{
+  "outcome": "PASS",
+  "version": "1.1.45",
+  "iteration": "001",
+  "records": [
+    "evidence/1.1.45/001/after/ai-agent-reports/20261219T082705Z-software-preservation-review.md",
+    "evidence/1.1.45/001/after/ai-agent-reports/20261219T084737Z-governance-revalidation.md",
+    "evidence/1.1.45/001/after/ai-agent-reports/20261219T085403Z-governance-closure.md",
+    "evidence/1.1.45/001/before/ai-agent-tasks/20261219T082306Z-software-preservation-review.md",
+    "evidence/1.1.45/001/before/ai-agent-tasks/20261219T082345Z-review-boundary-confirmation.md",
+    "evidence/1.1.45/001/before/ai-agent-tasks/20261219T082818Z-governance-dispositions-and-hold.md",
+    "evidence/1.1.45/001/before/ai-agent-tasks/20261219T084337Z-governance-revalidation.md",
+    "evidence/1.1.45/001/before/ai-agent-tasks/20261219T085150Z-governance-closure.md"
+  ],
+  "errors": [],
+  "unresolved": [],
+  "limits": "Layout and recorded event/prefix correspondence only; no semantic coverage, authenticity or acceptance claim"
+}

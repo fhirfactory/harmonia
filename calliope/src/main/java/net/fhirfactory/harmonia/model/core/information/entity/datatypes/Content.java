@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import net.fhirfactory.harmonia.model.core.information.entity.valuesets.InformationFailureCategory;
 
 /**
@@ -23,9 +24,12 @@ import net.fhirfactory.harmonia.model.core.information.entity.valuesets.Informat
  * never change a governed representation by mutating a shared buffer.</p>
  */
 public final class Content {
+    /** Absolute provider-issued locator, present only for reference-only Content. */
     private final URI reference;
+    /** Defensive snapshot of inline payload bytes, present only for inline Content. */
     private final byte[] data;
 
+    /** Stores exactly one already validated carrier without sharing a mutable byte array. */
     private Content(URI reference, byte[] data) {
         this.reference = reference;
         this.data = data;
@@ -102,7 +106,23 @@ public final class Content {
         return data == null ? Optional.empty() : Optional.of(data.clone());
     }
 
-    /** Compares the carrier kind and exact bytes or locator. */
+    /**
+     * Returns the stored inline byte count without allocating a defensive byte-array copy.
+     *
+     * <p>This derived property supports operational admission checks while keeping payload ownership private.</p>
+     *
+     * @return exact inline array length, including zero, or empty when Content is reference-only
+     */
+    public OptionalInt getInlineByteLength() {
+        return data == null ? OptionalInt.empty() : OptionalInt.of(data.length);
+    }
+
+    /**
+     * Compares carrier kind and exact bytes or locator; inline/reference Content never aliases.
+     *
+     * @param other candidate value
+     * @return true only when carrier kind and complete payload or locator match
+     */
     @Override
     public boolean equals(Object other) {
         if (this == other) {
@@ -114,6 +134,7 @@ public final class Content {
         return Objects.equals(reference, content.reference) && Arrays.equals(data, content.data);
     }
 
+    /** Hashes the same carrier constituents used by {@link #equals(Object)}. */
     @Override
     public int hashCode() {
         return 31 * Objects.hashCode(reference) + Arrays.hashCode(data);

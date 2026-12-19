@@ -1,0 +1,59 @@
+--- a/enterprise-architecture/backlog/BacklogItem-0015-Kleio-Initial-Implementation.v000.002.md
++++ b/enterprise-architecture/backlog/BacklogItem-0015-Kleio-Initial-Implementation.v000.002.md
+@@ -36,18 +36,18 @@
+ 
+ ## Context
+ 
+-**Review proposal.** Retain [revision 000.001](BacklogItem-0015-Kleio-Initial-Implementation.v000.001.md) and its Increment 1 engineering result.
++**Review proposal.** Retain [revision 000.001](BacklogItem-0015-Kleio-Initial-Implementation.v000.001.md) as the historical specification. Increment 1 remains an unaccepted engineering candidate.
+ [Pending Architecture 1.1.44/001](../design/review/1.1.44/hcrl-1.1.44-001.pending.md)
+ proposes the additional whole-parcel security attribute and Context and Value
+ contract. Require incorporated authority, resolved applicable vocabulary and
+-assignment rules, reviewed [Kleio plan amendment](../design/evidence/1.1.44/001/after/test-plan-amendment.md)
++assignment rules, reviewed [Kleio plan amendment](../design/evidence/1.1.44/001/after/bound/test-plan-amendment.md)
+ and a separate software assignment before corrective implementation.
+ Keep every AC-1–13 obligation below. AC-14 adds evidence to AC-1, 2 and 5–7.
+ 
+ Use [Architecture 1.1.43](../design/register/1.1.43/hcrl-1.1.43-001.complete.md) and [restricted software 0.0.2](../design/register/software-0.0.2/hcrl-software-0.0.2-001.complete.md#dr-9)
+ (`software/v0.0.2`, `e63dc3b31d98bf796a0e14d120bf6b297383980a`).
+ [Source review and readiness](../design/evidence/1.1.43/001/after/bl-0015-architecture-review.md) cover `57ebcbdb8e02d57c4c24133886cf323cdd648884`
+-on `feature/BL-0015-Kleio-Implementation`. Kleio has three empty child modules.
++on `feature/BL-0015-Kleio-Implementation`. At that baseline Kleio had three empty child modules.
+ Echo provides distributed engineering examples. Its admission acknowledgement
+ precedes durable commit. Themis provides a boolean capture port and protected journal.
+ Kybernetes provides control and observation paths with open defects.
+@@ -107,7 +107,10 @@
+ 
+ ### Correct Increment 1 before advancing
+ 
+-1. Preserve the [original software evidence](../design/evidence/software-0.0.3/001/after/ai-agent-reports/UNRESOLVED-bl-0015-increment-1-report.md).
++1. Consult the [original software Report](../design/evidence/software-0.0.3/001/after/ai-agent-reports/UNRESOLVED-bl-0015-increment-1-report.md).
++   Preserve formal provenance under applicable software governance. Superseded
++   candidate code may be replaced within an authorised correction. Resolve missing
++   software event times in software-0.0.3/001.
+    Move AuditParcel from information.audit to information.entity alongside
+    InformationUnit. Keep AuditParcelContent and sealed InformationRepresentation
+    in entity.datatypes. Require immutable parcel SecurityMetadata in addition to
+@@ -123,6 +126,13 @@
+    validate reconstructed R5 detail and evidence, and preserve reference-first
+    rules. Reject unverified references without writing. Record database time
+    semantics and safe size limits. Exclude migration of prior evidence.
++   Apply the [Calliope vocabulary](../design/evidence/1.1.44/001/after/bound/vocabulary.md)
++   exactly after approval. Preserve the verified Device identity, detector,
++   capture and recording instants. Verify each historical binding or retain
++   required exact bytes. Independently validate reconstructed R5 instances.
++   Enforce Agent assignment and Central verification under Themis at their
++   assigned increments. Preserve bound markings through Satellite and import.
++   Test the model and persistence boundaries with controlled facts first.
+ 3. Stop after focused synthetic model, mapper and real PostgreSQL tests including
+    predecessor regressions. Supply a source-only patch, Task, Report, scoped
+    vector results and K13 attribution. Preserve the distinction from deployed
+@@ -265,7 +275,7 @@
+ | AC-11 · K03 | Before restricted use, Themis and Kybernetes bind actual operations to current identity, designation, scope, host permission and host-local Themis Satellite authority. Preserve the restricted Bootstrap Role, 13 Kybernetes contexts, four registered types, ACCESS/CHANGE and inert SYSTEM_HALT_REPORT. | BL-0013 AC-4/8/11, KYBERNETES-BOOT-0002 and KYBERNETES-AUTH-0001 with all applicable vectors. Under HOLD_GLOBAL and SYSTEM_HALT prove denial of routine management, each missing gate, expiry, revocation, integrity failure and shutdown. Show designated policy, Passport, heartbeat, integrity, diagnostic and recovery work within its scope, including independent bootstrap/recovery without PostgreSQL, Mneme/Mnemosyne, Kleio or synchronous Echo. |
+ | AC-12 · System | At 0.0.3 demonstrate THEMIS-AUDIT-0003 (TF-SY02) and LOGGING-SYSTEM-0003 with real deployed peers. Echo diagnostics remain separate and PHI-safe. | Link seed occurrences, events, mutation/ACK timeline, import and recovery to independent permitted LogEvent observations. No clinical payload, locator, arbitrary rendering, raw exception or new Echo correlation field. Missing deployed prerequisites need specific Solution Architect approval before closure to carry either case to 0.0.4. |
+ | AC-13 · K12/K13 | Exact solution candidate passes applicable component, unit, solution regression, integration, live distributed, interoperability and architecture/Guide checks. Every run from 0.0.3 has complete attribution. | Retain per-case/vector results, commands, versions, full source and effective configuration inventories, environment, timing, faults and effects without PHI or secrets. Show JVM, WildFly and Python byte/outcome correspondence and live participation. Check ownership, dependency isolation, educational class, method and field documentation, failure paths and decomposition. Review Java files over 500 lines for decomposition or explicit Solution Architect exception. Record limitations and unsupported conditions. |
+-| AC-14 · Context and Value | All consumers preserve the eighth attribute, exact assertion and native R5 evidence. One atomic owner commit binds relational selectors to verified historical evidence or one decoded local Value. No orphan, substituted evidence, disclosure by locator or false confirmation. | Run KLEIO-CONTEXT-0001 and applicable predecessor tests. Show compilation and consumer regression, independent byte and resource validation, metadata-only access, conflict, rollback, replay, child immutability and denial evidence. Retain full integrated gates. |
++| AC-14 · Context and Value | All consumers preserve the eighth attribute, exact assertion and native R5 evidence. One atomic owner commit binds relational selectors to verified historical evidence or one decoded local Value. No orphan, substituted evidence, disclosure by locator or false confirmation. | Run KLEIO-CONTEXT-0001 including all binding subcases and applicable predecessor tests. Show compilation and consumer regression, independent byte and resource validation, metadata-only access, conflict, rollback, replay, child immutability and denial evidence. Retain full integrated gates. |
+ 
+ Apply [Software Praxis](../governance/software-development-praxis.md), the [Implementation Guide](../implementation/Harmonia-Implementation-Guide-Philosophy.md), [System 000.002](../testing/plans/system-test-plan.md#integrated-paradeigma-gate),
+ [Themis 000.002](../testing/plans/themis-test-plan.md#themis-audit-0003),

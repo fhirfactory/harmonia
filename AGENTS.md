@@ -284,6 +284,16 @@ iteration's governed activity. Purpose-selected mappings, inventories and checks
 can be evidence of review. Retention does not extend to every intermediate
 artefact, interaction or working log. Preserve material still needed for active
 recovery, validation or unresolved dependencies.
+
+For software implementations and engineering evidence, follow the
+[software preservation boundary](enterprise-architecture/governance/software-development-praxis.md#software-preservation-boundary).
+Formal release as `software-X.Y.Z` requires historical preservation of the
+implementation and evidence substantiating that release. Keep exact materials
+available while needed for verification, review, recovery and closure. No
+historical archive of superseded pre-release engineering artefacts is required.
+Keep formal Tasks and Reports, attributable decisions and unresolved matters.
+Architecture evidence requirements remain unchanged.
+
 HCRL is the authoritative semantic change/decision record, not the Architecture
 Review working document, an evidence-file manifest or a substitute for detailed
 evidence. Material meaning/conclusions belong in the applicable DR with sufficient
@@ -417,6 +427,10 @@ For software, **HCRL Updated** processes/advances exactly one reviewed iteration
 Architecture bump or Continuum publication. Neither command supplies missing
 acceptance, exceptions or commit/merge/tag/push/deployment authority. Linked
 Architecture and software transitions retain separate identities and decisions.
+For software, preserve review decisions and formal provenance across iterations.
+Apply the software preservation boundary to candidate bytes and engineering
+evidence, including on correction, rejection and abandonment. Reassess changed
+inputs and repeat applicable verification before relying on a replacement.
 
 ### HCRL Updated — process and advance one pending iteration
 
@@ -1068,8 +1082,10 @@ additional per-command, per-test or provenance-maintenance task loop is required
 The [Software Development Praxis](enterprise-architecture/governance/software-development-praxis.md#engineering-artefact-locations)
 defines the authoritative Backlog, implementation and maintained Test Plan locations.
 Use the [System Test Plan](enterprise-architecture/testing/plans/system-test-plan.md)
-to navigate verification obligations. Retain candidate Test Reports and execution
-evidence in their HCRL iteration. The intended publication destination is
+to navigate verification obligations. Record candidate Test Reports and execution
+evidence in their HCRL iteration. Preserve evidence needed to substantiate each
+formal software release against that release. Apply the Software Development
+Praxis to superseded engineering material. The intended publication destination is
 `docs/`. Existing publications, design evidence and the canonical
 Architecture Continuum follow their established locations.
 

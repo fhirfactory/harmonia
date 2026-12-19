@@ -1,0 +1,8 @@
+test_population_and_provenance (test_continuum.ContinuumTests.test_population_and_provenance) ... ok
+test_identity_type_location_and_standing_fail_closed (test_continuum.ContinuumTests.test_identity_type_location_and_standing_fail_closed) ... ok
+test_duplicate_binding_and_withdrawn_id (test_continuum.ContinuumTests.test_duplicate_binding_and_withdrawn_id) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 34.784s
+
+OK

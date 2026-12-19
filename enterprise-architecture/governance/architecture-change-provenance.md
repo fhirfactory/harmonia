@@ -289,6 +289,23 @@ and recovered actual earlier records. This common iteration-scoped convention
 applies prospectively from 1.1.4-004; it supplies no further retrospective
 reconstruction, repository migration or disposal authority.
 
+## Software engineering material
+
+For software targets apply the [software preservation boundary](software-development-praxis.md#software-preservation-boundary).
+The HCRL iteration identifies where to record provenance. Formal software
+release determines when historical preservation of the implementation and its
+supporting engineering evidence becomes mandatory. Before release, keep exact
+inputs and observations available while needed for active work, independent
+verification, review, recovery, outstanding decisions or release substantiation.
+Submission alone creates no historical retention duty for those files.
+
+Formal Tasks and Reports, attributable decisions and material findings remain
+governed throughout. Reconstructing the governed activity requires truthful
+correspondence and outcomes without requiring an archive of superseded software
+artefacts. Preserve the evidence supporting the released result against its
+software release, including any earlier evidence relied upon. Retain originating
+iteration links. These provisions do not change architectural evidence duties.
+
 ## Representation and recovery
 
 Evidence SHALL preserve architecturally relevant before/after state faithfully.

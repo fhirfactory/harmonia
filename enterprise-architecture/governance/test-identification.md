@@ -37,7 +37,7 @@ full identifier from the binding.
 | Test Plan | Cite the maintained plan and its exact revision. The [System Test Plan](../testing/plans/system-test-plan.md) references subsystem plans. |
 | Test Case | Cite its stable case identifier. The owning subsystem plan retains component-specific cases that contribute to solution-wide verification. |
 | Test Vector | Cite its parent case and the dot-separated number bound to its defined condition. |
-| Test execution and result | Retain the candidate, exact plan revision, case or vector identifier, execution reference and observed result in the applicable HCRL evidence. Repeated runs create separate execution observations under the same case or vector identity. |
+| Test execution and result | Record the exact candidate, plan revision, case or vector identifier, execution reference and observed result in the applicable HCRL iteration. For software apply the [software preservation boundary](software-development-praxis.md#software-preservation-boundary) to implementations and execution artefacts. Repeated runs create separate execution observations under the same case or vector identity. |
 
 Apply the [Software Development Praxis](software-development-praxis.md#engineering-artefact-locations)
 for the maintained specification and candidate evidence locations. The

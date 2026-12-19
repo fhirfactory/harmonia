@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "release": {
+    "version": "1.1.45",
+    "previous_version": "1.1.44"
+  },
+  "approvedPatch": "b2bd5405f67e8d629d86261e43126405da6fa8350209854294a7d109b19c6f1c",
+  "pendingHcrl": "7fd6a960bc134d3a0fd7353fb2fed31e9cad2331872cca0d122b94a20612c1da",
+  "files": [
+    {
+      "path": "enterprise-architecture/governance/software-development-praxis.md",
+      "before": "a8eb1eca996f1991e10ecb3297e8ba56c72ff41e36ef66dfc91299ef5953b154",
+      "proposed": "a0caebe203615abf855f3271f503b567c1f975e3778fac7efcb7911a04c32e3c",
+      "actual": "a0caebe203615abf855f3271f503b567c1f975e3778fac7efcb7911a04c32e3c"
+    },
+    {
+      "path": "enterprise-architecture/governance/architecture-change-provenance.md",
+      "before": "9c7d264c638bc5e7d04f1388ed020ccc275d8b94c8527c57bc892112a63fecd4",
+      "proposed": "3f6700a858e1aa56ab9e93ad5f32bdc3a7fdf75f37e525849e374f5c201440fb",
+      "actual": "3f6700a858e1aa56ab9e93ad5f32bdc3a7fdf75f37e525849e374f5c201440fb"
+    },
+    {
+      "path": "enterprise-architecture/governance/test-identification.md",
+      "before": "50bd134846fa8c6c70dd9d55c37793b411111609577a0311e418e2431c8ba143",
+      "proposed": "9b717141b1aa31f14901c8c48501ec13400d130091a2cfd5e0069bc372b2067a",
+      "actual": "9b717141b1aa31f14901c8c48501ec13400d130091a2cfd5e0069bc372b2067a"
+    },
+    {
+      "path": "AGENTS.md",
+      "before": "b98fa6fe00981801057cb3e8cc1ee2b086e7e30fb273099e8bc017b5c9aee48b",
+      "proposed": "bdf9e6fe1a993d75a7d379c36c1b166d8f47f3a23680522a5c9703f0569ade94",
+      "actual": "bdf9e6fe1a993d75a7d379c36c1b166d8f47f3a23680522a5c9703f0569ade94"
+    }
+  ],
+  "xmlBefore": "e1af2cdb8c13f115cfe9207141d0ba466b156773bedd6a2057bf99ecabe9fdcc",
+  "xmlAfter": "a6a67a499164ee3e0bebcb60868f04225cbf4138523e8342882dff34c47a92ec",
+  "counts": {
+    "view": 1304,
+    "element": 6565,
+    "relationship": 9427
+  },
+  "comparison": "XML byte-identical after changing only the root release property. Both copies match. Reader and RAD sources identical after accounting for release labels and verified generated digests. Navigation identical.",
+  "publication": {
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.45/README.md": "33f6aca70b2bd02c133900fea676be307feeceacb37753d28d616b1b8f79b0f1",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.45/continuum-catalogue.tex": "d53b0fe1c65277085f27209cad6001727d36a3fd5e2f796fef1d1e42af0ce677",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.45/continuum.html": "98a3677575d4e5116d18b435cbadd92a22ad9bc0c66b31f56e19daf2f662bba0",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.45/navigation.json": "dc94c0c1b1fdc579cc595c5c412124fa25c5cfd45eed1dbaf1a06ff92120ce9f",
+    "enterprise-architecture/documentation/continuum-manifest/published/1.1.45/publication.json": "f6e39d568ce8ecd8748acf5a322e14f98d8338e5d61de635192ab0e64cda518b",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/README.md": "1187ec65cc7321885a3add3ce24479c9b567da97745d5ecd7ec43de8ceb6b8dc",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/continuum-rad.tex": "c6ff28ed3380afa3a88c1e7425e56d45fa33e9f58841785225ed91bfa2c13510",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/parts/application.tex": "91b1c7845be64ee11163d47285b7ac752b3e7c1dc40f9b1990e4339cd68d77e9",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/parts/architecture-governance.tex": "bb8b35a7b23d47c22c5d0ef8eaf7ac926f2f4f2ddc5c082cb7eaf4a350e13821",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/parts/business.tex": "fd1b5b1d70ff1da94afe207b49a3eda271da661a99e99153f453702be17581ee",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/parts/cross-cutting-references.tex": "75bf79e567c6609d96ccf3ea5965e1ee00739e4e26577e664181150142657248",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/parts/implementation-and-migration.tex": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/parts/motivation.tex": "68e16fadf5a3970a1fa41fba6ceb110cc82ead16fa4e81eca757285716a7da47",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/parts/strategy.tex": "08ec6e44cf0e99f6af6688e4cc992abd38d693b56102987319b1aaee6f9cd273",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/parts/technology.tex": "a87c87047219e0a44ad3f04382c5ad534ae99da21a5bfd37595dc3bf0c09869d",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/publication.json": "1395513d5724a8ad5e5f191dfccf4279db3f5702d50ecb239b468c513b4f97c7",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.45/structure.json": "0df5ca7250f34362c6b012cc9f84e2d70c489a3630ec91fb4cda60568d939e51"
+  }
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "path": "enterprise-architecture/continuum/application/data-object/fe1004a41192482bbf2bc1e2d2e505eb.md",
+    "canonicalId": "fe1004a41192482bbf2bc1e2d2e505eb",
+    "section": "Whole-parcel security",
+    "source": "D-03, D-05, D-06",
+    "before": "b43cff8cc81f8517eb1a35cfba29b01895ee51b5fe7616c3697b666bc6ab3d25",
+    "after": "8f245538915dd0e25f85055b6f9ccfc41cd81b96cc1a373deb05a307aff6ecda",
+    "binding": "DR-3"
+  },
+  {
+    "path": "enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md",
+    "canonicalId": "466ad8f75a954c0581b5bba090443849",
+    "section": "Audit security metadata in Calliope-Models",
+    "source": "D-03, D-05",
+    "before": "051186d3f4722f74b429af3c253105b8b69661c5dd6f18a64f4336ee6b4426a4",
+    "after": "3ecf9ed9702ee01b15244739c0d78a82bd304705668df852528ac62184a1340d",
+    "binding": "DR-2 and DR-3"
+  },
+  {
+    "path": "enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md",
+    "canonicalId": "899d34ec491948b68aad09e507dea6d1",
+    "section": "Authority over audit markings and disclosure",
+    "source": "D-05, D-08",
+    "before": "e58eaae2ee0400cf4f9cf5d5c61c5eb282668b847db13f16d58944b7f6d66a15",
+    "after": "9ea2692c5a9fd0982fe7707e1ff6f4cdbe9290734420047d64ea184cd77c4641",
+    "binding": "DR-3"
+  },
+  {
+    "path": "enterprise-architecture/continuum/application/application-component/7985e647bf9e4ca3ba70faf9e3e4ae02.md",
+    "canonicalId": "7985e647bf9e4ca3ba70faf9e3e4ae02",
+    "section": "InformationUnit Context and Value persistence",
+    "source": "D-01\u201303, D-05\u201309",
+    "before": "b1aa3072c5d860377f1134e9d76eaf9e96760e2b479c2ca82c94c87ac40a9380",
+    "after": "b722647b6bf41c9b38144e867c27bea133284c6728cc970e62049daea01a6da2"
+  },
+  {
+    "path": "enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md",
+    "canonicalId": "fefda110e2274884ad58906733606efd",
+    "section": "Kleio Context and Value persistence",
+    "source": "D-01\u201308 and \u00a78",
+    "before": "7bc13e3e6463d469981faa04d7fb4e15752ba7ee561e9f081fcfd739c7d317c6",
+    "after": "d575cb2bebe6de06497f4fc8475404287c9cd3d1715f6b533d88956faaee6039",
+    "binding": "DR-2 and DR-3"
+  }
+]

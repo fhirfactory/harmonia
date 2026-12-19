@@ -1,0 +1,10 @@
+{
+  "head": "7aa6808758c71f74383a5aed5e46ce344b3ba990",
+  "patchSha256": "b2bd5405f67e8d629d86261e43126405da6fa8350209854294a7d109b19c6f1c",
+  "files": 4,
+  "newAnchorLinks": 4,
+  "forwardAndReverseZeroFuzz": "PASS",
+  "baselineAndProposedHashes": "PASS",
+  "unchangedControlExcerpts": "PASS",
+  "scope": "Textual checks only. No approval or runtime assurance."
+}

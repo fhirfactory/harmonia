@@ -1,0 +1,37 @@
+{
+  "baseline": "453439d7a6abb4499099d53afab379e11353b2e6fb05b06deaa740a437ab9905",
+  "candidate": "e42b3021d56dd92713488149a86c7acaed488edbf2413fd54db8d193244e4571",
+  "onlyDocumentationChanged": [
+    "id-c870b3bd8d3c5a1686648ec78539bd50",
+    "id-829d7b5b57965765adf492ce3aaaa7d2",
+    "id-3e045743cb6f5764a05a74a9870c8425",
+    "id-9809553e143d5e0eac1c76a4687fc11c",
+    "id-d6e1b1c535985930a5d9805d0f3f0c53"
+  ],
+  "identicalAfterBlankingFiveDocumentationFields": true,
+  "relationships": 9427,
+  "views": 1304,
+  "elements": 6565,
+  "patchReplayMatched": [
+    "rad/README.md",
+    "rad/continuum-rad.tex",
+    "rad/parts/application.tex",
+    "rad/parts/architecture-governance.tex",
+    "rad/parts/business.tex",
+    "rad/parts/cross-cutting-references.tex",
+    "rad/parts/implementation-and-migration.tex",
+    "rad/parts/motivation.tex",
+    "rad/parts/strategy.tex",
+    "rad/parts/technology.tex",
+    "rad/publication.json",
+    "rad/structure.json",
+    "manifest/Harmonia-Architecture.xml",
+    "manifest/README.md",
+    "manifest/continuum-catalogue.tex",
+    "manifest/continuum.html",
+    "manifest/navigation.json",
+    "manifest/publication.json"
+  ],
+  "sourceHashesAndNewProvenance": "PASS",
+  "pdf": "Built from source RAD inputs. Binary reproducibility untested."
+}

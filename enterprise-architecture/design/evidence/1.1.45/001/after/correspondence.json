@@ -1,0 +1,22 @@
+[
+  {
+    "path": "enterprise-architecture/governance/software-development-praxis.md",
+    "before": "a8eb1eca996f1991e10ecb3297e8ba56c72ff41e36ef66dfc91299ef5953b154",
+    "proposed": "a0caebe203615abf855f3271f503b567c1f975e3778fac7efcb7911a04c32e3c"
+  },
+  {
+    "path": "enterprise-architecture/governance/architecture-change-provenance.md",
+    "before": "9c7d264c638bc5e7d04f1388ed020ccc275d8b94c8527c57bc892112a63fecd4",
+    "proposed": "3f6700a858e1aa56ab9e93ad5f32bdc3a7fdf75f37e525849e374f5c201440fb"
+  },
+  {
+    "path": "enterprise-architecture/governance/test-identification.md",
+    "before": "50bd134846fa8c6c70dd9d55c37793b411111609577a0311e418e2431c8ba143",
+    "proposed": "9b717141b1aa31f14901c8c48501ec13400d130091a2cfd5e0069bc372b2067a"
+  },
+  {
+    "path": "AGENTS.md",
+    "before": "b98fa6fe00981801057cb3e8cc1ee2b086e7e30fb273099e8bc017b5c9aee48b",
+    "proposed": "bdf9e6fe1a993d75a7d379c36c1b166d8f47f3a23680522a5c9703f0569ade94"
+  }
+]

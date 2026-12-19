@@ -1,0 +1,24 @@
+ M calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/InformationRepresentation.java
+ M calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/InformationStructureTest.java
+ M kleio/kleio-core/pom.xml
+ M kleio/kleio-fhir/pom.xml
+ M kleio/kleio-persistence/pom.xml
+?? calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/audit/AuditParcel.java
+?? calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/audit/package-info.java
+?? calliope/src/main/java/net/fhirfactory/harmonia/model/core/information/entity/datatypes/AuditParcelContent.java
+?? calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/AuditParcelContentTest.java
+?? calliope/src/test/java/net/fhirfactory/harmonia/model/core/information/entity/AuditParcelTest.java
+?? enterprise-architecture/design/evidence/software-0.0.3/001/after/ai-agent-reports/UNRESOLVED-bl-0015-increment-1-report.md
+?? enterprise-architecture/design/evidence/software-0.0.3/001/after/bl-0015-increment-1-source-only-candidate.patch
+?? enterprise-architecture/design/evidence/software-0.0.3/001/before/ai-agent-tasks/20261219T0232Z-bl-0015-increment-1-task.md
+?? enterprise-architecture/design/offline-design/DRP-Harmonia-Context-and-Value-Persistence.Draft.000.001.md
+?? kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditEventStore.java
+?? kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditPersistenceResult.java
+?? kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditStoreException.java
+?? kleio/kleio-core/src/test/java/net/fhirfactory/harmonia/kleio/core/AuditPersistenceResultTest.java
+?? kleio/kleio-fhir/src/main/java/net/fhirfactory/harmonia/kleio/fhir/AuditEventMapper.java
+?? kleio/kleio-fhir/src/main/java/net/fhirfactory/harmonia/kleio/fhir/FhirAuditEventDocument.java
+?? kleio/kleio-fhir/src/test/java/net/fhirfactory/harmonia/kleio/fhir/AuditEventMapperTest.java
+?? kleio/kleio-persistence/src/main/java/net/fhirfactory/harmonia/kleio/persistence/PostgreSqlAuditEventStore.java
+?? kleio/kleio-persistence/src/main/resources/db/kleio-audit-schema.sql
+?? kleio/kleio-persistence/src/test/java/net/fhirfactory/harmonia/kleio/persistence/PostgreSqlAuditEventStoreIntegrationTest.java
