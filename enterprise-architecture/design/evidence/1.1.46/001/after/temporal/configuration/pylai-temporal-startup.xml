@@ -1,0 +1,8 @@
+<temporal-defaults module="pylai" revision="001" standing="review">
+  <parameter name="mllpConnect" unit="ms" value="1000" basis="F" />
+  <parameter name="mllpIo" unit="ms" value="1000" basis="F" />
+  <parameter name="mllpIdle" unit="ms" value="30000" basis="F" />
+  <parameter name="mllpAck" unit="ms" value="7000" basis="F" />
+  <parameter name="mllpTotal" unit="ms" value="10000" basis="F" />
+  <parameter name="rest" unit="ms" value="10000" basis="F" />
+</temporal-defaults>

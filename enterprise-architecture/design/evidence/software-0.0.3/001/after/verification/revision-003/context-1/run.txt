@@ -1,0 +1,24 @@
+Mon Dec 21 03:28:13 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Linux 7.0.0-44-generic x86_64 GNU/Linux
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003 -XX:-UsePerfData
+[1mApache Maven 3.8.7[m
+Maven home: /usr/share/maven
+Java version: 21.0.13.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-21-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.0.0-44-generic", arch: "amd64", family: "unix"
+-Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003 -XX:-UsePerfData
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+timeout -k 10s 420s mvn -o -B -fae -pl themis/themis-core\,kybernetes/kybernetes-central\,echo/echo-central -am -Dtest=InteractionContextEnforcementTest\,ThemisPolicyCoreTest\,AuthorisationDictionaryGeneratorTest\,VocabularyPlanTest\,TrustedFactsPlanTest\,PolicyAdjudicationPlanTest\,KybernetesPolicyCorrespondenceTest -Dsurefire.failIfNoSpecifiedTests=false test 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.096 s -- in net.fhirfactory.harmonia.themis.core.vocabulary.VocabularyPlanTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.272 s -- in net.fhirfactory.harmonia.themis.core.vocabulary.AuthorisationDictionaryGeneratorTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicationPlanTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in net.fhirfactory.harmonia.themis.core.adjudication.ThemisPolicyCoreTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in net.fhirfactory.harmonia.themis.core.adjudication.TrustedFactsPlanTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in net.fhirfactory.harmonia.themis.core.adjudication.InteractionContextEnforcementTest
+[INFO] Tests run: 66, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in net.fhirfactory.harmonia.kybernetes.host.themis.KybernetesPolicyCorrespondenceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  8.204 s
+exit 0

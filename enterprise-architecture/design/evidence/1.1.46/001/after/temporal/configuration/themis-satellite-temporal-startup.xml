@@ -1,0 +1,10 @@
+<temporal-defaults module="themis-satellite" revision="001" standing="review">
+  <parameter name="disconnected" unit="ms" value="3000" basis="4.3" />
+  <parameter name="heartbeatAge" unit="ms" value="3000" basis="4.3" />
+  <parameter name="futureSkew" unit="ms" value="1000" basis="4.3" />
+  <parameter name="poll" unit="ms" value="500" basis="4.3" />
+  <parameter name="requestAge" unit="ms" value="15000" basis="E" />
+  <parameter name="refresh" unit="ms" value="1000" basis="E" />
+  <parameter name="renewLead" unit="ms" value="30000" basis="E" />
+  <parameter name="revocationAge" unit="ms" value="3000" basis="E" />
+</temporal-defaults>

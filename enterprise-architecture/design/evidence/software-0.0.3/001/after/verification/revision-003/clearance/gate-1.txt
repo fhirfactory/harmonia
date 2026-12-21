@@ -1,0 +1,12 @@
+Mon Dec 21 08:02:35 UTC 2026
+Verified 896 inputs against reactor-11 67de5914d34a81022dea8e555f355739c9c9b2a10f72b5bfcceb64bfde08bb82
+Ordered runtime files 888 c43996f9602f6dc8013f925ca3cf91a9756e1e3e49da79a0a1cdeb2cd27cdfea
+a2cdce54a69fc7378f9097e8f544568ef7ee58ba1e3112b3412a70e61b7a4f80  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/clearance/ClearanceWitness.java
+88f6af75bf7aabbe2bb21d28e770ef56c3a34d7b6b4ac38173f7647a17eefe8f  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/clearance/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/clearance -XX:-UsePerfData
+PASS missing, foreign occurrence, stale epoch, conflict, exception and expiry leave host held
+PASS new cause fences prior decision, both proofs required, host waits for fresh grant
+Mon Dec 21 08:02:41 UTC 2026
+Runtime correspondence PASS
+exit 0

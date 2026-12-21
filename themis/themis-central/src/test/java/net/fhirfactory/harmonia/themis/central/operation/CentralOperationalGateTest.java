@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.themis.central.operation;
 
+import net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource.EssentialOperation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -72,6 +73,62 @@ class CentralOperationalGateTest {
     private final PolicyValidator validator = new PolicyValidator();
     private final PolicyRepositoryCodec codec = new PolicyRepositoryCodec(new CanonicalJsonCodec());
 
+    /** Restart cannot forget a pending probe even when the new repository observation is healthy. */
+    @Test void startupRequiresOriginalIntegrityReceipt() {
+        var permitted = new AtomicBoolean(true);
+        var pending = UUID.randomUUID();
+        var acknowledged = new AtomicBoolean();
+        var sink = new net.fhirfactory.harmonia.themis.central.control.ControlSignalSink() {
+            /** Reopen the occurrence retained before process loss. */
+            @Override public java.util.Optional<UUID> pendingIntegrityProbe() { return java.util.Optional.of(pending); }
+            /** Reject anonymous delivery. */
+            @Override public void request(ControlSignal signal, String reason) { throw new AssertionError(); }
+            /** Withhold the first receipt and require the same identity on recovery. */
+            @Override public void request(UUID id, ControlSignal signal, String reason) {
+                assertEquals(pending, id);
+                assertEquals(ControlSignal.HOLD_GLOBAL, signal);
+                assertEquals("THEMIS_REPOSITORY_AUTHORITY_UNAVAILABLE", reason);
+                if (!acknowledged.get()) throw new IllegalStateException();
+            }
+        };
+        var gate = new CentralOperationalGate(operationalAuthority(permitted), permitted::get, true,
+                () -> CentralRepositoryHealth.AVAILABLE, sink);
+        assertFalse(gate.completeStartup());
+        assertFalse(gate.permitsNormalOperation());
+        acknowledged.set(true);
+        assertTrue(gate.completeStartup());
+    }
+
+    /** Dropped and uncertain delivery must retain the cause through apparent storage recovery. */
+    @Test void retriesIntegrityHandoffWithoutInventingANewCause() {
+        var permitted = new AtomicBoolean(true);
+        var health = new AtomicReference<>(CentralRepositoryHealth.AVAILABLE);
+        var ids = new java.util.ArrayList<UUID>();
+        var sink = new net.fhirfactory.harmonia.themis.central.control.ControlSignalSink() {
+            /** An uncorrelated retry cannot establish the expected idempotency contract. */
+            public void request(ControlSignal signal, String reason) { throw new AssertionError(); }
+            /** Drop the first two acknowledgements. */
+            public void request(UUID id, ControlSignal signal, String reason) {
+                assertEquals(ControlSignal.HOLD_GLOBAL, signal);
+                ids.add(id);
+                if (ids.size() < 3) throw new IllegalStateException();
+            }
+        };
+        var gate = new CentralOperationalGate(operationalAuthority(permitted), permitted::get, true, health::get, sink);
+        assertTrue(gate.completeStartup());
+        health.set(CentralRepositoryHealth.INTEGRITY_FAILURE);
+        assertFalse(gate.permitsNormalOperation());
+        health.set(CentralRepositoryHealth.AVAILABLE);
+        assertFalse(gate.permitsNormalOperation());
+        permitted.set(false);
+        assertFalse(gate.permitsNormalOperation());
+        assertEquals(3, ids.size());
+        assertEquals(1, ids.stream().distinct().count());
+        health.set(CentralRepositoryHealth.INTEGRITY_FAILURE);
+        gate.statusReport();
+        assertEquals(2, ids.stream().distinct().count());
+    }
+
     @Test
     @DisplayName("Central withholds on local uncertainty, signals only confirmed integrity or HA-pair loss, and rechecks restoration")
     void distinguishesRepositoryLossAndRestoresOnlyAfterAllGates() {
@@ -117,6 +174,18 @@ class CentralOperationalGateTest {
 
         assertTrue(gate.completeStartup(), "startup may complete under essential permission");
         assertTrue(gate.permitsEssentialOperation());
+        for (var operation : EssentialOperation.values()) {
+            assertFalse(gate.permitsEssentialOperation(operation), "broad permission is insufficient");
+        }
+        var scoped = ProcessingPermissionSource.scoped(normalPermission::get, essentialPermission::get,
+                operation -> operation == EssentialOperation.POLICY_SNAPSHOT);
+        var selected = new CentralOperationalGate(operationalAuthority(scoped), scoped, true,
+                () -> CentralRepositoryHealth.AVAILABLE, (signal, reason) -> { });
+        assertTrue(selected.completeStartup());
+        assertTrue(selected.permitsEssentialOperation(EssentialOperation.POLICY_SNAPSHOT));
+        assertFalse(selected.permitsEssentialOperation(EssentialOperation.PASSPORT_RENEWAL));
+        selected.stop();
+        assertFalse(selected.permitsEssentialOperation(EssentialOperation.POLICY_SNAPSHOT));
         assertFalse(gate.permitsNormalOperation(), "essential permission must not imply normal permission");
 
         essentialPermission.set(false);
@@ -227,26 +296,31 @@ class CentralOperationalGateTest {
                 new RepositoryRevision(1, codec.sha256(policy)), UUID.randomUUID(), "bootstrap-test", NOW,
                 codec.encode(policy));
         PolicyRepositoryStore store = new PolicyRepositoryStore() {
+            /** Use the state supplied by this fixture without opening an external repository. */
             @Override
             public void initialize() {
             }
 
+            /** Return the revision visible to ordinary consumers under this fixture’s eligibility state. */
             @Override
             public java.util.Optional<StoredPolicyRevision> current() {
                 return java.util.Optional.of(stored);
             }
 
+            /** Inspect committed state independently of the revision visible to consumers. */
             @Override
             public java.util.Optional<StoredPolicyRevision> latestCommitted() {
                 return java.util.Optional.of(stored);
             }
 
+            /** Keep confirmation distinct from the preceding policy commit in the test store. */
             @Override
             public EligibilityConfirmationResult confirmEligibility(UUID operationId, RepositoryRevision revision,
                                                                     UUID acknowledgedOccurrenceId) {
                 return EligibilityConfirmationResult.ALREADY_CONFIRMED;
             }
 
+            /** Exercise the fixture’s write boundary independently of subsequent eligibility confirmation. */
             @Override
             public RepositoryRevision commit(byte[] canonicalContent, String contentSha256, UUID operationId,
                                              String actorIdentity, long expectedCurrentRevision) {
@@ -264,10 +338,12 @@ class CentralOperationalGateTest {
         BootstrapAuthority authority = new BootstrapAuthority(evidence ->
                 new VerifiedIdentity("issuer", evidence, NOW), Set.of("oidc:" + "a".repeat(64)), policy,
                 "bootstrap-role", adjudicator, store, codec, validator, new OccurrenceJournal() {
+                    /** Exercise the local journal write boundary before the operation may claim recovery evidence. */
                     @Override
                     public void append(net.fhirfactory.harmonia.themis.central.journal.Occurrence occurrence) {
                     }
 
+                    /** Expose only the entries recoverable from this fixture after the simulated interruption. */
                     @Override
                     public List<net.fhirfactory.harmonia.themis.central.journal.Occurrence> replay() {
                         return List.of();

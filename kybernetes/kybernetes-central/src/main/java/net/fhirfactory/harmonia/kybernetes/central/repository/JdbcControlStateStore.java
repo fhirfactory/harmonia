@@ -31,7 +31,6 @@ public final class JdbcControlStateStore {
     private final AuthoritativePostgres postgres;
     private final Clock clock;
     private final JdbcIndependentHaltRecoveryStore independentHaltRecovery;
-
     /**
      * Binds the active PostgreSQL writer and trusted clock.
      *
@@ -44,10 +43,8 @@ public final class JdbcControlStateStore {
         this.clock = Objects.requireNonNull(clock, "clock");
         independentHaltRecovery = new JdbcIndependentHaltRecoveryStore(this);
     }
-
     /** Reason code recorded for an operator-requested global hold. */
     public static final String OPERATOR_HOLD_REASON = "OPERATOR_GLOBAL_HOLD";
-
     /**
      * Applies an operator global hold that the Themis PEP has already authorised; callers cannot manufacture the PEP
      * decision here. The hold is recorded as an {@link ControlCause.Source#OPERATOR} cause.
@@ -66,7 +63,6 @@ public final class JdbcControlStateStore {
                 actorId, "THEMIS_AUTHORISATION", themisAuthorised, false, Set.of(), Set.of(),
                 ControlCause.Source.OPERATOR, OPERATOR_HOLD_REASON));
     }
-
     /**
      * Records a Themis-requested HOLD_GLOBAL with its Themis reason code. No expected epoch is required because a
      * hold only ever restricts further; the request is applied at whatever epoch is current under the row lock.
@@ -79,14 +75,18 @@ public final class JdbcControlStateStore {
      * @throws IllegalArgumentException if the actor or reason metadata is malformed
      */
     public ControlStateResult recordThemisCause(UUID operationId, String reasonCode, String actorId) {
+        return recordThemisCause(operationId, reasonCode, actorId, () -> true);
+    }
+    /** Recheck remote evidence after contention, before the cause becomes durable. */
+    public ControlStateResult recordThemisCause(UUID operationId, String reasonCode, String actorId,
+                                               java.util.function.BooleanSupplier currentEvidence) {
         Objects.requireNonNull(reasonCode, "reasonCode");
         if (!reasonCode.matches("[A-Z][A-Z0-9_]{0,63}")) {
             throw new IllegalArgumentException("control reason is malformed");
         }
         return change(new Change(operationId, 0, true, ControlState.HOLD_GLOBAL, actorId, "THEMIS_CAUSE", true,
-                false, Set.of(), Set.of(), ControlCause.Source.THEMIS, reasonCode));
+                false, Set.of(), Set.of(), ControlCause.Source.THEMIS, reasonCode), Objects.requireNonNull(currentEvidence));
     }
-
     /**
      * Reads every unresolved cause from the current writer.
      *
@@ -100,7 +100,6 @@ public final class JdbcControlStateStore {
             return causes;
         }
     }
-
     /**
      * Clears a restrictive state only after the caller's configured recovery verifier has succeeded. The expected
      * epoch and current lock prevent a successful older recovery check from clearing a later restriction.
@@ -113,12 +112,10 @@ public final class JdbcControlStateStore {
      * @throws NullPointerException if a required argument is null
      */
     public ControlStateResult clearAfterVerifiedRecovery(UUID operationId, long expectedEpoch,
-                                                         String actorId, boolean recoveryVerified) {
+                                                         String actorId, java.util.function.BooleanSupplier recoveryVerified) {
         return change(new Change(operationId, expectedEpoch, false, ControlState.NONE,
-                actorId, "VERIFIED_RECOVERY", false, recoveryVerified, Set.of(), Set.of(), null, null));
+                actorId, "VERIFIED_RECOVERY", false, true, Set.of(), Set.of(), null, null), Objects.requireNonNull(recoveryVerified));
     }
-
-
     /**
      * Reads the current control state and epoch from the selected PostgreSQL writer.
      *
@@ -137,7 +134,6 @@ public final class JdbcControlStateStore {
             }
         }
     }
-
     /**
      * Advances the durable control epoch for an independently verified database-pair halt recovery without clearing
      * any durable restriction. The writer lock and expected epoch form the compare-and-set; an active durable hold,
@@ -156,7 +152,6 @@ public final class JdbcControlStateStore {
                                                             String actorId, boolean verified) {
         return independentHaltRecovery.record(operationId, expectedEpoch, actorId, verified);
     }
-
     /**
      * Resolves a previously submitted operation by its durable idempotency identity.
      *
@@ -167,16 +162,19 @@ public final class JdbcControlStateStore {
     public ControlStateResult resolve(UUID operationId) {
         return independentHaltRecovery.resolve(operationId);
     }
-
     /** Retries at most once after checking durable idempotency, never inferring outcome from a lost connection. */
     private ControlStateResult change(Change change) {
+        return change(change, () -> true);
+    }
+    /** Never reuse the result of a previous attempt after a serialization failure. */
+    private ControlStateResult change(Change change, java.util.function.BooleanSupplier currentEvidence) {
         Objects.requireNonNull(change.operationId(), "operationId");
         if ((!change.anyEpoch() && change.expectedEpoch() < 1) || !validActor(change.actorId())) {
             throw new IllegalArgumentException("control operation metadata is malformed");
         }
         for (int attempt = 0; attempt < 2; attempt++) {
             try {
-                return changeOnce(change);
+                return changeOnce(change, currentEvidence);
             } catch (SQLException failure) {
                 Resolution resolution = resolveLocked(change.operationId());
                 if (resolution.row() != null) {
@@ -194,9 +192,8 @@ public final class JdbcControlStateStore {
         }
         return unresolved(change.operationId());
     }
-
     /** Applies a serializable compare-and-set transition and commits state, cause and idempotency row together. */
-    private ControlStateResult changeOnce(Change requested) throws SQLException {
+    private ControlStateResult changeOnce(Change requested, java.util.function.BooleanSupplier currentEvidence) throws SQLException {
         try (Connection connection = transaction()) {
             ControlStateValue current = lockState(connection);
             Change change = requested.anyEpoch() ? requested.atEpoch(current.controlEpoch()) : requested;
@@ -220,7 +217,7 @@ public final class JdbcControlStateStore {
                 return result(ControlStateResult.Status.REJECTED, change.operationId(), current, rejection);
             }
             if (change.requestedState() == ControlState.HOLD_GLOBAL) {
-                return applyCause(connection, change, current);
+                return applyCause(connection, change, current, currentEvidence);
             }
             if (current.state() == change.requestedState()) {
                 insertOperation(connection, change, "APPLIED", current, "NO_STATE_CHANGE");
@@ -236,11 +233,16 @@ public final class JdbcControlStateStore {
             updateState(connection, next);
             ControlCauseRows.resolveThrough(connection, current.controlEpoch(), nextEpoch);
             insertOperation(connection, change, "APPLIED", next, "CONTROL_STATE_CHANGED");
+            // A lock wait or slow write may have consumed the remaining evidence lifetime.
+            if (!currentEvidence.getAsBoolean()) {
+                connection.rollback();
+                return result(ControlStateResult.Status.REJECTED, change.operationId(), current,
+                        "RECOVERY_NOT_VERIFIED");
+            }
             connection.commit();
             return result(ControlStateResult.Status.APPLIED, change.operationId(), next, "CONTROL_STATE_CHANGED");
         }
     }
-
     /** Evaluates authorization and recovery preconditions while the control row is locked. */
     private String rejection(ControlState current, Change change) {
         if (change.requestedState() == ControlState.HOLD_GLOBAL && !change.authorityVerified()) {
@@ -252,12 +254,12 @@ public final class JdbcControlStateStore {
         }
         return null;
     }
-
     /**
      * Records a new cause or re-asserts an active one, advancing the epoch. HOLD_GLOBAL is installed unless the state
      * is SYSTEM_HALT, which is retained. Runs inside the caller's locked transaction and commits it.
      */
-    private ControlStateResult applyCause(Connection connection, Change change, ControlStateValue current)
+    private ControlStateResult applyCause(Connection connection, Change change, ControlStateValue current,
+                                          java.util.function.BooleanSupplier currentEvidence)
             throws SQLException {
         java.time.Instant now = clock.instant();
         ControlCause active = ControlCauseRows.findActive(connection, change.causeSource(), change.causeReason());
@@ -276,15 +278,17 @@ public final class JdbcControlStateStore {
             reason = "CONTROL_CAUSE_REASSERTED";
         }
         insertOperation(connection, change, "APPLIED", next, reason);
+        if (!currentEvidence.getAsBoolean()) {
+            connection.rollback();
+            return result(ControlStateResult.Status.REJECTED, change.operationId(), current, "STALE_THEMIS_EVIDENCE");
+        }
         connection.commit();
         return result(ControlStateResult.Status.APPLIED, change.operationId(), next, reason);
     }
-
     /** Resolves uncertain durable operation outcomes through the dedicated halt-recovery repository collaborator. */
     Resolution resolveLocked(UUID operationId) {
         return independentHaltRecovery.resolveLocked(operationId);
     }
-
     /** Locks the singleton control row to serialize all durable epoch transitions. */
     static ControlStateValue lockState(Connection connection) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
@@ -303,7 +307,7 @@ public final class JdbcControlStateStore {
             throws SQLException {
         String sql = "SELECT expected_epoch, requested_state, resulting_state, submitted_by, evidence_type, "
                 + "corroborating_agent_ids, "
-                + "operation_status, control_epoch, reason_code FROM kybernetes_control_operation WHERE operation_id = ?"
+                + "operation_status, control_epoch, reason_code, themis_reason FROM kybernetes_control_operation WHERE operation_id = ?"
                 + (lock ? " FOR UPDATE" : "");
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
@@ -325,7 +329,7 @@ public final class JdbcControlStateStore {
                         result.getString("submitted_by"), result.getString("evidence_type"),
                         reporters,
                         result.getString("operation_status"), result.getLong("control_epoch"),
-                        result.getString("reason_code"));
+                        result.getString("reason_code"), result.getString("themis_reason"));
             }
         }
     }
@@ -348,8 +352,8 @@ public final class JdbcControlStateStore {
         String sql = "INSERT INTO kybernetes_control_operation "
                 + "(operation_id, expected_epoch, requested_state, resulting_state, submitted_by, evidence_type, "
                 + "corroborating_agent_ids, "
-                + "operation_status, control_epoch, reason_code, completed_at) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "operation_status, control_epoch, reason_code, completed_at, themis_reason) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
             statement.setObject(1, change.operationId());
@@ -366,13 +370,13 @@ public final class JdbcControlStateStore {
                 statement.setLong(9, resultingState.controlEpoch());
                 statement.setString(10, reason);
                 statement.setTimestamp(11, Timestamp.from(clock.instant()));
+                statement.setString(12, change.causeSource() == ControlCause.Source.THEMIS ? change.causeReason() : null);
                 statement.executeUpdate();
             } finally {
                 reporters.free();
             }
         }
     }
-
     /** Creates a serializable transaction with a bounded statement timeout on the fenced current writer. */
     Connection transaction() throws SQLException {
         Connection connection = postgres.openWriter();
@@ -399,6 +403,7 @@ public final class JdbcControlStateStore {
                 && (change.anyEpoch() || row.expectedEpoch() == change.expectedEpoch())
                 && row.requestedState() == change.requestedState() && row.submittedBy().equals(change.actorId())
                 && row.evidenceType().equals(change.evidenceType())
+                && (change.causeSource() != ControlCause.Source.THEMIS || change.causeReason().equals(row.themisReason()))
                 && row.corroboratingAgentIds().equals(change.corroboratingAgentIds());
     }
 
@@ -418,12 +423,9 @@ public final class JdbcControlStateStore {
                 null, 0, "CONTROL_OUTCOME_UNRESOLVED");
     }
 
-
     static boolean validActor(String actorId) {
         return actorId != null && actorId.matches("[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}");
     }
-
-
     /**
      * Immutable requested transition and its trusted evidence bindings, reused across bounded idempotent retries.
      *
@@ -450,16 +452,13 @@ public final class JdbcControlStateStore {
                     recoveryVerified, observedCentralIds, corroboratingAgentIds, causeSource, causeReason);
         }
     }
-
     /**
      * Current durable state and monotonic control epoch read under the caller's transaction semantics.
      *
      * @param state current control restriction
      * @param controlEpoch positive monotonic authority epoch
      */
-    public record ControlStateValue(ControlState state, long controlEpoch) {
-    }
-
+    public record ControlStateValue(ControlState state, long controlEpoch) { }
     /**
      * Durable idempotency row loaded under transaction locking before an operation can be retried or resolved.
      *
@@ -473,19 +472,18 @@ public final class JdbcControlStateStore {
      * @param status stored operation outcome
      * @param controlEpoch resulting durable epoch
      * @param reasonCode bounded safe result reason
+     * @param themisReason exact request reason, absent on legacy rows which cannot prove a Themis replay
      */
     record OperationRow(UUID operationId, long expectedEpoch, ControlState requestedState,
                                 ControlState resultingState, String submittedBy, String evidenceType,
-                                Set<String> corroboratingAgentIds,
-                                String status, long controlEpoch, String reasonCode) {
+                                Set<String> corroboratingAgentIds, String status, long controlEpoch,
+                                String reasonCode, String themisReason) {
     }
-
     /**
      * Paired durable current state and operation row used to classify uncertain outcomes without guessing.
      *
      * @param current current locked control state
      * @param row idempotency record, if present
      */
-    record Resolution(ControlStateValue current, OperationRow row) {
-    }
+    record Resolution(ControlStateValue current, OperationRow row) { }
 }

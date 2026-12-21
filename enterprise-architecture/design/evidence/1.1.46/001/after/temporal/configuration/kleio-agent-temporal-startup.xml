@@ -1,0 +1,18 @@
+<temporal-defaults module="kleio-agent" revision="001" standing="review">
+  <parameter name="submission" unit="ms" value="5000" basis="4.9" />
+  <parameter name="retryInitial" unit="ms" value="1000" basis="4.11" />
+  <parameter name="retryFactor" unit="factor" value="2" basis="4.11" />
+  <parameter name="retryCap" unit="ms" value="4000" basis="4.11" />
+  <parameter name="retryJitter" unit="ms" value="250" basis="4.11" />
+  <parameter name="attempts" unit="count" value="3" basis="4.11" />
+  <parameter name="retryCycle" unit="ms" value="30000" basis="4.11" />
+  <parameter name="escalation" unit="ms" value="60000" basis="4.11" />
+  <parameter name="cycleInitial" unit="ms" value="30000" basis="4.12" />
+  <parameter name="cycleFactor" unit="factor" value="2" basis="4.12" />
+  <parameter name="cycleCap" unit="ms" value="300000" basis="4.12" />
+  <parameter name="cycleJitter" unit="ms" value="5000" basis="4.12" />
+  <parameter name="recoveryJitter" unit="ms" value="5000" basis="4.12" />
+  <parameter name="concurrent" unit="count" value="4" basis="4.12" />
+  <parameter name="perAssertion" unit="count" value="1" basis="4.12" />
+  <parameter name="prepare" unit="ms" value="250" basis="E" />
+</temporal-defaults>

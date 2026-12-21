@@ -2,7 +2,6 @@
 package net.fhirfactory.harmonia.kybernetes.central.http;
 
 import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsServer;
 import java.io.IOException;
@@ -49,6 +48,7 @@ import net.fhirfactory.harmonia.kybernetes.central.state.StateCacheSnapshot;
 import net.fhirfactory.harmonia.kybernetes.central.service.EssentialServiceEvidenceSource;
 import net.fhirfactory.harmonia.kybernetes.central.synkrisis.TargetDocumentValidationException;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
+import net.fhirfactory.harmonia.kybernetes.api.domain.ThemisIntegrityReport;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
 import net.fhirfactory.harmonia.model.core.security.passport.SignedPassport;
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
@@ -63,7 +63,7 @@ import net.fhirfactory.harmonia.themis.core.passport.factory.PassportCodec;
 public final class KybernetesHttpApiServer implements AutoCloseable {
     private static final int MAX_JSON_BYTES = 64 * 1024;
     private static final int MAX_XML_BYTES = 1_048_576;
-    private final HttpServer server;
+    private final HttpsServer server;
     private final ThreadPoolExecutor executor;
     private final JdbcTargetRevisionStore targets;
     private final String centralNodeId;
@@ -185,6 +185,39 @@ public final class KybernetesHttpApiServer implements AutoCloseable {
         }
     }
 
+    /** Install the separately authorised observation route before opening the listener. */
+    public void integrity(net.fhirfactory.harmonia.kybernetes.central.control.KybernetesThemisControlSink sink,
+                          net.fhirfactory.harmonia.kybernetes.central.launch.KybernetesCentralConfiguration config,
+                          Clock clock, net.fhirfactory.harmonia.kybernetes.central.mesh.JGroupsCentralMesh mesh) {
+        if (started.get() || closed.get()) throw new IllegalStateException("Mesh already active or closed");
+        var receiver = new net.fhirfactory.harmonia.kybernetes.central.control.ThemisIntegrityReceiver(
+                config, authorizer, sink, clock);
+        mesh.installIntegrityHandler((credential, report) ->
+                receiver.receive(SignedPassportHeaderCodec.decode(credential, passportCodec::decode), report));
+        installIntegrityRoute(server, receiver, authorizer, passportCodec, jsonCodec);
+    }
+
+    /** Both the production listener and the isolated TLS contract check install this exact route. */
+    static void installIntegrityRoute(HttpsServer server,
+            net.fhirfactory.harmonia.kybernetes.central.control.ThemisIntegrityReceiver receiver,
+            KybernetesThemisAuthorizer authorizer, PassportCodec passportCodec, CanonicalJsonCodec jsonCodec) {
+        server.createContext(ThemisIntegrityReport.ROUTE, exchange -> serve(exchange, request -> {
+            if (!requireRoute(request, ThemisIntegrityReport.ROUTE, "POST", jsonCodec)) return;
+            var passport = authorize(request, KybernetesOperation.THEMIS_INTEGRITY_REPORT,
+                    authorizer, passportCodec, jsonCodec);
+            if (passport == null) return;
+            var fields = KybernetesHttpSupport.readJson(request, jsonCodec, MAX_JSON_BYTES);
+            try {
+                var receipt = receiver.receive(passport, ThemisIntegrityReport.decode(fields));
+                respondJson(request, 200, receipt, jsonCodec);
+            } catch (SecurityException denied) {
+                respondError(request, 403, "THEMIS_REPORT_UNVERIFIED", jsonCodec);
+            } catch (IllegalStateException unresolved) {
+                respondError(request, 503, "THEMIS_REPORT_UNRESOLVED", jsonCodec);
+            }
+        }, jsonCodec));
+    }
+
     /** Serves the current state projection only after SYSTEM_STATE_READ is permitted by Themis. */
     private void oamState(HttpExchange exchange) throws Exception {
         if (!requireRoute(exchange, "/oam/v1/state", "GET", jsonCodec)) {
@@ -261,6 +294,13 @@ public final class KybernetesHttpApiServer implements AutoCloseable {
 
     /** Decodes the opaque Passport header and delegates identity/policy validation to the Themis PEP. */
     private SignedPassport authorize(HttpExchange exchange, KybernetesOperation operation) throws IOException {
+        return authorize(exchange, operation, authorizer, passportCodec, jsonCodec);
+    }
+
+    /** Reject ambiguous credentials before decoding any protected operation body. */
+    private static SignedPassport authorize(HttpExchange exchange, KybernetesOperation operation,
+            KybernetesThemisAuthorizer authorizer, PassportCodec passportCodec, CanonicalJsonCodec jsonCodec)
+            throws IOException {
         String header;
         try {
             header = singleHeader(exchange.getRequestHeaders(), "X-Harmonia-Passport");
@@ -311,6 +351,11 @@ public final class KybernetesHttpApiServer implements AutoCloseable {
 
     /** Maps failures to safe HTTP classes without echoing exception text, then always releases the exchange. */
     private void serve(HttpExchange exchange, HttpHandler handler) {
+        serve(exchange, handler, jsonCodec);
+    }
+
+    /** Share bounded error handling and diagnostic suppression with the reporting route. */
+    private static void serve(HttpExchange exchange, HttpHandler handler, CanonicalJsonCodec jsonCodec) {
         setSafeHeaders(exchange.getResponseHeaders());
         try {
             handler.handle(exchange);
@@ -350,6 +395,7 @@ public final class KybernetesHttpApiServer implements AutoCloseable {
     /** Internal route adapter kept narrow so every exchange passes through the common safe response wrapper. */
     @FunctionalInterface
     private interface HttpHandler {
+        /** Handle one bounded exchange under the common error wrapper. */
         void handle(HttpExchange exchange) throws Exception;
     }
 

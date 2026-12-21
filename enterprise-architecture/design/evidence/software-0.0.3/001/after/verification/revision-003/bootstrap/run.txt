@@ -1,0 +1,7 @@
+Mon Dec 21 04:08:48 UTC 2026
+73ab6b912c320062515c3f4df7ae7c023d8557d7bb345dbb9f52d93c03231f84  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/bootstrap/BootstrapWitness.java
+3877f35475156bd43f5cef2df2a620712a6816003e5c5a5c4eba447d24dddd12  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/bootstrap/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+PASS committed revision withheld, ordinary-only denied replay, import released original revision once, one exact event
+Mon Dec 21 04:09:23 UTC 2026
+exit 0

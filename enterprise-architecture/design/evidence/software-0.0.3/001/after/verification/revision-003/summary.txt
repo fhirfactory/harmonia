@@ -1,0 +1,11 @@
+Plan membership PASS 325 active 34 added 7 retired
+{'PASS': 66, 'UNEXECUTED': 252, 'UNRESOLVED': 7}
+A {'PASS': 21}
+D {'UNEXECUTED': 135}
+K {'UNEXECUTED': 70}
+P {'PASS': 12}
+R {'PASS': 1, 'UNRESOLVED': 6}
+S {'UNEXECUTED': 3}
+T {'UNEXECUTED': 36}
+U {'PASS': 32, 'UNRESOLVED': 1}
+X {'UNEXECUTED': 8}

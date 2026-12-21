@@ -115,6 +115,25 @@ class HostThemisCompositionTest {
                 Topic.fromCanonicalName("Domain=Health.Owner=Harmonia.Service=ergon"), UUID.fromString(id));
     }
 
+    /** Verify the host synchronously binds one real invocation and clears the binding on failure. */
+    @Test void onlyTheActiveReportingItemAcquiresVerifiedInvocationFacts() {
+        var operation = KybernetesOperation.THEMIS_INTEGRITY_REPORT;
+        var facts = new KybernetesHostRequestFacts(CLOCK, Duration.ofSeconds(1));
+        var other = CATALOGUE.request(operation, NOW);
+        var seen = new java.util.concurrent.atomic.AtomicReference<AuthorisationRequestItem>();
+        var pep = new net.fhirfactory.harmonia.kybernetes.api.security.KybernetesThemisAuthorizer((pass, request) -> {
+            var item = request.items().get(0);
+            seen.set(item);
+            var context = request.authorisationContextId();
+            assertEquals(context, facts.resolve(context, item).invocationContext());
+            assertEquals(FactsStatus.INVALID, facts.resolve(context, other.items().get(0)).status());
+            throw new IllegalStateException("unavailable");
+        }, CATALOGUE, CLOCK);
+        assertFalse(pep.permits(passport("issuer|themis"), operation));
+        org.junit.jupiter.api.Assertions.assertNotNull(seen.get());
+        assertEquals(FactsStatus.INVALID, facts.resolve(other.authorisationContextId(), seen.get()).status());
+    }
+
     private static SignedPassport passport(String identityId) {
         Passport claims = new Passport(UUID.randomUUID(), identityId, "role.kybernetes-agent", NOW,
                 NOW.plusSeconds(600), 1);

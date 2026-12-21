@@ -1,0 +1,23 @@
+Mon Dec 21 04:12:09 UTC 2026
+Profile large
+89f737b4ec7ba6f64bbfe975a14ff95c20a7c6f3432a82f52f50ae188e797c0e  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/ClusterWitness.java
+ac9c5f9e23f375f923f8b7696ca279f35c5661c1ba44b610336eb35b991bbd55  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+Ready role 0 PID 659373
+Ready role 1 PID 663806
+Ready role 2 PID 663991
+Ready role 3 PID 664042
+Provider role=0 elapsedMillis=880 status=DEFINITIVE_FAILURE failure=Optional[STORAGE_FAILURE]
+Provider role=1 elapsedMillis=1055 status=COMMITTED failure=Optional.empty
+Result sender=3 bytes=8388609 elapsedMillis=1325 status=COMMITTED
+Result sender=2 bytes=8388609 elapsedMillis=5008 status=UNCONFIRMED
+Provider role=0 elapsedMillis=703 status=COMMITTED failure=Optional.empty
+Retry sender=2 elapsedMillis=848 status=COMMITTED
+PASS two independent senders, two Central instances, one synchronous immutable event
+Ready role 1 PID 669606
+Ready role 2 PID 673251
+Provider role=1 elapsedMillis=1621 status=COMMITTED failure=Optional.empty
+Result sender=2 bytes=8388609 elapsedMillis=2112 status=COMMITTED
+PASS new peer processes after promotion confirmed original receipt time, route and Value
+Mon Dec 21 04:12:59 UTC 2026
+exit 0

@@ -1,0 +1,10 @@
+reactor-2 140 suites {'PASS': 988}
+Compared to reactor-4 980 previous PASS observations
+NEW 1 net.fhirfactory.harmonia.kleio.core.AuditTimingTest explicitProfileAndInvalidOverrides
+NEW 1 net.fhirfactory.harmonia.kleio.core.transport.AuditFramesTest requireAllChunksSamePeerDigestOrderAndFreshness
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.AuditEnforcementTest exceptionalAuthorityIsNarrowAndCannotImport
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.AuditEnforcementTest expiryRollsBackOriginalEvidenceSurvivesRecoveryAndReplay
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.AuditEnforcementTest latePoolResponseCannotStartPersistence
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.AuditEnforcementTest lockContentionCannotCommitAfterRefusal
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.ProcessAuditDeliveryTest independentSenderRestartsWithoutDuplicatingCommittedEvidence(Path)
+NEW 1 net.fhirfactory.harmonia.themis.core.adjudication.InteractionContextEnforcementTest independentRightsSurvivePolicyRoundTripAndRejectSwappedInvocation

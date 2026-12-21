@@ -1,0 +1,26 @@
+Mon Dec 21 05:25:25 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Linux 7.0.0-44-generic x86_64 GNU/Linux
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003 -XX:-UsePerfData
+[1mApache Maven 3.8.7[m
+Maven home: /usr/share/maven
+Java version: 21.0.13.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-21-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.0.0-44-generic", arch: "amd64", family: "unix"
+Python 3.12.3
+29.1.3
+postgres:16-alpine sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+testcontainers/ryuk:0.14.0 sha256:9a5f93e8f9300530b91866bcf41c0b8a5d72f0e5a7b4365167a48df9816cd36e
+quay.io/keycloak/keycloak:26.0.0 sha256:240388ccac1ccafcc5fe651be5014fbb0794fd3852613bbb1db91565ede88bb9
+postgres:16.5 sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+testcontainers/ryuk:0.5.1 sha256:ec913eeff75a6b5ed284cf17e186213a466ec10a8f471798318ffa0813b5d828
+-Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003 -XX:-UsePerfData
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+timeout -k 10s 420s mvn -o -B -fae -pl kybernetes/kybernetes-central -am -Dtest=KleioAgentAuthorityLiveIT -Dsurefire.failIfNoSpecifiedTests=false test 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 31.42 s -- in net.fhirfactory.harmonia.themis.central.distribution.KleioAgentAuthorityLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  35.270 s
+Source correspondence PASS
+Mon Dec 21 05:26:03 UTC 2026
+exit 0

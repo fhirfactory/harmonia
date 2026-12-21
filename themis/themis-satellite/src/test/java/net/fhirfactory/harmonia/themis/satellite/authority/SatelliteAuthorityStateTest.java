@@ -76,6 +76,20 @@ class SatelliteAuthorityStateTest {
     static final Topic FUNCTION = Topic.fromCanonicalName("Function=READ");
     private static final TopicMask FUNCTION_MASK = TopicMask.fromCanonicalExpression("Function=READ", false);
 
+    /** A permitted future timestamp or duplicate cannot extend local disconnected use. */
+    @Test void futureAndRepeatedSamplesCannotDonateAuthorityTime() throws Exception {
+        var context = new TestContext();
+        context.state.markRegistered();
+        var signed = context.heartbeatSigner.sign(context.heartbeat(0, Set.of(), START.plusSeconds(2)));
+        assertTrue(context.state.applyHeartbeat(signed, context.heartbeatVerifier));
+        assertTrue(context.state.activateSnapshot(context.snapshot, context.snapshotVerifier));
+        assertEquals(AuthorityState.OPERATIONAL, context.state.state());
+        context.clock.set(START.plusSeconds(20));
+        assertTrue(context.state.applyHeartbeat(signed, context.heartbeatVerifier));
+        context.clock.set(START.plusSeconds(30));
+        assertEquals(AuthorityState.BLOCKED, context.state.state());
+    }
+
     @Test
     void localDecisionUsesSnapshotAndRevocationHeartbeatWithoutCentralRoundTrip() throws Exception {
         TestContext context = new TestContext(true);
@@ -370,9 +384,11 @@ class SatelliteAuthorityStateTest {
         }
     }
 
+    /** Separate synthetic revision fields for rollback and substitution scenarios. */
     private record RepositoryRevisionLike(long number, String digest) {
     }
 
+    /** Advance trusted test time independently of heartbeat issue and receipt. */
     static final class MutableClock extends Clock {
         private final AtomicReference<Instant> instant;
 
@@ -384,16 +400,19 @@ class SatelliteAuthorityStateTest {
             instant.set(value);
         }
 
+        /** Identify the zone used for deterministic evidence timestamps. */
         @Override
         public ZoneId getZone() {
             return ZoneOffset.UTC;
         }
 
+        /** Keep the fixture clock’s time source independent of presentation zone. */
         @Override
         public Clock withZone(ZoneId zone) {
             return this;
         }
 
+        /** Sample the current test time at this enforcement boundary. */
         @Override
         public Instant instant() {
             return instant.get();

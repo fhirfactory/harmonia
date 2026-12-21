@@ -17,4 +17,13 @@ public interface MandatoryAuditCapture {
      * @return {@code true} only when the required authoritative capture is confirmed
      */
     boolean captureConfirmed(Occurrence occurrence);
+
+    /**
+     * Reconcile an existing protected journal entry under an independent import grant.
+     * An ordinary submission provider has no implicit authority to import. The provider
+     * must verify the complete original occurrence against authenticated custody.
+     */
+    default boolean importConfirmed(Occurrence original) {
+        return false;
+    }
 }

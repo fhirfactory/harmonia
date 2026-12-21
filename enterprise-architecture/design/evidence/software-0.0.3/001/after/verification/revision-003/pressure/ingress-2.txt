@@ -1,0 +1,9 @@
+Mon Dec 21 06:51:44 UTC 2026
+e603fa4b55424b74941c6a08cb9afc843f70b4e0f6d93fc365f56aafadb67fb1  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/PressureWitness.java
+664a24b8e955661f6435dd2d122df226ef48b7044a43f376c8b6caee643cab7b  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+PASS signed ingress refusal, no receipt and no rows
+PASS 3 MiB payload above 1 MiB queue, direct admission over multiple frames
+Mon Dec 21 06:52:02 UTC 2026
+exit 0

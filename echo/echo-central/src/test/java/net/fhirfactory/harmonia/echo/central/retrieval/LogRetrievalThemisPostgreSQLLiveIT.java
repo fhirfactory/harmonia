@@ -255,6 +255,7 @@ class LogRetrievalThemisPostgreSQLLiveIT {
         }
     }
 
+    /** Keep the observed Passport for controlled replay through the retrieval boundary. */
     private static final class RetainedPassportAuthority implements PassportAuthority {
         private final PassportAuthority delegate;
         private final AtomicReference<SignedPassport> retained = new AtomicReference<>();
@@ -271,23 +272,27 @@ class LogRetrievalThemisPostgreSQLLiveIT {
             retained.set(null);
         }
 
+        /** Replay a retained test Passport when requested, otherwise obtain a fresh one. */
         @Override
         public SignedPassport issue(String identityEvidence, String selectedRoleId, Duration lifetime) {
             SignedPassport fixed = retained.get();
             return fixed == null ? delegate.issue(identityEvidence, selectedRoleId, lifetime) : fixed;
         }
 
+        /** Keep renewal on the real provider even when issuance is pinned for replay. */
         @Override
         public SignedPassport renew(SignedPassport current, String identityEvidence, Duration lifetime) {
             return delegate.renew(current, identityEvidence, lifetime);
         }
 
+        /** Require the provider to process a Role change independently of retained credentials. */
         @Override
         public SignedPassport changeSelectedRole(SignedPassport current, String identityEvidence,
                                                  String selectedRoleId, Duration lifetime) {
             return delegate.changeSelectedRole(current, identityEvidence, selectedRoleId, lifetime);
         }
 
+        /** Forward revocation so the retained credential remains subject to current currency. */
         @Override
         public void revoke(SignedPassport passport, String identityEvidence, String reasonCode) {
             delegate.revoke(passport, identityEvidence, reasonCode);
@@ -312,9 +317,9 @@ class LogRetrievalThemisPostgreSQLLiveIT {
         }
         database.copyFileToContainer(MountableFile.forClasspathResource(
                 "db/log-event-migration-001-source-provenance.sql"),
-                "/tmp/log-event-migration-001-source-provenance.sql");
+                "/var/lib/postgresql/log-event-migration-001-source-provenance.sql");
         var result = database.execInContainer("psql", "-U", database.getUsername(), "-d", database.getDatabaseName(),
-                "-v", "ON_ERROR_STOP=1", "-f", "/tmp/log-event-migration-001-source-provenance.sql");
+                "-v", "ON_ERROR_STOP=1", "-f", "/var/lib/postgresql/log-event-migration-001-source-provenance.sql");
         if (result.getExitCode() != 0) {
             throw new IllegalStateException("Logging provenance migration failed: " + result.getStderr());
         }

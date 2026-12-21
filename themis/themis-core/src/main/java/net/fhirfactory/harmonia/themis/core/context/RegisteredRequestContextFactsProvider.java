@@ -57,7 +57,8 @@ public final class RegisteredRequestContextFactsProvider implements TrustedReque
         if (facts == null || facts.status() != FactsStatus.VERIFIED) {
             return facts;
         }
-        if (!sameTopic(context.expectedConcept(), request.targetIUConcept())
+        if (facts.invocationContext() != null && !context.id().equals(facts.invocationContext())
+                || !sameTopic(context.expectedConcept(), request.targetIUConcept())
                 || context.informationUnitRequired() != (request.targetIU() != null)
                 || !sameTopic(context.expectedFunction(), request.requestedFunction())
                 || !sameTopic(context.expectedConcept(), facts.targetIUConcept())
@@ -67,7 +68,7 @@ public final class RegisteredRequestContextFactsProvider implements TrustedReque
             return new RequestContextFacts(FactsStatus.INVALID, null, null, null, null);
         }
         return new RequestContextFacts(facts.status(), facts.targetIUConcept(), facts.requestedFunction(),
-                facts.associatedInstant(), facts.associatedLocation(), context.informationUnitRequired());
+                facts.associatedInstant(), facts.associatedLocation(), context.informationUnitRequired(), facts.invocationContext());
     }
 
     private static boolean sameTopic(Topic left, Topic right) {

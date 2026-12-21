@@ -1,0 +1,7 @@
+PASS declared production graph acyclic 61 modules
+calliope []
+kleio-core ['calliope', 'jgroups', 'themis-api', 'themis-core']
+kleio-fhir ['calliope', 'hapi-fhir-structures-r5']
+kleio-persistence ['calliope', 'hapi-fhir-structures-r5', 'jackson-annotations', 'jgroups', 'kleio-core', 'kleio-fhir', 'postgresql', 'slf4j-api', 'themis-api', 'themis-core']
+kybernetes-central ['calliope', 'jgroups', 'kleio-core', 'kybernetes-api', 'kybernetes-host', 'logback-classic', 'postgresql', 'themis-api', 'themis-central', 'themis-core', 'themis-satellite']
+PASS declared Kleio database and R5 boundaries, no production Paradeigma dependency

@@ -1,0 +1,22 @@
+<temporal-defaults module="kybernetes-agent" revision="001" standing="review">
+  <parameter name="heartbeat" unit="ms" value="2000" basis="4.4" />
+  <parameter name="grantCeiling" unit="ms" value="3000" basis="4.4" />
+  <parameter name="poll" unit="ms" value="500" basis="4.4" />
+  <parameter name="observe" unit="ms" value="2000" basis="4.5" />
+  <parameter name="observationLife" unit="ms" value="4000" basis="4.5" />
+  <parameter name="readinessAge" unit="ms" value="5000" basis="4.5" />
+  <parameter name="connect" unit="ms" value="250" basis="4.7" />
+  <parameter name="interaction" unit="ms" value="400" basis="4.7" />
+  <parameter name="renewal" unit="ms" value="900" basis="4.7" />
+  <parameter name="heartbeatSend" unit="ms" value="900" basis="4.7" />
+  <parameter name="observationSend" unit="ms" value="900" basis="4.7" />
+  <parameter name="centralNoticeAge" unit="ms" value="6000" basis="E" />
+  <parameter name="register" unit="ms" value="900" basis="E" />
+  <parameter name="endpoints" unit="count" value="2" basis="E" />
+  <parameter name="settle" unit="ms" value="100" basis="E" />
+  <parameter name="handshake" unit="ms" value="150" basis="E" />
+  <parameter name="controlBody" unit="ms" value="50" basis="E" />
+  <parameter name="controlIdle" unit="ms" value="25" basis="E" />
+  <parameter name="evidenceQueue" unit="count" value="256" basis="E" />
+  <parameter name="controlExchange" unit="ms" value="25" basis="E" />
+</temporal-defaults>

@@ -1,0 +1,12 @@
+Mon Dec 21 07:59:21 UTC 2026
+e8e645fe1b28761845da69866984dc109c95b80dcaefc9cd9203c6ec3ae8d6d0  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/history/HistoryWitness.java
+0448db954987c70d04f70389d8e8d9ea76283943f54115d3be09f5a789749ce0  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/history/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+Verified 896 inputs against reactor-11 67de5914d34a81022dea8e555f355739c9c9b2a10f72b5bfcceb64bfde08bb82
+Ordered runtime files 484 5f9fbf7f652b247387077a90d270b0494c37335c9f5ee23fae626604f3a03d18
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/history -XX:-UsePerfData
+PASS https retention, mismatch, version, native R5, loss, no copied Value
+PASS urn retention, mismatch, version, native R5, loss, no copied Value
+Mon Dec 21 07:59:35 UTC 2026
+Runtime correspondence PASS
+exit 0

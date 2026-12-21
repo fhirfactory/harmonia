@@ -4,6 +4,7 @@ package net.fhirfactory.harmonia.kleio.persistence;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;
+import net.fhirfactory.harmonia.kleio.core.AuditTiming;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -12,6 +13,8 @@ import java.util.TreeMap;
 import java.util.UUID;
 import javax.sql.DataSource;
 import net.fhirfactory.harmonia.kleio.core.AuditContextMetadata;
+import net.fhirfactory.harmonia.kleio.core.AuditOperation;
+import net.fhirfactory.harmonia.kleio.core.AuditEnforcement.Evidence;
 import net.fhirfactory.harmonia.kleio.core.AuditContextQuery;
 import net.fhirfactory.harmonia.kleio.core.AuditEventStore;
 import net.fhirfactory.harmonia.kleio.core.AuditPersistenceResult;
@@ -23,7 +26,6 @@ import net.fhirfactory.harmonia.model.core.information.entity.AuditParcel;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.AuditParcelContent;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.Content;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
-
 /**
  * Coordinates atomic Context/Value establishment and exact replay reconciliation for Kleio's PostgreSQL boundary.
  *
@@ -41,6 +43,8 @@ import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareC
  * read-only so a limit change cannot invalidate a previously confirmed commit.</p>
  */
 public final class PostgreSqlAuditEventStore implements AuditEventStore {
+    /** Trusted source integration, independent of producer-supplied locators. */
+    private final HistoricalEvidence history;
 
     /** Host-managed connection pool; no connection survives a store operation. */
     private final DataSource dataSource;
@@ -50,6 +54,14 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
 
     /** Native R5 projection used only for validation/reconstruction, never as a persisted duplicate. */
     private final AuditEventMapper mapper;
+    private final PersistenceBudget budget;
+    private final ReadBudget reads;
+
+    /** All sessions using this reader share the same access recording limit. */
+    ReadBudget accessBudget() { return reads; }
+
+    /** Aggregate cleanup failures and overruns for operational supervision. */
+    public long cleanupExceptions() { return budget.cleanupOverruns(); }
 
     /** Relational Context writer sharing the coordinator's transaction. */
     private final PostgreSqlAuditContextWriter contextWriter;
@@ -88,6 +100,28 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
     public PostgreSqlAuditEventStore(DataSource dataSource, SoftwareComponentInstanceReference kleioInstance,
                                      AuditEventMapper mapper,
                                      KleioPersistenceStartupConfiguration startupConfiguration) {
+        this(dataSource, kleioInstance, mapper, startupConfiguration, new HistoricalEvidence() {
+            /** With no historical owner guarantee the writer must retain eligible inline evidence locally. */
+            public Optional<Binding> select(AuditParcel source) { return Optional.empty(); }
+            /** Fail closed when the required owner cannot supply the original historical revision. */
+            public Resolution resolve(Binding binding) { throw new IllegalStateException("History unavailable"); }
+        });
+    }
+
+    /** Install the authenticated owner resolver. The local-only constructor cannot confirm references. */
+    public PostgreSqlAuditEventStore(DataSource dataSource, SoftwareComponentInstanceReference kleioInstance,
+                                     AuditEventMapper mapper, KleioPersistenceStartupConfiguration startupConfiguration,
+                                     HistoricalEvidence history) {
+        this(dataSource, kleioInstance, mapper, startupConfiguration, history, AuditTiming.supplied());
+    }
+
+    /** Compose a writer with the same validated temporal profile as the Central endpoint. */
+    public PostgreSqlAuditEventStore(DataSource dataSource, SoftwareComponentInstanceReference kleioInstance,
+                                     AuditEventMapper mapper, KleioPersistenceStartupConfiguration startupConfiguration,
+                                     HistoricalEvidence history, AuditTiming timing) {
+        this.reads = new ReadBudget(timing);
+        this.budget = new PersistenceBudget(timing);
+        this.history = Objects.requireNonNull(history);
         this.dataSource = Objects.requireNonNull(dataSource, "dataSource");
         this.kleioInstance = Objects.requireNonNull(kleioInstance, "kleioInstance");
         this.mapper = Objects.requireNonNull(mapper, "mapper");
@@ -114,6 +148,19 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
      */
     @Override
     public AuditPersistenceResult establish(AuditParcel assertion, SoftwareComponentInstanceReference detector) {
+        return establishBound(assertion, detector, null);
+    }
+
+    /** Bind independently verified operation facts to the same commit as the exact source. */
+    public AuditPersistenceResult establishBound(AuditParcel assertion, SoftwareComponentInstanceReference detector,
+                                                  AuditOperation operation) {
+        return establishChecked(assertion, detector, operation, null, null, () -> { });
+    }
+
+    /** Recheck enforcement after database contention and before the point of no return. */
+    AuditPersistenceResult establishChecked(AuditParcel assertion, SoftwareComponentInstanceReference detector,
+                                            AuditOperation operation, Evidence evidence, CentralCapacity.Ticket ticket, Runnable check) {
+        var attempt = budget.new Attempt();
         AuditParcel source = Objects.requireNonNull(assertion, "assertion");
         SoftwareComponentInstanceReference captureDetector = Objects.requireNonNull(detector, "detector");
         UUID identifier = source.getIdentifier();
@@ -121,14 +168,35 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
             return AuditPersistenceResult.rejected(identifier, FailureCode.INVALID_ASSERTION);
         }
         Content content = source.getInformation().getContent();
-        if (!content.isInline()) {
+        HistoricalEvidence.Binding binding;
+        byte[] bytes;
+        try {
+            binding = reads.history(() -> history.select(source)).orElse(null);
+            if (binding != null && operation != null && (!Objects.equals(binding.unit(), operation.unit())
+                    || binding.unit() != null && !Objects.equals(binding.revision(), operation.revision()))) {
+                return AuditPersistenceResult.unresolved(identifier, FailureCode.SOURCE_EVIDENCE_UNVERIFIED);
+            }
+            if (binding == null) {
+                bytes = content.getData().orElseThrow();
+                if (bytes.length == 0) {
+                    return AuditPersistenceResult.unresolved(identifier, FailureCode.SOURCE_EVIDENCE_UNVERIFIED);
+                }
+            } else {
+                bytes = reads.history(() -> HistoricalEvidence.charged(history, binding, source.getInformation().getAuditChecksum(), ticket));
+                binding.check(source, bytes, Instant.now());
+            }
+        } catch (CentralCapacity.Pressure full) {
+            return AuditPersistenceResult.unresolved(identifier, FailureCode.DISPATCH_FULL);
+        } catch (RuntimeException unavailable) {
             return AuditPersistenceResult.unresolved(identifier, FailureCode.SOURCE_EVIDENCE_UNVERIFIED);
         }
-        int contentByteLength = content.getInlineByteLength().orElseThrow();
-        if (!startupConfiguration.allowsInlineContentBytes(contentByteLength)) {
-            return reconcileExistingBeforeSizeRejection(source, captureDetector)
-                    .orElseGet(() -> AuditPersistenceResult.rejected(identifier,
-                            FailureCode.CONTENT_SIZE_LIMIT_EXCEEDED));
+        if (binding == null && !startupConfiguration.allowsInlineContentBytes(bytes.length)) {
+            try {
+                return reads.lookup(() -> reconcileExistingBeforeSizeRejection(source, captureDetector, operation, ticket))
+                        .orElseGet(() -> AuditPersistenceResult.rejected(identifier, FailureCode.CONTENT_SIZE_LIMIT_EXCEEDED));
+            } catch (AuditStoreException unavailable) {
+                return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
+            }
         }
 
         Connection connection = null;
@@ -136,21 +204,34 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
         boolean commitAttempted = false;
         boolean reconciliationRequired = false;
         try {
-            connection = dataSource.getConnection();
-            connection.setAutoCommit(false);
+            connection = attempt.acquire(dataSource);
+            attempt.begin(connection);
             transactionStarted = true;
+            if (ticket != null) ticket.fence(connection);
             Instant persistedAt = contextWriter.databaseTime(connection);
             AuditParcel candidate = source.established(persistedAt, kleioInstance);
-            FhirAuditEventDocument nativeProjection = mapper.map(candidate, captureDetector);
-            UUID valueIdentifier = UUID.randomUUID();
+            FhirAuditEventDocument nativeProjection = project(candidate, captureDetector, bytes, binding);
+            UUID valueIdentifier = binding == null ? UUID.randomUUID() : null;
             AuditContextMetadata metadata = contextWriter.metadata(candidate, captureDetector, valueIdentifier);
             byte[] contextDigest = AuditContextIntegrity.digest(metadata,
-                    nativeProjection.getSourceSecurityLabelJson());
+                    nativeProjection.getSourceSecurityLabelJson(), binding, operation, evidence);
             int inserted = contextWriter.insert(connection, metadata,
-                    nativeProjection.getSourceSecurityLabelJson(), contextDigest);
+                    nativeProjection.getSourceSecurityLabelJson(), contextDigest, binding, operation, evidence);
             if (inserted == 1) {
-                valueStore.insert(connection, valueIdentifier, candidate.getIdentifier(),
-                        content.getData().orElseThrow());
+                if (binding == null) {
+                    valueStore.insert(connection, valueIdentifier, candidate.getIdentifier(), bytes);
+                }
+                // Check what PostgreSQL actually retained, including effects of owner-installed triggers.
+                StoredRecord insertedRecord = readRecord(connection, identifier, ticket);
+                if (insertedRecord == null || !Objects.equals(insertedRecord.context().evidence(), evidence)
+                        || !Objects.equals(insertedRecord.context().operation(), operation)
+                        || !candidate.equals(verifiedParcel(insertedRecord))
+                        || !sameComponent(insertedRecord.context().metadata().detector(), captureDetector)) {
+                    throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
+                }
+                attempt.prepareCommit(connection);
+                check.run();
+                attempt.checkTransaction();
                 commitAttempted = true;
                 connection.commit();
                 return AuditPersistenceResult.committed(candidate);
@@ -163,54 +244,42 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
             }
 
             reconciliationRequired = true;
-            StoredRecord stored = readRecord(connection, identifier);
+            StoredRecord stored = readRecord(connection, identifier, ticket);
             if (stored == null) {
                 rollback(connection);
                 return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
             }
-            AuditParcel existing;
-            try {
-                existing = verifiedParcel(stored);
-            } catch (AuditStoreException corrupt) {
-                rollback(connection);
-                return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
-            }
+            AuditParcel existing = verifiedParcel(stored);
             // This rollback only releases the conflict transaction; the matched record was committed previously.
             rollback(connection);
-            if (!existing.sameAssertion(source)
+            if (!Objects.equals(stored.context().operation(), operation) || !existing.sameAssertion(source)
                     || !sameComponent(stored.context().metadata().detector(), captureDetector)) {
                 return AuditPersistenceResult.rejected(identifier, FailureCode.CONFLICTING_ASSERTION);
             }
             return AuditPersistenceResult.committed(existing);
-        } catch (SQLException unavailable) {
+        } catch (SQLException | RuntimeException failure) {
             if (commitAttempted) {
                 return AuditPersistenceResult.unresolved(identifier, FailureCode.COMMIT_OUTCOME_UNCERTAIN);
             }
-            if (reconciliationRequired) {
-                return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
+            boolean rolledBack = transactionStarted && rollback(connection);
+            if (failure instanceof AuditStoreException integrity
+                    && integrity.getCode() == AuditStoreException.Code.CORRUPT_RECORD) {
+                return AuditPersistenceResult.unresolved(identifier, FailureCode.CORRUPT_RECORD);
             }
-            if (transactionStarted) {
-                if (!rollback(connection)) {
-                    return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
-                }
+            if (!rolledBack || reconciliationRequired || failure instanceof RuntimeException) {
+                return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
             }
             return AuditPersistenceResult.rejected(identifier, FailureCode.STORAGE_FAILURE);
-        } catch (RuntimeException invalid) {
-            if (commitAttempted) {
-                return AuditPersistenceResult.unresolved(identifier, FailureCode.COMMIT_OUTCOME_UNCERTAIN);
-            }
-            if (reconciliationRequired) {
-                return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
-            }
-            if (transactionStarted) {
-                if (!rollback(connection)) {
-                    return AuditPersistenceResult.unresolved(identifier, FailureCode.STORAGE_FAILURE);
-                }
-            }
-            return AuditPersistenceResult.rejected(identifier, FailureCode.INVALID_ASSERTION);
         } finally {
-            close(connection);
+            attempt.release(connection);
         }
+    }
+
+    /** Keep Context and Value in one snapshot. Closing the read-only transaction releases it. */
+    private static void beginSnapshot(Connection connection) throws SQLException {
+        connection.setReadOnly(true);
+        connection.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
+        connection.setAutoCommit(false);
     }
 
     /**
@@ -223,18 +292,7 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
      */
     @Override
     public Optional<AuditParcel> retrieve(UUID identifier) {
-        UUID key = Objects.requireNonNull(identifier, "identifier");
-        try (Connection connection = dataSource.getConnection()) {
-            connection.setReadOnly(true);
-            StoredRecord row = readRecord(connection, key);
-            return row == null ? Optional.empty() : Optional.of(verifiedParcel(row));
-        } catch (SQLException unavailable) {
-            throw new AuditStoreException(AuditStoreException.Code.STORAGE_UNAVAILABLE);
-        } catch (AuditStoreException corrupt) {
-            throw corrupt;
-        } catch (RuntimeException corrupt) {
-            throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
-        }
+        return reads.lookup(() -> retrieveChecked(identifier, this::verifiedParcel));
     }
 
     /**
@@ -245,15 +303,17 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
      * @throws AuditStoreException when storage is unavailable or reconstruction detects corruption
      */
     public Optional<String> retrieveNativeAuditEvent(UUID identifier) {
+        return reads.lookup(() -> retrieveChecked(identifier, row -> project(verifiedParcel(row),
+                row.context().metadata().detector(), row.bytes(), row.context().history()).getAuditEventJson()));
+    }
+
+    /** Keep the entire read snapshot and verification inside the caller budget. */
+    private <T> Optional<T> retrieveChecked(UUID identifier, java.util.function.Function<StoredRecord, T> decode) {
         UUID key = Objects.requireNonNull(identifier, "identifier");
         try (Connection connection = dataSource.getConnection()) {
-            connection.setReadOnly(true);
-            StoredRecord row = readRecord(connection, key);
-            if (row == null) {
-                return Optional.empty();
-            }
-            AuditParcel parcel = verifiedParcel(row);
-            return Optional.of(mapper.map(parcel, row.context().metadata().detector()).getAuditEventJson());
+            beginSnapshot(connection);
+            StoredRecord row = readRecord(connection, key, null);
+            return row == null ? Optional.empty() : Optional.of(decode.apply(row));
         } catch (SQLException unavailable) {
             throw new AuditStoreException(AuditStoreException.Code.STORAGE_UNAVAILABLE);
         } catch (AuditStoreException corrupt) {
@@ -272,7 +332,7 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
      */
     @Override
     public List<AuditContextMetadata> selectMetadata(AuditContextQuery query) {
-        return contextReader.selectMetadata(query);
+        return reads.lookup(() -> contextReader.selectMetadata(query));
     }
 
 
@@ -281,24 +341,32 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
      *
      * @param connection caller-owned transaction or read connection
      * @param identifier stable event identity
+     * @param ticket Central execution reservation, absent for separately bounded reads
      * @return complete internal record, or null when no Context row exists
      * @throws SQLException when a database operation fails
      * @throws AuditStoreException when the Context/Value identity, multiplicity, or digest is inconsistent
      */
-    private StoredRecord readRecord(Connection connection, UUID identifier) throws SQLException {
+    private StoredRecord readRecord(Connection connection, UUID identifier, CentralCapacity.Ticket ticket) throws SQLException {
         PostgreSqlAuditContextReader.ContextRecord context = contextReader.load(connection, identifier);
         if (context == null) {
             return null;
         }
         contextReader.verifyIntegrity(context);
+        if (context.history() != null) {
+            try {
+                return new StoredRecord(context, reads.history(() -> HistoricalEvidence.charged(history, context.history(), context.metadata().auditChecksum(), ticket)));
+            } catch (RuntimeException unavailable) {
+                throw new AuditStoreException(AuditStoreException.Code.STORAGE_UNAVAILABLE);
+            }
+        }
         PostgreSqlAuditValueStore.ValueRecord value = valueStore.find(connection, identifier)
                 .orElseThrow(() -> new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD));
         if (!identifier.equals(context.metadata().identifier())
-                || !context.metadata().valueIdentifier().equals(value.valueIdentifier())
+                || !context.metadata().valueIdentifier().orElseThrow().equals(value.valueIdentifier())
                 || !identifier.equals(value.eventIdentifier()) || !valueStore.matchesDigest(value)) {
             throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
         }
-        return new StoredRecord(context, value);
+        return new StoredRecord(context, value.contentBytes());
     }
 
     /**
@@ -310,18 +378,19 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
      *
      * @param source unestablished retry candidate
      * @param detector independently authenticated detector for this retry
+     * @param ticket execution reservation for protected historical content, if governed by Central
      * @return the existing commit, conflict, or unresolved storage result; empty only when no Context exists
      */
     private Optional<AuditPersistenceResult> reconcileExistingBeforeSizeRejection(
-            AuditParcel source, SoftwareComponentInstanceReference detector) {
+            AuditParcel source, SoftwareComponentInstanceReference detector, AuditOperation operation, CentralCapacity.Ticket ticket) {
         try (Connection connection = dataSource.getConnection()) {
-            connection.setReadOnly(true);
-            StoredRecord stored = readRecord(connection, source.getIdentifier());
+            beginSnapshot(connection);
+            StoredRecord stored = readRecord(connection, source.getIdentifier(), ticket);
             if (stored == null) {
                 return Optional.empty();
             }
             AuditParcel existing = verifiedParcel(stored);
-            if (!existing.sameAssertion(source)
+            if (!Objects.equals(stored.context().operation(), operation) || !existing.sameAssertion(source)
                     || !sameComponent(stored.context().metadata().detector(), detector)) {
                 return Optional.of(AuditPersistenceResult.rejected(source.getIdentifier(),
                         FailureCode.CONFLICTING_ASSERTION));
@@ -330,7 +399,7 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
         } catch (SQLException unavailable) {
             return Optional.of(AuditPersistenceResult.unresolved(source.getIdentifier(), FailureCode.STORAGE_FAILURE));
         } catch (AuditStoreException corrupt) {
-            return Optional.of(AuditPersistenceResult.unresolved(source.getIdentifier(), FailureCode.STORAGE_FAILURE));
+            return Optional.of(AuditPersistenceResult.unresolved(source.getIdentifier(), FailureCode.CORRUPT_RECORD));
         } catch (RuntimeException invalid) {
             return Optional.of(AuditPersistenceResult.unresolved(source.getIdentifier(), FailureCode.STORAGE_FAILURE));
         }
@@ -348,12 +417,14 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
      */
     private AuditParcel verifiedParcel(StoredRecord stored) {
         AuditContextMetadata metadata = stored.context().metadata();
-        byte[] contentBytes = stored.value().contentBytes();
+        byte[] contentBytes = stored.bytes();
         if (!metadata.auditChecksum().equals(AuditParcelContent.checksum(contentBytes))) {
             throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
         }
         AuditParcelContent information = AuditParcelContent.of(metadata.containerMetadata(), metadata.contentMetadata(),
-                Content.inline(contentBytes), metadata.auditChecksum());
+                stored.context().history() != null && !stored.context().history().originalInline()
+                        ? Content.reference(stored.context().history().target()) : Content.inline(contentBytes),
+                metadata.auditChecksum());
         if (metadata.routing().isEmpty()) {
             throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
         }
@@ -363,12 +434,13 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
                 priorRoute, metadata.classification().orElse(null), metadata.securityMetadata(), information)
                 .established(metadata.timePersisted(), writer.getValue());
         if (!parcel.getRouting().equals(metadata.routing())
-                || !mapper.map(parcel, metadata.detector()).getSourceSecurityLabelJson()
+                || !project(parcel, metadata.detector(), contentBytes, stored.context().history()).getSourceSecurityLabelJson()
                 .equals(stored.context().sourceSecurityLabels())) {
             throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
         }
         return parcel;
     }
+
     /** Compares two complete versioned component identities for replay detector matching. */
     private static boolean sameComponent(SoftwareComponentInstanceReference first,
                                          SoftwareComponentInstanceReference second) {
@@ -406,18 +478,23 @@ public final class PostgreSqlAuditEventStore implements AuditEventStore {
         }
     }
 
-    /**
-     * Immutable pair selected in one read transaction; constituent repositories already defend their arrays.
-     *
-     * @param context complete selected Context facts and source labels
-     * @param value exact bound Value row and its independent digest
-     */
-    private record StoredRecord(PostgreSqlAuditContextReader.ContextRecord context,
-                                PostgreSqlAuditValueStore.ValueRecord value) {
-        /** Rejects an incomplete pair before reconciliation or reconstruction. */
-        private StoredRecord {
-            Objects.requireNonNull(context, "context");
-            Objects.requireNonNull(value, "value");
+    /** Reconstruct a transient inline view for extracting source labels, preserving the original assertion. */
+    private FhirAuditEventDocument project(AuditParcel parcel, SoftwareComponentInstanceReference detector,
+                                            byte[] bytes, HistoricalEvidence.Binding binding) {
+        if (binding == null) {
+            return mapper.map(parcel, detector);
         }
+        var source = parcel.getInformation();
+        var resolved = AuditParcelContent.of(source.getContainerMetadata(), source.getContentMetadata(),
+                Content.inline(bytes), source.getAuditChecksum());
+        var hops = new TreeMap<>(parcel.getRouting());
+        var writer = hops.pollLastEntry().getValue();
+        var view = AuditParcel.captured(parcel.getIdentifier(), parcel.getTimeCaptured(), parcel.getOrigin(),
+                hops, parcel.getClassification().orElse(null), parcel.getSecurityMetadata(), resolved)
+                .established(parcel.getTimePersisted().orElseThrow(), writer);
+        return mapper.project(view, detector, binding.target());
     }
+
+    /** Private transaction-local snapshot. Bytes are defensively copied by each trusted source adapter. */
+    private record StoredRecord(PostgreSqlAuditContextReader.ContextRecord context, byte[] bytes) { }
 }

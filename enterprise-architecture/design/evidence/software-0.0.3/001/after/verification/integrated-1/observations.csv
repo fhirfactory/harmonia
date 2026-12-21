@@ -1,0 +1,8 @@
+Module,Suite,Test,Seconds,Observed
+themis/themis-central,net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapJournalReconciliationLiveIT,postCommitJournalFailureIsReconciledAgainstLivePostgres(Path),24.581,PASS
+themis/themis-central,net.fhirfactory.harmonia.themis.central.distribution.BootstrapBoundaryLiveIT,bootstrapRejectsInvalidAndUnlistedOidcIdentities(Path),26.181,PASS
+themis/themis-central,net.fhirfactory.harmonia.themis.central.distribution.CentralProcessPlanLiveIT,twoProductionProcessesUseAndRecoverTheSynchronousPostgresAuthority(Path),120.973,PASS
+themis/themis-central,net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT,twoActiveCentralNodesRegisterSatelliteAndPropagateRevisionAndRevocation(Path),92.068,PASS
+themis/themis-central,net.fhirfactory.harmonia.themis.central.identity.KeycloakAuthenticationLiveIT,authenticatesAgainstRealKeycloakAndRejectsWrongAudience,24.574,PASS
+themis/themis-central,net.fhirfactory.harmonia.themis.central.operation.PostgresMemberProbeLiveIT,distinguishesLivePostgresAccessFailureAndPairLoss,3.548,PASS
+themis/themis-central,net.fhirfactory.harmonia.themis.central.repository.ThemisPostgresHaLiveIT,activeActiveCentralCommitsCoherentlyAndSurvivesSynchronousStandbyPromotion(Path),5.49,PASS

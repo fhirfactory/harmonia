@@ -1,0 +1,32 @@
+Maven projects 61
+themis 5 projects 200 main files
+  launcher themis/themis-central/src/main/java/net/fhirfactory/harmonia/themis/central/launch/ThemisCentralApplication.java
+echo 4 projects 98 main files
+  launcher echo/echo-central/src/main/java/net/fhirfactory/harmonia/echo/central/launch/LogCentralApplication.java
+kybernetes 5 projects 132 main files
+  launcher kybernetes/kybernetes-agent/src/main/java/net/fhirfactory/harmonia/kybernetes/agent/launch/KybernetesAgentApplication.java
+  launcher kybernetes/kybernetes-central/src/main/java/net/fhirfactory/harmonia/kybernetes/central/launch/KybernetesCentralApplication.java
+kleio 4 projects 34 main files
+paradeigma 8 projects 0 main files
+pylai 6 projects 0 main files
+petasos 5 projects 0 main files
+energeia 5 projects 0 main files
+hestia 7 projects 0 main files
+Deployment input deployment/echo/echo-central.properties.example
+Deployment input deployment/kybernetes/agent.properties.example
+Deployment input deployment/kybernetes/central.properties.example
+themis-central compile themis-core
+themis-central test themis-satellite
+kybernetes-central compile kleio-core
+kybernetes-central compile kybernetes-api
+kybernetes-central compile kybernetes-host
+kybernetes-central compile themis-central
+kybernetes-central test themis-central
+kybernetes-central test kybernetes-agent
+kybernetes-central test echo-central
+kybernetes-central test echo-satellite
+kybernetes-central compile themis-core
+kleio-core compile themis-core
+kleio-core compile calliope
+kleio-persistence compile kleio-core
+kleio-persistence compile kleio-fhir

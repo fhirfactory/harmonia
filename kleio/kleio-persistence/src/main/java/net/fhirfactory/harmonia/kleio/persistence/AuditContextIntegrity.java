@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import net.fhirfactory.harmonia.kleio.core.AuditContextMetadata;
+import net.fhirfactory.harmonia.kleio.core.AuditOperation;
+import net.fhirfactory.harmonia.kleio.core.AuditEnforcement.Evidence;
 import net.fhirfactory.harmonia.model.core.information.entity.AuditParcel;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
@@ -34,14 +36,14 @@ final class AuditContextIntegrity {
      * Builds the exact Context value from an established parcel and explicit capture detector.
      *
      * @param parcel immutable captured assertion with its writer route and persisted time established
-     * @param detector independently authenticated detecting component, distinct from origin and writer
+     * @param detector independently authenticated detecting component, verified independently of origin and writer
      * @param valueIdentifier identity of the separate BYTEA Value row
      * @return immutable relational Context projection without payload bytes
      */
     static AuditContextMetadata metadata(AuditParcel parcel, SoftwareComponentInstanceReference detector,
                                          UUID valueIdentifier) {
         Objects.requireNonNull(parcel, "parcel");
-        return new AuditContextMetadata(parcel.getIdentifier(), valueIdentifier, parcel.getTimeCaptured(),
+        return new AuditContextMetadata(parcel.getIdentifier(), java.util.Optional.ofNullable(valueIdentifier), parcel.getTimeCaptured(),
                 parcel.getTimePersisted().orElseThrow(), parcel.getOrigin(), detector, parcel.getRouting(),
                 parcel.getClassification(), parcel.getSecurityMetadata(),
                 parcel.getInformation().getContainerMetadata(), parcel.getInformation().getContentMetadata(),
@@ -59,13 +61,24 @@ final class AuditContextIntegrity {
      * @param sourceSecurityLabelJson source-native Coding snapshots in original order
      * @return 32-byte SHA-256 digest
      */
-    static byte[] digest(AuditContextMetadata metadata, List<String> sourceSecurityLabelJson) {
+    static byte[] digest(AuditContextMetadata metadata, List<String> sourceSecurityLabelJson, HistoricalEvidence.Binding history, AuditOperation operation, Evidence evidence) {
         Objects.requireNonNull(metadata, "metadata");
         List<String> labels = List.copyOf(sourceSecurityLabelJson);
         MessageDigest digest = newSha256();
         update(digest, FORMAT_DOMAIN);
         update(digest, metadata.identifier().toString());
-        update(digest, metadata.valueIdentifier().toString());
+        update(digest, metadata.valueIdentifier().map(UUID::toString).orElse(null));
+        if (history != null) {
+            history.fields().forEach(field -> update(digest, field));
+        }
+        if (evidence != null) {
+            update(digest, "enforcement.v1");
+            evidence.fields().forEach(field -> update(digest, field));
+        }
+        if (operation != null) {
+            update(digest, "operation.v1");
+            operation.fields().forEach(field -> update(digest, field));
+        }
         update(digest, metadata.timeCaptured());
         update(digest, metadata.timePersisted());
         update(digest, metadata.origin().toCanonicalString());
@@ -118,8 +131,8 @@ final class AuditContextIntegrity {
      * @param expected stored fingerprint
      * @return true only when the complete canonical Context representation matches
      */
-    static boolean matches(AuditContextMetadata metadata, List<String> sourceSecurityLabelJson, byte[] expected) {
-        return expected != null && MessageDigest.isEqual(digest(metadata, sourceSecurityLabelJson), expected);
+    static boolean matches(AuditContextMetadata metadata, List<String> sourceSecurityLabelJson, HistoricalEvidence.Binding history, AuditOperation operation, Evidence evidence, byte[] expected) {
+        return expected != null && MessageDigest.isEqual(digest(metadata, sourceSecurityLabelJson, history, operation, evidence), expected);
     }
 
     /** Adds an Instant without losing sub-second precision to the canonical fingerprint stream. */

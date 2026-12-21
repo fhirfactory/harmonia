@@ -110,6 +110,9 @@ public final class CentralHeartbeatVerifier {
         return new HeartbeatVerificationResult(HeartbeatVerificationStatus.VALID, heartbeat);
     }
 
+    /** Receiving a verified heartbeat cannot extend its original verification age ceiling. */
+    public Duration maximumAge() { return maximumAge; }
+
     /** Keeps age configuration strictly positive so stale-heartbeat rejection cannot be disabled accidentally. */
     private static Duration positive(Duration value, String field) {
         Objects.requireNonNull(value, field);

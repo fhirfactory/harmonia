@@ -16,7 +16,14 @@ public record RequestContextFacts(
         Topic requestedFunction,
         Instant associatedInstant,
         String associatedLocation,
-        boolean informationUnitRequired) {
+        boolean informationUnitRequired,
+        String invocationContext) {
+    /** A legacy source verifies the original tuple only. It cannot assert differentiated invocation rights. */
+    public RequestContextFacts(FactsStatus status, Topic concept, Topic function, Instant at,
+                               String location, boolean requiresUnit) {
+        this(status, concept, function, at, location, requiresUnit, null);
+    }
+
     /**
      * Preserves legacy trusted-context sources as InformationUnit-required by default.
      *
@@ -40,6 +47,7 @@ public record RequestContextFacts(
      * @param requestedFunction authoritative function represented by the host operation when verified
      * @param associatedInstant trusted operation time when verified
      * @param associatedLocation trusted non-blank location value when verified
+     * @param invocationContext independent host invocation identity, absent for legacy facts
      * @param informationUnitRequired host-registration decision controlling whether IU facts are required
      * @throws NullPointerException if status is {@code null} or a verified tuple field is absent
      * @throws IllegalArgumentException if verified location is blank

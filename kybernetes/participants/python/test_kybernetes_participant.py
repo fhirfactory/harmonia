@@ -19,7 +19,7 @@ IDENTITY = participant.ParticipantIdentity(
 
 
 def state_document() -> dict:
-    issued_at = NOW - dt.timedelta(seconds=5)
+    issued_at = NOW - dt.timedelta(milliseconds=500)
     return {
         "sourceCentralId": "central-a",
         "targetRevision": 1,
@@ -62,7 +62,7 @@ def state_document() -> dict:
             "targetRevision": 1,
             "controlEpoch": 3,
             "issuedAt": participant._format_instant(issued_at),
-            "validUntil": participant._format_instant(NOW + dt.timedelta(seconds=25)),
+            "validUntil": participant._format_instant(NOW + dt.timedelta(seconds=2)),
             "essentialDesignated": False,
         },
     }
@@ -104,6 +104,7 @@ class KybernetesParticipantTest(unittest.TestCase):
         expired_authority = state_document()
         expired_authority["validUntil"] = participant._format_instant(NOW - dt.timedelta(seconds=1))
         expired_grant = state_document()
+        expired_grant["permissionGrant"]["issuedAt"] = participant._format_instant(NOW - dt.timedelta(seconds=2))
         expired_grant["permissionGrant"]["validUntil"] = participant._format_instant(
             NOW - dt.timedelta(seconds=1))
 
@@ -171,10 +172,10 @@ class KybernetesParticipantTest(unittest.TestCase):
         hold["permissionGrant"]["scope"] = "ESSENTIAL"
         hold["permissionGrant"]["essentialDesignated"] = True
         restricted = participant.validate_state_document(hold, IDENTITY, {"central-a"}, NOW)
-        client._state = normal
+        client._apply_authoritative_state(normal, NOW)
 
         self.assertEqual(1, client.admit_operation(NOW))
-        client._state = restricted
+        client._apply_authoritative_state(restricted, NOW)
         self.assertIsNone(client.admit_operation(NOW))
         self.assertEqual(1, client.processed_work_count)
 
@@ -200,9 +201,9 @@ class KybernetesParticipantTest(unittest.TestCase):
             document["readAt"] = participant._format_instant(now)
             document["validUntil"] = participant._format_instant(now + dt.timedelta(seconds=60))
             document["permissionGrant"]["incarnation"] = client.identity.incarnation
-            document["permissionGrant"]["issuedAt"] = participant._format_instant(now - dt.timedelta(seconds=5))
+            document["permissionGrant"]["issuedAt"] = participant._format_instant(now - dt.timedelta(milliseconds=500))
             document["permissionGrant"]["validUntil"] = participant._format_instant(
-                now + dt.timedelta(seconds=25))
+                now + dt.timedelta(seconds=2))
             document["essentialServices"][0]["observedAt"] = participant._format_instant(
                 now - dt.timedelta(seconds=1))
             document["essentialServices"][0]["validUntil"] = participant._format_instant(
@@ -264,6 +265,25 @@ class KybernetesParticipantTest(unittest.TestCase):
         self.assertFalse(participant.local_normal_admission(
             validated, IDENTITY, NOW + dt.timedelta(seconds=31)))
 
+    def test_deadline_survives_wall_clock_rollback(self):
+        client = participant_client()
+        with patch.object(participant.time, "monotonic", return_value=10):
+            client._apply_authoritative_state(state_document(), NOW)
+            self.assertTrue(client.admitted(NOW))
+        with patch.object(participant.time, "monotonic", return_value=12):
+            self.assertFalse(client.admitted(NOW))
+            self.assertIsNone(client.admit_operation(NOW))
+
+    def test_release_profile_rejects_old_observation_and_overlong_grant(self):
+        self.assertEqual(4000, participant.TIMING["observationLife"])
+        self.assertEqual(3000, participant.TIMING["grantCeiling"])
+        with self.assertRaises(participant.ParticipantFailure):
+            participant.ParticipantClient(list(participant_client().endpoints), Path("unused"), None, 0.4,
+                                          IDENTITY, ["echo.read"], "AVAILABLE", 30.0)
+        document = state_document()
+        document["permissionGrant"]["validUntil"] = participant._format_instant(NOW + dt.timedelta(seconds=3))
+        self.assertFalse(participant.local_normal_admission(document, IDENTITY, NOW))
+
     def test_duplicate_json_keys_are_rejected(self) -> None:
         with self.assertRaises(participant.ProtocolFailure):
             participant._decode_json(b'{"status":"ACCEPTED","status":"REJECTED"}')
@@ -273,7 +293,7 @@ def participant_client() -> participant.ParticipantClient:
     return participant.ParticipantClient(
         [participant.CentralEndpoint.parse("central-a=https://central-a.example"),
          participant.CentralEndpoint.parse("central-b=https://central-b.example")],
-        Path("/nonexistent/passport"), None, 5.0, IDENTITY, ["echo.read"], "AVAILABLE", 30.0)
+        Path("/nonexistent/passport"), None, 0.4, IDENTITY, ["echo.read"], "AVAILABLE", 4.0)
 
 
 def current_poll_document(document: dict) -> dict:
@@ -285,8 +305,8 @@ def current_poll_document(document: dict) -> dict:
         service["validUntil"] = participant._format_instant(now + dt.timedelta(seconds=30))
     grant = document["permissionGrant"]
     if grant is not None:
-        grant["issuedAt"] = participant._format_instant(now - dt.timedelta(seconds=5))
-        grant["validUntil"] = participant._format_instant(now + dt.timedelta(seconds=25))
+        grant["issuedAt"] = participant._format_instant(now - dt.timedelta(milliseconds=500))
+        grant["validUntil"] = participant._format_instant(now + dt.timedelta(seconds=2))
     return document
 
 

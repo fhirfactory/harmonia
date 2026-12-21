@@ -1,0 +1,6 @@
+Mon Dec 21 07:10:22 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+javac 21.0.13.1
+c69a11dcf9dc25eeedb23908b0bbd22a8034fb1441f4d3e167107198c2d1c4f2  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/../bind-witness.py
+Unbounded classpath entry

@@ -1,0 +1,1 @@
+{"status": "PASS", "elements": 6565, "relationships": 9427, "qualifiedSourcePredicates": 462, "canonicalIdentities": 6565, "representationIdentities": 6565, "provenanceCoverage": 6565, "sourceBindings": 8468, "supportedNativeTypes": 60, "navigation": "PASS", "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance"}

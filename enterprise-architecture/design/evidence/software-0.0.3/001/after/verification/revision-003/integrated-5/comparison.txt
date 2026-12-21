@@ -1,0 +1,4 @@
+integrated-5 18 suites {'PASS': 65}
+Compared to revision-003/integrated-4 63 previous PASS observations
+NEW 1 net.fhirfactory.harmonia.kybernetes.central.security.KleioInvocationLiveIT inverseGrantsAndRevocation
+NEW 1 net.fhirfactory.harmonia.themis.central.distribution.KleioAgentAuthorityLiveIT liveHost(Path)

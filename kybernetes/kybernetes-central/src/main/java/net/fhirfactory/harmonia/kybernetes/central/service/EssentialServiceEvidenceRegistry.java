@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.kybernetes.central.service;
 
+import net.fhirfactory.harmonia.kybernetes.api.domain.AuditRecoveryPath;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -82,14 +83,17 @@ public final class EssentialServiceEvidenceRegistry implements EssentialServiceE
                 || !expectedMembersByService.get(observation.serviceId()).contains(observation.memberId())
                 || !trustedObserversByService.get(observation.serviceId()).contains(authenticatedObserverId)
                 || EssentialServiceAssessor.AUDIT_CAPTURE.equals(observation.serviceId())
-                && (!ServiceMemberObservation.MANDATORY_AUDIT_CAPTURE_PATH.equals(observation.capabilityPath())
+                && (!AuditRecoveryPath.recognised(observation.capabilityPath())
                 || observation.decisionEpoch() < 1)
                 || !observation.isCurrentAt(now)
                 || observation.observedAt().isBefore(now.minus(maximumEvidenceAge))) {
             return false;
         }
+        // Keep concurrent attributed causes separate without pooling observer identities.
+        prune(now);
+        String slot = authenticatedObserverId + "/" + observation.capabilityPath();
         EvidenceConflictKey conflictKey = new EvidenceConflictKey(observation.serviceId(), observation.memberId(),
-                authenticatedObserverId);
+                slot);
         Instant conflictAt = conflictingEvidence.get(conflictKey);
         if (conflictAt != null) {
             if (!observation.observedAt().isAfter(conflictAt)) {
@@ -100,18 +104,21 @@ public final class EssentialServiceEvidenceRegistry implements EssentialServiceE
         Map<String, ServiceMemberEvidence> byObserver = evidence
                 .computeIfAbsent(observation.serviceId(), ignored -> new HashMap<>())
                 .computeIfAbsent(observation.memberId(), ignored -> new HashMap<>());
-        ServiceMemberEvidence previous = byObserver.get(authenticatedObserverId);
+        ServiceMemberEvidence previous = byObserver.get(slot);
+        if (previous == null && byObserver.size() >= 1024) {
+            return false;
+        }
         if (previous != null) {
             if (observation.observedAt().isBefore(previous.observedAt())) {
                 return false;
             }
             if (observation.observedAt().equals(previous.observedAt()) && !observation.equals(previous)) {
                 conflictingEvidence.put(conflictKey, observation.observedAt());
-                byObserver.remove(authenticatedObserverId);
+                byObserver.remove(slot);
                 return false;
             }
         }
-        byObserver.put(authenticatedObserverId, observation);
+        byObserver.put(slot, observation);
         return true;
     }
 
@@ -141,7 +148,7 @@ public final class EssentialServiceEvidenceRegistry implements EssentialServiceE
             return false;
         }
         if (EssentialServiceAssessor.AUDIT_CAPTURE.equals(observation.serviceId())
-                && !ServiceMemberObservation.MANDATORY_AUDIT_CAPTURE_PATH.equals(observation.capabilityPath())) {
+                && !AuditRecoveryPath.recognised(observation.capabilityPath())) {
             return false;
         }
         return record(authenticatedObserverId, new ServiceMemberEvidence(observation.serviceId(),

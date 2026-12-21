@@ -1,0 +1,4 @@
+reactor-11 144 suites {'PASS': 1005}
+Compared to revision-003/reactor-10 1003 previous PASS observations
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.CentralCapacityTest historicalReservations
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.CentralCapacityTest inaccurateHistoricalSize

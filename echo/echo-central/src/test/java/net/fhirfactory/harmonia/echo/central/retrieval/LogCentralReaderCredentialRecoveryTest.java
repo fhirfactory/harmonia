@@ -86,23 +86,27 @@ class LogCentralReaderCredentialRecoveryTest {
                     16, 1, 1, Duration.ofMillis(10), clock, attempts::add, (evidence, state) -> null);
             runtime = new LogCentralRuntime(
                     new LogCentralRuntime.Lifecycle() {
+                        /** Start and count the persistence service independently of reader startup. */
                         @Override
                         public void start() {
                             persistenceStarts.incrementAndGet();
                             persistence.start();
                         }
 
+                        /** Release persistence after the recovery exercise. */
                         @Override
                         public void close() {
                             persistence.close();
                         }
                     },
                     new LogCentralRuntime.Lifecycle() {
+                        /** Count receiver activation to detect unintended restart. */
                         @Override
                         public void start() {
                             receiverStarts.incrementAndGet();
                         }
 
+                        /** The counting receiver owns no transport resources. */
                         @Override
                         public void close() {
                         }
@@ -119,6 +123,7 @@ class LogCentralReaderCredentialRecoveryTest {
                         return LogCentralRuntime.ViewerAttempt.available(new LogCentralRuntime.Lifecycle() {
                             private volatile boolean started;
 
+                            /** Check credentials before marking the viewer started. */
                             @Override
                             public void start() throws Exception {
                                 reader.verifyLogin();
@@ -126,16 +131,19 @@ class LogCentralReaderCredentialRecoveryTest {
                                 started = true;
                             }
 
+                            /** Require both successful startup and a functioning reader. */
                             @Override
                             public boolean functional() {
                                 return started && reader.functional();
                             }
 
+                            /** Refresh reader credentials without restarting essential logging. */
                             @Override
                             public void recover() throws Exception {
                                 reader.refreshCredential();
                             }
 
+                            /** Distinguish rejected reader credentials from listener startup failure. */
                             @Override
                             public String unavailableReasonCode() {
                                 return reader.credentialRejected()
@@ -143,6 +151,7 @@ class LogCentralReaderCredentialRecoveryTest {
                                         : LogCentralRuntime.ViewerAttempt.START_FAILED;
                             }
 
+                            /** Close the viewer independently of essential logging. */
                             @Override
                             public void close() {
                                 server.close();
@@ -214,7 +223,7 @@ class LogCentralReaderCredentialRecoveryTest {
                 }
             }
         }
-        String migration = "/tmp/log-event-migration-001-source-provenance.sql";
+        String migration = "/var/lib/postgresql/log-event-migration-001-source-provenance.sql";
         database.copyFileToContainer(MountableFile.forClasspathResource(
                 "db/log-event-migration-001-source-provenance.sql"), migration);
         var result = database.execInContainer("psql", "-U", database.getUsername(), "-d",
@@ -274,6 +283,7 @@ class LogCentralReaderCredentialRecoveryTest {
         return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
     }
 
+    /** Track the current reader pool and endpoint across credential recovery. */
     private static final class ReaderSource {
         private RecoverableReaderDataSource current;
         private LogRetrievalHttpServer server;

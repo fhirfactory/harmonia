@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
 import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
+import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
 /**
  * Central-owned durable repository boundary that preserves compare-and-set revision commits and operation-ID
  * idempotency across active/active instances. The store persists exact canonical bytes and digest metadata; policy
@@ -35,6 +36,15 @@ public interface PolicyRepositoryStore {
      * @throws PolicyRepositoryStoreException if the authoritative head cannot be read or verified
      */
     Optional<StoredPolicyRevision> latestCommitted();
+
+    /**
+     * Retrieve or durably establish the first normal load completion observation
+     * before sending it to Kleio. A store without this facility cannot safely
+     * release a normal revision. Bootstrap retains its protected journal path.
+     */
+    default Occurrence releaseOccurrence(UUID operationId, RepositoryRevision revision) {
+        throw new IllegalStateException("Durable release observation unavailable");
+    }
 
     /**
      * Atomically records authoritative acknowledgement of the exact committed operation and revision.

@@ -1,0 +1,7 @@
+Mon Dec 21 03:54:17 UTC 2026
+89d2e01bf427ba102863f7f72a576da2fe6fb1f322238717ffda27fe12e5d640  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/history/HistoryWitness.java
+99a7112f5f89877d37f8299ee6421026f833643142b43cefdee609c38cce4d7a  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/history/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+PASS https retention, mismatch, version, native R5, loss, no copied Value
+PASS urn retention, mismatch, version, native R5, loss, no copied Value
+Mon Dec 21 03:54:32 UTC 2026

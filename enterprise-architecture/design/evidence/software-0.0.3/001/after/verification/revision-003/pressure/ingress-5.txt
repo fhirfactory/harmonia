@@ -1,0 +1,19 @@
+Mon Dec 21 07:10:45 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+javac 21.0.13.1
+c69a11dcf9dc25eeedb23908b0bbd22a8034fb1441f4d3e167107198c2d1c4f2  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/../bind-witness.py
+Verified 887 inputs against reactor-9 9d4ebb324718b06a62d418635a6b2593024a4be7153a538ef91ec8c4f8c4897b
+Ordered runtime files 482 e607fe6be9ac75143f2f1c791c0e009af227594bf3adbb0657042f7199fd717c
+KLEIO_MIB=3
+269975134f37c6d63b42134b0102c3fd088160a265f912e98e5e328ca9e8fbc1  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/PressureWitness.java
+5ec1265069ef4e1218256af3ff081c773e6ed0b5272631dacc866b69aec8840e  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+0fb125f3fec54af7cd144752c1af232d48ed6b715735363fbc7dc918227b18dc  -
+PASS signed ingress refusal through mandatory custody, exact outstanding assertion, no receipt or rows
+PASS 3 MiB payload above 1 MiB queue, direct admission over multiple frames
+Mon Dec 21 07:11:04 UTC 2026
+KLEIO_MIB=3
+Runtime correspondence PASS
+exit 0

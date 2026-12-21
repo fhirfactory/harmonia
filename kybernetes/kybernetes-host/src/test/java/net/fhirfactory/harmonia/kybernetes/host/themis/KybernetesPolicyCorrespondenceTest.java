@@ -51,14 +51,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Demonstrates the correspondence between the four Kybernetes information types, the 13 accepted operation
+ * Demonstrates the correspondence between the four Kybernetes information types, the 14 accepted operation
  * contexts, the governed Themis function vocabulary and the existing Themis policy model (Solution Architect
  * condition on the information-type separation).
  *
  * <p>The policy below is the reference Kybernetes policy fragment documented in {@code kybernetes/README.md}. Every
  * privilege names exactly one Kybernetes information concept and exactly the governed Themis function(s) its
  * contexts require; there are no wildcard concept or function masks. The real Themis {@link PolicyValidator},
- * {@link RoleCompositionResolver}, {@link RequestValidator} and {@link PolicyAdjudicator} then decide all 13 contexts
+ * {@link RoleCompositionResolver}, {@link RequestValidator} and {@link PolicyAdjudicator} then decide all 14 contexts
  * for each Role, in the same manner as Themis's own {@code VocabularyPlanTest}.</p>
  */
 class KybernetesPolicyCorrespondenceTest {
@@ -73,7 +73,7 @@ class KybernetesPolicyCorrespondenceTest {
     private final KybernetesOperationCatalogue catalogue = new KybernetesOperationCatalogue(registry);
 
     @Test
-    @DisplayName("13 contexts map to four Kybernetes concepts and only the governed Themis ACCESS/CHANGE functions")
+    @DisplayName("14 contexts map to four Kybernetes concepts and only the governed Themis ACCESS/CHANGE/FORWARD functions")
     void contextsCorrespondToConceptsAndGovernedFunctions() {
         Map<KybernetesOperation, String> expected = new EnumMap<>(KybernetesOperation.class);
         expected.put(KybernetesOperation.TARGET_READ, "KybernetesOperationalTarget/ACCESS");
@@ -84,12 +84,13 @@ class KybernetesPolicyCorrespondenceTest {
         expected.put(KybernetesOperation.AGENT_HEARTBEAT, "KybernetesAgentParticipation/CHANGE");
         expected.put(KybernetesOperation.AGENT_OBSERVATION, "KybernetesAgentParticipation/CHANGE");
         expected.put(KybernetesOperation.AGENT_STATE_READ, "KybernetesAgentParticipation/ACCESS");
+        expected.put(KybernetesOperation.THEMIS_INTEGRITY_REPORT, "KybernetesOperationalState/FORWARD");
         expected.put(KybernetesOperation.SYSTEM_HALT_REPORT, "KybernetesOperationalState/CHANGE");
         expected.put(KybernetesOperation.GLOBAL_HOLD, "KybernetesGlobalControl/CHANGE");
         expected.put(KybernetesOperation.GLOBAL_RECOVERY, "KybernetesGlobalControl/CHANGE");
         expected.put(KybernetesOperation.SYSTEM_STATE_READ, "KybernetesOperationalState/ACCESS");
         expected.put(KybernetesOperation.METRICS_READ, "KybernetesOperationalState/ACCESS");
-        assertEquals(13, expected.size());
+        assertEquals(14, expected.size());
         assertEquals(EnumSet.allOf(KybernetesOperation.class), expected.keySet());
 
         for (KybernetesOperation operation : KybernetesOperation.values()) {
@@ -97,7 +98,8 @@ class KybernetesPolicyCorrespondenceTest {
             AuthorisationContext context = registry.find(request.authorisationContextId()).orElseThrow();
             assertFalse(context.informationUnitRequired(), "Kybernetes contexts are IU-less: " + operation);
             String function = context.expectedFunction().equals(AuthorisationDictionary.ACCESS_FUNCTION) ? "ACCESS"
-                    : context.expectedFunction().equals(AuthorisationDictionary.CHANGE_FUNCTION) ? "CHANGE" : "OTHER";
+                    : context.expectedFunction().equals(AuthorisationDictionary.CHANGE_FUNCTION) ? "CHANGE"
+                    : context.expectedFunction().equals(AuthorisationDictionary.FORWARD_FUNCTION) ? "FORWARD" : "OTHER";
             String concept = context.expectedConcept().getCanonicalNameWithVersion();
             assertEquals(expected.get(operation), concept.substring(concept.lastIndexOf('=') + 1) + "/" + function,
                     "context correspondence for " + operation);
@@ -144,6 +146,11 @@ class KybernetesPolicyCorrespondenceTest {
 
         for (KybernetesOperation operation : KybernetesOperation.values()) {
             AuthorisationRequest request = catalogue.request(operation, AT);
+            if (operation == KybernetesOperation.THEMIS_INTEGRITY_REPORT) {
+                // A constructed request has no trusted invocation, even with an otherwise valid role.
+                assertFalse(requests.validate(request).valid());
+                continue;
+            }
             assertTrue(requests.validate(request).valid(), "registered context validates: " + operation);
             for (String role : List.of(ROLE_AGENT, ROLE_CONTROL, ROLE_TARGET, ROLE_OBSERVER)) {
                 DecisionOutcome expected = authorised.get(operation).contains(role)
@@ -189,7 +196,7 @@ class KybernetesPolicyCorrespondenceTest {
                 List.of("profile.kybernetes-target")));
         roles.put(ROLE_OBSERVER, new Role(ROLE_OBSERVER, "Kybernetes observer", List.of(),
                 List.of("profile.kybernetes-observer")));
-        return new PolicyRepositoryContent("software-0.0.2", Map.of("policy.kybernetes-control-plane",
+        return new PolicyRepositoryContent("software-0.0.3", Map.of("policy.kybernetes-control-plane",
                 new NamedPolicy("policy.kybernetes-control-plane", "Kybernetes control plane operations")),
                 items, profiles, roles, Map.of());
     }
@@ -199,7 +206,7 @@ class KybernetesPolicyCorrespondenceTest {
     void registeredContextsCorrespondExactlyToTheGovernedVocabulary() {
         InfrastructureOperationCatalogue governed = GovernedKybernetesVocabulary.governedCatalogue();
         GovernedKybernetesVocabulary.verify(catalogue, governed);
-        assertEquals(AuthorisationDictionary.SOFTWARE_RELEASE, "software-0.0.2");
+        assertEquals(AuthorisationDictionary.SOFTWARE_RELEASE, "software-0.0.3");
         Map<String, String> expectedConceptCodes = Map.of(
                 "kybernetesAgentParticipation", "KybernetesAgentParticipation",
                 "kybernetesGlobalControl", "KybernetesGlobalControl",
@@ -207,14 +214,15 @@ class KybernetesPolicyCorrespondenceTest {
                 "kybernetesOperationalState", "KybernetesOperationalState");
         long governedKybernetes = governed.definitions().values().stream()
                 .filter(definition -> definition.contextId().startsWith("kybernetes.")).count();
-        assertEquals(13, governedKybernetes);
+        assertEquals(14, governedKybernetes);
         for (KybernetesOperation operation : KybernetesOperation.values()) {
             InfrastructureOperationCatalogue.Definition definition =
                     governed.findByContextId(catalogue.context(operation).id()).orElseThrow();
             assertTrue(expectedConceptCodes.values().stream().anyMatch(code ->
                     definition.concept().getCanonicalNameWithVersion().endsWith("=" + code)));
             assertTrue(definition.function().equals(AuthorisationDictionary.ACCESS_FUNCTION)
-                    || definition.function().equals(AuthorisationDictionary.CHANGE_FUNCTION));
+                    || definition.function().equals(AuthorisationDictionary.CHANGE_FUNCTION)
+                    || definition.function().equals(AuthorisationDictionary.FORWARD_FUNCTION));
             assertFalse(definition.informationUnitRequired());
         }
         // Inert SYSTEM_HALT_REPORT keeps OperationalState + CHANGE, which the reference policy never grants.

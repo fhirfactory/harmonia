@@ -1,0 +1,6 @@
+PASS reactor-2, integrated-2 and current selected inputs 867
+61 reactor projects 20 resources 20 exact
+MATCH test kybernetes/kybernetes-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.kybernetes.agent.control.KybernetesAgentProcessingPolicy
+MATCH test themis/themis-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture
+MATCH test themis/themis-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.themis.central.control.ControlSignalSink
+MATCH test themis/themis-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource

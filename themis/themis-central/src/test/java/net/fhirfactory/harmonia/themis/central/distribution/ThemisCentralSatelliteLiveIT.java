@@ -9,109 +9,42 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.net.ServerSocket;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermissions;
-import java.security.KeyStore;
 import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.crypto.KeyGenerator;
-import javax.sql.DataSource;
-import net.fhirfactory.harmonia.model.core.naming.Topic;
-import net.fhirfactory.harmonia.model.core.naming.TopicMask;
-import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.InformationUnitReference;
-import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequest;
-import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem;
 import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.DecisionOutcome;
-import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.ReasonCode;
 import net.fhirfactory.harmonia.model.core.security.passport.Passport;
 import net.fhirfactory.harmonia.model.core.security.passport.SignedPassport;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationConcern;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationPrivilege;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfile;
-import net.fhirfactory.harmonia.model.core.security.policy.AuthorisationProfileItem;
 import net.fhirfactory.harmonia.model.core.security.policy.Role;
-import net.fhirfactory.harmonia.model.core.security.policy.RoleRetrievalScope;
-import net.fhirfactory.harmonia.model.core.security.policy.datatypes.LocationBoundary;
-import net.fhirfactory.harmonia.model.core.security.policy.datatypes.TemporalBoundary;
-import net.fhirfactory.harmonia.model.core.security.policy.valuesets.AuthorisationProfileItemAdjudicationStrategy;
-import net.fhirfactory.harmonia.model.core.security.repository.NamedPolicy;
 import net.fhirfactory.harmonia.model.core.security.repository.PolicyRepositoryContent;
-import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
 import net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot;
 import net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteSupport.DataSourceFixture;
-import net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteSupport.Condition;
-import net.fhirfactory.harmonia.themis.api.context.AuthorisationContext;
-import net.fhirfactory.harmonia.themis.api.facts.InformationUnitFacts;
-import net.fhirfactory.harmonia.themis.api.facts.RequestContextFacts;
-import net.fhirfactory.harmonia.themis.api.facts.valuesets.FactsStatus;
 import net.fhirfactory.harmonia.themis.api.identity.IdentityEvidenceVerifier;
 import net.fhirfactory.harmonia.themis.api.identity.VerifiedIdentity;
-import net.fhirfactory.harmonia.themis.api.vocabulary.AuthorisationDictionary;
-import net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapAuthority;
-import net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapRoleEligibilityProvisioner;
-import net.fhirfactory.harmonia.themis.central.bootstrap.ThemisBootstrapRepositoryLoader;
-import net.fhirfactory.harmonia.themis.central.bootstrap.valuesets.BootstrapState;
 import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
-import net.fhirfactory.harmonia.themis.central.eligibility.IdentityRoleAssignmentService;
-import net.fhirfactory.harmonia.themis.central.distribution.JdbcCentralAuthoritySnapshotReader;
-import net.fhirfactory.harmonia.themis.central.distribution.PolicyBasedSatelliteControlAuthorizer;
 import net.fhirfactory.harmonia.themis.central.distribution.SatelliteControlAuthorizer;
-import net.fhirfactory.harmonia.themis.central.journal.FileOccurrenceJournal;
 import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
-import net.fhirfactory.harmonia.themis.central.eligibility.JdbcIdentityRoleEligibility;
-import net.fhirfactory.harmonia.themis.central.operation.CentralOperationPolicy;
 import net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGate;
 import net.fhirfactory.harmonia.themis.central.management.CentralManagementEndpoint;
 import net.fhirfactory.harmonia.themis.central.management.CentralManagementFailureException;
 import net.fhirfactory.harmonia.themis.central.management.JGroupsCentralManagementClient;
-import net.fhirfactory.harmonia.themis.central.passport.JdbcPassportLedger;
-import net.fhirfactory.harmonia.themis.core.passport.PassportSigner;
 import net.fhirfactory.harmonia.themis.core.passport.PassportVerifier;
-import net.fhirfactory.harmonia.themis.central.passport.PassportService;
-import net.fhirfactory.harmonia.themis.central.repository.JdbcPolicyRepositoryStore;
-import net.fhirfactory.harmonia.themis.central.repository.PolicyBasedRepositoryOperationAuthorizer;
-import net.fhirfactory.harmonia.themis.central.repository.PolicyRepositoryManagementService;
-import net.fhirfactory.harmonia.themis.central.repository.RepositoryOperationAuthorizer;
-import net.fhirfactory.harmonia.themis.central.support.DriverManagerDataSource;
-import net.fhirfactory.harmonia.themis.core.adjudication.CompleteItemAdjudicator;
-import net.fhirfactory.harmonia.themis.core.adjudication.PolicyAdjudicator;
-import net.fhirfactory.harmonia.themis.core.adjudication.RequestValidator;
-import net.fhirfactory.harmonia.themis.core.composition.RoleCompositionResolver;
-import net.fhirfactory.harmonia.themis.core.context.InMemoryAuthorisationContextRegistry;
-import net.fhirfactory.harmonia.themis.core.context.RegisteredRequestContextFactsProvider;
 import net.fhirfactory.harmonia.themis.core.distribution.JGroupsTransportConfiguration;
 import net.fhirfactory.harmonia.themis.core.distribution.factory.SatelliteControlMessageCodec;
 import net.fhirfactory.harmonia.themis.core.encoding.CanonicalJsonCodec;
 import net.fhirfactory.harmonia.themis.core.heartbeat.CentralHeartbeatSigner;
 import net.fhirfactory.harmonia.themis.core.heartbeat.CentralHeartbeatVerifier;
-import net.fhirfactory.harmonia.themis.core.heartbeat.factory.CentralHeartbeatCodec;
 import net.fhirfactory.harmonia.themis.core.management.CentralManagementMessageCodec;
-import net.fhirfactory.harmonia.themis.core.passport.PassportSigner;
 import net.fhirfactory.harmonia.themis.core.passport.PassportVerifier;
-import net.fhirfactory.harmonia.themis.core.passport.factory.PassportCodec;
 import net.fhirfactory.harmonia.themis.core.passport.valuesets.PassportCurrencyStatus;
-import net.fhirfactory.harmonia.themis.core.repository.factory.PolicyRepositoryCodec;
-import net.fhirfactory.harmonia.themis.core.signature.Ed25519SignatureService;
-import net.fhirfactory.harmonia.themis.core.signature.TrustAnchors;
 import net.fhirfactory.harmonia.themis.core.snapshot.CryptographicSnapshotVerifier;
-import net.fhirfactory.harmonia.themis.core.snapshot.SnapshotSigner;
-import net.fhirfactory.harmonia.themis.core.signature.DeploymentIdentityAssertionVerifier;
-import net.fhirfactory.harmonia.themis.core.validation.PolicyValidator;
-import net.fhirfactory.harmonia.themis.core.vocabulary.AuthorisationDictionaryGenerator;
-import net.fhirfactory.harmonia.themis.core.vocabulary.InfrastructureOperationCatalogue;
 import net.fhirfactory.harmonia.themis.central.identity.KeycloakProviderFixture;
-import net.fhirfactory.harmonia.themis.central.identity.OidcJwtVerifier;
 import net.fhirfactory.harmonia.themis.satellite.SatelliteAgent;
 import net.fhirfactory.harmonia.themis.satellite.SatelliteLocalAuthoriser;
 import net.fhirfactory.harmonia.themis.satellite.authority.SatelliteAuthorityState;
@@ -122,11 +55,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
+import static net.fhirfactory.harmonia.themis.central.distribution.SatelliteReleaseChecks.*;
 /** Live two-Central JGroups registration, signed snapshot, local PDP and Passport revocation flow. */
 class ThemisCentralSatelliteLiveIT {
-    private static final UUID LOGGING_ORIGIN = UUID.fromString("123e4567-e89b-42d3-a456-426614174099");
-    private static final Instant SCOPE_START = Instant.parse("2020-01-01T00:00:00Z");
-    private static final Instant SCOPE_END = Instant.parse("2035-01-01T00:00:00Z");
 
     @Test
     @DisplayName("THEMIS-CENT-0001, THEMIS-SATL-0001.01/.02/.03, THEMIS-SATL-0002.01-.05, "
@@ -257,59 +188,7 @@ class ThemisCentralSatelliteLiveIT {
             assertEquals("OPERATIONAL", managementClient.readiness(signedOperatorPassport).status().name());
             assertEquals(1, managementClient.currentSnapshot(signedAdministratorPassport).revision().number());
 
-            net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource splitPermission =
-                    net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource.of(
-                            () -> false, () -> true);
-            CentralOperationalGate essentialOnlyGate = new CentralOperationalGate(fixture.bootstrapAuthority,
-                    splitPermission, true,
-                    () -> net.fhirfactory.harmonia.themis.central.operation.valuesets.CentralRepositoryHealth.AVAILABLE,
-                    (signal, reason) -> { });
-            assertTrue(essentialOnlyGate.completeStartup());
-            ThemisCentralManagementTestSupport.Management essentialManagement =
-                    ThemisCentralManagementTestSupport.create(fixture, keycloak.verifier,
-                            essentialOnlyGate, essentialOnlyGate);
-            var essentialSnapshot = dispatch(essentialManagement.first(), essentialManagement.codec(),
-                    new net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.ReadSnapshot(
-                            "central-a", UUID.randomUUID(), signedAdministratorPassport));
-            assertTrue(essentialSnapshot instanceof net.fhirfactory.harmonia.themis.core.management
-                    .CentralManagementMessage.SnapshotResult);
-            var withheldIssue = dispatch(essentialManagement.first(), essentialManagement.codec(),
-                    new net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.IssuePassport(
-                            "central-a", UUID.randomUUID(), keycloak.userEvidence, "role.patient-reader", 300));
-            assertTrue(withheldIssue instanceof net.fhirfactory.harmonia.themis.core.management
-                    .CentralManagementMessage.Failure);
-            assertEquals("OPERATION_NOT_PERMITTED",
-                    ((net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.Failure)
-                            withheldIssue).safeReasonCode());
-            SignedPassport renewalTarget = managementClient.issue(keycloak.administratorEvidence,
-                    "role.themis-administrator", Duration.ofMinutes(5));
-            var renewed = dispatch(essentialManagement.first(), essentialManagement.codec(),
-                    new net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.RenewPassport(
-                            "central-a", UUID.randomUUID(), renewalTarget, keycloak.administratorEvidence, 300));
-            assertTrue(renewed instanceof net.fhirfactory.harmonia.themis.core.management
-                    .CentralManagementMessage.PassportResult);
-            SignedPassport revocationTarget = managementClient.issue(keycloak.administratorEvidence,
-                    "role.themis-administrator", Duration.ofMinutes(5));
-            var revoked = dispatch(essentialManagement.first(), essentialManagement.codec(),
-                    new net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.RevokePassport(
-                            "central-a", UUID.randomUUID(), revocationTarget, keycloak.administratorEvidence,
-                            "TEST_REVOCATION"));
-            assertTrue(revoked instanceof net.fhirfactory.harmonia.themis.core.management
-                    .CentralManagementMessage.CommandResult commandResult && commandResult.completed());
-            var deploymentAssertion = new net.fhirfactory.harmonia.themis.core.signature
-                    .DeploymentIdentityAssertionSigner(fixture.keys.getPrivate(), "deployment-test",
-                    new CanonicalJsonCodec(), new Ed25519SignatureService()).sign(
-                    new net.fhirfactory.harmonia.themis.core.signature.DeploymentIdentityAssertion("central-a",
-                            "oidc:" + "a".repeat(64), Instant.now(), UUID.randomUUID()));
-            var essentialReadiness = dispatch(essentialManagement.first(), essentialManagement.codec(),
-                    new net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.Readiness(
-                            "central-a", UUID.randomUUID(), deploymentAssertion));
-            assertTrue(essentialReadiness instanceof net.fhirfactory.harmonia.themis.core.management
-                    .CentralManagementMessage.StatusResult);
-            assertEquals("INDETERMINATE",
-                    ((net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage.StatusResult)
-                            essentialReadiness).status().status().name());
-
+            restrictedManagement(fixture, keycloak, managementClient, signedAdministratorPassport);
             assertTrue(gateA.permitsEssentialOperation(), "Central A must retain essential publication permission");
             assertTrue(gateB.permitsEssentialOperation(), "Central B must retain essential publication permission");
             Set<String> trustedCentralIds = Set.of("central-a", "central-b");
@@ -356,109 +235,12 @@ class ThemisCentralSatelliteLiveIT {
                             + ", membershipB=" + centralB.lastMembershipOutcome());
             assertTrue(authorityState.activeAuthority().isPresent(),
                     "Operational state must expose its exact current snapshot");
-            var firstLocalDecision = activeSatellite.authorise(signedPatientPassport, fixture.request());
-            assertEquals(DecisionOutcome.PERMIT, firstLocalDecision.outcome(),
-                    "reason=" + firstLocalDecision.reason() + ", revision=" + firstLocalDecision.repositoryRevision()
-                            + ", itemReasons=" + firstLocalDecision.itemDecisions().stream()
-                            .map(Decision -> Decision.reason().name()).toList()
-                            + ", stateAfter=" + authorityState.state() + ", revisionAfter="
-                            + authorityState.activeRevision());
-            var missingScope = localAuthoriser.authoriseWithRetrievalScope(
-                    signedPatientPassport, fixture.request());
-            assertEquals(DecisionOutcome.DENY, missingScope.decision().outcome());
-            assertEquals(ReasonCode.NO_ROLE_RETRIEVAL_SCOPE, missingScope.decision().reason());
-            assertTrue(missingScope.retrievalScope().isEmpty());
-            assertEquals(DecisionOutcome.DENY,
-                    activeSatellite.authorise(signedPatientPassport, fixture.request(CHANGE)).outcome());
-            Instant expiredAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
-            Passport expiredClaims = new Passport(UUID.randomUUID(), patientIdentity.identityId(),
-                    "role.patient-reader", expiredAt.minusSeconds(600), expiredAt.minusSeconds(1),
-                    fixture.ledger.currentAuthorityEpoch());
-            SignedPassport expiredPassport = new PassportSigner(fixture.keys.getPrivate(), "central-live-key",
-                    fixture.passportCodec, fixture.signatures).sign(expiredClaims);
-            fixture.ledger.register(expiredClaims);
-            assertEquals(DecisionOutcome.DENY,
-                    activeSatellite.authorise(expiredPassport, fixture.request()).outcome());
-
-            var committedRepository = fixture.store.current().orElseThrow();
-            byte[] intactRepositoryBytes = committedRepository.canonicalContent();
-            byte[] corruptRepositoryBytes = intactRepositoryBytes.clone();
-            corruptRepositoryBytes[corruptRepositoryBytes.length - 1] = 'X';
-            int holdRequestsBeforeCorruption = globalHoldRequests.get();
-            try {
-                ThemisCentralSatelliteIntegritySupport.replaceCommittedRepositoryBytes(fixture.dataSource,
-                        committedRepository.revision().number(), corruptRepositoryBytes);
-                await(() -> authorityState.state() == AuthorityState.BLOCKED
-                                && globalHoldRequests.get() > holdRequestsBeforeCorruption,
-                        Duration.ofSeconds(20), "Satellite withholding and HOLD_GLOBAL after committed corruption");
-                assertEquals("THEMIS_REPOSITORY_AUTHORITY_UNAVAILABLE",
-                        repositoryGates.lastGlobalHoldReason().get());
-                assertEquals(DecisionOutcome.INDETERMINATE,
-                        activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
-                assertTrue(authorityState.activeAuthority().isEmpty());
-            } finally {
-                ThemisCentralSatelliteIntegritySupport.replaceCommittedRepositoryBytes(fixture.dataSource,
-                        committedRepository.revision().number(), intactRepositoryBytes);
-            }
-            await(() -> authorityState.state() == AuthorityState.OPERATIONAL
-                            && authorityState.activeRevision() != null
-                            && authorityState.activeRevision().number() == 1,
-                    Duration.ofSeconds(30), "Satellite reactivation after authoritative bytes are restored");
-            assertEquals(DecisionOutcome.PERMIT,
-                    activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
-            PolicyRepositoryContent changed = withRoleRetrievalScope(
-                    withChangeGrant(loadFoundationPolicyRepository()));
-            UUID pendingReleaseOperation = UUID.randomUUID();
-            withholdNextReleaseAcknowledgement.set(true);
+            integrity(fixture, repositoryGates, globalHoldRequests, patientIdentity, signedPatientPassport,
+                    authorityState, localAuthoriser, activeSatellite);
             JGroupsCentralManagementClient activeManagementClient = managementClient;
-            assertThrows(CentralManagementFailureException.class, () -> activeManagementClient.load(changed,
-                    pendingReleaseOperation, 1, signedAdministratorPassport));
-            Occurrence withheldOccurrence = withheldReleaseOccurrence.get();
-            assertTrue(withheldOccurrence != null);
-            assertEquals(pendingReleaseOperation + ":2", withheldOccurrence.context());
-            assertEquals(2, fixture.store.latestCommitted().orElseThrow().revision().number());
-            assertEquals(1, fixture.store.current().orElseThrow().revision().number(),
-                    "unconfirmed revision 2 must not become effective");
-            assertEquals(1, managementClient.currentSnapshot(signedAdministratorPassport).revision().number(),
-                    "Central snapshot publication must remain on revision 1 until audit reconciliation");
-            assertEquals(AuthorityState.OPERATIONAL, authorityState.state());
-            assertEquals(1, authorityState.activeRevision().number(),
-                    "Satellite currency and distribution must remain on revision 1");
-            assertEquals(DecisionOutcome.PERMIT,
-                    activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
-            assertEquals(ReasonCode.NO_ROLE_RETRIEVAL_SCOPE,
-                    localAuthoriser.authoriseWithRetrievalScope(signedPatientPassport, fixture.request())
-                            .decision().reason(), "unconfirmed revision 2 scope must not become effective");
-
-            assertEquals(2, managementClient.load(changed, pendingReleaseOperation, 1,
-                    signedAdministratorPassport).number());
-            Occurrence acceptedOccurrence = acceptedReleaseOccurrence.get();
-            assertTrue(acceptedOccurrence != null);
-            try (var connection = fixture.dataSource.getConnection();
-                 var statement = connection.prepareStatement(
-                         "SELECT operation_id, acknowledged_occurrence_id FROM themis_policy_revision_eligibility "
-                                 + "WHERE revision_number = 2");
-                 var rows = statement.executeQuery()) {
-                assertTrue(rows.next());
-                assertEquals(pendingReleaseOperation, rows.getObject("operation_id", UUID.class));
-                assertEquals(acceptedOccurrence.occurrenceId(),
-                        rows.getObject("acknowledged_occurrence_id", UUID.class));
-            }
-            await(() -> authorityState.state() == net.fhirfactory.harmonia.themis.satellite.authority.valuesets.AuthorityState.OPERATIONAL
-                            && authorityState.activeRevision() != null
-                            && authorityState.activeRevision().number() == 2,
-                    Duration.ofSeconds(30), "Satellite activation of the next full revision");
-            assertEquals(DecisionOutcome.PERMIT,
-                    activeSatellite.authorise(signedPatientPassport, fixture.request()).outcome());
-            assertEquals(DecisionOutcome.PERMIT,
-                    activeSatellite.authorise(signedPatientPassport, fixture.request(CHANGE)).outcome());
-            var activatedScope = localAuthoriser.authoriseWithRetrievalScope(
-                    signedPatientPassport, fixture.request());
-            assertEquals(DecisionOutcome.PERMIT, activatedScope.decision().outcome());
-            assertEquals(Set.of(LOGGING_ORIGIN), activatedScope.retrievalScope().orElseThrow().originatingNodeIds());
-            assertEquals(SCOPE_START, activatedScope.retrievalScope().orElseThrow().fromInclusive());
-            assertEquals(SCOPE_END, activatedScope.retrievalScope().orElseThrow().toExclusive());
-            assertEquals(authorityState.activeRevision(), activatedScope.decision().repositoryRevision());
+            var changed = release(fixture, managementClient, withholdNextReleaseAcknowledgement,
+                    withheldReleaseOccurrence, acceptedReleaseOccurrence, signedAdministratorPassport,
+                    signedPatientPassport, authorityState, localAuthoriser, activeSatellite);
             byte[] revisionTwoCanonicalContent = fixture.store.current().orElseThrow().canonicalContent();
 
             PolicyRepositoryContent intervalChanged = withRoleRetrievalScope(changed, Set.of(LOGGING_ORIGIN),
@@ -645,33 +427,5 @@ class ThemisCentralSatelliteLiveIT {
             keycloak.close();
         }
     }
-
-    private static net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage dispatch(
-            CentralManagementEndpoint endpoint, CentralManagementMessageCodec codec,
-            net.fhirfactory.harmonia.themis.core.management.CentralManagementMessage request) {
-        AtomicReference<byte[]> response = new AtomicReference<>();
-        endpoint.handle(codec.encode(request), response::set);
-        byte[] bytes = response.get();
-        if (bytes == null) {
-            throw new IllegalStateException("management endpoint did not return a response");
-        }
-        return codec.decode(bytes);
-    }
-
-    private static PolicyRepositoryContent withRoleRetrievalScope(PolicyRepositoryContent source) {
-        return withRoleRetrievalScope(source, Set.of(LOGGING_ORIGIN), SCOPE_START, SCOPE_END);
-    }
-
-    private static PolicyRepositoryContent withRoleRetrievalScope(PolicyRepositoryContent source,
-                                                                  Set<UUID> origins,
-                                                                  Instant fromInclusive,
-                                                                  Instant toExclusive) {
-        return new PolicyRepositoryContent(source.softwareRelease(), source.policies(), source.profileItems(),
-                source.profiles(), source.roles(), Map.of("role.patient-reader", new RoleRetrievalScope(
-                        origins, fromInclusive, toExclusive)));
-    }
-
-
-
 
 }

@@ -1,0 +1,23 @@
+<temporal-defaults module="kleio-central" revision="001" standing="review">
+  <parameter name="active" unit="count" value="16" basis="4.13" />
+  <parameter name="liveReserve" unit="count" value="4" basis="4.13" />
+  <parameter name="retryReserve" unit="count" value="4" basis="4.13" />
+  <parameter name="optionalCap" unit="count" value="4" basis="4.13" />
+  <parameter name="queue" unit="count" value="32" basis="4.13" />
+  <parameter name="queuedContent" unit="MiB" value="256" basis="4.13" />
+  <parameter name="admission" unit="ms" value="250" basis="4.13" />
+  <parameter name="validate" unit="ms" value="250" basis="E" />
+  <parameter name="streams" unit="count" value="16" basis="E" />
+  <parameter name="ingressMemory" unit="MiB" value="384" basis="E" />
+  <parameter name="queueMemory" unit="MiB" value="384" basis="E" />
+  <parameter name="executionMemory" unit="MiB" value="1024" basis="E" />
+  <parameter name="overhead" unit="MiB" value="64" basis="E" />
+  <parameter name="bufferPerWorker" unit="MiB" value="32" basis="E" />
+  <parameter name="workingSet" unit="MiB" value="2048" basis="E" />
+  <parameter name="connections" unit="count" value="16" basis="E" />
+  <parameter name="fairWait" unit="ms" value="150" basis="E" />
+  <parameter name="lookup" unit="ms" value="3000" basis="E" />
+  <parameter name="accessHistory" unit="ms" value="2000" basis="E" />
+  <parameter name="retrySignal" unit="ms" value="100" basis="E" />
+  <parameter name="backlogCheck" unit="ms" value="1000" basis="E" />
+</temporal-defaults>

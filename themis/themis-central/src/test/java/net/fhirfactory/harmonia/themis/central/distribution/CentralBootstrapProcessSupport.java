@@ -151,10 +151,17 @@ final class CentralBootstrapProcessSupport {
                                                         Path auditWithholdFile, Path acknowledgementLog)
             throws Exception {
         Path log = prepared.directory().resolve(prepared.centralId() + ".log");
-        Process central = CentralProcessHaSupport.startCentral(prepared.configuration(), log, true, null,
-                auditWithholdFile, acknowledgementLog, null);
+        // Only the prepared recovery launch gets import permission. Fresh launches and all preceding
+        // denied restart attempts retain ordinary submission authority alone.
+        String recoverySource = acknowledgementLog == null ? null : prepared.centralId();
+        Process central = CentralProcessHaSupport.startCentral(prepared.configuration(), log, true, true, null,
+                auditWithholdFile, acknowledgementLog, null, recoverySource);
         try {
             CentralProcessHaSupport.awaitStatus(central, log, "THEMIS_CENTRAL_STATUS=OPERATIONAL", 90);
+            if (recoverySource != null && Files.readAllLines(acknowledgementLog).stream()
+                    .noneMatch(line -> line.startsWith("IMPORT_PERMITTED operationId="))) {
+                throw new IllegalStateException("Missing independent Bootstrap import confirmation");
+            }
             assertNoSecretMarkers(log, prepared.bootstrapEvidence(), prepared.administratorEvidence(),
                     prepared.userEvidence(), prepared.databasePassword().toString());
             var transport = new JGroupsTransportConfiguration("127.0.0.1", prepared.managerPort(),
@@ -294,11 +301,14 @@ final class CentralBootstrapProcessSupport {
         }
     }
 
+    /** A readiness observation evaluated under the enclosing bounded wait. */
     @FunctionalInterface
     interface Condition {
+        /** Report whether the required state has been observed on this poll. */
         boolean isMet() throws Exception;
     }
 
+    /** Keep the live process and management client together for supervised shutdown. */
     record FreshBootstrapProcess(Process process, JGroupsCentralManagementClient client,
                                  SignedPassport administrator, SignedPassport operator,
                                  String bootstrapEvidence, String administratorEvidence, String userEvidence,
@@ -306,6 +316,7 @@ final class CentralBootstrapProcessSupport {
                                  RepositoryRevision initialRevision) {
     }
 
+    /** Carry the isolated initial repository, identities and endpoints into the recovery JVM. */
     record PreparedBootstrap(Path directory, String centralId, String clusterName, int centralPort, int managerPort,
                              Path configuration, Path transportStore, Path transportPassword, Path databasePassword,
                              String bootstrapEvidence, String administratorEvidence, String userEvidence,

@@ -263,4 +263,20 @@ class AuditEventMapperTest {
         return new SoftwareComponentInstanceReference("Harmonia", topic,
                 UUID.nameUUIDFromBytes((name + id).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
+
+    /** Verify the native R5 structure independently for both historical evidence alternatives. */
+    @Test
+    void historicalReferencesPreserveNativeVersionOrImmutableIdentifierWithoutPayload() {
+        var established = parcel(Content.inline(RAW_BYTES), Map.of()).established(PERSISTED_AT, observer());
+        for (var text : List.of("https://history.example.org/Binary/1/_history/7",
+                "urn:uuid:5b81afe4-8964-41f5-a8aa-28fc4c2a0011")) {
+            var document = mapper.project(established, observer(), java.net.URI.create(text));
+            var event = mapper.parseEvent(document.getAuditEventJson());
+            assertValidR5(event);
+            assertCaptureCoding(event.getCode().getCodingFirstRep());
+            assertFalse(event.getEntityFirstRep().hasDetail());
+            var what = event.getEntityFirstRep().getWhat();
+            assertEquals(text, text.startsWith("urn") ? what.getIdentifier().getValue() : what.getReference());
+        }
+    }
 }

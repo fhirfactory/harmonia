@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.kybernetes.central.control;
 
+import net.fhirfactory.harmonia.kybernetes.api.domain.AuditRecoveryPath;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -176,10 +177,13 @@ class CompositeRecoveryVerifierTest {
 
             assertFalse(verifier.assess(List.of(cause), 4).verified(), "the observation window must be opened");
             clock.advance(BOUND.plusSeconds(1));
-            captureSamples.set(List.of(auditEvidence(true, true, clock.instant().minusSeconds(1),
+            captureSamples.set(List.of(auditEvidence(cause, true, true, clock.instant().minusSeconds(1),
                     clock.instant().plusSeconds(10), "observer-a", 4)));
 
             assertTrue(verifier.assess(List.of(cause), 4).verified(), reason);
+            var unrelated = new ControlCause(UUID.randomUUID(), 4, cause.source(), reason, "test", cause.assertedAt());
+            assertFalse(verifier.assess(List.of(unrelated), 4).verified());
+            assertFalse(verifier.assess(List.of(cause, unrelated), 4).verified());
         }
     }
 
@@ -205,35 +209,35 @@ class CompositeRecoveryVerifierTest {
 
         samples.set(List.of(auditAssessment(ServiceCondition.UNAVAILABLE, true, now.minusSeconds(1),
                 now.plusSeconds(10), "observer-a")));
-        captureSamples.set(List.of(auditEvidence(false, true, now.minusSeconds(1), now.plusSeconds(10),
+        captureSamples.set(List.of(auditEvidence(cause, false, true, now.minusSeconds(1), now.plusSeconds(10),
                 "observer-a", 4)));
         assertEquals("THEMIS_AUDIT_CAPTURE_NOT_RESTORED", verifier.assess(List.of(cause), 4).reasonCode());
 
         samples.set(List.of(auditAssessment(ServiceCondition.AVAILABLE, false, now.minusSeconds(1),
                 now.plusSeconds(10), "observer-a")));
-        captureSamples.set(List.of(auditEvidence(true, true, now.minusSeconds(1), now.plusSeconds(10),
+        captureSamples.set(List.of(auditEvidence(cause, true, true, now.minusSeconds(1), now.plusSeconds(10),
                 "observer-a", 4)));
         assertEquals("THEMIS_AUDIT_CAPTURE_EVIDENCE_UNAUTHORITATIVE",
                 verifier.assess(List.of(cause), 4).reasonCode());
 
         samples.set(List.of(auditAssessment(ServiceCondition.AVAILABLE, true, now.minusSeconds(1),
                 now.plusSeconds(10), "observer-a")));
-        captureSamples.set(List.of(auditEvidence(true, true, cause.assertedAt(), now.plusSeconds(10),
+        captureSamples.set(List.of(auditEvidence(cause, true, true, cause.assertedAt(), now.plusSeconds(10),
                 "observer-a", 4)));
         assertEquals("THEMIS_AUDIT_CAPTURE_PATH_EPOCH_EVIDENCE_ABSENT",
                 verifier.assess(List.of(cause), 4).reasonCode());
 
         samples.set(List.of(auditAssessment(ServiceCondition.DEGRADED, true, now.minusSeconds(1),
                 now.plusSeconds(10), "observer-a")));
-        captureSamples.set(List.of(auditEvidence(true, true, now.minusSeconds(1), now.plusSeconds(10),
+        captureSamples.set(List.of(auditEvidence(cause, true, true, now.minusSeconds(1), now.plusSeconds(10),
                         "observer-a", 4),
-                auditEvidence(false, true, now.minusSeconds(1), now.plusSeconds(10), "observer-a", 4)));
+                auditEvidence(cause, false, true, now.minusSeconds(1), now.plusSeconds(10), "observer-a", 4)));
         assertEquals("THEMIS_AUDIT_CAPTURE_EVIDENCE_CONFLICTING",
                 verifier.assess(List.of(cause), 4).reasonCode());
 
         samples.set(List.of(auditAssessment(ServiceCondition.AVAILABLE, true, START.minusSeconds(1),
                 now.plusSeconds(10), "observer-a")));
-        captureSamples.set(List.of(auditEvidence(true, true, now.minusSeconds(1), now.plusSeconds(10),
+        captureSamples.set(List.of(auditEvidence(cause, true, true, now.minusSeconds(1), now.plusSeconds(10),
                 "observer-a", 3)));
         assertEquals("THEMIS_AUDIT_CAPTURE_PATH_EPOCH_EVIDENCE_ABSENT",
                 verifier.assess(List.of(cause(ControlCause.Source.THEMIS,
@@ -243,7 +247,7 @@ class CompositeRecoveryVerifierTest {
 
         samples.set(List.of(auditAssessment(ServiceCondition.AVAILABLE, true, now.minusSeconds(1),
                 now.plusSeconds(10), "observer-a")));
-        captureSamples.set(List.of(auditEvidence(true, true, now.minusSeconds(1),
+        captureSamples.set(List.of(auditEvidence(cause, true, true, now.minusSeconds(1),
                 now.minusNanos(1), "observer-a", 4)));
         assertEquals("THEMIS_AUDIT_CAPTURE_EVIDENCE_STALE", verifier.assess(List.of(cause), 4).reasonCode());
     }
@@ -362,11 +366,13 @@ class CompositeRecoveryVerifierTest {
                                                           java.util.function.Function<Instant,
                                                                   List<ServiceMemberEvidence>> captureEvidence) {
         EssentialServiceEvidenceSource evidenceSource = new EssentialServiceEvidenceSource() {
+            /** Supply the fixture’s complete service assessment at the requested evaluation time. */
             @Override
             public List<ServiceAssessment> currentAssessments(Instant now) {
                 return serviceEvidence.apply(now);
             }
 
+            /** Supply path-specific observations separately from general service availability. */
             @Override
             public List<ServiceMemberEvidence> evidenceSince(String serviceId, String capabilityPath,
                                                               long decisionEpoch, Instant notBefore, Instant now) {
@@ -397,12 +403,12 @@ class CompositeRecoveryVerifierTest {
                 authoritative, observedAt, validUntil, observers, "AUDIT_CAPTURE_OUTCOME");
     }
 
-    private static ServiceMemberEvidence auditEvidence(boolean functional, boolean authoritative,
+    private static ServiceMemberEvidence auditEvidence(ControlCause cause, boolean functional, boolean authoritative,
                                                        Instant observedAt, Instant validUntil,
                                                        String observer, long decisionEpoch) {
         return new ServiceMemberEvidence(EssentialServiceAssessor.AUDIT_CAPTURE, "Harmonia", "themis-central-a",
                 observer, functional, observedAt, validUntil, authoritative,
-                ServiceMemberObservation.MANDATORY_AUDIT_CAPTURE_PATH, decisionEpoch);
+                AuditRecoveryPath.forCause(cause.causeId(), cause.reasonCode()).path(), decisionEpoch);
     }
 
     private static ControlCause cause(ControlCause.Source source, String reason, long epoch, Instant assertedAt) {
@@ -466,16 +472,19 @@ class CompositeRecoveryVerifierTest {
             now = now.plus(duration);
         }
 
+        /** Identify the zone used for deterministic evidence timestamps. */
         @Override
         public ZoneId getZone() {
             return ZoneOffset.UTC;
         }
 
+        /** Keep the fixture clock’s time source independent of presentation zone. */
         @Override
         public Clock withZone(ZoneId zone) {
             return this;
         }
 
+        /** Sample the current test time at this enforcement boundary. */
         @Override
         public Instant instant() {
             return now;

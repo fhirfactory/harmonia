@@ -23,6 +23,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import xml.etree.ElementTree as ET
+from types import MappingProxyType
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -32,7 +34,43 @@ MAX_DOCUMENT_BYTES = 64 * 1024
 MAX_PASSPORT_BYTES = 128 * 1024
 MAX_ROWS = 512
 MAX_TEXT_LENGTH = 512
-MAX_LOCAL_GRANT_LIFETIME = dt.timedelta(seconds=30)
+def load_timing(path: Path):
+    """Read a complete, closed deployment profile before constructing any client."""
+    durations = set(("heartbeat grantCeiling poll observe observationLife readinessAge connect interaction renewal "
+                     "heartbeatSend observationSend centralNoticeAge register settle handshake controlBody "
+                     "controlIdle controlExchange").split())
+    counts = {"endpoints", "evidenceQueue"}
+    with path.open("rb") as stream:
+        raw = stream.read(65537)
+    if len(raw) > 65536 or b"<!" in raw or not raw.isascii() or b"\x00" in raw:
+        raise ValueError("invalid temporal profile")
+    root = ET.fromstring(raw)
+    if root.tag != "temporal-defaults" or root.attrib != {"module": "kybernetes-agent", "revision": "001"}:
+        raise ValueError("wrong temporal module")
+    values = {}
+    for item in root:
+        name = item.get("name")
+        value = item.get("value", "")
+        if (item.tag != "parameter" or len(item) or item.text or name in values
+                or set(item.attrib) != {"name", "unit", "value", "basis"}
+                or item.get("unit") != ("count" if name in counts else "ms")
+                or not re.fullmatch(r"[1-9][0-9]{0,8}", value)):
+            raise ValueError("invalid temporal parameter")
+        values[name] = int(value)
+    if (values.keys() != durations | counts
+            or values["endpoints"] * values["interaction"] + values["settle"] >
+            min(values[k] for k in ("renewal", "register", "heartbeatSend", "observationSend"))
+            or values["observe"] + values["observationSend"] >= values["observationLife"]
+            or values["poll"] + values["renewal"] >= values["grantCeiling"]
+            or values["handshake"] > values["connect"]
+            or values["connect"] + values["controlExchange"] + values["controlBody"] > values["interaction"]
+            or values["controlIdle"] > values["controlBody"]):
+        raise ValueError("incompatible temporal profile")
+    return MappingProxyType(values)
+
+
+TIMING = load_timing(Path(__file__).with_name("kybernetes-agent-temporal-startup.xml"))
+MAX_LOCAL_GRANT_LIFETIME = dt.timedelta(milliseconds=TIMING["grantCeiling"])
 
 STATE_FIELDS = frozenset({
     "sourceCentralId", "targetRevision", "targetId", "readiness", "operationalStatus", "controlState",
@@ -429,6 +467,8 @@ class ParticipantClient:
         self._permission_outcome = "NO_CURRENT_AUTHORITY"
         self._state_lock = threading.RLock()
         self._processed_work = 0
+        self._permission_deadline = 0.0
+        self._requests = threading.BoundedSemaphore(TIMING["endpoints"])
         if not COMPONENT_PATTERN.fullmatch(identity.component_id) or not identity.solution_name.strip():
             raise ParticipantFailure("COMPONENT_IDENTITY_INVALID")
         try:
@@ -441,7 +481,9 @@ class ParticipantClient:
             raise ParticipantFailure("COMPONENT_CAPABILITIES_INVALID")
         if availability not in {"AVAILABLE", "DEGRADED", "UNAVAILABLE", "UNKNOWN"}:
             raise ParticipantFailure("COMPONENT_AVAILABILITY_INVALID")
-        if not 0.1 <= timeout <= 120 or not 1 <= observation_lifetime <= 3600:
+        if (not 0 < timeout <= TIMING["interaction"] / 1000
+                or not (TIMING["observe"] + TIMING["observationSend"]) / 1000 < observation_lifetime
+                <= TIMING["observationLife"] / 1000):
             raise ParticipantFailure("RUNTIME_BOUND_INVALID")
         try:
             tls_context = ssl.create_default_context(cafile=str(ca_file) if ca_file else None)
@@ -528,12 +570,13 @@ class ParticipantClient:
 
     def admitted(self, now: dt.datetime | None = None) -> bool:
         with self._state_lock:
-            return local_normal_admission(self._state, self.identity, now)
+            return (time.monotonic() < self._permission_deadline
+                    and local_normal_admission(self._state, self.identity, now))
 
     def admit_operation(self, now: dt.datetime | None = None) -> int | None:
         """Applies the local processing PEP and returns a monotonic work number only when admitted."""
         with self._state_lock:
-            if not local_normal_admission(self._state, self.identity, now):
+            if not self.admitted(now):
                 return None
             self._processed_work += 1
             return self._processed_work
@@ -575,6 +618,10 @@ class ParticipantClient:
             self._negative_fence = decision
             self._permission_outcome = self._denial_reason(document, now)
         else:
+            # A local wall-clock step cannot renew a previously received permission.
+            latest = min(_instant(row["validUntil"], "STATE_TIME_INVALID")
+                         for row in (document, document["permissionGrant"], *document["essentialServices"]))
+            self._permission_deadline = time.monotonic() + max(0.0, (latest - now).total_seconds())
             self._permission_outcome = "PERMITTED"
         return document
 
@@ -643,11 +690,16 @@ class ParticipantClient:
                         raise
                     print("PARTICIPANT_STATUS=REGISTRATION_UNRESOLVED")
                     time.sleep(interval)
+            next_heartbeat = next_observation = 0.0
             while True:
                 cycle_started = time.monotonic()
                 try:
-                    self.heartbeat()
-                    self.observe()
+                    if cycle_started >= next_heartbeat:
+                        self.heartbeat()
+                        next_heartbeat = cycle_started + TIMING["heartbeat"] / 1000
+                    if time.monotonic() >= next_observation:
+                        self.observe()
+                        next_observation = cycle_started + TIMING["observe"] / 1000
                     state = self.poll()
                     work_number = self.admit_operation()
                     admitted = work_number is not None
@@ -676,6 +728,7 @@ class ParticipantClient:
                     while not registered:
                         try:
                             self.register()
+                            next_heartbeat = next_observation = 0.0
                             registered = True
                         except (NetworkUnavailable, RemoteUnavailable):
                             if once:
@@ -698,6 +751,9 @@ class ParticipantClient:
     def _request_json(self, method: str, path: str, document: dict[str, Any] | None,
                       accepted_statuses: set[int], retry_statuses: set[int] | None = None,
                       *, include_source: bool = False) -> tuple[int, dict[str, Any]] | tuple[int, dict[str, Any], str]:
+        stage = {"/mesh/v1/register": "register", "/mesh/v1/heartbeat": "heartbeatSend",
+                 "/mesh/v1/observation": "observationSend"}.get(path, "renewal")
+        deadline = time.monotonic() + TIMING[stage] / 1000
         retry = retry_statuses if retry_statuses is not None else set(range(500, 600))
         encoded = None
         if document is not None:
@@ -714,10 +770,16 @@ class ParticipantClient:
         last_retry_status: int | None = None
         saw_network_failure = False
         saw_protocol_failure = False
-        for offset in range(len(self.endpoints)):
+        for offset in range(min(len(self.endpoints), TIMING["endpoints"])):
+            started = time.monotonic()
+            attempt_end = min(deadline, started + self.timeout)
+            if started >= attempt_end:
+                raise NetworkUnavailable("CONTROL_BUDGET_EXPIRED")
             endpoint = self.endpoints[(start + offset) % len(self.endpoints)]
             try:
-                status, body, content_type = self._request_once(endpoint, method, path, encoded)
+                status, body, content_type = self._bounded_request(endpoint, method, path, encoded, attempt_end)
+                if time.monotonic() >= attempt_end:
+                    raise NetworkUnavailable("CONTROL_BUDGET_EXPIRED")
             except NetworkUnavailable:
                 saw_network_failure = True
                 continue
@@ -733,6 +795,8 @@ class ParticipantClient:
                 continue
             try:
                 decoded = _decode_json(body)
+                if time.monotonic() >= attempt_end:
+                    raise NetworkUnavailable("CONTROL_BUDGET_EXPIRED")
                 if include_source:
                     return status, decoded, endpoint.central_id
                 return status, decoded
@@ -746,8 +810,37 @@ class ParticipantClient:
             raise NetworkUnavailable("CENTRAL_ENDPOINTS_UNAVAILABLE")
         raise NetworkUnavailable("CENTRAL_ENDPOINTS_UNAVAILABLE")
 
+    def _bounded_request(self, endpoint, method, path, encoded, deadline):
+        """Bound DNS, TLS and body reads together. A late worker cannot update permission state."""
+        if not self._requests.acquire(blocking=False):
+            raise NetworkUnavailable("CONTROL_CAPACITY_EXHAUSTED")
+        done = threading.Event()
+        result = []
+
+        def exchange():
+            try:
+                result.append(self._request_once(endpoint, method, path, encoded, deadline))
+            except ParticipantFailure as failure:
+                result.append(failure)
+            except Exception:
+                result.append(ProtocolFailure("CONTROL_EXCHANGE_FAILED"))
+            finally:
+                self._requests.release()
+                done.set()
+
+        try:
+            threading.Thread(target=exchange, daemon=True).start()
+        except RuntimeError as failed:
+            self._requests.release()
+            raise NetworkUnavailable("CONTROL_CAPACITY_EXHAUSTED") from failed
+        if not done.wait(max(0, deadline - time.monotonic())):
+            raise NetworkUnavailable("CONTROL_BUDGET_EXPIRED")
+        if isinstance(result[0], ParticipantFailure):
+            raise result[0]
+        return result[0]
+
     def _request_once(self, endpoint: CentralEndpoint, method: str, path: str,
-                      encoded: bytes | None) -> tuple[int, bytes, str | None]:
+                      encoded: bytes | None, deadline: float) -> tuple[int, bytes, str | None]:
         headers = {
             "X-Harmonia-Passport": _read_passport(self.passport_file),
             "Accept": "application/json",
@@ -756,7 +849,10 @@ class ParticipantClient:
             headers["Content-Type"] = "application/json; charset=utf-8"
         request = urllib.request.Request(endpoint.base_url + path, data=encoded, headers=headers, method=method)
         try:
-            response = self._opener.open(request, timeout=self.timeout)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise NetworkUnavailable("CONTROL_BUDGET_EXPIRED")
+            response = self._opener.open(request, timeout=remaining)
         except urllib.error.HTTPError as error:
             try:
                 body = error.read(MAX_DOCUMENT_BYTES + 1)
@@ -843,13 +939,13 @@ def _arguments() -> argparse.Namespace:
     parser.add_argument("--capability", action="append", required=True)
     parser.add_argument("--availability", choices=("AVAILABLE", "DEGRADED", "UNAVAILABLE", "UNKNOWN"),
                         default="AVAILABLE")
-    parser.add_argument("--timeout", type=float, default=5.0)
-    parser.add_argument("--interval", type=float, default=10.0)
-    parser.add_argument("--observation-lifetime", type=float, default=30.0)
+    parser.add_argument("--timeout", type=float, default=TIMING["interaction"] / 1000)
+    parser.add_argument("--interval", type=float, default=TIMING["poll"] / 1000)
+    parser.add_argument("--observation-lifetime", type=float, default=TIMING["observationLife"] / 1000)
     parser.add_argument("--once", action="store_true", help="register, report, poll once, then deregister")
     arguments = parser.parse_args()
-    if not 1 <= arguments.interval <= 300:
-        parser.error("--interval must be between 1 and 300 seconds")
+    if not 0 < arguments.interval <= TIMING["poll"] / 1000:
+        parser.error("--interval exceeds the configured poll budget")
     return arguments
 
 

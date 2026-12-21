@@ -126,14 +126,28 @@ public final class PolicyRepositoryCodec {
     }
 
     private Map<String, Object> encodeItem(AuthorisationProfileItem item) {
-        return object("id", item.id(), "name", item.name(), "strategy", item.strategy().name(),
+        var fields = object("id", item.id(), "name", item.name(), "strategy", item.strategy().name(),
                 "securityConcerns", item.securityConcerns().stream().map(this::encodeConcern).toList(),
                 "grantedPrivileges", item.grantedPrivileges().stream().map(this::encodeContext).toList());
+        // Omitting the new field for legacy items preserves their signed representation.
+        if (!item.interactionContexts().isEmpty()) {
+            fields.put("interactionContexts", item.interactionContexts());
+        }
+        return fields;
     }
 
     private AuthorisationProfileItem decodeItem(Object value) {
         Map<String, Object> fields = asObject(value);
-        requireKeys(fields, "id", "name", "strategy", "securityConcerns", "grantedPrivileges");
+        List<String> contexts = List.of();
+        if (fields.containsKey("interactionContexts")) {
+            requireKeys(fields, "id", "name", "strategy", "securityConcerns", "grantedPrivileges", "interactionContexts");
+            contexts = asTextList(fields.get("interactionContexts"));
+            if (contexts.isEmpty()) {
+                throw new IllegalArgumentException("Empty explicit context restriction");
+            }
+        } else {
+            requireKeys(fields, "id", "name", "strategy", "securityConcerns", "grantedPrivileges");
+        }
         AuthorisationProfileItemAdjudicationStrategy strategy;
         try {
             strategy = AuthorisationProfileItemAdjudicationStrategy.valueOf(asText(fields.get("strategy")));
@@ -145,7 +159,7 @@ public final class PolicyRepositoryCodec {
         List<AuthorisationPrivilege> privileges = asList(fields.get("grantedPrivileges"))
                 .stream().map(this::decodePrivilege).toList();
         return new AuthorisationProfileItem(asText(fields.get("id")), asText(fields.get("name")),
-                concerns, privileges, strategy);
+                concerns, privileges, strategy, contexts);
     }
 
     private Map<String, Object> encodeConcern(AuthorisationConcern concern) {

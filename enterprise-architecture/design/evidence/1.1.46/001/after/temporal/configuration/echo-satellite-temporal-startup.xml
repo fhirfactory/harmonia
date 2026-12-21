@@ -1,0 +1,9 @@
+<temporal-defaults module="echo-satellite" revision="001" standing="review">
+  <parameter name="synchronous" unit="count" value="256" basis="E" />
+  <parameter name="asynchronous" unit="count" value="4096" basis="E" />
+  <parameter name="ackAttempt" unit="ms" value="1000" basis="E" />
+  <parameter name="retry" unit="ms" value="1000" basis="E" />
+  <parameter name="supervision" unit="ms" value="5000" basis="E" />
+  <parameter name="shutdown" unit="ms" value="10000" basis="E" />
+  <parameter name="sendWorkers" unit="count" value="2" basis="E" />
+</temporal-defaults>

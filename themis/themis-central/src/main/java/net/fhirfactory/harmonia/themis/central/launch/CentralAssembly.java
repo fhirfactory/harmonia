@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.themis.central.launch;
 
+import net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource.EssentialOperation;
 import java.io.IOException;
 import java.net.http.HttpClient;
 import java.nio.file.Files;
@@ -42,6 +43,8 @@ import net.fhirfactory.harmonia.themis.central.eligibility.IdentityRoleAssignmen
 import net.fhirfactory.harmonia.themis.central.eligibility.JdbcIdentityRoleEligibility;
 import net.fhirfactory.harmonia.themis.central.identity.OidcJwtVerifier;
 import net.fhirfactory.harmonia.themis.central.journal.FileOccurrenceJournal;
+import net.fhirfactory.harmonia.themis.central.journal.SourceJournal;
+import net.fhirfactory.harmonia.themis.central.journal.OccurrenceJournal;
 import net.fhirfactory.harmonia.themis.central.management.CentralManagementEndpoint;
 import net.fhirfactory.harmonia.themis.central.operation.CentralOperationPolicy;
 import net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGate;
@@ -72,7 +75,7 @@ import org.postgresql.ds.PGSimpleDataSource;
 
 /**
  * Assembles one production Central process from explicit configuration and existing module-owned services. External
- * audit and processing-permission ports are discovered as service providers; missing permission is never promoted to
+ * audit and processing-permission ports come from one explicit host or standalone discovery; missing permission is never promoted to
  * an implicit grant, while missing audit capture makes all audited management operations fail closed.
  */
 public final class CentralAssembly {
@@ -88,6 +91,21 @@ public final class CentralAssembly {
      * @throws NullPointerException if configuration is {@code null}
      */
     public static CentralRuntime start(CentralConfiguration configuration) throws Exception {
+        return assemble(configuration, null);
+    }
+
+    /**
+     * Start within a trusted host. Bind all four dependencies together without consulting
+     * process-wide providers. A missing binding prevents startup, including during recovery.
+     */
+    public static CentralRuntime startHosted(CentralConfiguration configuration, CentralHostBindings host)
+            throws Exception {
+        return assemble(configuration, java.util.Objects.requireNonNull(host, "host"));
+    }
+
+    /** Both launch paths use the same owner-controlled journal, repository and operational gates. */
+    private static CentralRuntime assemble(CentralConfiguration configuration, CentralHostBindings host)
+            throws Exception {
         java.util.Objects.requireNonNull(configuration, "configuration");
         CanonicalJsonCodec json = new CanonicalJsonCodec();
         PolicyRepositoryCodec repositoryCodec = new PolicyRepositoryCodec(json);
@@ -104,13 +122,29 @@ public final class CentralAssembly {
         IdentityEvidenceVerifier identityVerifier = new OidcJwtVerifier(configuration.identityIssuer(),
                 configuration.identityAudience(), configuration.identityJwksUri(), HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(3)).build(), json, Clock.systemUTC());
-        var auditProvider = exactlyOne(MandatoryAuditCapture.class);
-        MandatoryAuditCapture auditCapture = auditProvider.orElse(occurrence -> false);
-        ProcessingPermissionSource processingPermission = requiredProcessingPermission();
-        ControlSignalSink controlSignals = controlSignalSink();
         prepareJournalDirectory(configuration.journalFile());
-        FileOccurrenceJournal journal = new FileOccurrenceJournal(configuration.journalFile(),
-                readHmacKey(configuration), json);
+        var custody = new FileOccurrenceJournal(configuration.journalFile(), readHmacKey(configuration), json);
+        OccurrenceJournal journal;
+        java.util.Optional<MandatoryAuditCapture> auditProvider;
+        ProcessingPermissionSource processingPermission;
+        ControlSignalSink controlSignals;
+        if (host == null) {
+            journal = exactlyOne(SourceJournal.Identity.class)
+                    .<OccurrenceJournal>map(identity -> new SourceJournal(custody,
+                            identity.authenticatedOrigin(configuration.centralNodeId()), Clock.systemUTC()))
+                    .orElse(custody);
+            auditProvider = exactlyOne(MandatoryAuditCapture.class);
+            processingPermission = requiredProcessingPermission();
+            controlSignals = controlSignalSink();
+        } else {
+            var source = new SourceJournal(custody, host.identity().authenticatedOrigin(configuration.centralNodeId()),
+                    Clock.systemUTC());
+            journal = source;
+            auditProvider = java.util.Optional.of(host.capture().apply(source));
+            processingPermission = host.permissions();
+            controlSignals = host.signals();
+        }
+        MandatoryAuditCapture auditCapture = auditProvider.orElse(occurrence -> false);
 
         InfrastructureOperationCatalogue catalogue = new InfrastructureOperationCatalogue(
                 new AuthorisationDictionaryGenerator(json, repositoryCodec, policyValidator));
@@ -358,12 +392,15 @@ public final class CentralAssembly {
         return providers.stream().findFirst();
     }
 
+    /** Keep the matching private and public signing keys local to this Central assembly. */
     private record SigningMaterial(PrivateKey privateKey, PublicKey publicKey) {
     }
 
+    /** Check current operational authority before delegating repository mutations and reads. */
     private record OperationalRepositoryManagement(PolicyRepositoryManagement delegate,
                                                    CentralOperationalGate gate)
             implements PolicyRepositoryManagement {
+        /** Withhold repository changes while normal processing is restricted. */
         @Override
         public net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision load(
                 PolicyRepositoryContent content, java.util.UUID operationId, long expectedCurrentRevision,
@@ -372,16 +409,19 @@ public final class CentralAssembly {
             return delegate.load(content, operationId, expectedCurrentRevision, actor);
         }
 
+        /** Apply the snapshot-specific gate before accessing effective policy. */
         @Override
         public net.fhirfactory.harmonia.model.core.security.repository.SignedSnapshot currentSnapshot(
                 net.fhirfactory.harmonia.model.core.security.passport.SignedPassport requester) {
-            requireEssential(gate);
+            requireEssential(gate, EssentialOperation.POLICY_SNAPSHOT);
             return delegate.currentSnapshot(requester);
         }
     }
 
+    /** Separate routine Passport operations from individually permitted recovery actions. */
     private record OperationalPassportAuthority(PassportAuthority delegate, CentralOperationalGate gate)
             implements PassportAuthority {
+        /** Require normal processing before issuing a new Passport. */
         @Override
         public net.fhirfactory.harmonia.model.core.security.passport.SignedPassport issue(
                 String identityEvidence, String selectedRoleId, Duration lifetime) {
@@ -389,14 +429,16 @@ public final class CentralAssembly {
             return delegate.issue(identityEvidence, selectedRoleId, lifetime);
         }
 
+        /** Check permission for renewal before invoking the Passport authority. */
         @Override
         public net.fhirfactory.harmonia.model.core.security.passport.SignedPassport renew(
                 net.fhirfactory.harmonia.model.core.security.passport.SignedPassport current,
                 String identityEvidence, Duration lifetime) {
-            requireEssential(gate);
+            requireEssential(gate, EssentialOperation.PASSPORT_RENEWAL);
             return delegate.renew(current, identityEvidence, lifetime);
         }
 
+        /** Withhold routine Role selection while normal processing is blocked. */
         @Override
         public net.fhirfactory.harmonia.model.core.security.passport.SignedPassport changeSelectedRole(
                 net.fhirfactory.harmonia.model.core.security.passport.SignedPassport current,
@@ -405,10 +447,11 @@ public final class CentralAssembly {
             return delegate.changeSelectedRole(current, identityEvidence, selectedRoleId, lifetime);
         }
 
+        /** Apply the revocation-specific gate before forwarding to the Passport authority. */
         @Override
         public void revoke(net.fhirfactory.harmonia.model.core.security.passport.SignedPassport passport,
                            String identityEvidence, String reasonCode) {
-            requireEssential(gate);
+            requireEssential(gate, EssentialOperation.PASSPORT_REVOCATION);
             delegate.revoke(passport, identityEvidence, reasonCode);
         }
     }
@@ -419,8 +462,8 @@ public final class CentralAssembly {
         }
     }
 
-    private static void requireEssential(CentralOperationalGate gate) {
-        if (!gate.permitsEssentialOperation()) {
+    private static void requireEssential(CentralOperationalGate gate, EssentialOperation operation) {
+        if (!gate.permitsEssentialOperation(operation)) {
             throw new CentralAccessDeniedException("Central essential permission does not permit this operation");
         }
     }

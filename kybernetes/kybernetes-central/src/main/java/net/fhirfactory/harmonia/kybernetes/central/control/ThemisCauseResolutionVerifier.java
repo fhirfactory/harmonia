@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.kybernetes.central.control;
 
+import net.fhirfactory.harmonia.kybernetes.api.domain.AuditRecoveryPath;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.HashMap;
@@ -97,6 +98,8 @@ public final class ThemisCauseResolutionVerifier {
         if (causes == null || causes.isEmpty()) {
             return CompositeRecoveryVerifier.Outcome.unmet("CONTROL_CAUSE_UNATTRIBUTED");
         }
+        // Keep the original audit expiry through all later repository probes.
+        var deadlines = new java.util.ArrayList<Instant>();
         boolean participationChecked = false;
         for (ControlCause cause : causes) {
             if (cause == null) {
@@ -113,7 +116,7 @@ public final class ThemisCauseResolutionVerifier {
             }
             String unmet = switch (ThemisCauseCatalogue.classify(cause)) {
                 case REPOSITORY_AUTHORITY -> repositoryRestoredAfter(cause.assertedAt());
-                case AUDIT_CAPTURE_FUNCTION -> auditCaptureRestoredAfter(cause, snapshotEpoch);
+                case AUDIT_CAPTURE_FUNCTION -> auditCaptureRestoredAfter(cause, snapshotEpoch, deadlines);
                 case OPERATOR_DIRECTED -> null;
                 case UNRECOGNISED -> "THEMIS_CAUSE_UNRECOGNISED";
             };
@@ -121,11 +124,16 @@ public final class ThemisCauseResolutionVerifier {
                 return CompositeRecoveryVerifier.Outcome.unmet(unmet);
             }
         }
-        return CompositeRecoveryVerifier.Outcome.met();
+        Instant finished = clock.instant();
+        if (deadlines.stream().anyMatch(expiry -> !expiry.isAfter(finished))) {
+            return CompositeRecoveryVerifier.Outcome.unmet("THEMIS_AUDIT_CAPTURE_EVIDENCE_STALE");
+        }
+        return new CompositeRecoveryVerifier.Outcome(true, "VERIFIED",
+                deadlines.stream().min(Instant::compareTo).orElse(Instant.MAX));
     }
 
     /** Requires current service status plus actual capture-port evidence bound to this cause and decision epoch. */
-    private String auditCaptureRestoredAfter(ControlCause cause, long decisionEpoch) {
+    private String auditCaptureRestoredAfter(ControlCause cause, long decisionEpoch, List<Instant> deadlines) {
         Instant now = clock.instant();
         if (!now.isAfter(cause.assertedAt())) {
             return "THEMIS_AUDIT_CAPTURE_EVIDENCE_NOT_AFTER_CAUSE";
@@ -154,11 +162,11 @@ public final class ThemisCauseResolutionVerifier {
         if (!assessment.authoritative()) {
             return "THEMIS_AUDIT_CAPTURE_EVIDENCE_UNAUTHORITATIVE";
         }
+        String path = AuditRecoveryPath.forCause(cause.causeId(), cause.reasonCode()).path();
         List<ServiceMemberEvidence> captureEvidence;
         try {
             captureEvidence = serviceEvidence.evidenceSince(EssentialServiceAssessor.AUDIT_CAPTURE,
-                    net.fhirfactory.harmonia.kybernetes.api.domain.ServiceMemberObservation
-                            .MANDATORY_AUDIT_CAPTURE_PATH,
+                    path,
                     decisionEpoch, cause.assertedAt(), now);
         } catch (RuntimeException unavailable) {
             return "THEMIS_AUDIT_CAPTURE_PATH_EVIDENCE_UNAVAILABLE";
@@ -167,8 +175,7 @@ public final class ThemisCauseResolutionVerifier {
             return "THEMIS_AUDIT_CAPTURE_PATH_EPOCH_EVIDENCE_ABSENT";
         }
         if (captureEvidence.stream().anyMatch(evidence ->
-                !net.fhirfactory.harmonia.kybernetes.api.domain.ServiceMemberObservation
-                        .MANDATORY_AUDIT_CAPTURE_PATH.equals(evidence.capabilityPath())
+                !path.equals(evidence.capabilityPath())
                         || evidence.decisionEpoch() != decisionEpoch)) {
             return "THEMIS_AUDIT_CAPTURE_PATH_EPOCH_MISMATCH";
         }
@@ -178,12 +185,17 @@ public final class ThemisCauseResolutionVerifier {
         List<ServiceMemberEvidence> current = captureEvidence.stream()
                 .filter(evidence -> !evidence.observedAt().isAfter(now) && evidence.validUntil().isAfter(now))
                 .toList();
-        if (current.isEmpty()) {
+        Instant completedAt = clock.instant();
+        if (current.isEmpty() || current.size() != captureEvidence.size() || completedAt.isBefore(now)
+                || !assessment.validUntil().isAfter(completedAt)
+                || current.stream().anyMatch(evidence -> !evidence.isCurrentAt(completedAt))) {
             return "THEMIS_AUDIT_CAPTURE_EVIDENCE_STALE";
         }
         if (current.stream().anyMatch(evidence -> !evidence.authoritative())) {
             return "THEMIS_AUDIT_CAPTURE_EVIDENCE_UNAUTHORITATIVE";
         }
+        deadlines.add(assessment.validUntil());
+        current.forEach(sample -> deadlines.add(sample.validUntil()));
         Map<EvidenceSource, Boolean> outcomes = new HashMap<>();
         for (ServiceMemberEvidence evidence : current) {
             Boolean previous = outcomes.putIfAbsent(new EvidenceSource(evidence.memberId(), evidence.observerId()),
@@ -198,8 +210,7 @@ public final class ThemisCauseResolutionVerifier {
         }
         if (assessment.condition() == ServiceCondition.AVAILABLE
                 || assessment.condition() == ServiceCondition.DEGRADED) {
-            if (assessment.condition() == ServiceCondition.AVAILABLE
-                    && current.stream().anyMatch(evidence -> !evidence.functional())) {
+            if (current.stream().anyMatch(evidence -> !evidence.functional())) {
                 return "THEMIS_AUDIT_CAPTURE_EVIDENCE_CONFLICTING";
             }
             return null;
@@ -208,6 +219,7 @@ public final class ThemisCauseResolutionVerifier {
                 ? "THEMIS_AUDIT_CAPTURE_NOT_RESTORED" : "THEMIS_AUDIT_CAPTURE_EVIDENCE_UNRESOLVED";
     }
 
+    /** Identify a member and its observer together so reports from distinct sources remain distinguishable. */
     private record EvidenceSource(String memberId, String observerId) {
     }
 

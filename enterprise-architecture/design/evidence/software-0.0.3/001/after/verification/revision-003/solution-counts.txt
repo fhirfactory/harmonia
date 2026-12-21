@@ -1,0 +1,11 @@
+reactor-9 999 integrated-6 65
+Common observations 5 combined multiplicity 1059
+Suites 159
+Overlap 1 net.fhirfactory.harmonia.kleio.persistence.AuditReconstructionTest malformedCaptureAndDetailCannotPassVerification
+Overlap 1 net.fhirfactory.harmonia.kleio.persistence.AuditReconstructionTest originalCommitSurvivesWriterExit
+Overlap 1 net.fhirfactory.harmonia.model.core.information.entity.SingleRepresentationTest advancingManagedRevisionDoesNotChangeNativeVersionOrActiveGeneration
+Overlap 1 net.fhirfactory.harmonia.model.core.information.entity.SingleRepresentationTest existingUnitDoesNotAdmitASecondRepresentation
+Overlap 1 net.fhirfactory.harmonia.model.core.information.entity.SingleRepresentationTest transformingToASummaryCreatesADerivedUnitWithoutRewritingTheSource
+Test-bearing source paths 160
+Inspect unmatched source net.fhirfactory.harmonia.experiment.iu.RepresentationTest
+Only named observations and conventional source paths. No inferred coverage of absent hosts.

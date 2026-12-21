@@ -1,0 +1,53 @@
+Mon Dec 21 05:07:33 UTC 2026
+Profile large
+22181dbe06f730923dc231d30a5c411f59f0b1e8cc12237f9d957e74a046b162  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/ClusterWitness.java
+ac9c5f9e23f375f923f8b7696ca279f35c5661c1ba44b610336eb35b991bbd55  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/cluster -XX:-UsePerfData
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/cluster -XX:-UsePerfData
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/cluster -XX:-UsePerfData
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Ready role 0 PID 1024256
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/cluster -XX:-UsePerfData
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Ready role 1 PID 1024556
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/cluster -XX:-UsePerfData
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Ready role 2 PID 1024785
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/cluster -XX:-UsePerfData
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Ready role 3 PID 1024929
+Provider role=1 elapsedMillis=923 status=DEFINITIVE_FAILURE failure=Optional[STORAGE_FAILURE]
+Provider role=0 elapsedMillis=1061 status=COMMITTED failure=Optional.empty
+Sender=2 bytes=8388609 elapsedMillis=1594 first=COMMITTED
+Sender=3 bytes=8388609 elapsedMillis=5031 first=UNCONFIRMED
+Provider role=1 elapsedMillis=667 status=COMMITTED failure=Optional.empty
+Database lock timeout count=1
+Database statement timeout count=0
+Database deadlock detected count=0
+PASS two independent senders, two Central instances, one synchronous immutable event
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/cluster -XX:-UsePerfData
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Ready role 1 PID 1026133
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/cluster -XX:-UsePerfData
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Ready role 2 PID 1026482
+Provider role=1 elapsedMillis=1015 status=COMMITTED failure=Optional.empty
+Sender=2 bytes=8388609 elapsedMillis=1523 first=COMMITTED
+PASS new peer processes after promotion confirmed original receipt time, route and Value
+Mon Dec 21 05:08:20 UTC 2026

@@ -27,7 +27,7 @@ class KybernetesOperationCatalogueTest {
                 Instant.parse("2026-12-13T08:00:00Z"));
         AuthorisationContext context = registry.find(request.authorisationContextId()).orElseThrow();
 
-        assertEquals(13, registry.contexts.size());
+        assertEquals(14, registry.contexts.size());
         assertEquals("kybernetes.target.activate", request.authorisationContextId());
         assertEquals(AuthorisationDictionary.CHANGE_FUNCTION, context.expectedFunction());
         assertEquals(context.expectedConcept(), request.items().get(0).targetIUConcept());
@@ -35,14 +35,17 @@ class KybernetesOperationCatalogueTest {
         assertFalse(context.informationUnitRequired());
     }
 
+    /** Capture actual registrations for exact catalogue comparison. */
     private static final class TestContextRegistry implements AuthorisationContextRegistry {
         private final Map<String, AuthorisationContext> contexts = new HashMap<>();
 
+        /** Keep the first registration to expose collisions. */
         @Override
         public void register(AuthorisationContext context) {
             contexts.putIfAbsent(context.id(), context);
         }
 
+        /** Look up only explicitly registered contexts. */
         @Override
         public Optional<AuthorisationContext> find(String contextId) {
             return Optional.ofNullable(contexts.get(contextId));

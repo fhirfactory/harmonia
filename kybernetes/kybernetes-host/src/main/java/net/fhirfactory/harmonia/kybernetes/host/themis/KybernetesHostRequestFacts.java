@@ -59,6 +59,10 @@ public final class KybernetesHostRequestFacts implements AuthorisationContextFac
         if (registeredContextId == null || request == null) {
             return invalid();
         }
+        boolean signal = "kybernetes.themis-integrity.report".equals(registeredContextId);
+        if (signal != net.fhirfactory.harmonia.kybernetes.api.security.KybernetesThemisAuthorizer.reporting(request)) {
+            return invalid();
+        }
         Instant requested = request.associatedInstant();
         if (requested == null || !KybernetesOperationCatalogue.hostLocation().equals(request.associatedLocation())) {
             return invalid();
@@ -68,7 +72,7 @@ public final class KybernetesHostRequestFacts implements AuthorisationContextFac
             return invalid();
         }
         return new RequestContextFacts(FactsStatus.VERIFIED, request.targetIUConcept(), request.requestedFunction(),
-                requested, KybernetesOperationCatalogue.hostLocation(), false);
+                requested, KybernetesOperationCatalogue.hostLocation(), false, signal ? registeredContextId : null);
     }
 
     private static RequestContextFacts invalid() {

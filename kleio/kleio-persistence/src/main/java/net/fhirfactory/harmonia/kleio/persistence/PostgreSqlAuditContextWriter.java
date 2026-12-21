@@ -14,6 +14,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import net.fhirfactory.harmonia.kleio.core.AuditContextMetadata;
+import net.fhirfactory.harmonia.kleio.core.AuditOperation;
+import net.fhirfactory.harmonia.kleio.core.AuditEnforcement.Evidence;
 import net.fhirfactory.harmonia.model.core.information.entity.AuditParcel;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentDetail;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentMetadata;
@@ -36,7 +38,7 @@ final class PostgreSqlAuditContextWriter {
             + "container_schema, container_media_type, content_concept, content_schema, content_media_type, "
             + "detail_size, detail_language, detail_height, detail_width, detail_frames, detail_duration, "
             + "detail_pages, detail_checksum, detail_checksum_algorithm, audit_checksum, "
-            + "context_sha256) VALUES (" + "?,".repeat(29) + "?) ON CONFLICT (event_id) DO NOTHING";
+            + "context_sha256, history_binding, operation_facts, enforcement_refs, corrects) VALUES (" + "?,".repeat(33) + "?) ON CONFLICT (event_id) DO NOTHING";
 
     /** Inserts each already ordered route hop under its numeric sequence key. */
     private static final String INSERT_ROUTE_SQL = "INSERT INTO kleio.audit_context_route "
@@ -103,14 +105,14 @@ final class PostgreSqlAuditContextWriter {
      * @throws SQLException when any required Context constituent cannot be written
      */
     int insert(Connection connection, AuditContextMetadata metadata, List<String> sourceSecurityLabelJson,
-               byte[] contextDigest) throws SQLException {
+               byte[] contextDigest, HistoricalEvidence.Binding history, AuditOperation operation, Evidence evidence) throws SQLException {
         Objects.requireNonNull(connection, "connection");
         Objects.requireNonNull(metadata, "metadata");
         List<String> labels = List.copyOf(sourceSecurityLabelJson);
         if (contextDigest == null || contextDigest.length != 32) {
             throw new IllegalArgumentException("Context fingerprint must be a SHA-256 digest");
         }
-        int inserted = insertContextRow(connection, metadata, contextDigest);
+        int inserted = insertContextRow(connection, metadata, contextDigest, history, operation, evidence);
         if (inserted == 1) {
             insertRoute(connection, metadata);
             insertSecurity(connection, metadata);
@@ -131,12 +133,13 @@ final class PostgreSqlAuditContextWriter {
      * @return inserted row count from the stable-identity upsert
      * @throws SQLException when PostgreSQL rejects the scalar Context insertion
      */
-    private static int insertContextRow(Connection connection, AuditContextMetadata metadata, byte[] contextDigest)
+    private static int insertContextRow(Connection connection, AuditContextMetadata metadata, byte[] contextDigest,
+                                        HistoricalEvidence.Binding history, AuditOperation operation, Evidence evidence)
             throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(INSERT_CONTEXT_SQL)) {
             int index = 1;
             statement.setObject(index++, metadata.identifier());
-            statement.setObject(index++, metadata.valueIdentifier());
+            statement.setObject(index++, metadata.valueIdentifier().orElse(null));
             statement.setLong(index++, metadata.timeCaptured().getEpochSecond());
             statement.setInt(index++, metadata.timeCaptured().getNano());
             statement.setLong(index++, metadata.timePersisted().getEpochSecond());
@@ -165,7 +168,14 @@ final class PostgreSqlAuditContextWriter {
             setNullableString(statement, index++, detail.getChecksum());
             setNullableString(statement, index++, detail.getChecksumAlgorithm());
             statement.setString(index++, metadata.auditChecksum());
-            statement.setBytes(index, contextDigest.clone());
+            statement.setBytes(index++, contextDigest.clone());
+            statement.setArray(index++, history == null ? null
+                    : connection.createArrayOf("text", history.fields().toArray()));
+            statement.setArray(index++, operation == null ? null
+                    : connection.createArrayOf("text", operation.fields().toArray()));
+            statement.setArray(index++, evidence == null ? null
+                    : connection.createArrayOf("text", evidence.fields().toArray()));
+            statement.setObject(index, operation == null ? null : operation.corrects());
             return statement.executeUpdate();
         }
     }
@@ -183,7 +193,9 @@ final class PostgreSqlAuditContextWriter {
                 statement.setObject(1, metadata.identifier());
                 statement.setInt(2, hop.getKey());
                 bindComponent(statement, 3, hop.getValue());
-                statement.executeUpdate();
+                if (statement.executeUpdate() != 1) {
+                    throw new SQLException("Incomplete audit Context child insertion");
+                }
             }
         }
     }
@@ -203,7 +215,9 @@ final class PostgreSqlAuditContextWriter {
                 statement.setObject(1, metadata.identifier());
                 statement.setInt(2, index);
                 statement.setString(3, requirements.get(index).getCanonicalNameWithVersion());
-                statement.executeUpdate();
+                if (statement.executeUpdate() != 1) {
+                    throw new SQLException("Incomplete audit Context child insertion");
+                }
             }
         }
     }
@@ -223,7 +237,9 @@ final class PostgreSqlAuditContextWriter {
                 statement.setObject(1, eventIdentifier);
                 statement.setInt(2, index);
                 statement.setObject(3, labels.get(index), Types.OTHER);
-                statement.executeUpdate();
+                if (statement.executeUpdate() != 1) {
+                    throw new SQLException("Incomplete audit Context child insertion");
+                }
             }
         }
     }

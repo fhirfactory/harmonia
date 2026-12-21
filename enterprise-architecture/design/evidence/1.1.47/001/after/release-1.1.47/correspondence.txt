@@ -1,0 +1,9 @@
+enterprise-architecture/documentation/continuum-manifest/published/1.1.46 4 verified
+enterprise-architecture/documentation/continuum-rad/published/1.1.46 11 verified
+enterprise-architecture/documentation/continuum-manifest/published/1.1.47 4 verified
+enterprise-architecture/documentation/continuum-rad/published/1.1.47 11 verified
+PASS confirmed candidate plus release identity only, canonical inputs, published XML copies, reader and RAD PDF
+1a35524bbe8769964345e4e3479fe040647b1c1d5672191a3a5d1b11e4644ee4 enterprise-architecture/documentation/continuum-manifest/published/1.1.47/Harmonia-Architecture.xml
+34c283aeaa7ef07bbc3d97ec783d82192bb81bf6656b88f26aae3e75474bc9fa enterprise-architecture/documentation/continuum-manifest/published/1.1.47/continuum.html
+035f588e1c3296bb91dfcba85e8380856bfbc7a1cf8163bee87af840b40681fb enterprise-architecture/documentation/continuum-rad/published/1.1.47/continuum-rad.pdf
+31da450c2f53dea01d50d56c474e44cd43eb8ed09693eac02c92266bb6a0ed70 enterprise-architecture/continuum/MANIFEST.md

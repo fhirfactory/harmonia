@@ -1,0 +1,8 @@
+Mon Dec 21 05:41:38 UTC 2026
+39ed9250a3cef31d307d67852159502b34f7808aab61ce8b514efe7dd0894f52  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/control/ControlWitness.java
+ad65d310688dff17c7d61ab5ed672837461d4dd86586766c0a3d7ca7f3988e07  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/control/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/control -XX:-UsePerfData
+PASS role=first idempotent epoch=2 attributed Themis cause=1 HOLD_GLOBAL
+Mon Dec 21 05:41:45 UTC 2026
+exit 1

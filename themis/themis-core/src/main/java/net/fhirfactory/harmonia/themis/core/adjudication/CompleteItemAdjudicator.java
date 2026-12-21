@@ -29,6 +29,11 @@ public final class CompleteItemAdjudicator {
      * @return explicit permit, deny, invalid-request or unsupported-policy result with a safe reason
      */
     public ItemEvaluation evaluate(AuthorisationProfileItem item, AuthorisationRequestItem request) {
+        return evaluate(item, request, null);
+    }
+
+    /** Called only after validating host facts. No part of a second item can supply a missing restriction. */
+    ItemEvaluation evaluate(AuthorisationProfileItem item, AuthorisationRequestItem request, String invocation) {
         if (item == null || request == null || item.securityConcerns().isEmpty() || item.grantedPrivileges().isEmpty()) {
             return new ItemEvaluation(DecisionOutcome.INVALID_REQUEST, ReasonCode.INVALID_REQUEST);
         }
@@ -38,6 +43,11 @@ public final class CompleteItemAdjudicator {
         if (hasUnsupportedBoundary(item)) {
             return new ItemEvaluation(DecisionOutcome.UNSUPPORTED_POLICY, ReasonCode.UNSUPPORTED_BOUNDARY);
         }
+        // An old unrestricted item is valid only within its original scope.
+        if (item.interactionContexts().isEmpty() ? requiresPurpose(invocation)
+                : invocation == null || !item.interactionContexts().contains(invocation)) {
+            return new ItemEvaluation(DecisionOutcome.DENY, ReasonCode.NO_COMPLETE_GRANT);
+        }
         boolean concernMatches = item.securityConcerns().stream().anyMatch(concern -> concernMatches(concern, request));
         boolean privilegeMatches = item.grantedPrivileges().stream()
                 .anyMatch(privilege -> contextMatches(privilege, request));
@@ -45,6 +55,12 @@ public final class CompleteItemAdjudicator {
             return new ItemEvaluation(DecisionOutcome.PERMIT, ReasonCode.PERMITTED);
         }
         return new ItemEvaluation(DecisionOutcome.DENY, ReasonCode.NO_COMPLETE_GRANT);
+    }
+
+    /** Legacy unrestricted items cannot acquire newly differentiated purposes. */
+    static boolean requiresPurpose(String invocation) {
+        return invocation != null && (invocation.startsWith("kleio.")
+                || invocation.equals("kybernetes.themis-integrity.report"));
     }
 
     private static boolean concernMatches(AuthorisationConcern concern, AuthorisationRequestItem request) {

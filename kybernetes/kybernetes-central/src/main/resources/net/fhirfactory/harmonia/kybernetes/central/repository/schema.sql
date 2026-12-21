@@ -52,6 +52,10 @@ CREATE TABLE IF NOT EXISTS kybernetes_control_operation (
     completed_at TIMESTAMPTZ NOT NULL
 );
 
+-- Keep the exact Themis reason on each operation, including reassertions of an existing active cause.
+-- Older rows retain NULL because the mutable current cause cannot prove historical request correspondence.
+ALTER TABLE kybernetes_control_operation ADD COLUMN IF NOT EXISTS themis_reason VARCHAR(64);
+
 -- DR-8.3 cause attribution: one row per authoritative restriction cause. A new cause always advances the control
 -- epoch in the same transaction, so a recovery verified at an earlier epoch can never clear it. A verified clear
 -- resolves exactly the causes recorded at or before the cleared epoch, in the same transaction as the clear.

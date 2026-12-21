@@ -1,0 +1,10 @@
+Mon Dec 21 06:51:32 UTC 2026
+76cdf932551916f243cc153ecdc55999e44f0711b5d3cf19d9ea4f8c793bf59e  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/control/ControlWitness.java
+988db11bb9541aa8de59e96f277ce8e2922d1b1a483c72897ae07b9ab15bf4db  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/control/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/control -XX:-UsePerfData
+PASS historical request without proven cause withheld, schema reinstallation safe
+PASS role=first idempotent epoch=4 attributed Themis cause=1 HOLD_GLOBAL
+PASS role=repeat idempotent epoch=4 attributed Themis cause=1 HOLD_GLOBAL
+Mon Dec 21 06:51:37 UTC 2026
+exit 0

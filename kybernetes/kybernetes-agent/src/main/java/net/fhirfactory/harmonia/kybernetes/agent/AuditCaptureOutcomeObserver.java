@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.kybernetes.agent;
 
+import net.fhirfactory.harmonia.kybernetes.api.domain.AuditRecoveryPath;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
@@ -105,15 +106,38 @@ public final class AuditCaptureOutcomeObserver {
      * @throws NullPointerException if {@code capture} is null
      */
     public boolean capture(BooleanSupplier capture) {
+        return observe(ServiceMemberObservation.MANDATORY_AUDIT_CAPTURE_PATH, capture);
+    }
+
+    /**
+     * Only a trusted host that knows the original cause and the actual function
+     * may supply a recovery path. Ordinary calls remain general health evidence.
+     */
+    public boolean capture(AuditRecoveryPath path, BooleanSupplier capture) {
+        return observe(Objects.requireNonNull(path).path(), capture);
+    }
+
+    private boolean observe(String path, BooleanSupplier capture) {
         Objects.requireNonNull(capture, "capture");
-        Instant startedAt = clock.instant();
+        long start = System.nanoTime();
+        Instant startedAt;
+        try {
+            startedAt = clock.instant();
+        } catch (RuntimeException unavailable) {
+            lastObservationAccepted.set(false);
+            return capture.getAsBoolean();
+        }
         long startingDecisionEpoch = currentDecisionEpoch();
         boolean functional = false;
         try {
             functional = capture.getAsBoolean();
             return functional;
         } finally {
-            reportOutcome(functional, startingDecisionEpoch, startedAt);
+            if (Duration.ofNanos(System.nanoTime() - start).compareTo(evidenceLifetime) < 0) {
+                reportOutcome(path, functional, startingDecisionEpoch, startedAt);
+            } else {
+                lastObservationAccepted.set(false);
+            }
         }
     }
 
@@ -122,7 +146,7 @@ public final class AuditCaptureOutcomeObserver {
         return lastObservationAccepted.get();
     }
 
-    private void reportOutcome(boolean functional, long startingDecisionEpoch, Instant startedAt) {
+    private void reportOutcome(String path, boolean functional, long startingDecisionEpoch, Instant startedAt) {
         try {
             long completedDecisionEpoch = currentDecisionEpoch();
             if (startingDecisionEpoch < 1 || completedDecisionEpoch != startingDecisionEpoch) {
@@ -130,14 +154,15 @@ public final class AuditCaptureOutcomeObserver {
                 return;
             }
             Instant observedAt = clock.instant();
-            if (observedAt.isBefore(startedAt)) {
+            if (observedAt.isBefore(startedAt) || !observedAt.isBefore(startedAt.plus(evidenceLifetime))) {
                 lastObservationAccepted.set(false);
                 return;
             }
             ServiceMemberObservation observation = new ServiceMemberObservation(
                     "audit-capture", deploymentScope, memberId, ServiceEvidenceType.AUDIT_CAPTURE_OUTCOME,
-                    functional, observedAt, observedAt.plus(evidenceLifetime),
-                    ServiceMemberObservation.MANDATORY_AUDIT_CAPTURE_PATH, startingDecisionEpoch);
+                    // A long-running call begun before the cause cannot appear to prove recovery.
+                    functional, startedAt, startedAt.plus(evidenceLifetime),
+                    path, startingDecisionEpoch);
             lastObservationAccepted.set(reporter.report(identity, componentId, observation));
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();

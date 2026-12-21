@@ -1,0 +1,24 @@
+Sun Dec 20 00:00:45 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Linux 7.0.0-44-generic x86_64 GNU/Linux
+[1mApache Maven 3.8.7[m
+Maven home: /usr/share/maven
+Java version: 21.0.13.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-21-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.0.0-44-generic", arch: "amd64", family: "unix"
+-Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/kleio-work -XX:-UsePerfData
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+timeout -k 10s 900s mvn -o -B -fae -Dtest=*IT -Dsurefire.failIfNoSpecifiedTests=false test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.20 s -- in net.fhirfactory.harmonia.themis.central.distribution.BootstrapBoundaryLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 92.07 s -- in net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 121.0 s -- in net.fhirfactory.harmonia.themis.central.distribution.CentralProcessPlanLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.58 s -- in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapJournalReconciliationLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.58 s -- in net.fhirfactory.harmonia.themis.central.identity.KeycloakAuthenticationLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.491 s -- in net.fhirfactory.harmonia.themis.central.repository.ThemisPostgresHaLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.549 s -- in net.fhirfactory.harmonia.themis.central.operation.PostgresMemberProbeLiveIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  04:59 min
+[INFO] Finished at: 2026-12-20T11:05:45+11:00
+exit 1
+Sun Dec 20 00:05:45 UTC 2026

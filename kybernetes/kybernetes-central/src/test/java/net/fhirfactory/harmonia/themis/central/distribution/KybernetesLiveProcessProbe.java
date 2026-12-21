@@ -105,8 +105,8 @@ final class KybernetesLiveProcessProbe {
                 "--passport-file", passportFile.toString(), "--ca-file", tls.certificate().toString(),
                 "--solution-name", "Harmonia", "--component-concept", reference.concept()
                 .getCanonicalNameWithVersion(), "--instance-id", reference.id().toString(),
-                "--component-id", "python-echo-participant", "--capability", "echo-service", "--timeout", "3",
-                "--interval", "1", "--observation-lifetime", "6"));
+                "--component-id", "python-echo-participant", "--capability", "echo-service", "--timeout", "0.4",
+                "--interval", "0.5", "--observation-lifetime", "4"));
         Process process = new ProcessBuilder(command).directory(repositoryRoot.toFile()).redirectErrorStream(true)
                 .redirectOutput(log.toFile()).start();
         return new PythonParticipantProcess(process, log);
@@ -224,9 +224,11 @@ final class KybernetesLiveProcessProbe {
         throw new IllegalStateException("repository root with Python participant was not found");
     }
 
+    /** Keep the participant process with its observation paths for bounded supervision. */
     record PythonParticipantProcess(Process process, Path log) {
     }
 
+    /** Collect termination evidence from the participant independently of control-plane status. */
     record PythonStop(int exitCode, String statuses) {
     }
 }

@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.themis.central.distribution;
 
+import net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource.EssentialOperation;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -252,7 +253,7 @@ public final class JGroupsCentralNode implements AutoCloseable {
     }
 
     private void register(Address address, SatelliteControlMessage.Register request) {
-        if (!operationalGate.permitsEssentialOperation()) {
+        if (!operationalGate.permitsEssentialOperation(EssentialOperation.SATELLITE_REGISTRATION)) {
             reject(address, request.satelliteNodeId(), "CENTRAL_NOT_READY");
             return;
         }
@@ -285,7 +286,7 @@ public final class JGroupsCentralNode implements AutoCloseable {
     }
 
     private void poll(Address address, SatelliteControlMessage.Poll request) {
-        if (!operationalGate.permitsEssentialOperation()) {
+        if (!operationalGate.permitsEssentialOperation(EssentialOperation.SATELLITE_POLL)) {
             send(address, new SatelliteControlMessage.Failure("CENTRAL_NOT_READY"));
             return;
         }
@@ -333,7 +334,7 @@ public final class JGroupsCentralNode implements AutoCloseable {
 
     private void publishSafely() {
         try {
-            if (!operationalGate.permitsEssentialOperation()) {
+            if (!operationalGate.permitsEssentialOperation(EssentialOperation.AUTHORITY_PUBLICATION)) {
                 lastPublicationOutcome = "ESSENTIAL_GATE_WITHHELD";
                 return;
             }
@@ -463,9 +464,11 @@ public final class JGroupsCentralNode implements AutoCloseable {
         return value;
     }
 
+    /** Keep the verified member identity attached to the current registration for subsequent polls. */
     private record RegisteredSatellite(String nodeId, VerifiedIdentity identity) {
     }
 
+    /** Keep signed distribution material together for a single authority publication. */
     private record AuthorityMaterial(CentralAuthorityStateSnapshot state,
                                      PolicyRepositoryContent content,
                                      SignedCentralHeartbeat heartbeat,

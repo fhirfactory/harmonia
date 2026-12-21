@@ -1,0 +1,7 @@
+Mon Dec 21 04:20:45 UTC 2026
+4b9b048dd3705aa2dc405bc5cb412fe6cefd3d4c43e49beb0795062bfb683509  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/echo-oracle/EchoReplayOracle.java
+2540fe2b3dde19c5f8d51d4207460b93b40a93a722323c42618bb66557ab944f  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/echo-oracle/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+PASS duplicate rows with identical fields accepted, operation and signature conflicts rejected
+Mon Dec 21 04:20:49 UTC 2026
+exit 0

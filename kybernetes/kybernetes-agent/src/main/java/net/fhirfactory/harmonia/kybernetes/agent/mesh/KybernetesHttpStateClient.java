@@ -328,13 +328,18 @@ public final class KybernetesHttpStateClient implements AgentControlClient, Agen
     }
 
     /** Encodes and sends a bounded JSON POST with the current Passport attached to the HTTPS request. */
-    private HttpReply post(String path, Map<String, Object> document) throws IOException, InterruptedException {
+    HttpReply post(String path, Map<String, Object> document) throws IOException, InterruptedException {
+        return post(path, document, currentPassport());
+    }
+
+    /** Preserve the credential selected at the dispatch enforcement boundary across host renewal. */
+    HttpReply post(String path, Map<String, Object> document, String passport) throws IOException, InterruptedException {
         byte[] body = jsonCodec.encode(document);
         if (body.length > MAX_RESPONSE_BYTES) {
             throw new IllegalArgumentException("CP-Mesh request exceeds its size bound");
         }
         HttpRequest request = HttpRequest.newBuilder(centralBaseUri.resolve(path)).timeout(requestTimeout)
-                .header("X-Harmonia-Passport", currentPassport())
+                .header("X-Harmonia-Passport", passport)
                 .header("Content-Type", "application/json; charset=utf-8")
                 .header("Accept", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(body)).build();
@@ -361,7 +366,7 @@ public final class KybernetesHttpStateClient implements AgentControlClient, Agen
     }
 
     /** Decodes canonical JSON and requires a string-keyed object as the root protocol value. */
-    private Map<String, Object> decodeObject(byte[] body) {
+    Map<String, Object> decodeObject(byte[] body) {
         Object decoded = jsonCodec.decodeCanonical(body);
         if (!(decoded instanceof Map<?, ?> map)
                 || map.keySet().stream().anyMatch(key -> !(key instanceof String))) {

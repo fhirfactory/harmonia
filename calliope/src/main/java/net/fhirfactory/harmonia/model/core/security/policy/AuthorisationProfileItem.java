@@ -16,7 +16,15 @@ public record AuthorisationProfileItem(
         String name,
         List<AuthorisationConcern> securityConcerns,
         List<AuthorisationPrivilege> grantedPrivileges,
-        AuthorisationProfileItemAdjudicationStrategy strategy) {
+        AuthorisationProfileItemAdjudicationStrategy strategy,
+        List<String> interactionContexts) {
+    /** Existing policy retains its former scope. New differentiated contexts require an explicit grant. */
+    public AuthorisationProfileItem(String id, String name, List<AuthorisationConcern> securityConcerns,
+                                    List<AuthorisationPrivilege> grantedPrivileges,
+                                    AuthorisationProfileItemAdjudicationStrategy strategy) {
+        this(id, name, securityConcerns, grantedPrivileges, strategy, List.of());
+    }
+
     /**
      * Preserves the supplied item structure while freezing both lists against caller mutation.
      * Cross-reference, completeness and strategy-support checks require whole repository context and occur
@@ -26,6 +34,7 @@ public record AuthorisationProfileItem(
      * @param name governed human-readable item name
      * @param securityConcerns complete concern alternatives and requirements for matching
      * @param grantedPrivileges complete privilege envelopes that may be granted on a match
+     * @param interactionContexts registered identifiers constraining this entire grant
      * @param strategy represented adjudication strategy, including strategies not executable in this release
      * @throws IllegalArgumentException if id or name is {@code null} or blank
      * @throws NullPointerException if either list or the strategy is {@code null}
@@ -36,6 +45,11 @@ public record AuthorisationProfileItem(
         securityConcerns = List.copyOf(Objects.requireNonNull(securityConcerns, "securityConcerns"));
         grantedPrivileges = List.copyOf(Objects.requireNonNull(grantedPrivileges, "grantedPrivileges"));
         Objects.requireNonNull(strategy, "strategy");
+        interactionContexts = List.copyOf(interactionContexts);
+        if (interactionContexts.stream().anyMatch(value -> !value.matches("[a-z][A-Za-z0-9._-]{0,127}"))
+                || interactionContexts.stream().distinct().count() != interactionContexts.size()) {
+            throw new IllegalArgumentException("Invalid interaction context restriction");
+        }
     }
 
     private static void requireText(String value, String field) {

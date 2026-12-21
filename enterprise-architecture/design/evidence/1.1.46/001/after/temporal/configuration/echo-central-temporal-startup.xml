@@ -1,0 +1,17 @@
+<temporal-defaults module="echo-central" revision="001" standing="review">
+  <parameter name="queue" unit="count" value="4096" basis="E" />
+  <parameter name="batch" unit="count" value="128" basis="E" />
+  <parameter name="writers" unit="count" value="2" basis="E" />
+  <parameter name="retry" unit="ms" value="1000" basis="E" />
+  <parameter name="poll" unit="ms" value="100" basis="E" />
+  <parameter name="retrieval" unit="ms" value="10000" basis="E" />
+  <parameter name="range" unit="ms" value="86400000" basis="E" />
+  <parameter name="viewerPassport" unit="ms" value="120000" basis="E" />
+  <parameter name="eventSkew" unit="ms" value="300000" basis="E" />
+  <parameter name="httpClose" unit="ms" value="2000" basis="E" />
+  <parameter name="acceptance" unit="ms" value="500" basis="E" />
+  <parameter name="persistenceGrace" unit="ms" value="10000" basis="E" />
+  <parameter name="viewerRecovery" unit="ms" value="30000" basis="E" />
+  <parameter name="viewerWorkers" unit="count" value="8" basis="E" />
+  <parameter name="viewerQueue" unit="count" value="64" basis="E" />
+</temporal-defaults>

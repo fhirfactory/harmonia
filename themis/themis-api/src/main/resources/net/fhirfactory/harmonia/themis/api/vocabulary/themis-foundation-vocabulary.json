@@ -1,5 +1,5 @@
 {
-  "release": "software-0.0.2",
+  "release": "software-0.0.3",
   "dictionary": {
     "className": "AuthorisationDictionary",
     "contextId": "patient.access.check",
@@ -127,6 +127,48 @@
       "codeSystem": "urn:harmonia:themis:software-0.0.2:concept",
       "display": "Kybernetes operational state, status and metrics",
       "version": "000.001"
+    },
+    "forward": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.3=Themis.Function:000\\.001=FORWARD",
+      "code": "FORWARD",
+      "codeSystem": "urn:harmonia:themis:software-0.0.3:function",
+      "display": "FORWARD",
+      "version": "000.001"
+    },
+    "auditEvent": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.3=Themis.Concept:000\\.001=AuditEvent",
+      "code": "AuditEvent",
+      "codeSystem": "urn:harmonia:themis:software-0.0.3:concept",
+      "display": "AuditEvent",
+      "version": "000.001"
+    },
+    "auditMetadata": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.3=Themis.Concept:000\\.001=AuditMetadata",
+      "code": "AuditMetadata",
+      "codeSystem": "urn:harmonia:themis:software-0.0.3:concept",
+      "display": "AuditMetadata",
+      "version": "000.001"
+    },
+    "auditDigest": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.3=Themis.Concept:000\\.001=AuditDigest",
+      "code": "AuditDigest",
+      "codeSystem": "urn:harmonia:themis:software-0.0.3:concept",
+      "display": "AuditDigest",
+      "version": "000.001"
+    },
+    "auditValue": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.3=Themis.Concept:000\\.001=AuditValue",
+      "code": "AuditValue",
+      "codeSystem": "urn:harmonia:themis:software-0.0.3:concept",
+      "display": "AuditValue",
+      "version": "000.001"
+    },
+    "auditReference": {
+      "canonical": "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.3=Themis.Concept:000\\.001=AuditReference",
+      "code": "AuditReference",
+      "codeSystem": "urn:harmonia:themis:software-0.0.3:concept",
+      "display": "AuditReference",
+      "version": "000.001"
     }
   },
   "infrastructureOperations": {
@@ -220,6 +262,13 @@
       "functionTopic": "access",
       "informationUnitRequired": false,
       "source": "BL-0013 revision 000.004; Software HCRL software-0.0.2/001 DR-5, DR-7 and DR-8.1; Solution Architect disposition"
+    },
+    "kybernetesThemisIntegrityReport": {
+      "conceptTopic": "kybernetesOperationalState",
+      "contextId": "kybernetes.themis-integrity.report",
+      "functionTopic": "forward",
+      "informationUnitRequired": false,
+      "source": "Architecture 1.1.47/001 DR-1 scoped Themis integrity reporting"
     },
     "kybernetesSystemHaltReport": {
       "conceptTopic": "kybernetesOperationalState",
@@ -339,10 +388,59 @@
       "functionTopic": "access",
       "informationUnitRequired": false,
       "source": "BL-0010/000.003 AC-6; Architecture 1.1.29 DR-2"
+    },
+    "kleioSubmit": {
+      "conceptTopic": "auditEvent",
+      "contextId": "kleio.submit",
+      "functionTopic": "forward",
+      "informationUnitRequired": false,
+      "source": "Architecture 1.1.46/001 DR-1, DR-3 and DR-6"
+    },
+    "kleioJournalImport": {
+      "conceptTopic": "auditEvent",
+      "contextId": "kleio.journal-import",
+      "functionTopic": "forward",
+      "informationUnitRequired": false,
+      "source": "Architecture 1.1.46/001 DR-1, DR-3 and DR-6"
+    },
+    "kleioReadMetadata": {
+      "conceptTopic": "auditMetadata",
+      "contextId": "kleio.read-metadata",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "Architecture 1.1.46/001 DR-1, DR-3 and DR-6"
+    },
+    "kleioReadDigest": {
+      "conceptTopic": "auditDigest",
+      "contextId": "kleio.read-digest",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "Architecture 1.1.46/001 DR-1, DR-3 and DR-6"
+    },
+    "kleioReadValue": {
+      "conceptTopic": "auditValue",
+      "contextId": "kleio.read-value",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "Architecture 1.1.46/001 DR-1, DR-3 and DR-6"
+    },
+    "kleioReadReference": {
+      "conceptTopic": "auditReference",
+      "contextId": "kleio.read-reference",
+      "functionTopic": "access",
+      "informationUnitRequired": false,
+      "source": "Architecture 1.1.46/001 DR-1, DR-3 and DR-6"
+    },
+    "kleioDisclose": {
+      "conceptTopic": "auditEvent",
+      "contextId": "kleio.disclose",
+      "functionTopic": "forward",
+      "informationUnitRequired": false,
+      "source": "Architecture 1.1.46/001 DR-1, DR-3 and DR-6"
     }
   },
   "policyRepository": {
-    "softwareRelease": "software-0.0.2",
+    "softwareRelease": "software-0.0.3",
     "policies": {
       "policy.themis-infrastructure": {
         "id": "policy.themis-infrastructure",

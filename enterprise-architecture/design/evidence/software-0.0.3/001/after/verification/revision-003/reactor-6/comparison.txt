@@ -1,0 +1,9 @@
+reactor-6 143 suites {'PASS': 997}
+Compared to revision-003/reactor-5 990 previous PASS observations
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.AuditCustodyTest restartAndCorruption(Path)
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.AuditResourceBoundaryTest directHandoff
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.AuditResourceBoundaryTest interruptedHistory
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.CentralCapacityTest aggregateAndReservations
+NEW 1 net.fhirfactory.harmonia.kleio.persistence.CentralCapacityTest directAdmission
+NEW 1 net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGateTest retriesIntegrityHandoffWithoutInventingANewCause
+NEW 1 net.fhirfactory.harmonia.themis.satellite.authority.SatelliteAuthorityStateTest futureAndRepeatedSamplesCannotDonateAuthorityTime

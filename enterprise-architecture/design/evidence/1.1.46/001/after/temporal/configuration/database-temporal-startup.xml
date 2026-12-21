@@ -1,0 +1,12 @@
+<temporal-defaults module="database" revision="001" standing="review">
+  <parameter name="acquire" unit="ms" value="1000" basis="E" />
+  <parameter name="lock" unit="ms" value="500" basis="E" />
+  <parameter name="statement" unit="ms" value="2000" basis="E" />
+  <parameter name="transaction" unit="ms" value="4000" basis="E" />
+  <parameter name="commit" unit="ms" value="1500" basis="E" />
+  <parameter name="cleanup" unit="ms" value="500" basis="E" />
+  <parameter name="total" unit="ms" value="7000" basis="E" />
+  <parameter name="socket" unit="ms" value="2000" basis="E" />
+  <parameter name="pool" unit="count" value="8" basis="E" />
+  <parameter name="replication" unit="ms" value="1000" basis="E" />
+</temporal-defaults>

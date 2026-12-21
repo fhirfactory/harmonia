@@ -1,0 +1,11 @@
+<temporal-defaults module="kleio-satellite" revision="001" standing="review">
+  <parameter name="mandatoryDelay" unit="ms" value="0" basis="4.9" />
+  <parameter name="highDelay" unit="ms" value="0" basis="4.9" />
+  <parameter name="mediumDelay" unit="ms" value="25" basis="4.9" />
+  <parameter name="lowDelay" unit="ms" value="250" basis="4.9" />
+  <parameter name="queue" unit="count" value="64" basis="E" />
+  <parameter name="queueBytes" unit="MiB" value="128" basis="E" />
+  <parameter name="batch" unit="count" value="16" basis="E" />
+  <parameter name="idlePoll" unit="ms" value="50" basis="E" />
+  <parameter name="shutdown" unit="ms" value="3000" basis="E" />
+</temporal-defaults>

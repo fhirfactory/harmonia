@@ -254,9 +254,9 @@ class LogCentralPostgreSQLHaLiveIT {
     private static void applyProvenanceMigration(GenericContainer<?> container) throws Exception {
         container.copyFileToContainer(MountableFile.forClasspathResource(
                 "db/log-event-migration-001-source-provenance.sql"),
-                "/tmp/log-event-migration-001-source-provenance.sql");
+                "/var/lib/postgresql/log-event-migration-001-source-provenance.sql");
         run(container, "psql", "-U", ADMIN_USER, "-d", DATABASE, "-v", "ON_ERROR_STOP=1", "-f",
-                "/tmp/log-event-migration-001-source-provenance.sql");
+                "/var/lib/postgresql/log-event-migration-001-source-provenance.sql");
     }
 
     private static void awaitSynchronousStandby(DataSource dataSource) throws Exception {
@@ -401,6 +401,7 @@ class LogCentralPostgreSQLHaLiveIT {
         assertEquals(0, result.getExitCode(), "database topology setup did not complete successfully");
     }
 
+    /** Switch the exercised writer connection after the controlled database failure. */
     private static final class SwitchableDataSource implements DataSource {
         private final AtomicReference<DataSource> delegate;
 
@@ -412,46 +413,55 @@ class LogCentralPostgreSQLHaLiveIT {
             delegate.set(next);
         }
 
+        /** Use the current fixture database endpoint for this acquisition. */
         @Override
         public Connection getConnection() throws SQLException {
             return delegate.get().getConnection();
         }
 
+        /** Use the current fixture database endpoint for this acquisition. */
         @Override
         public Connection getConnection(String username, String password) throws SQLException {
             return delegate.get().getConnection(username, password);
         }
 
+        /** Expose the underlying data source’s diagnostic sink to JDBC clients. */
         @Override
         public PrintWriter getLogWriter() throws SQLException {
             return delegate.get().getLogWriter();
         }
 
+        /** Keep diagnostic configuration with the underlying JDBC provider. */
         @Override
         public void setLogWriter(PrintWriter out) throws SQLException {
             delegate.get().setLogWriter(out);
         }
 
+        /** Set the provider acquisition limit without changing the transaction budget. */
         @Override
         public void setLoginTimeout(int seconds) throws SQLException {
             delegate.get().setLoginTimeout(seconds);
         }
 
+        /** Read the provider acquisition limit independently of transaction timing. */
         @Override
         public int getLoginTimeout() throws SQLException {
             return delegate.get().getLoginTimeout();
         }
 
+        /** Keep the underlying driver’s logging hierarchy and unsupported-operation behaviour. */
         @Override
         public java.util.logging.Logger getParentLogger() throws SQLFeatureNotSupportedException {
             return delegate.get().getParentLogger();
         }
 
+        /** Resolve the requested JDBC provider through the underlying data source. */
         @Override
         public <T> T unwrap(Class<T> iface) throws SQLException {
             return delegate.get().unwrap(iface);
         }
 
+        /** Check provider support without acquiring a database connection. */
         @Override
         public boolean isWrapperFor(Class<?> iface) throws SQLException {
             return delegate.get().isWrapperFor(iface);

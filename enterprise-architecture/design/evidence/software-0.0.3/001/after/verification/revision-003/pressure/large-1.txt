@@ -1,0 +1,19 @@
+Mon Dec 21 07:22:37 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+javac 21.0.13.1
+c69a11dcf9dc25eeedb23908b0bbd22a8034fb1441f4d3e167107198c2d1c4f2  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/../bind-witness.py
+Verified 887 inputs against reactor-9 9d4ebb324718b06a62d418635a6b2593024a4be7153a538ef91ec8c4f8c4897b
+Ordered runtime files 482 e607fe6be9ac75143f2f1c791c0e009af227594bf3adbb0657042f7199fd717c
+KLEIO_MIB=large
+a782da6041588efc5a82ba68fa369c3fdc787b220fc8cb43e7c27eef42f71ae0  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/PressureWitness.java
+7b72c27d06b5be168062cdfbaa38b468c8943e11effe6af230a80a56d29ff170  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+1ef95a134d21679887b1058da91e8fc7557ce63ea62bbeb50f5752d7876d6486  -
+d905cc9e14c9f8a2d3561adcbcf7c6f2a40f772fa74e4f90038058770c153bef  /home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure/compiled.UtRuHqUk/kleio-timing.xml
+Observed 300 MiB trial ms=45511 status=UNCONFIRMED reason=Optional[COMMIT_OUTCOME_UNCERTAIN] outstanding=1
+Mon Dec 21 07:23:36 UTC 2026
+KLEIO_MIB=large
+Runtime correspondence PASS
+exit 1

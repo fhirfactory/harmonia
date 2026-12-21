@@ -58,9 +58,9 @@ class LogEventQueryServicePostgreSQLBoundaryTest {
         source.setURL(database.getJdbcUrl());
         source.setUser(database.getUsername());
         source.setPassword(database.getPassword());
-        applyScript("db/log-event-schema.sql", "/tmp/log-event-schema.sql");
+        applyScript("db/log-event-schema.sql", "/var/lib/postgresql/log-event-schema.sql");
         applyScript("db/log-event-migration-001-source-provenance.sql",
-                "/tmp/log-event-migration-001-source-provenance.sql");
+                "/var/lib/postgresql/log-event-migration-001-source-provenance.sql");
     }
 
     @AfterAll

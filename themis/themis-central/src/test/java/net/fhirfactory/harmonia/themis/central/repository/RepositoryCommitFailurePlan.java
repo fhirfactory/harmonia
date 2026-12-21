@@ -47,7 +47,8 @@ final class RepositoryCommitFailurePlan {
                 faulting(database, Fault.LOSE_ACKNOWLEDGEMENT)).commit(codec.encode(lostAcknowledgementCandidate),
                 codec.sha256(lostAcknowledgementCandidate), lostAcknowledgementId, "fault-test-actor", expectedHead);
         assertEquals(expectedHead + 1, afterAcknowledgementLoss.number());
-        baseStore.confirmEligibility(lostAcknowledgementId, afterAcknowledgementLoss, UUID.randomUUID());
+        baseStore.confirmEligibility(lostAcknowledgementId, afterAcknowledgementLoss,
+                baseStore.releaseOccurrence(lostAcknowledgementId, afterAcknowledgementLoss).occurrenceId());
 
         UUID preCommitId = UUID.randomUUID();
         JdbcPolicyRepositoryStore preCommitStore = new JdbcPolicyRepositoryStore(
@@ -70,7 +71,8 @@ final class RepositoryCommitFailurePlan {
         assertEquals(afterAcknowledgementLoss.number() + 1, committedRow.revision().number());
         assertEquals(committedButUnknownId, committedRow.operationId());
         assertTrue(operationExists(database, committedButUnknownId));
-        baseStore.confirmEligibility(committedButUnknownId, committedRow.revision(), UUID.randomUUID());
+        baseStore.confirmEligibility(committedButUnknownId, committedRow.revision(),
+                baseStore.releaseOccurrence(committedButUnknownId, committedRow.revision()).occurrenceId());
         assertEquals(committedRow.revision(), baseStore.current().orElseThrow().revision());
 
         UUID uncommittedButUnknownId = UUID.randomUUID();
@@ -173,6 +175,7 @@ final class RepositoryCommitFailurePlan {
         }
     }
 
+    /** Identify the point at which the test interrupts the repository write or its acknowledgement. */
     private enum Fault {
         LOSE_ACKNOWLEDGEMENT,
         FAIL_REVISION_INSERT,

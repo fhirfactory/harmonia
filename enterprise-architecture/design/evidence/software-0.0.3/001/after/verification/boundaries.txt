@@ -1,0 +1,23 @@
+Sun Dec 20 00:08:17 UTC 2026
+python3 -B enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/check-boundaries.py
+Direct declared non-test Maven dependencies and Java imports
+Reactor projects 61
+calliope 
+themis-api calliope
+themis-core themis-api
+themis-central jgroups, postgresql, themis-core
+themis-satellite jgroups, themis-core
+kleio-core calliope, jgroups, themis-core
+kleio-fhir calliope, hapi-fhir-structures-r5
+kleio-persistence jackson-annotations, kleio-core, kleio-fhir, postgresql, slf4j-api
+kybernetes-central jgroups, kleio-core, kybernetes-api, kybernetes-host, logback-classic, postgresql, themis-central, themis-core
+production Paradeigma 571 source files
+Petasos API 0 source files
+Iris 0 source files
+Agora Ponos 0 source files
+Calliope 122 source files
+Kleio common capture 16 source files
+Matches 0
+Changed Java files 76 max lines 500
+Public classes and interfaces without immediately preceding type documentation
+Sun Dec 20 00:08:17 UTC 2026

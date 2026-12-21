@@ -92,14 +92,16 @@ final class PostgreSqlAuditStoreTestFixtures {
 
     /** Changes only compartment membership while preserving all other assertion constituents. */
     static AuditParcel withSecurity(AuditParcel source, SecurityMetadata security) {
-        return parcel(source.getIdentifier(), source.getInformation().getContent().getData().orElseThrow(),
-                source.getRouting(), source.getOrigin(), security);
+        return AuditParcel.captured(source.getIdentifier(), source.getTimeCaptured(), source.getOrigin(),
+                source.getRouting(), source.getClassification().orElse(null), security,
+                source.getInformation());
     }
 
     /** Changes only the version-qualified origin component for a conflict test. */
     static AuditParcel withOrigin(AuditParcel source, SoftwareComponentInstanceReference origin) {
-        return parcel(source.getIdentifier(), source.getInformation().getContent().getData().orElseThrow(),
-                source.getRouting(), origin, source.getSecurityMetadata());
+        return AuditParcel.captured(source.getIdentifier(), source.getTimeCaptured(), origin,
+                source.getRouting(), source.getClassification().orElse(null), source.getSecurityMetadata(),
+                source.getInformation());
     }
 
     /** Changes only Container metadata while retaining exact payload bytes and Content metadata. */

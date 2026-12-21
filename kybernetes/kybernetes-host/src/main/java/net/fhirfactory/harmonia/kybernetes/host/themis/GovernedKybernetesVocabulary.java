@@ -19,12 +19,12 @@ import net.fhirfactory.harmonia.themis.core.vocabulary.InfrastructureOperationCa
  * release-governed Themis vocabulary (HCRL software-0.0.2 DR-8.1).
  *
  * <p><b>Why this exists.</b> {@code kybernetes-api} depends only on {@code themis-api}, so its
- * {@link KybernetesOperationCatalogue} declares the four Kybernetes concepts and 13 contexts directly. The governed
+ * {@link KybernetesOperationCatalogue} declares the four Kybernetes concepts and 14 contexts directly. The governed
  * source of truth is the Themis vocabulary loaded by Themis's own {@link InfrastructureOperationCatalogue}. This class
  * compares the two, and the host refuses to compose its Themis Satellite if they differ. A divergence therefore stops
  * the host at start-up rather than silently changing which policy grants apply.</p>
  *
- * <p><b>What is compared.</b> For each of the 13 operations: the context identifier exists in the governed vocabulary,
+ * <p><b>What is compared.</b> For each of the 14 operations: the context identifier exists in the governed vocabulary,
  * and its information concept, function and InformationUnit requirement are identical. In addition, the governed
  * vocabulary must contain no other {@code kybernetes.*} context, so a context cannot be added to the vocabulary
  * without also being represented (and reviewed) in Kybernetes.</p>

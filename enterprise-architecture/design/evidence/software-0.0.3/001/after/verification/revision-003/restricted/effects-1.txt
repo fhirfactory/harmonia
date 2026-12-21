@@ -1,0 +1,12 @@
+Mon Dec 21 08:07:14 UTC 2026
+Verified 896 inputs against reactor-11 67de5914d34a81022dea8e555f355739c9c9b2a10f72b5bfcceb64bfde08bb82
+Ordered runtime files 953 c3182556d229451c68726a7edd7ace4465bae4791ad14e80b818ff13c6c00be3
+1d2de941d3ea6feff26433a6ed5fe674cce1ed7c2b2ce348735226d343e8e41e  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/restricted/RestrictedWitness.java
+95eae353b9295d25c455bfb33594f78583f6a24b542b2e6b618bdee49cdc5b5f  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/restricted/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/restricted -XX:-UsePerfData
+PASS signed snapshot only under designation, routine issue and unrelated renewal denied
+PASS essential permission withdrawal, renewal and scoped revocation independently observed
+Mon Dec 21 08:07:45 UTC 2026
+Runtime correspondence PASS
+exit 0

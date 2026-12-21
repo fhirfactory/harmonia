@@ -1,0 +1,7 @@
+Mon Dec 21 03:44:54 UTC 2026
+499748e82a4fc7a9c24ea39227de21250b462fc408f90b12b492a9cfc2d50550  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/port/JournalWitness.java
+cd1179cd8c39eecf19985c379c81bcd604f66fb6f028b560d5faa545e2841093  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/port/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+Outcome COMMITTED Optional.empty in 1076 ms
+PASS mandatory adapter, independent purpose checks, journal custody, signed receipt, one exact durable event
+Mon Dec 21 03:45:07 UTC 2026

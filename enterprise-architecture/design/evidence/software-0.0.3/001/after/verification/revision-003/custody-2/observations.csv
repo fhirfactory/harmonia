@@ -1,0 +1,16 @@
+Module,Suite,Test,Seconds,Observed
+kleio-core,net.fhirfactory.harmonia.kleio.core.AuditParcelCodecTest,byteAndRouteMutationsCannotChangeAHashKey,0.036,PASS
+kleio-core,net.fhirfactory.harmonia.kleio.core.AuditParcelCodecTest,rejectSecondInformationBlockAndMissingCaptureTime,0.003,PASS
+kleio-core,net.fhirfactory.harmonia.kleio.core.AuditParcelCodecTest,contentEqualityAndChecksumAreIndependentOfRouteAndLocator,0.002,PASS
+kleio-core,net.fhirfactory.harmonia.kleio.core.AuditParcelCodecTest,caseAndEachComponentEditionSurviveRoundTrip,0.003,PASS
+kleio-core,net.fhirfactory.harmonia.kleio.core.AuditParcelCodecTest,roundTripBothCarriersWithOptionalClassificationAbsentAndRepeatedVersionedHops,0.01,PASS
+kleio-core,net.fhirfactory.harmonia.kleio.core.AuditParcelCodecTest,duplicateAndFractionalSequencesAreRejectedBeforeMapInsertion,0.003,PASS
+kleio-core,net.fhirfactory.harmonia.kleio.core.AuditParcelCodecTest,rejectMissingIdentityTruncationDuplicateValueAndInvalidOctets,0.004,PASS
+kleio-core,net.fhirfactory.harmonia.kleio.core.AuditParcelCodecTest,checksumFollowsOnlyResolvedBytes,0.001,PASS
+kleio-persistence,net.fhirfactory.harmonia.kleio.persistence.AuditCustodyTest,restartAndCorruption(Path),5.093,PASS
+kleio-persistence,net.fhirfactory.harmonia.kleio.persistence.AuditEnforcementTest,latePoolResponseCannotStartPersistence,4.586,PASS
+kleio-persistence,net.fhirfactory.harmonia.kleio.persistence.AuditEnforcementTest,lockContentionCannotCommitAfterRefusal,2.854,PASS
+kleio-persistence,net.fhirfactory.harmonia.kleio.persistence.AuditEnforcementTest,exceptionalAuthorityIsNarrowAndCannotImport,0.004,PASS
+kleio-persistence,net.fhirfactory.harmonia.kleio.persistence.AuditEnforcementTest,expiryRollsBackOriginalEvidenceSurvivesRecoveryAndReplay,2.511,PASS
+kleio-persistence,net.fhirfactory.harmonia.kleio.persistence.ProcessAuditDeliveryTest,independentSenderRestartsWithoutDuplicatingCommittedEvidence(Path),9.758,PASS
+kleio-persistence,net.fhirfactory.harmonia.kleio.persistence.ProtectedAuditDeliveryTest,protectedReceiptMatchesActualDatabaseAndOriginalReplayRoute(Path),13.846,PASS

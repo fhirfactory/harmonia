@@ -27,7 +27,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.MountableFile;
 
 /** Bounded child-process, TLS, PostgreSQL and protected-material helpers for the distributed control-plane proof. */
-final class KybernetesDistributedTestSupport {
+public final class KybernetesDistributedTestSupport {
     static final String ECHO_WRITER = "echo_writer";
     static final String ECHO_WRITER_PASSWORD = "kybernetes-echo-writer-test-password";
 
@@ -70,7 +70,8 @@ final class KybernetesDistributedTestSupport {
         }
     }
 
-    static TlsMaterial createTlsMaterial(Path directory) throws Exception {
+    /** Create isolated loopback TLS identity and matching trust material for the bounded witness. */
+    public static TlsMaterial createTlsMaterial(Path directory) throws Exception {
         Files.createDirectories(directory);
         Path serverStore = directory.resolve("central-server.p12");
         Path certificate = directory.resolve("central-server.pem");
@@ -105,16 +106,16 @@ final class KybernetesDistributedTestSupport {
 
     static void applyEchoSchemaAndMigration(GenericContainer<?> postgres) throws Exception {
         postgres.copyFileToContainer(MountableFile.forClasspathResource("db/log-event-schema.sql"),
-                "/tmp/log-event-schema.sql");
+                "/var/lib/postgresql/log-event-schema.sql");
         CentralProcessHaSupport.run(postgres, "psql", "-U", CentralProcessHaSupport.DB_USER, "-d",
                 CentralProcessHaSupport.DB_NAME,
-                "-v", "ON_ERROR_STOP=1", "-f", "/tmp/log-event-schema.sql");
+                "-v", "ON_ERROR_STOP=1", "-f", "/var/lib/postgresql/log-event-schema.sql");
         postgres.copyFileToContainer(MountableFile.forClasspathResource(
                         "db/log-event-migration-001-source-provenance.sql"),
-                "/tmp/log-event-migration-001-source-provenance.sql");
+                "/var/lib/postgresql/log-event-migration-001-source-provenance.sql");
         CentralProcessHaSupport.run(postgres, "psql", "-U", CentralProcessHaSupport.DB_USER, "-d",
                 CentralProcessHaSupport.DB_NAME,
-                "-v", "ON_ERROR_STOP=1", "-f", "/tmp/log-event-migration-001-source-provenance.sql");
+                "-v", "ON_ERROR_STOP=1", "-f", "/var/lib/postgresql/log-event-migration-001-source-provenance.sql");
     }
 
     static void createEchoWriterRole(DataSource administrator) throws Exception {
@@ -194,27 +195,39 @@ final class KybernetesDistributedTestSupport {
         long count = 0;
         while (System.nanoTime() < deadline) {
             count = storedSignedEventCount(reader, eventId);
-            if (count == 1) {
+            if (count > 0) {
                 return;
-            }
-            if (count > 1) {
-                throw new IllegalStateException("Echo event identity was stored more than once");
             }
             Thread.sleep(100);
         }
         throw new IllegalStateException("bounded Echo persistence did not store the signed event; count=" + count);
     }
 
+    /**
+     * Echo permits exact replay after uncertain delivery. Inspect all rows for the ID in one snapshot.
+     * Only the storage sequence may differ. Filtering unsigned rows before comparison would hide conflicts.
+     */
     private static long storedSignedEventCount(DataSource reader, java.util.UUID eventId) throws SQLException {
         try (Connection connection = reader.getConnection();
-             var statement = connection.prepareStatement("SELECT count(*) FROM logging.log_event "
-                     + "WHERE event_id = ? AND source_provenance = 'SIGNED' AND source_signature IS NOT NULL")) {
+             var statement = connection.prepareStatement("""
+                     SELECT count(*),
+                            count(*) FILTER (WHERE source_provenance = 'SIGNED' AND source_signature IS NOT NULL
+                                             AND source_signature_format = 3 AND correlation_id IS NULL),
+                            count(DISTINCT (originating_node_id, occurred_at, severity, component, operation,
+                                            classification, source_signature, source_signature_format,
+                                            source_provenance, correlation_id))
+                     FROM logging.log_event WHERE event_id = ?
+                     """)) {
             statement.setObject(1, eventId);
             try (var rows = statement.executeQuery()) {
                 if (!rows.next()) {
                     throw new SQLException("Echo event lookup returned no result");
                 }
-                return rows.getLong(1);
+                long copies = rows.getLong(1);
+                if (copies != rows.getLong(2) || rows.getLong(3) > 1) {
+                    throw new IllegalStateException("Unsigned or conflicting Echo event copies");
+                }
+                return copies;
             }
         }
     }
@@ -254,7 +267,8 @@ final class KybernetesDistributedTestSupport {
         }
     }
 
-    record TlsMaterial(Path serverKeyStore, Path certificate, Path trustStore, Path serverPasswordFile,
+    /** Bundle ephemeral participant trust and key material for the disposable topology. */
+    public record TlsMaterial(Path serverKeyStore, Path certificate, Path trustStore, Path serverPasswordFile,
                        Path trustPasswordFile) {
     }
 }

@@ -16,6 +16,7 @@ import java.util.UUID;
 import javax.sql.DataSource;
 import net.fhirfactory.harmonia.model.core.security.repository.RepositoryRevision;
 import net.fhirfactory.harmonia.themis.central.repository.datatypes.StoredPolicyRevision;
+import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
 /**
  * PostgreSQL authoritative revision store with a singleton head, row-locked compare-and-set, operation-ID
  * idempotency and explicit reconciliation for uncertain commits. Revision bytes, digest, actor and operation ID are
@@ -72,6 +73,13 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
             statement.execute(CREATE_REVISION);
             statement.execute(CREATE_HEAD);
             statement.execute(CREATE_ELIGIBILITY);
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS themis_pending_release_evidence (
+                        revision_number BIGINT PRIMARY KEY REFERENCES themis_policy_revision(revision_number),
+                        occurrence_id UUID UNIQUE NOT NULL,
+                        observed_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
+                    )
+                    """);
             statement.executeUpdate("INSERT INTO themis_policy_head(singleton, revision_number, content_sha256) "
                     + "VALUES (TRUE, 0, NULL) ON CONFLICT (singleton) DO NOTHING");
         } catch (SQLException failure) {
@@ -125,6 +133,62 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
         }
     }
 
+    /**
+     * Bind the first observed normal repository completion to the durable revision.
+     * The time is the observation of the completed operation, never a guessed
+     * database commit instant. Concurrent Centrals lock the same revision and
+     * cannot emit different occurrences. No external calls occur under this lock.
+     */
+    @Override
+    public Occurrence releaseOccurrence(UUID operationId, RepositoryRevision revision) {
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            StoredPolicyRevision row = lockRevision(connection, revision.number());
+            if (!row.operationId().equals(operationId) || !row.revision().equals(revision)
+                    || revision.number() == 1) {
+                connection.rollback();
+                throw new EligibilityCorrelationException(operationId, revision);
+            }
+            Occurrence observation = pending(connection, row);
+            if (observation == null) {
+                // Do not retrofit a new occurrence onto an already eligible historical revision.
+                if (isEligible(connection, revision.number())) {
+                    connection.rollback();
+                    throw new EligibilityCorrelationException(operationId, revision);
+                }
+                try (var insert = connection.prepareStatement("INSERT INTO themis_pending_release_evidence "
+                        + "(revision_number, occurrence_id) VALUES (?, ?)")) {
+                    insert.setLong(1, revision.number());
+                    insert.setObject(2, UUID.randomUUID());
+                    if (insert.executeUpdate() != 1) {
+                        throw new SQLException("Missing release observation");
+                    }
+                }
+                observation = pending(connection, row);
+                if (observation == null) {
+                    throw new SQLException("Cannot recover release observation");
+                }
+            }
+            connection.commit();
+            return observation;
+        } catch (SQLException unavailable) {
+            throw new PolicyRepositoryStoreException("Release observation unresolved", unavailable);
+        }
+    }
+
+    /** Read under the revision lock. Retain the original observation after eligibility for exact replay. */
+    private static Occurrence pending(Connection connection, StoredPolicyRevision row) throws SQLException {
+        try (var read = connection.prepareStatement("SELECT occurrence_id, observed_at "
+                + "FROM themis_pending_release_evidence WHERE revision_number = ?")) {
+            read.setLong(1, row.revision().number());
+            try (var result = read.executeQuery()) {
+                return result.next() ? new Occurrence(result.getObject(1, UUID.class),
+                        result.getTimestamp(2).toInstant(), row.actorIdentity(),
+                        row.operationId() + ":" + row.revision().number(), "POLICY_REPOSITORY_LOAD_COMMITTED") : null;
+            }
+        }
+    }
+
     /** Serializes competing acknowledgement retries on the committed revision row and persists one eligibility row. */
     @Override
     public EligibilityConfirmationResult confirmEligibility(UUID operationId, RepositoryRevision revision,
@@ -145,7 +209,13 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
                 connection.rollback();
                 throw new RevisionEligibilityPendingException(revision.number() - 1);
             }
-            EligibilityConfirmationResult existing = eligibilityFor(connection, revision.number(), operationId);
+            Occurrence reserved = pending(connection, committed);
+            if (revision.number() > 1 && (reserved == null || !reserved.occurrenceId().equals(acknowledgedOccurrenceId))) {
+                connection.rollback();
+                throw new EligibilityCorrelationException(operationId, revision);
+            }
+            EligibilityConfirmationResult existing = eligibilityFor(connection, revision.number(), operationId,
+                    acknowledgedOccurrenceId);
             if (existing != null) {
                 connection.commit();
                 return existing;
@@ -156,13 +226,15 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
                 statement.setLong(1, revision.number());
                 statement.setObject(2, operationId);
                 statement.setObject(3, acknowledgedOccurrenceId);
-                statement.executeUpdate();
+                if (statement.executeUpdate() != 1) {
+                    throw new SQLException("Missing eligibility transition");
+                }
             }
             commitAttempted = true;
             connection.commit();
             return EligibilityConfirmationResult.CONFIRMED;
         } catch (SQLException failure) {
-            if (commitAttempted && isEligibilityDurable(operationId, revision)) {
+            if (commitAttempted && isEligibilityDurable(operationId, revision, acknowledgedOccurrenceId)) {
                 return EligibilityConfirmationResult.ALREADY_CONFIRMED;
             }
             throw new PolicyRepositoryStoreException("revision eligibility transition could not be established",
@@ -277,15 +349,16 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
     }
 
     private static EligibilityConfirmationResult eligibilityFor(Connection connection, long revisionNumber,
-                                                                  UUID operationId) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement("SELECT operation_id "
+                                                                  UUID operationId, UUID occurrence) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT operation_id, acknowledged_occurrence_id "
                 + "FROM themis_policy_revision_eligibility WHERE revision_number = ?")) {
             statement.setLong(1, revisionNumber);
             try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) {
                     return null;
                 }
-                if (!operationId.equals(rows.getObject("operation_id", UUID.class))) {
+                if (!operationId.equals(rows.getObject("operation_id", UUID.class))
+                        || !occurrence.equals(rows.getObject("acknowledged_occurrence_id", UUID.class))) {
                     throw new EligibilityCorrelationException(operationId,
                             new RepositoryRevision(revisionNumber, "0".repeat(64)));
                 }
@@ -294,11 +367,11 @@ public final class JdbcPolicyRepositoryStore implements PolicyRepositoryStore {
         }
     }
 
-    private boolean isEligibilityDurable(UUID operationId, RepositoryRevision revision) {
+    private boolean isEligibilityDurable(UUID operationId, RepositoryRevision revision, UUID occurrence) {
         try (Connection connection = dataSource.getConnection()) {
             StoredPolicyRevision committed = byOperation(connection, operationId).orElse(null);
             return committed != null && committed.revision().equals(revision)
-                    && isEligible(connection, revision.number());
+                    && eligibilityFor(connection, revision.number(), operationId, occurrence) != null;
         } catch (SQLException unavailable) {
             return false;
         }

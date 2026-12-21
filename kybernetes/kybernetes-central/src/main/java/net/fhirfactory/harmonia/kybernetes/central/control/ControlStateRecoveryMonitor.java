@@ -63,13 +63,17 @@ public final class ControlStateRecoveryMonitor {
      */
     public ControlStateResult check(ControlPlaneStateSnapshot source) {
         Objects.requireNonNull(source, "source");
-        if (!restricted(source) || !verified(source)) {
+        if (!restricted(source)) {
+            return null;
+        }
+        var current = prepare(source);
+        if (!current.getAsBoolean()) {
             return null;
         }
         long epoch = source.authority().controlEpoch();
         String recoveryIdentity = "Kybernetes.Recovery:" + epoch + ":" + source.currentState().stateEpoch();
         UUID operationId = UUID.nameUUIDFromBytes(recoveryIdentity.getBytes(StandardCharsets.UTF_8));
-        return store.clearAfterVerifiedRecovery(operationId, epoch, AUTOMATIC_ACTOR, true);
+        return store.clearAfterVerifiedRecovery(operationId, epoch, AUTOMATIC_ACTOR, current);
     }
 
     /**
@@ -98,11 +102,12 @@ public final class ControlStateRecoveryMonitor {
             return new ControlStateResult(ControlStateResult.Status.APPLIED, operationId, state, epoch,
                     "NO_STATE_CHANGE");
         }
-        if (!verified(source)) {
+        var current = prepare(source);
+        if (!current.getAsBoolean()) {
             return new ControlStateResult(ControlStateResult.Status.REJECTED, operationId, state, epoch,
                     "RECOVERY_NOT_VERIFIED");
         }
-        return store.clearAfterVerifiedRecovery(operationId, epoch, actorId, true);
+        return store.clearAfterVerifiedRecovery(operationId, epoch, actorId, current);
     }
 
     private boolean restricted(ControlPlaneStateSnapshot source) {
@@ -110,11 +115,20 @@ public final class ControlStateRecoveryMonitor {
                 && source.currentState().isCurrentAt(clock.instant());
     }
 
-    private boolean verified(ControlPlaneStateSnapshot source) {
+    /** Bind the same evidence to admission and the last local check before commit. */
+    private java.util.function.BooleanSupplier prepare(ControlPlaneStateSnapshot source) {
         try {
-            return verifier.isVerified(source);
+            var evidence = verifier.prepare(source);
+            return () -> {
+                try {
+                    return evidence.getAsBoolean() && restricted(source)
+                            && source.authority().validUntil().isAfter(clock.instant());
+                } catch (RuntimeException unavailable) {
+                    return false;
+                }
+            };
         } catch (RuntimeException unavailable) {
-            return false;
+            return () -> false;
         }
     }
 }

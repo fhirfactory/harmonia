@@ -105,7 +105,6 @@ public final class KybernetesCentralEngine implements AutoCloseable {
     private volatile long lastControlEpoch = 1;
     private volatile long lastStateEpoch;
     private volatile StateCacheSnapshot latest;
-
     /**
      * Wires the accepted stores and host services, then binds recovery verification to this engine's fenced control store.
      *
@@ -212,7 +211,6 @@ public final class KybernetesCentralEngine implements AutoCloseable {
                 task -> daemon(task, "kybernetes-postgres-probes"));
         probeExecutor.setRemoveOnCancelPolicy(true);
     }
-
     /**
      * Starts the protected mesh and HTTPS listener before attempting PostgreSQL recovery, so pair-loss enforcement
      * remains available during database unavailability. Reconciliation and probe workers begin immediately; failure
@@ -256,7 +254,6 @@ public final class KybernetesCentralEngine implements AutoCloseable {
             throw failure;
         }
     }
-
     /**
      * Returns the current projection only while its authoritative PostgreSQL lease remains current. Expired or
      * invalidated cached content is not returned as fallback authority.
@@ -265,6 +262,11 @@ public final class KybernetesCentralEngine implements AutoCloseable {
      */
     public java.util.Optional<StateCacheSnapshot> currentState() {
         return stateCache.current();
+    }
+    /** Install the Themis reporting contract on the existing protected listener before startup. */
+    public void integrity(net.fhirfactory.harmonia.kybernetes.central.launch.KybernetesCentralConfiguration config) {
+        if (!settings.equals(config.engineSettings())) throw new IllegalArgumentException("Foreign engine");
+        httpApi.integrity(themisControlSink, config, clock, mesh);
     }
 
     /**

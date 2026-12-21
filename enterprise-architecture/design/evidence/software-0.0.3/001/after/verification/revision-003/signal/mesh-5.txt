@@ -1,0 +1,22 @@
+Mon Dec 21 08:07:42 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/signal -XX:-UsePerfData
+javac 21.0.13.1
+c69a11dcf9dc25eeedb23908b0bbd22a8034fb1441f4d3e167107198c2d1c4f2  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/signal/../bind-witness.py
+Verified 896 inputs against reactor-11 67de5914d34a81022dea8e555f355739c9c9b2a10f72b5bfcceb64bfde08bb82
+Ordered runtime files 1437 ffd74353b8e0d1d7878d4be9a48085aa52b5703cad21a8cda4f462a9bb1c6c67
+Policy report
+e663842fdadf9749f1255c0ef391eefb7a74c6e4c759f84f525b3123bcad03e0  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/signal/../live-policy/ClusterPolicy.java
+b98b11716eefef97e2cdc226e4bf747474eea35fb09a57f7e6f5f2475316717a  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/signal/SignalWitness.java
+6f7d9195a45b6bfb8ef6f4b66d77c6be707e4ed578794f09d2df99bae8e50dda  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/signal/../bootstrap/BootstrapWitness.java
+605960b2587d09b74046d5b1155ffe27eeccf1e460ab3f5a718eb036064022d0  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/signal/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/signal -XX:-UsePerfData
+ca204fd36bcda65ef1a26caa2cc163f069a4b5e6591c95d1419826948bd29ac0  -
+PASS healthy to integrity denial, then local denial through both lost deliveries
+PASS initial single attributed hold epoch=2, no halt, custody checked
+PASS replacement reconciles before startup and still lacks normal permission
+PASS restart single attributed hold epoch=2, no halt, custody checked
+Mon Dec 21 08:08:34 UTC 2026
+Runtime correspondence PASS
+exit 0

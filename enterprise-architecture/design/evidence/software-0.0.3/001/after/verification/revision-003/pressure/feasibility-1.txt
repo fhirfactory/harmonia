@@ -1,0 +1,11 @@
+Mon Dec 21 06:57:56 UTC 2026
+KLEIO_MIB=300
+269975134f37c6d63b42134b0102c3fd088160a265f912e98e5e328ca9e8fbc1  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/PressureWitness.java
+453fa3577e1398d10c8ea9eb2e8e05151a749dbb5a3367ee3ac474651dec0aba  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+Observed 300 MiB custody and first attempt elapsedMs=4262 status=UNCONFIRMED reason=Optional[COMMIT_OUTCOME_UNCERTAIN] outstanding=1
+PASS original retained and no false confirmation, large delivery unproved
+Mon Dec 21 06:58:19 UTC 2026
+KLEIO_MIB=300
+exit 0

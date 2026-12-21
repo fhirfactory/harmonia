@@ -1,0 +1,20 @@
+Mon Dec 21 03:34:13 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Linux 7.0.0-44-generic x86_64 GNU/Linux
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003 -XX:-UsePerfData
+[1mApache Maven 3.8.7[m
+Maven home: /usr/share/maven
+Java version: 21.0.13.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-21-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.0.0-44-generic", arch: "amd64", family: "unix"
+-Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003 -XX:-UsePerfData
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+timeout -k 10s 420s mvn -o -B -fae -pl kleio/kleio-persistence -am -Dtest=AuditEnforcementTest\,PostgreSqlAuditEventStoreIntegrationTest\,AuditReconstructionTest\,AuditStoreBoundaryTest -Dsurefire.failIfNoSpecifiedTests=false test 
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.143 s -- in net.fhirfactory.harmonia.kleio.persistence.AuditEnforcementTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.940 s -- in net.fhirfactory.harmonia.kleio.persistence.AuditReconstructionTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.492 s -- in net.fhirfactory.harmonia.kleio.persistence.PostgreSqlAuditEventStoreIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.396 s -- in net.fhirfactory.harmonia.kleio.persistence.AuditStoreBoundaryTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  23.862 s
+exit 0

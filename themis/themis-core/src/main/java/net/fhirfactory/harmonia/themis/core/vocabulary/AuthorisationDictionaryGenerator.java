@@ -237,7 +237,9 @@ public final class AuthorisationDictionaryGenerator {
                 "kybernetesAgentRegister", "kybernetesAgentDeregister", "kybernetesAgentHeartbeat",
                 "kybernetesAgentObservation", "kybernetesAgentStateRead", "kybernetesSystemHaltReport",
                 "kybernetesGlobalHold", "kybernetesGlobalRecovery", "kybernetesSystemStateRead",
-                "kybernetesMetricsRead"))) {
+                "kybernetesMetricsRead", "kybernetesThemisIntegrityReport",
+                "kleioSubmit", "kleioJournalImport", "kleioReadMetadata", "kleioReadDigest",
+                "kleioReadValue", "kleioReadReference", "kleioDisclose"))) {
             throw new IllegalArgumentException("vocabulary omits required infrastructure operation definitions");
         }
         return Map.copyOf(operations);
@@ -328,6 +330,8 @@ public final class AuthorisationDictionaryGenerator {
                             "%s");
                     public static final Topic CHANGE_FUNCTION = Topic.fromCanonicalNameWithVersion(
                             "%s");
+                    public static final Topic FORWARD_FUNCTION = Topic.fromCanonicalNameWithVersion(
+                            "%s");
                     public static final Topic CONFIDENTIAL_REQUIREMENT = Topic.fromCanonicalNameWithVersion(
                             "%s");
                     public static final Topic FHIR_R4_PATIENT_CONTENT_SCHEMA =
@@ -413,7 +417,8 @@ public final class AuthorisationDictionaryGenerator {
                     }
                 }
                 """.formatted(javaString(definition.release()), javaString(definition.contextId()),
-                javaString(definition.changeContextId()), patientConcept, access, change, confidential,
+                javaString(definition.changeContextId()), patientConcept, access, change,
+                javaString(definition.topics().get("forward").getCanonicalNameWithVersion()), confidential,
                 definition.fhirResourceType().name(), echoOperationalEvent,
                 javaString(echoSyncAdmission.id()), javaString(echoSyncAdmission.contextId()),
                 javaString(echoAsyncAdmission.id()), javaString(echoAsyncAdmission.contextId()),
@@ -457,6 +462,7 @@ public final class AuthorisationDictionaryGenerator {
         }
     }
 
+    /** Keep each vocabulary entry paired with its registered enforcement description. */
     private record Definition(String release, String contextId, String methodName,
                               String changeContextId, String changeMethodName,
                               Map<String, Topic> topics, FhirR4ResourceType fhirResourceType,

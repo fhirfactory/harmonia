@@ -1,0 +1,8 @@
+<temporal-defaults module="ponos" revision="001" standing="review">
+  <parameter name="taskAcceptance" unit="ms" value="5000" basis="F" />
+  <parameter name="supervision" unit="ms" value="2000" basis="F" />
+  <parameter name="lease" unit="ms" value="10000" basis="F" />
+  <parameter name="renew" unit="ms" value="3000" basis="F" />
+  <parameter name="execution" unit="ms" value="60000" basis="F" />
+  <parameter name="cancel" unit="ms" value="5000" basis="F" />
+</temporal-defaults>

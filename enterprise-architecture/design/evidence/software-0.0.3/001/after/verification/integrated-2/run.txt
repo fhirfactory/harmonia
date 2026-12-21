@@ -1,0 +1,37 @@
+Sun Dec 20 00:06:29 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Linux 7.0.0-44-generic x86_64 GNU/Linux
+[1mApache Maven 3.8.7[m
+Maven home: /usr/share/maven
+Java version: 21.0.13.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-21-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.0.0-44-generic", arch: "amd64", family: "unix"
+-Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/kleio-work -XX:-UsePerfData
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+timeout -k 10s 900s mvn -o -B -fae -DreuseForks=false -Dtest=LogEventProvenanceMigrationIT,LogCentralPostgreSQLHaLiveIT,LogRetrievalThemisPostgreSQLLiveIT,AuditReconstructionTest,SingleRepresentationTest -Dsurefire.failIfNoSpecifiedTests=false verify
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in net.fhirfactory.harmonia.model.core.information.entity.SingleRepresentationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.03 s -- in net.fhirfactory.harmonia.themis.central.distribution.BootstrapBoundaryLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 94.56 s -- in net.fhirfactory.harmonia.themis.central.distribution.ThemisCentralSatelliteLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 124.5 s -- in net.fhirfactory.harmonia.themis.central.distribution.CentralProcessPlanLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.56 s -- in net.fhirfactory.harmonia.themis.central.bootstrap.BootstrapJournalReconciliationLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.50 s -- in net.fhirfactory.harmonia.themis.central.identity.KeycloakAuthenticationLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.418 s -- in net.fhirfactory.harmonia.themis.central.repository.ThemisPostgresHaLiveIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.409 s -- in net.fhirfactory.harmonia.themis.central.operation.PostgresMemberProbeLiveIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.82 s -- in net.fhirfactory.harmonia.echo.central.retrieval.LogRetrievalThemisPostgreSQLLiveIT
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.52 s -- in net.fhirfactory.harmonia.echo.central.retrieval.LogEventProvenanceMigrationIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.93 s -- in net.fhirfactory.harmonia.echo.central.persistence.LogCentralPostgreSQLHaLiveIT
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 75.27 s -- in net.fhirfactory.harmonia.themis.central.distribution.KybernetesDistributedControlPlaneLiveIT
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.794 s -- in net.fhirfactory.harmonia.kybernetes.central.halt.PostgresHaFailoverLiveIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 56.92 s -- in net.fhirfactory.harmonia.kybernetes.central.security.HostLocalThemisAuthorisationLiveIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.453 s -- in net.fhirfactory.harmonia.kybernetes.central.repository.TargetRevisionStoreLiveIT
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.74 s -- in net.fhirfactory.harmonia.kleio.persistence.AuditReconstructionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  08:59 min
+[INFO] Finished at: 2026-12-20T11:15:29+11:00
+exit 0
+Sun Dec 20 00:15:29 UTC 2026

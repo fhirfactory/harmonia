@@ -1,0 +1,13 @@
+Mon Dec 21 07:05:44 UTC 2026
+Python 3.12.3
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003 -XX:-UsePerfData
+javac 21.0.13.1
+88c88cac78ecc38b082f4693a568132604577b0a9c51d6c7052acd681d22c2e9  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/interop/witness.py
+2d32b60bf023c35ece540381b3f79f5670732238294073cc9c1463731be62919  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/interop/ParcelWitness.java
+ddc65aeda7f6aeaf5a6c02e1b0517f036c57e2ff82fa17620418d6096c3f212e  kleio/kleio-core/src/main/java/net/fhirfactory/harmonia/kleio/core/AuditParcelCodec.java
+timeout 60s python3 -B enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/interop/witness.py
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/interop -XX:-UsePerfData
+text PASS 41c3a90a 6da52b0aeb87c36b8b897f991a0c21570222565e3ac7f7708f8204353f1bb91f 588 968920d6c34d861f367b0632f549034f0f30f4ce70cf9ec6e1ae4139de023561
+binary PASS 00ff8041 3507b01e644277ad3cd10dadd6e33cb801151e62e3cb899a67409ef701d6079c 616 66ec7f8370555becb644fc92e70973990492137b3763e4644f4841f8772f1b72
+reference PASS 00ff8041 3507b01e644277ad3cd10dadd6e33cb801151e62e3cb899a67409ef701d6079c 627 6002c29f585b2ee6b795f39df0401a2be8cb31fb4a1ab3c057148aba9a8bc6d7
+exit 0

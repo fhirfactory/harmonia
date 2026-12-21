@@ -1,0 +1,13 @@
+Mon Dec 21 07:00:10 UTC 2026
+84d89796fe96c605e813da74c2b1609dfb434e09af2ae6ca4b8ff868460e4c29  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/capacity/CapacityWitness.java
+34dfb56acbde96c053e12c11c4b2b5617925257b1aaa72f76978b274f8ab27fc  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/capacity/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/capacity -XX:-UsePerfData
+PASS duplicate writer credit refused, independent share admitted, rollback released
+Observed LIVE confirmed=1994 p50Ms=40.88 p95Ms=73.41 maxMs=344.49
+Observed RECOVERY confirmed=1998 p50Ms=41.70 p95Ms=73.00 maxMs=346.94
+Observed OPTIONAL confirmed=1877 p50Ms=33.66 p95Ms=178.03 maxMs=346.81
+Observed attempts=6000 seconds=17.350 confirmedPerSecond=338.27 other={DISPATCH_FULL=131}
+Observed Context=5869 Value=5869 confirmed=5869
+Mon Dec 21 07:00:33 UTC 2026
+exit 0

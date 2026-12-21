@@ -115,9 +115,13 @@ public final class PolicyRepositoryManagementService implements PolicyRepository
             }
             throw failed;
         }
-        Occurrence completion = new Occurrence(UUID.randomUUID(), java.time.Instant.now(),
-                actor.passport().identityId(), operationId + ":" + committed.number(),
-                "POLICY_REPOSITORY_LOAD_COMMITTED");
+        Occurrence completion;
+        try {
+            completion = store.releaseOccurrence(operationId, committed);
+        } catch (RuntimeException unavailable) {
+            signalIntegrityFailure("THEMIS_REPOSITORY_AUDIT_UNCONFIRMED");
+            throw new RepositoryAuditUnconfirmedException(operationId, committed);
+        }
         if (!capture(completion)) {
             signalIntegrityFailure("THEMIS_REPOSITORY_AUDIT_UNCONFIRMED");
             throw new RepositoryAuditUnconfirmedException(operationId, committed);

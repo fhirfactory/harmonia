@@ -39,6 +39,9 @@ final class PostgreSqlAuditStoreTestDatabase {
 
     /** Least-privilege runtime credentials used by the persistence implementation under test. */
     static DataSource dataSource;
+    /** Read-only and insert-only identities exercise independent grants. */
+    static DataSource readerDataSource;
+    static DataSource ledgerDataSource;
 
     /** Utility fixture has only static lifecycle and assertion operations. */
     private PostgreSqlAuditStoreTestDatabase() {
@@ -56,6 +59,8 @@ final class PostgreSqlAuditStoreTestDatabase {
         applySchema(administratorDataSource);
         applySchema(administratorDataSource);
         createWriterRole(administratorDataSource);
+        readerDataSource = dataSource("kleio_reader", "reader-test");
+        ledgerDataSource = dataSource("kleio_history", "history-test");
         dataSource = dataSource("kleio_test_writer", "kleio-test-writer-password");
     }
 
@@ -170,7 +175,13 @@ final class PostgreSqlAuditStoreTestDatabase {
     private static void createWriterRole(DataSource source) throws SQLException {
         try (Connection connection = source.getConnection(); var statement = connection.createStatement()) {
             statement.execute("CREATE ROLE kleio_test_writer LOGIN PASSWORD 'kleio-test-writer-password'");
-            statement.execute("GRANT USAGE ON SCHEMA kleio TO kleio_test_writer");
+            statement.execute("CREATE ROLE kleio_reader LOGIN PASSWORD 'reader-test'");
+            statement.execute("CREATE ROLE kleio_history LOGIN PASSWORD 'history-test'");
+            statement.execute("GRANT USAGE ON SCHEMA kleio TO kleio_test_writer, kleio_reader, kleio_history");
+            statement.execute("GRANT INSERT (access_id,event_id,reader_id,access_kind) ON kleio.audit_access TO kleio_history");
+            statement.execute("GRANT SELECT ON kleio.audit_context, kleio.audit_value, "
+                    + "kleio.audit_context_route, kleio.audit_context_security, kleio.audit_context_source_label "
+                    + "TO kleio_reader");
             statement.execute("GRANT SELECT, INSERT ON kleio.audit_context, kleio.audit_value, "
                     + "kleio.audit_context_route, kleio.audit_context_security, kleio.audit_context_source_label "
                     + "TO kleio_test_writer");

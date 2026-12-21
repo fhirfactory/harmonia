@@ -1,0 +1,22 @@
+Input,Role,Build output,Exact bytes
+calliope/src/test/resources/net/fhirfactory/harmonia/model/core/naming/interchange/malformed-mask-order.xml,test,calliope/target/test-classes/net/fhirfactory/harmonia/model/core/naming/interchange/malformed-mask-order.xml,MATCH
+calliope/src/test/resources/net/fhirfactory/harmonia/model/core/naming/interchange/ordinary-mask-empty-constraint.xml,test,calliope/target/test-classes/net/fhirfactory/harmonia/model/core/naming/interchange/ordinary-mask-empty-constraint.xml,MATCH
+calliope/src/test/resources/net/fhirfactory/harmonia/model/core/naming/interchange/ordinary-mask.xml,test,calliope/target/test-classes/net/fhirfactory/harmonia/model/core/naming/interchange/ordinary-mask.xml,MATCH
+calliope/src/test/resources/net/fhirfactory/harmonia/model/core/naming/interchange/topic.xml,test,calliope/target/test-classes/net/fhirfactory/harmonia/model/core/naming/interchange/topic.xml,MATCH
+calliope/src/test/resources/net/fhirfactory/harmonia/model/core/naming/interchange/universal-mask.xml,test,calliope/target/test-classes/net/fhirfactory/harmonia/model/core/naming/interchange/universal-mask.xml,MATCH
+echo/echo-central/src/main/resources/db/log-event-migration-001-source-provenance-rollback.sql,main,echo/echo-central/target/classes/db/log-event-migration-001-source-provenance-rollback.sql,MATCH
+echo/echo-central/src/main/resources/db/log-event-migration-001-source-provenance.sql,main,echo/echo-central/target/classes/db/log-event-migration-001-source-provenance.sql,MATCH
+echo/echo-central/src/main/resources/db/log-event-restore-verification.sql,main,echo/echo-central/target/classes/db/log-event-restore-verification.sql,MATCH
+echo/echo-central/src/main/resources/db/log-event-schema.sql,main,echo/echo-central/target/classes/db/log-event-schema.sql,MATCH
+kleio/kleio-core/src/main/resources/kleio-timing.xml,main,kleio/kleio-core/target/classes/kleio-timing.xml,MATCH
+kleio/kleio-persistence/src/main/resources/db/kleio-audit-schema.sql,main,kleio/kleio-persistence/target/classes/db/kleio-audit-schema.sql,MATCH
+kleio/kleio-persistence/src/main/resources/kleio-persistence-startup.xml,main,kleio/kleio-persistence/target/classes/kleio-persistence-startup.xml,MATCH
+kybernetes/kybernetes-central/src/main/resources/net/fhirfactory/harmonia/kybernetes/central/repository/schema.sql,main,kybernetes/kybernetes-central/target/classes/net/fhirfactory/harmonia/kybernetes/central/repository/schema.sql,MATCH
+kybernetes/kybernetes-central/src/main/resources/net/fhirfactory/harmonia/kybernetes/central/synkrisis/operational-target-state.xsd,main,kybernetes/kybernetes-central/target/classes/net/fhirfactory/harmonia/kybernetes/central/synkrisis/operational-target-state.xsd,MATCH
+kybernetes/kybernetes-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.kybernetes.agent.control.KybernetesAgentProcessingPolicy,test,kybernetes/kybernetes-central/target/test-classes/META-INF/services/net.fhirfactory.harmonia.kybernetes.agent.control.KybernetesAgentProcessingPolicy,MATCH
+themis/themis-api/src/main/resources/net/fhirfactory/harmonia/themis/api/vocabulary/themis-foundation-vocabulary.json,main,themis/themis-api/target/classes/net/fhirfactory/harmonia/themis/api/vocabulary/themis-foundation-vocabulary.json,MATCH
+themis/themis-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture,test,themis/themis-central/target/test-classes/META-INF/services/net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture,MATCH
+themis/themis-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.themis.central.control.ControlSignalSink,test,themis/themis-central/target/test-classes/META-INF/services/net.fhirfactory.harmonia.themis.central.control.ControlSignalSink,MATCH
+themis/themis-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource,test,themis/themis-central/target/test-classes/META-INF/services/net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource,MATCH
+themis/themis-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.themis.central.journal.SourceJournal$Identity,test,themis/themis-central/target/test-classes/META-INF/services/net.fhirfactory.harmonia.themis.central.journal.SourceJournal$Identity,MATCH
+themis/themis-central/src/test/resources/keycloak/themis-live-realm.json,test,themis/themis-central/target/test-classes/keycloak/themis-live-realm.json,MATCH

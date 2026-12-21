@@ -1,0 +1,13 @@
+Mon Dec 21 03:53:04 UTC 2026
+6cad96cbd678619487d5fda07d703d2e9e131faf69e193d283cc842c85cb2791  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/ClusterWitness.java
+a7c9b3f064aaeb4984cafd40500a766a5125179c5e9d1559100894dd85b128f4  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+Ready role 0 PID 361058
+Ready role 1 PID 361506
+Ready role 2 PID 361762
+Ready role 3 PID 361816
+PASS two independent senders, two Central instances, one synchronous immutable event
+Ready role 1 PID 362094
+Ready role 2 PID 362568
+PASS new peer processes after promotion confirmed original receipt time, route and Value
+Mon Dec 21 03:53:42 UTC 2026

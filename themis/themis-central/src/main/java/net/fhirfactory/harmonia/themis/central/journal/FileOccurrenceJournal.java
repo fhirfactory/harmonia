@@ -2,6 +2,7 @@
 package net.fhirfactory.harmonia.themis.central.journal;
 
 import java.io.IOException;
+import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
@@ -90,14 +91,17 @@ public final class FileOccurrenceJournal implements OccurrenceJournal {
                     Map<String, Object> complete = new LinkedHashMap<>(authenticated);
                     complete.put("hmac", mac);
                     byte[] line = json.encode(complete);
-                    if (line.length > MAX_RECORD_BYTES || current.sequence() >= MAX_RECORDS) {
+                    if (line.length > MAX_RECORD_BYTES || current.sequence() >= MAX_RECORDS
+                            || channel.size() + line.length + 1L > MAX_JOURNAL_BYTES) {
                         throw new JournalException("occurrence journal capacity bound is reached");
                     }
                     channel.position(channel.size());
                     ByteBuffer output = ByteBuffer.allocate(line.length + 1);
                     output.put(line).put((byte) '\n').flip();
                     while (output.hasRemaining()) {
-                        channel.write(output);
+                        if (channel.write(output) <= 0) {
+                            throw new JournalException("Journal write made no progress");
+                        }
                     }
                     channel.force(true);
                     return null;
@@ -248,18 +252,31 @@ public final class FileOccurrenceJournal implements OccurrenceJournal {
     }
 
     private byte[] encodeOccurrence(Occurrence occurrence) {
-        return json.encode(Map.of("occurrenceId", occurrence.occurrenceId().toString(),
+        Map<String, Object> payload = new LinkedHashMap<>(Map.of("occurrenceId", occurrence.occurrenceId().toString(),
                 "originalTime", occurrence.originalTime().toString(), "actorIdentity", occurrence.actorIdentity(),
                 "context", occurrence.context(), "outcomeCode", occurrence.outcomeCode()));
+        if (occurrence.origin() != null) {
+            payload.put("origin", occurrence.origin().toCanonicalString());
+            payload.put("capturedAt", occurrence.capturedAt().toString());
+        }
+        return json.encode(payload);
     }
 
     private Occurrence decodeOccurrence(byte[] bytes) throws JournalException {
         try {
             Map<String, Object> fields = asObject(json.decodeCanonical(bytes));
-            requireKeys(fields, "occurrenceId", "originalTime", "actorIdentity", "context", "outcomeCode");
+            boolean attributed = fields.containsKey("origin");
+            if (attributed) {
+                requireKeys(fields, "occurrenceId", "originalTime", "actorIdentity", "context", "outcomeCode",
+                        "origin", "capturedAt");
+            } else {
+                requireKeys(fields, "occurrenceId", "originalTime", "actorIdentity", "context", "outcomeCode");
+            }
             return new Occurrence(UUID.fromString(text(fields.get("occurrenceId"))),
                     java.time.Instant.parse(text(fields.get("originalTime"))), text(fields.get("actorIdentity")),
-                    text(fields.get("context")), text(fields.get("outcomeCode")));
+                    text(fields.get("context")), text(fields.get("outcomeCode")),
+                    attributed ? SoftwareComponentInstanceReference.fromCanonicalString(text(fields.get("origin"))) : null,
+                    attributed ? java.time.Instant.parse(text(fields.get("capturedAt"))) : null);
         } catch (RuntimeException invalid) {
             throw new JournalException("occurrence journal source record is invalid", invalid);
         }
@@ -325,11 +342,14 @@ public final class FileOccurrenceJournal implements OccurrenceJournal {
         return text;
     }
 
+    /** Retain the verified chain position for the next append under the same lock. */
     private record JournalState(List<Occurrence> occurrences, long sequence, String headHash) {
     }
 
+    /** Run one protected journal operation under the process lock and release it even on failure. */
     @FunctionalInterface
     private interface JournalOperation<T> {
+        /** Propagate custody failure without returning partially verified evidence. */
         T run() throws JournalException;
     }
 }

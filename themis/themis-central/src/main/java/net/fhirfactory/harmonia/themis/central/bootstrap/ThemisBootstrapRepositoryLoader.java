@@ -116,6 +116,7 @@ public final class ThemisBootstrapRepositoryLoader {
             throw new IllegalStateException("Bootstrap retry identity differs from the committed operation actor");
         }
         Occurrence completedOccurrence = existing == null ? null : completionOccurrence(operationId, existing);
+        boolean fromJournal = completedOccurrence != null;
         boolean alreadyEligible = existing != null && repositoryStore.current()
                 .filter(current -> current.revision().equals(existing.revision())).isPresent();
         if (alreadyEligible) {
@@ -142,7 +143,7 @@ public final class ThemisBootstrapRepositoryLoader {
                     request.authorisationContextId(), (existing == null ? "INITIAL_REPOSITORY_LOAD_COMMITTED_"
                             : "INITIAL_REPOSITORY_LOAD_RECONCILED_") + committed.number());
             try {
-                journal.append(completedOccurrence);
+                completedOccurrence = journal.appendForCapture(completedOccurrence);
             } catch (JournalException | RuntimeException unavailable) {
                 signalHalt("THEMIS_BOOTSTRAP_COMPLETION_JOURNAL_UNAVAILABLE");
                 throw new BootstrapOutcomeUncertainException(operationId, committed, unavailable);
@@ -150,7 +151,8 @@ public final class ThemisBootstrapRepositoryLoader {
         }
         boolean auditConfirmed;
         try {
-            auditConfirmed = auditCapture.captureConfirmed(completedOccurrence);
+            auditConfirmed = fromJournal ? auditCapture.importConfirmed(completedOccurrence)
+                    : auditCapture.captureConfirmed(completedOccurrence);
         } catch (RuntimeException unavailable) {
             auditConfirmed = false;
         }
@@ -182,10 +184,17 @@ public final class ThemisBootstrapRepositoryLoader {
         try {
             String committed = "INITIAL_REPOSITORY_LOAD_COMMITTED_" + existing.revision().number();
             String reconciled = "INITIAL_REPOSITORY_LOAD_RECONCILED_" + existing.revision().number();
-            return journal.replay().stream().filter(occurrence -> occurrence.occurrenceId().equals(operationId)
-                    && occurrence.actorIdentity().equals(existing.actorIdentity())
-                    && (occurrence.outcomeCode().equals(committed) || occurrence.outcomeCode().equals(reconciled)))
-                    .findFirst().orElse(null);
+            var matches = journal.replay().stream()
+                    .filter(occurrence -> occurrence.occurrenceId().equals(operationId)).distinct().toList();
+            if (matches.isEmpty()) {
+                return null;
+            }
+            var completion = matches.getFirst();
+            if (matches.size() != 1 || !completion.actorIdentity().equals(existing.actorIdentity())
+                    || !(completion.outcomeCode().equals(committed) || completion.outcomeCode().equals(reconciled))) {
+                throw new IllegalStateException("Inconsistent Bootstrap completion evidence");
+            }
+            return completion;
         } catch (JournalException | RuntimeException unavailable) {
             signalHalt("THEMIS_BOOTSTRAP_COMPLETION_JOURNAL_UNAVAILABLE");
             throw new BootstrapOutcomeUncertainException(operationId, existing.revision(), unavailable);

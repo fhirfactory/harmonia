@@ -2,22 +2,51 @@
 package net.fhirfactory.harmonia.themis.central.launch.support;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Instant;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-
+import net.fhirfactory.harmonia.model.core.naming.Topic;
+import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
 import net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture;
 import net.fhirfactory.harmonia.themis.central.control.ControlSignalSink;
 import net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource;
 import net.fhirfactory.harmonia.themis.central.control.valuesets.ControlSignal;
 import net.fhirfactory.harmonia.themis.central.journal.Occurrence;
-import java.util.concurrent.CountDownLatch;
+import net.fhirfactory.harmonia.themis.central.journal.SourceJournal;
 
 /** Test-only provider for explicit, recorded local authority ports in separate-process integration scenarios. */
-public final class CentralTestServices implements MandatoryAuditCapture, ProcessingPermissionSource,
+public final class CentralTestServices implements SourceJournal.Identity, MandatoryAuditCapture, ProcessingPermissionSource,
         ControlSignalSink {
+    /** Bind the synthetic node to the same original identity after process replacement. */
+    @Override
+    public SoftwareComponentInstanceReference authenticatedOrigin(String node) {
+        if (node == null || node.isBlank()) {
+            throw new IllegalArgumentException("Missing test node");
+        }
+        return new SoftwareComponentInstanceReference("Synthetic",
+                Topic.builder().addEntry("Component", "ThemisCentral", "1").build(),
+                UUID.nameUUIDFromBytes(node.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    /** The recovery process alone receives a separate grant for this source's initial revision. */
+    @Override
+    public boolean importConfirmed(Occurrence occurrence) {
+        String grant = System.getProperty("themis.test.bootstrap-import-source");
+        if (grant == null || grant.isBlank() || occurrence == null || occurrence.capturedAt() == null
+                || !authenticatedOrigin(grant).equals(occurrence.origin())
+                || !occurrence.outcomeCode().equals("INITIAL_REPOSITORY_LOAD_COMMITTED_1")) {
+            return false;
+        }
+        String operation = occurrence.occurrenceId().toString();
+        return !isWithheld(operation, occurrence) && recordAuditOutcome("IMPORT_PERMITTED", operation, "1", occurrence)
+                && recordAuditOutcome("CONFIRMED", operation, "1", occurrence);
+    }
+
     /** Test fixture confirms its controlled audit capture boundary. */
     @Override
     public boolean captureConfirmed(Occurrence occurrence) {

@@ -4,6 +4,8 @@ package net.fhirfactory.harmonia.kybernetes.central.mesh;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.function.BiFunction;
+import net.fhirfactory.harmonia.kybernetes.api.domain.ThemisIntegrityReport;
 import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -70,6 +72,43 @@ public final class JGroupsCentralMesh implements AutoCloseable {
         this.notificationExecutor = Objects.requireNonNull(notificationExecutor, "notificationExecutor");
         this.notificationHandler = Objects.requireNonNull(notificationHandler, "notificationHandler");
         this.probeBatchHandler = batch -> { };
+    }
+
+    private volatile BiFunction<String, ThemisIntegrityReport, Map<String,Object>> reporting;
+    private final AtomicBoolean handlingReport = new AtomicBoolean();
+
+    /** Only this unicast schema may originate outside the Central pair. Existing notice rules stay unchanged. */
+    public void installIntegrityHandler(BiFunction<String, ThemisIntegrityReport, Map<String,Object>> handler) {
+        if (started.get() || reporting != null) throw new IllegalStateException("Mesh already configured");
+        reporting = Objects.requireNonNull(handler);
+    }
+
+    /** Admit one bounded observation at a time. Uncertainty leaves the original report with its sender. */
+    private void observe(JChannel active, Message message, Map<String,Object> frame) {
+        var sender = message.getSrc();
+        if (reporting == null || !active.getAddress().equals(message.getDest())
+                || !nodeId.equals(frame.get("destination")) || !active.getView().containsMember(sender)
+                || !frame.keySet().equals(java.util.Set.of("integrity", "passport", "attempt", "destination"))
+                || !(frame.get("integrity") instanceof Map<?,?> fields)
+                || !(frame.get("passport") instanceof String credential)
+                || !(frame.get("attempt") instanceof String attempt)
+                || !java.util.UUID.fromString(attempt).toString().equals(attempt)
+                || !handlingReport.compareAndSet(false, true)) return;
+        try {
+            notificationExecutor.execute(() -> {
+                try {
+                    var receipt = reporting.apply(credential, ThemisIntegrityReport.decode(fields));
+                    byte[] response = jsonCodec.encode(Map.of("handling", receipt, "attempt", attempt));
+                    active.send(new BytesMessage(sender, response));
+                } catch (Exception unavailable) {
+                    // Do not echo protected evidence or acknowledge a failed or uncertain write.
+                } finally {
+                    handlingReport.set(false);
+                }
+            });
+        } catch (RuntimeException stopped) {
+            handlingReport.set(false);
+        }
     }
 
     /**
@@ -235,6 +274,10 @@ public final class JGroupsCentralMesh implements AutoCloseable {
                 }
                 @SuppressWarnings("unchecked")
                 Map<String, Object> values = (Map<String, Object>) map;
+                if (values.containsKey("integrity")) {
+                    observe(active, message, values);
+                    return;
+                }
                 String sender = centralId(message.getSrc());
                 if (sender == null) {
                     return;

@@ -1,0 +1,72 @@
+Mon Dec 21 07:25:56 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+javac 21.0.13.1
+c69a11dcf9dc25eeedb23908b0bbd22a8034fb1441f4d3e167107198c2d1c4f2  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/../bind-witness.py
+Verified 887 inputs against reactor-9 9d4ebb324718b06a62d418635a6b2593024a4be7153a538ef91ec8c4f8c4897b
+Ordered runtime files 482 e607fe6be9ac75143f2f1c791c0e009af227594bf3adbb0657042f7199fd717c
+KLEIO_MIB=large
+14d6789ed7ed200ac2e34b6086b5db1ae17baec45360ee1a4d2215b147852152  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/PressureWitness.java
+7b72c27d06b5be168062cdfbaa38b468c8943e11effe6af230a80a56d29ff170  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+29fafae169028be6c871ca1b7264f70f0c91c5efdc1450b300f6c78f94af6393  -
+611d24fa9bb2252c8beb575b8c3803356466d368503402bc1f2e0ff67f866109  /home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure/compiled.MJbKduiz/kleio-timing.xml
+Observed send check ms=5124
+Observed send check ms=5127
+Observed admission ms=5151
+Observed admission ms=5451
+Observed commit ms=5454
+Observed send check ms=8253
+Observed send check ms=8716
+Observed send check ms=8781
+Observed send check ms=8830
+Observed send check ms=8876
+Observed send check ms=8921
+Observed send check ms=8967
+Observed send check ms=9026
+Observed send check ms=9065
+Observed send check ms=9101
+Observed send check ms=9156
+Observed send check ms=9216
+Observed send check ms=9272
+Observed send check ms=9333
+Observed send check ms=9369
+Observed send check ms=9406
+Observed send check ms=9446
+Observed send check ms=9483
+Observed send check ms=9511
+Observed send check ms=9542
+Observed send check ms=9574
+Observed send check ms=9608
+Observed send check ms=9634
+Observed send check ms=9661
+Observed send check ms=9691
+Observed send check ms=9724
+Observed send check ms=9752
+Observed send check ms=9782
+Observed send check ms=9813
+Observed send check ms=9843
+Observed send check ms=9882
+Observed send check ms=9913
+Observed send check ms=9941
+Observed send check ms=9972
+Observed send check ms=10011
+Observed send check ms=10041
+Observed send check ms=10069
+Observed send check ms=10098
+Observed send check ms=10133
+Observed admission ms=11122
+Observed admission ms=34141
+Observed commit ms=34142
+Observed Context=1 Value=1
+Observed 300 MiB trial ms=32499 status=COMMITTED reason=Optional.empty outstanding=0
+PASS 300 MiB protected transfer, receipt, exact unique Value
+Observed send check ms=41383
+Observed send check ms=41384
+Observed admission ms=41395
+Observed commit ms=41430
+Mon Dec 21 07:26:46 UTC 2026
+KLEIO_MIB=large
+Runtime correspondence PASS
+exit 0

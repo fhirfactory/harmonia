@@ -2,6 +2,30 @@
 
 # Kybernetes Control Plane (BL-0013, software-0.0.2 Candidate 003)
 
+## BL-0015 control plane changes
+
+The current host verifies fourteen contexts. The additional context
+`kybernetes.themis-integrity.report` requires an explicit complete
+`KybernetesOperationalState` FORWARD privilege at each boundary. Provision
+the Themis principal, instance, member, scope and trusted destination
+independently. Preserve the other thirteen registrations and their rights.
+Neither an unrestricted historical grant nor OAM authority supplies reporting rights.
+
+Themis hosts bind the reporting sink to a private persistent directory
+(mode 0700), stable dedicated key and verified observations. Keep this
+directory separate from the audit journal. A replacement must recover
+the same records under exclusive custody. Never renew a stale observation
+on restart. Use protected native unicast or HTTPS POST
+`/mesh/v1/themis-integrity`. Only a matching authenticated handling receipt
+can resolve delivery. Kybernetes alone owns control and recovery.
+The deployment must still verify actual enforcement at participating hosts.
+
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[Architecture 1.1.46 DR-6](../enterprise-architecture/design/register/1.1.46/hcrl-1.1.46-001.complete.md#dr-6)
+and [Architecture 1.1.47 DR-1](../enterprise-architecture/design/register/1.1.47/hcrl-1.1.47-001.complete.md#dr-1)
+---------------------------------------------------------
+
 This README is implementation documentation for the Kybernetes modules. It is **not** architectural authority:
 Architecture 1.1.42, the pending HCRL `software-0.0.2/001` (DR-1 to DR-8) and the Solution Architect directions
 recorded in its evidence prevail. Where this text and those sources differ, they win.
@@ -80,6 +104,8 @@ context. `HostLocalThemisSatellite` refuses to compose on any divergence.
 
 Deployment obligation: Themis administrators must load policy that grants these items explicitly (Themis PAP,
 `PolicyRepositoryManagement`). Kybernetes holds no policy and cannot widen a grant (DR-7 conditions 2 to 5).
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ## Recovery (evidence-verified, cause-specific, with verification limits)
 
@@ -230,10 +256,18 @@ the existing gate so restrictions survive. Notice-channel startup failure does n
 revokes local Themis authority, stops tasks/channel and attempts deregistration; remote deregistration may remain
 unresolved.
 
+------- Legacy Content - Superseded ------- Start ------
+Superseded by:
+[Architecture 1.1.46 DR-6](../enterprise-architecture/design/register/1.1.46/hcrl-1.1.46-001.complete.md#dr-6)
+and [Architecture 1.1.47 DR-1](../enterprise-architecture/design/register/1.1.47/hcrl-1.1.47-001.complete.md#dr-1)
+---------------------------------------------------------
+
 The host module composes the existing host-local Themis Satellite and validates the 13 operation contexts against the
 release-governed Themis vocabulary before that Satellite is used. It supplies host-trusted request facts and the
 deployment-provisioned Passport-to-instance binding. The launchers construct the host integration but do not create
 an alternate PDP; Themis Central retains policy management and Passport issuance, renewal and revocation.
+
+------- Legacy Content - Superseded ------- Finish ----
 
 ## Configuration and identity assumptions
 

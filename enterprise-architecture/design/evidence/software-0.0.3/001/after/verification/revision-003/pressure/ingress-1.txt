@@ -1,0 +1,9 @@
+Mon Dec 21 05:48:15 UTC 2026
+6a2204c1616b6c22a1f831affaebc1241918165dcb68232fab769f75c96fad90  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/PressureWitness.java
+664a24b8e955661f6435dd2d122df226ef48b7044a43f376c8b6caee643cab7b  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/PressureWitness.java:91: error: variable out is already defined in method attempt(Path,UUID,byte[],boolean)
+        try (var out = Files.newOutputStream(file)) {
+                 ^
+1 error

@@ -1,0 +1,23 @@
+Mon Dec 21 04:13:30 UTC 2026
+Profile large
+e70fd46c2a8cab0265c22f6eef0270fb5673ba4f3991eeeae66e7dd4acc2728b  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/ClusterWitness.java
+ac9c5f9e23f375f923f8b7696ca279f35c5661c1ba44b610336eb35b991bbd55  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+Ready role 0 PID 685553
+Ready role 1 PID 687399
+Ready role 2 PID 687549
+Ready role 3 PID 687943
+Provider role=1 elapsedMillis=1352 status=DEFINITIVE_FAILURE failure=Optional[STORAGE_FAILURE]
+Provider role=0 elapsedMillis=1637 status=DEFINITIVE_FAILURE failure=Optional[STORAGE_FAILURE]
+Result sender=2 bytes=8388609 elapsedMillis=5012 status=UNCONFIRMED
+Result sender=3 bytes=8388609 elapsedMillis=5012 status=UNCONFIRMED
+Provider role=1 elapsedMillis=690 status=DEFINITIVE_FAILURE failure=Optional[STORAGE_FAILURE]
+Provider role=0 elapsedMillis=867 status=COMMITTED failure=Optional.empty
+Retry sender=2 elapsedMillis=1085 status=COMMITTED
+Retry sender=3 elapsedMillis=5009 status=UNCONFIRMED
+Exception in thread "main" org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+Database lock timeout count=2
+Database statement timeout count=0
+Database deadlock detected count=0
+Exception in thread "main" org.opentest4j.AssertionFailedError: No exact signed receipt ==> expected: <0> but was: <1>
+exit 1

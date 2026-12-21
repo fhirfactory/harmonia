@@ -1,0 +1,16 @@
+<temporal-defaults module="themis-central" revision="001" standing="review">
+  <parameter name="heartbeat" unit="ms" value="500" basis="4.3" />
+  <parameter name="passportLife" unit="ms" value="7200000" basis="E" />
+  <parameter name="management" unit="ms" value="3000" basis="E" />
+  <parameter name="oidc" unit="ms" value="3000" basis="E" />
+  <parameter name="keyCache" unit="ms" value="300000" basis="E" />
+  <parameter name="deploymentAge" unit="ms" value="120000" basis="E" />
+  <parameter name="deploymentSkew" unit="ms" value="15000" basis="E" />
+  <parameter name="publication" unit="ms" value="500" basis="E" />
+  <parameter name="snapshot" unit="ms" value="10000" basis="E" />
+  <parameter name="journalAppend" unit="ms" value="1000" basis="E" />
+  <parameter name="journalReplay" unit="ms" value="10000" basis="E" />
+  <parameter name="importAttempt" unit="ms" value="5000" basis="E" />
+  <parameter name="discoveryPoll" unit="ms" value="25" basis="E" />
+  <parameter name="journalLock" unit="ms" value="200" basis="E" />
+</temporal-defaults>

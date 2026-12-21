@@ -14,4 +14,9 @@ public interface ControlRecoveryVerifier {
      * @return true only when the complete accepted recovery contract is verified
      */
     boolean isVerified(ControlPlaneStateSnapshot snapshot);
+
+    /** Prepare a bounded local recheck. Remote implementations must retain the original deadlines. */
+    default java.util.function.BooleanSupplier prepare(ControlPlaneStateSnapshot snapshot) {
+        return () -> isVerified(snapshot);
+    }
 }

@@ -28,7 +28,9 @@ public final class CentralOperationalGate {
     private final ControlSignalSink controlSignals;
     private final AtomicReference<CentralServiceStatus> status =
             new AtomicReference<>(CentralServiceStatus.STARTING);
-    private final AtomicBoolean repositoryHoldRequested = new AtomicBoolean();
+    private final AtomicBoolean requestingHold = new AtomicBoolean();
+    private final AtomicReference<java.util.UUID> pendingHold = new AtomicReference<>();
+    private volatile boolean holdDelivered;
     private final AtomicBoolean repositoryHaltRequested = new AtomicBoolean();
 
     /**
@@ -114,6 +116,7 @@ public final class CentralOperationalGate {
         this.mandatoryAuditCaptureAvailable = mandatoryAuditCaptureAvailable;
         this.repositoryHealth = Objects.requireNonNull(repositoryHealth, "repositoryHealth");
         this.controlSignals = Objects.requireNonNull(controlSignals, "controlSignals");
+        controlSignals.pendingIntegrityProbe().ifPresent(pendingHold::set);
     }
 
     /**
@@ -147,7 +150,7 @@ public final class CentralOperationalGate {
     }
 
     /**
-     * Permits essential diagnostic, control and recovery work under its separately scoped permission. It never grants
+     * Reports essential lifecycle availability only. Actual operations must also pass their scoped check. This never grants
      * ordinary processing, bypasses repository health, or removes the mandatory audit-capture boundary.
      *
      * @return true only while the local lifecycle and essential permission are current
@@ -156,6 +159,19 @@ public final class CentralOperationalGate {
         return status.get() == CentralServiceStatus.OPERATIONAL
                 && bootstrapAuthority.state() == BootstrapState.OPERATIONAL && repositoryAvailable()
                 && essentialPermissionGranted() && mandatoryAuditCaptureAvailable;
+    }
+
+    /**
+     * Check the actual operation after lifecycle and repository probes. A host
+     * decision failure withholds the effect, even when service readiness is green.
+     */
+    public boolean permitsEssentialOperation(ProcessingPermissionSource.EssentialOperation operation) {
+        try {
+            return operation != null && permitsEssentialOperation() && processingPermission.permits(operation)
+                    && status.get() == CentralServiceStatus.OPERATIONAL;
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
     }
 
     /** Marks this process as stopping so it can no longer publish authority. */
@@ -223,18 +239,36 @@ public final class CentralOperationalGate {
         if (health == null) {
             health = CentralRepositoryHealth.UNAVAILABLE;
         }
+        if (health == CentralRepositoryHealth.INTEGRITY_FAILURE && !holdDelivered) {
+            pendingHold.compareAndSet(null, java.util.UUID.randomUUID());
+        }
+        // A healthy observation cannot erase an uncertain integrity handoff. Coalesce
+        // concurrent probes and let the next bounded health observation retry it.
+        if (pendingHold.get() != null && requestingHold.compareAndSet(false, true)) {
+            try {
+                var id = pendingHold.get();
+                if (id != null) {
+                    controlSignals.request(id, ControlSignal.HOLD_GLOBAL, "THEMIS_REPOSITORY_AUTHORITY_UNAVAILABLE");
+                    holdDelivered = true;
+                    pendingHold.compareAndSet(id, null);
+                }
+            } catch (RuntimeException unavailable) {
+                // No acknowledgement. Retain identity even if PostgreSQL committed.
+            } finally {
+                requestingHold.set(false);
+            }
+        }
         if (health == CentralRepositoryHealth.AVAILABLE) {
-            repositoryHoldRequested.set(false);
+            if (requestingHold.get()) return CentralRepositoryHealth.UNAVAILABLE;
+            try {
+                if (!controlSignals.reconcileIntegrity() || pendingHold.get() != null)
+                    return CentralRepositoryHealth.UNAVAILABLE;
+            } catch (RuntimeException unresolved) {
+                return CentralRepositoryHealth.UNAVAILABLE;
+            }
+            holdDelivered = false;
             repositoryHaltRequested.set(false);
             return health;
-        }
-        if (health == CentralRepositoryHealth.INTEGRITY_FAILURE
-                && repositoryHoldRequested.compareAndSet(false, true)) {
-            try {
-                controlSignals.request(ControlSignal.HOLD_GLOBAL, "THEMIS_REPOSITORY_AUTHORITY_UNAVAILABLE");
-            } catch (RuntimeException ignored) {
-                // A failed handoff remains visible through localHold and does not restore normal authority.
-            }
         }
         if (health == CentralRepositoryHealth.HA_PAIR_LOST
                 && repositoryHaltRequested.compareAndSet(false, true)) {

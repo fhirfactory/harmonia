@@ -1,0 +1,11 @@
+<temporal-defaults module="kleio-transport" revision="001" standing="review">
+  <parameter name="frame" unit="MiB" value="8" basis="4.15" />
+  <parameter name="transfer" unit="ms" value="750" basis="E" />
+  <parameter name="frameIdle" unit="ms" value="250" basis="E" />
+  <parameter name="receipt" unit="ms" value="250" basis="E" />
+  <parameter name="bufferedFrames" unit="count" value="2" basis="E" />
+  <parameter name="open" unit="ms" value="250" basis="E" />
+  <parameter name="dispose" unit="ms" value="100" basis="E" />
+  <parameter name="duplicateWindow" unit="ms" value="5000" basis="E" />
+  <parameter name="streamWindow" unit="MiB" value="16" basis="E" />
+</temporal-defaults>

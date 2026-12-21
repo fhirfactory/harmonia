@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.kybernetes.central.http;
 
+import net.fhirfactory.harmonia.kybernetes.api.domain.AuditRecoveryPath;
 import com.sun.net.httpserver.HttpExchange;
 import java.time.Instant;
 import java.util.Map;
@@ -97,8 +98,7 @@ final class KybernetesServiceEvidenceRoutes {
         }
         if (observation.evidenceType() == ServiceEvidenceType.AUDIT_CAPTURE_OUTCOME) {
             if (!EssentialServiceAssessor.AUDIT_CAPTURE.equals(observation.serviceId())
-                    || !net.fhirfactory.harmonia.kybernetes.api.domain.ServiceMemberObservation
-                    .MANDATORY_AUDIT_CAPTURE_PATH.equals(observation.capabilityPath())) {
+                    || !AuditRecoveryPath.recognised(observation.capabilityPath())) {
                 KybernetesHttpSupport.respondError(exchange, 400, "AUDIT_CAPTURE_EVIDENCE_SCOPE_INVALID", jsonCodec);
                 return;
             }

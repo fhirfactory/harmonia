@@ -1,0 +1,44 @@
+Mon Dec 21 07:12:32 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/cluster -XX:-UsePerfData
+javac 21.0.13.1
+c69a11dcf9dc25eeedb23908b0bbd22a8034fb1441f4d3e167107198c2d1c4f2  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/../bind-witness.py
+Verified 887 inputs against reactor-9 9d4ebb324718b06a62d418635a6b2593024a4be7153a538ef91ec8c4f8c4897b
+Ordered runtime files 1417 9d12a7fe25ac06685303acf6293b6fda98317ef5f6d9a3fa00f4932980a9b939
+Profile large
+Fault restart
+Policy live
+f87ab7af3735abe65f4322de0cf65758d3f1f12676f54bf0f3f545ca84e1da72  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/RestartFault.java
+e96cf2a30ac65a57f9c336d52823a7f814300bd0d35350fa1725519f4558fd04  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/../live-policy/ClusterPolicy.java
+de5e20b3c42ecf2d1adceb71aa9d42abc3eab307842bc94a4d4af97439ca2914  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/ClusterWitness.java
+d439acc088647fd5a5f3b6a29cd379fcb08e7dccf80f81b2c03c13c880c5db79  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/cluster/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/cluster -XX:-UsePerfData
+2ee272fc942a6b80ec1e54c4d1ca6fa92b5994033cbbdcf65b8d0553ba7550d7  -
+PASS distinct writer, read-only reconstruction and isolated observation privileges
+PASS live local submission and inverse import decision role=0
+Ready role 0 PID 1960057
+PASS live local submission and inverse import decision role=1
+Ready role 1 PID 1960396
+PASS live local submission and inverse import decision role=2
+Ready role 2 PID 1960652
+PASS live local submission and inverse import decision role=3
+Ready role 3 PID 1960786
+Original historical fixture age triggered escalation
+PASS producer process lost after commit before receipt with protected custody intact
+Original historical fixture age triggered escalation
+Sender=3 first=COMMITTED
+Database lock timeout count=0
+Database statement timeout count=0
+Database deadlock detected count=0
+PASS two independent senders, two Central instances, one synchronous immutable event
+PASS live local submission and inverse import decision role=1
+Ready role 1 PID 1961949
+PASS live local submission and inverse import decision role=2
+Original historical fixture age triggered escalation
+PASS reopened original custody without caller resubmission
+Ready role 2 PID 1964108
+PASS new peer processes after promotion confirmed original receipt time, route and Value
+Mon Dec 21 07:14:00 UTC 2026
+Runtime correspondence PASS
+exit 0

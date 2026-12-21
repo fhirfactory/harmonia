@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.themis.central.management;
 
+import net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource.EssentialOperation;
 import java.util.Objects;
 import java.util.function.Consumer;
 import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.DecisionOutcome;
@@ -123,7 +124,7 @@ public final class CentralManagementEndpoint {
             return new CentralManagementMessage.RevisionResult(centralNodeId, request.requestId(), revision);
         }
         if (message instanceof CentralManagementMessage.ReadSnapshot request) {
-            requireEssential();
+            requireEssential(EssentialOperation.POLICY_SNAPSHOT);
             return new CentralManagementMessage.SnapshotResult(centralNodeId, request.requestId(),
                     repositoryManagement.currentSnapshot(request.requester()));
         }
@@ -134,7 +135,7 @@ public final class CentralManagementEndpoint {
                             java.time.Duration.ofSeconds(request.lifetimeSeconds())));
         }
         if (message instanceof CentralManagementMessage.RenewPassport request) {
-            requireEssential();
+            requireEssential(EssentialOperation.PASSPORT_RENEWAL);
             return new CentralManagementMessage.PassportResult(centralNodeId, request.requestId(),
                     passportAuthority.renew(request.current(), request.identityEvidence(),
                             java.time.Duration.ofSeconds(request.lifetimeSeconds())));
@@ -146,7 +147,7 @@ public final class CentralManagementEndpoint {
                             request.selectedRoleId(), java.time.Duration.ofSeconds(request.lifetimeSeconds())));
         }
         if (message instanceof CentralManagementMessage.RevokePassport request) {
-            requireEssential();
+            requireEssential(EssentialOperation.PASSPORT_REVOCATION);
             passportAuthority.revoke(request.passport(), request.identityEvidence(), request.reasonCode());
             return new CentralManagementMessage.CommandResult(centralNodeId, request.requestId(), true);
         }
@@ -206,8 +207,8 @@ public final class CentralManagementEndpoint {
     }
 
     /** Keeps diagnostics, renewal, revocation and readiness available only under explicit essential permission. */
-    private void requireEssential() {
-        if (!operationalGate.permitsEssentialOperation()) {
+    private void requireEssential(EssentialOperation operation) {
+        if (!operationalGate.permitsEssentialOperation(operation)) {
             throw new CentralAccessDeniedException("Central essential permission does not permit this operation");
         }
     }

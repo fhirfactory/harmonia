@@ -125,7 +125,7 @@ public final class PolicyAdjudicator {
         }
         ReasonCode firstDeny = ReasonCode.NO_COMPLETE_GRANT;
         for (AuthorisationProfileItem item : policyItems) {
-            ItemEvaluation evaluation = itemAdjudicator.evaluate(item, request);
+            ItemEvaluation evaluation = itemAdjudicator.evaluate(item, request, facts.invocationContext());
             if (evaluation.outcome() == DecisionOutcome.PERMIT) {
                 return new AuthorisationDecision(DecisionOutcome.PERMIT, ReasonCode.PERMITTED,
                         revision, roleId, now);

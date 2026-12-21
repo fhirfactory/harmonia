@@ -1,0 +1,6 @@
+reactor-10 144 suites {'PASS': 1003}
+Compared to revision-003/reactor-9 999 previous PASS observations
+NEW 1 net.fhirfactory.harmonia.kybernetes.central.control.IntegrityMeshTest unicastRequiresCorrespondingReceipt(Path)
+NEW 1 net.fhirfactory.harmonia.kybernetes.host.themis.HostThemisCompositionTest onlyTheActiveReportingItemAcquiresVerifiedInvocationFacts
+NEW 1 net.fhirfactory.harmonia.themis.central.operation.CentralOperationalGateTest startupRequiresOriginalIntegrityReceipt
+NEW 1 net.fhirfactory.harmonia.themis.core.adjudication.InteractionContextEnforcementTest integrityReportingRequiresItsOwnCompleteGrant

@@ -61,6 +61,8 @@ class TargetRevisionStoreLiveIT {
     private static PostgreSQLContainer database;
     private static DataSource source;
 
+    /** Verify the scoped Themis report and immutable historical replay across clearance. */
+    @Test @Timeout(60) void integrityReports() throws Exception { IntegrityReplayChecks.verify(source, CLOCK); }
     @BeforeAll
     static void startDatabase() {
         database = new PostgreSQLContainer(DockerImageName.parse("postgres:16.5"))
@@ -87,7 +89,7 @@ class TargetRevisionStoreLiveIT {
     void resetKybernetesSchema() throws SQLException {
         try (Connection connection = source.getConnection(); Statement statement = connection.createStatement()) {
             for (String table : List.of("kybernetes_target_operation", "kybernetes_effective_target",
-                    "kybernetes_control_operation", "kybernetes_current_state_epoch",
+                    "kybernetes_control_cause", "kybernetes_control_operation", "kybernetes_current_state_epoch",
                     "kybernetes_component_observation", "kybernetes_registration_history",
                     "kybernetes_component_registration", "kybernetes_control_state",
                     "kybernetes_target_revision")) {
@@ -296,7 +298,7 @@ class TargetRevisionStoreLiveIT {
         JdbcControlStateStore.ControlStateValue initial = store.current();
         if (initial.state() != ControlState.NONE) {
             ControlStateResult recovered = store.clearAfterVerifiedRecovery(UUID.randomUUID(),
-                    initial.controlEpoch(), "passport-recovery", true);
+                    initial.controlEpoch(), "passport-recovery", () -> true);
             assertEquals(ControlStateResult.Status.APPLIED, recovered.status());
         }
         JdbcControlStateStore.ControlStateValue normal = store.current();
@@ -315,10 +317,10 @@ class TargetRevisionStoreLiveIT {
                 store.holdGlobal(holdOperation, normal.controlEpoch(), "passport-operator", true).status());
 
         ControlStateResult deniedRecovery = store.clearAfterVerifiedRecovery(UUID.randomUUID(),
-                held.controlEpoch(), "passport-operator", false);
+                held.controlEpoch(), "passport-operator", () -> false);
         assertEquals(ControlStateResult.Status.REJECTED, deniedRecovery.status());
         ControlStateResult recovered = store.clearAfterVerifiedRecovery(UUID.randomUUID(),
-                held.controlEpoch(), "passport-operator", true);
+                held.controlEpoch(), "passport-operator", () -> true);
         assertEquals(ControlStateResult.Status.APPLIED, recovered.status());
         assertEquals(ControlState.NONE, recovered.state());
     }
@@ -371,6 +373,7 @@ class TargetRevisionStoreLiveIT {
         }
     }
 
+    /** Advance evidence age deterministically without sleeping through validity periods. */
     private static final class MutableClock extends Clock {
         private final java.util.concurrent.atomic.AtomicReference<Instant> instant;
 
@@ -382,22 +385,26 @@ class TargetRevisionStoreLiveIT {
             instant.updateAndGet(current -> current.plus(duration));
         }
 
+        /** Identify the zone used for deterministic evidence timestamps. */
         @Override
         public java.time.ZoneId getZone() {
             return ZoneOffset.UTC;
         }
 
+        /** Keep the fixture clock’s time source independent of presentation zone. */
         @Override
         public Clock withZone(java.time.ZoneId zone) {
             return this;
         }
 
+        /** Sample the current test time at this enforcement boundary. */
         @Override
         public Instant instant() {
             return instant.get();
         }
     }
 
+    /** Interrupt acknowledgement independently of the actual database commit outcome. */
     private static final class CommitResponseFaultDataSource implements DataSource {
         private final DataSource delegate;
         private final int triggerCommit;
@@ -411,11 +418,13 @@ class TargetRevisionStoreLiveIT {
             this.commitBeforeLosingResponse = commitBeforeLosingResponse;
         }
 
+        /** Use the current fixture database endpoint for this acquisition. */
         @Override
         public Connection getConnection() throws SQLException {
             return wrap(delegate.getConnection());
         }
 
+        /** Use the current fixture database endpoint for this acquisition. */
         @Override
         public Connection getConnection(String username, String password) throws SQLException {
             return wrap(delegate.getConnection(username, password));
@@ -441,31 +450,37 @@ class TargetRevisionStoreLiveIT {
                     });
         }
 
+        /** Expose the underlying data source’s diagnostic sink to JDBC clients. */
         @Override
         public java.io.PrintWriter getLogWriter() throws SQLException {
             return delegate.getLogWriter();
         }
 
+        /** Keep diagnostic configuration with the underlying JDBC provider. */
         @Override
         public void setLogWriter(java.io.PrintWriter writer) throws SQLException {
             delegate.setLogWriter(writer);
         }
 
+        /** Set the provider acquisition limit without changing the transaction budget. */
         @Override
         public void setLoginTimeout(int seconds) throws SQLException {
             delegate.setLoginTimeout(seconds);
         }
 
+        /** Read the provider acquisition limit independently of transaction timing. */
         @Override
         public int getLoginTimeout() throws SQLException {
             return delegate.getLoginTimeout();
         }
 
+        /** Keep the underlying driver’s logging hierarchy and unsupported-operation behaviour. */
         @Override
         public java.util.logging.Logger getParentLogger() throws java.sql.SQLFeatureNotSupportedException {
             return delegate.getParentLogger();
         }
 
+        /** Resolve the requested JDBC provider through the underlying data source. */
         @Override
         public <T> T unwrap(Class<T> type) throws SQLException {
             if (type.isInstance(this)) {
@@ -474,6 +489,7 @@ class TargetRevisionStoreLiveIT {
             return delegate.unwrap(type);
         }
 
+        /** Check provider support without acquiring a database connection. */
         @Override
         public boolean isWrapperFor(Class<?> type) throws SQLException {
             return type.isInstance(this) || delegate.isWrapperFor(type);

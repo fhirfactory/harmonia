@@ -1,0 +1,242 @@
+owner,parameter,value,unit,basis,existing_properties,responsibility_and_effect
+themis-central,heartbeat,500,ms,4.3,themis-central:central.heartbeatIntervalMillis,Publish current signed evidence. Missed send cannot renew authority.
+themis-satellite,disconnected,3000,ms,4.3,kybernetes-central:themis.satellite.disconnectedOperationBoundMillis kybernetes-agent:themis.disconnectedOperationBoundMillis,Last valid evidence limits disconnected use. Withhold at expiry.
+themis-satellite,heartbeatAge,3000,ms,4.3,kybernetes-central:themis.satellite.heartbeatMaximumAgeMillis kybernetes-agent:themis.heartbeatMaximumAgeMillis,Reject stale heartbeat at verification.
+themis-satellite,futureSkew,1000,ms,4.3,kybernetes-central:themis.satellite.heartbeatMaximumFutureSkewMillis kybernetes-agent:themis.heartbeatMaximumFutureSkewMillis,Reject excess future skew. Never add to freshness.
+themis-satellite,poll,500,ms,4.3,kybernetes-central:themis.satellite.pollingIntervalMillis kybernetes-agent:themis.pollingIntervalMillis,Poll for revision changes. Invalidate on known newer required state.
+kybernetes-agent,heartbeat,2000,ms,4.4,kybernetes-agent:agent.heartbeatIntervalMillis,Report participation. Missing refresh cannot renew registration.
+kybernetes-central,registration,12000,ms,4.4,kybernetes-central:central.heartbeatLeaseMillis,Registration lease from verified participation. Require re-registration on expiry.
+kybernetes-central,authority,5000,ms,4.4,kybernetes-central:central.authorityLeaseMillis,Withhold issuance on loss of current Central authority.
+kybernetes-central,grant,2500,ms,4.4,kybernetes-central:central.grantLifetimeMillis,Bound grant by earliest evidence or authority expiry.
+kybernetes-agent,grantCeiling,3000,ms,4.4,kybernetes-agent:agent.maximumGrantLifetimeMillis,Reject overlong grants. HOLD_LOCAL on expiry unless more restricted.
+kybernetes-agent,poll,500,ms,4.4,kybernetes-agent:agent.permissionPollIntervalMillis,Renew within remaining grant validity. No retroactive permission.
+kybernetes-central,skew,1000,ms,4.4,kybernetes-central:central.maximumClockSkewMillis,Reject excessive clock discrepancy. Apply uncertainty conservatively.
+kybernetes-agent,observe,2000,ms,4.5,kybernetes-agent:agent.observationIntervalMillis,Publish a new observation. Do not refresh old evidence.
+kybernetes-agent,observationLife,4000,ms,4.5,kybernetes-agent:agent.observationLifetimeMillis,Stop relying at expiry of original observation.
+kybernetes-agent,readinessAge,5000,ms,4.5,kybernetes-agent:agent.readinessMaximumAgeMillis,Stale host readiness cannot support processing.
+kybernetes-central,observationCeiling,20000,ms,4.5,kybernetes-central:central.maximumObservationLifetimeMillis,Bound participant observations from sample time.
+kybernetes-central,serviceAge,10000,ms,4.5,kybernetes-central:central.serviceEvidence.maximumAgeMillis,Disallow reliance on expired functional evidence.
+kybernetes-central,reconcile,500,ms,4.5,kybernetes-central:central.reconciliationIntervalMillis,Reassess current state. Expiry needs no scheduler tick.
+kybernetes-central,probeInterval,500,ms,4.6,kybernetes-central:central.postgresProbeIntervalMillis,Schedule independent probes. Coalesce overlap.
+kybernetes-central,memberProbe,1000,ms,4.6,,Stop waiting for member. Incomplete evidence remains uncertain.
+kybernetes-central,probeCycle,1500,ms,4.6,,Both members including collection and cleanup. Preserve valid independent results.
+kybernetes-central,probeLife,3000,ms,4.6,kybernetes-central:central.postgresProbeLifetimeMillis,Discard expired samples. No pair loss inference.
+kybernetes-agent,connect,250,ms,4.7,,Bound cold connection within each endpoint attempt.
+kybernetes-agent,interaction,400,ms,4.7,kybernetes-agent:agent.requestTimeoutMillis,Whole control attempt including authentication and body. Try eligible peer within residual budget.
+kybernetes-agent,renewal,900,ms,4.7,,Bound all attempts. No extension of existing permission.
+kybernetes-agent,heartbeatSend,900,ms,4.7,,End heartbeat attempts without inferring global failure.
+kybernetes-agent,observationSend,900,ms,4.7,,End observation submission without credit for missing evidence.
+kybernetes-central,exceptionalAge,4000,ms,4.8,,Limit exceptional use at dispatch and establishment. Keep valid receipt after expiry.
+kybernetes-central,exceptionalRecheck,2000,ms,4.8,,Require new qualified evidence before renewal.
+kleio-agent,submission,5000,ms,4.9,,From invocation to verified receipt. Withhold success on timeout and reconcile.
+kleio-satellite,mandatoryDelay,0,ms,4.9,,No intentional deferral. Never interrupt executing persistence.
+kleio-satellite,highDelay,0,ms,4.9,,No intentional deferral. Priority grants no authority.
+kleio-satellite,mediumDelay,25,ms,4.9,,Flush by oldest individual due time or batch capacity.
+kleio-satellite,lowDelay,250,ms,4.9,,End deliberate deferral within each assertion budget.
+kleio-persistence,overall,3000,ms,4.10,,End-to-end execution. Protect integrity and report overrun.
+kleio-persistence,acquire,500,ms,4.10,,Stop connection acquisition. Record proven non-dispatch where known.
+kleio-persistence,transaction,1250,ms,4.10,,Aggregate statements and read-back. Roll back safely before commit.
+kleio-persistence,commit,1000,ms,4.10,,Await commit including required replication. Preserve ambiguous outcome.
+kleio-persistence,cleanup,250,ms,4.10,,Report overrun and isolate unfinished resources.
+kleio-agent,retryInitial,1000,ms,4.11,,First retry delay after unresolved result.
+kleio-agent,retryFactor,2,factor,4.11,,Multiply base delay with saturation before jitter.
+kleio-agent,retryCap,4000,ms,4.11,,Cap base retry delay.
+kleio-agent,retryJitter,250,ms,4.11,,Maximum additional jitter per attempt from zero.
+kleio-agent,attempts,3,count,4.11,,End active retries at count or deadline.
+kleio-agent,retryCycle,30000,ms,4.11,,Bound active retry work. Preserve outstanding evidence.
+kleio-agent,escalation,60000,ms,4.11,,Escalate from original outstanding time even during suspension.
+kleio-agent,cycleInitial,30000,ms,4.12,,Delay after cycle exhaustion. Qualified restoration may advance resumption.
+kleio-agent,cycleFactor,2,factor,4.12,,Multiply inter-cycle base delay up to cap.
+kleio-agent,cycleCap,300000,ms,4.12,,Cap base delay. No cycling against known outage.
+kleio-agent,cycleJitter,5000,ms,4.12,,Maximum additive jitter from zero.
+kleio-agent,recoveryJitter,5000,ms,4.12,,Uniform scheduling window 0 through maximum on proven restoration.
+kleio-agent,concurrent,4,count,4.12,,Per originating instance. Defer excess under Central backpressure.
+kleio-agent,perAssertion,1,count,4.12,,One in flight per origin and assertion. Suppress resolved retries.
+kleio-central,active,16,count,4.13,,Aggregate executing persistence per authoritative target. Backpressure at saturation.
+kleio-central,liveReserve,4,count,4.13,,Protect new mandatory work without preemption.
+kleio-central,retryReserve,4,count,4.13,,Protect outstanding mandatory work without starvation.
+kleio-central,optionalCap,4,count,4.13,,Bound optional persistence under contention.
+kleio-central,queue,32,count,4.13,,Aggregate waiting assertions. Direct admission or explicit pressure.
+kleio-central,queuedContent,256,MiB,4.13,,Aggregate queued content only. No implicit assertion cap.
+kleio-central,admission,250,ms,4.13,,Bound capacity decision including direct path. Preserve obligation on refusal.
+kleio-transport,frame,8,MiB,4.15,,Maximum protected body per frame. Split at source and verify completeness.
+solution,scheduling,50,ms,E,,Maximum planned local scheduling slip per control refresh. Reassess continuity on overrun.
+solution,clockError,50,ms,E,,Operational target for measured end-to-end clock uncertainty. Use actual conservative bound or withhold.
+solution,request,10000,ms,E,,Ordinary bounded synchronous invocation. Preserve uncertainty after possible dispatch.
+solution,admission,250,ms,E,,Stop waiting for local queue or pool slot. Explicit pressure.
+solution,resolve,250,ms,E,,Name resolution within connection budget. Abandon endpoint.
+solution,connect,1000,ms,E,,Connection including DNS and pool wait. Abort attempt.
+solution,secure,750,ms,E,,Secure negotiation and authentication within connection budget. No insecure fallback.
+solution,send,500,ms,E,,Bound outbound transfer. Preserve ambiguous dispatch.
+solution,firstResponse,4000,ms,E,,Wait for initial response after dispatch. No completion credit.
+solution,body,2500,ms,E,,Complete response body after first byte. Reject incomplete result.
+solution,idle,1000,ms,E,,Limit inter-read inactivity without resetting overall body time.
+solution,ack,5000,ms,E,,Application receipt when required from dispatch. Includes provider processing. Preserve ambiguous handoff.
+solution,processing,3500,ms,E,,Ordinary synchronous provider processing within first response. Defer longer work to already authorised async contracts only.
+solution,settle,500,ms,E,,Bound cancellation settlement. Isolate outstanding work on overrun.
+solution,sessionIdle,900000,ms,E,,Inactivity since last authenticated use. Require fresh session.
+solution,sessionLife,28800000,ms,E,,Absolute supported interactive session maximum. Reauthenticate earlier on authority loss.
+solution,retryCount,2,count,E,,Additional attempts only where safe and permitted. No nested retry multiplication.
+solution,retryDelay,250,ms,E,,Initial safe retry backoff after proven retryable outcome.
+solution,retryFactor,2,factor,E,,Saturating growth before jitter.
+solution,retryCap,1000,ms,E,,Cap base delay before adding jitter.
+solution,retryJitter,100,ms,E,,Maximum additional delay per retry from zero.
+solution,retryHorizon,35000,ms,E,,Separate recovery job only. End active work and retain owner.
+solution,reconcileAttempt,5000,ms,E,,Limit one authoritative outcome check. Keep unresolved work.
+solution,reconcileEvery,10000,ms,E,,Delay between permitted recovery checks. No retry of the business act.
+solution,reconcileCount,3,count,E,,Escalate after bounded follow-up attempts.
+solution,escalate,60000,ms,E,,Age since first uncertain effect. Escalate even across restart.
+solution,startup,120000,ms,E,,Process launch to readiness or explicitly withheld state.
+solution,readiness,5000,ms,E,,Single functional readiness check. Unknown cannot establish readiness.
+solution,recover,30000,ms,E,,Bound a restoration attempt. Preserve holds and unresolved causes.
+solution,rejoin,10000,ms,E,,Bound state resynchronisation and re-registration. Remain isolated on failure.
+solution,failover,15000,ms,E,,Bound provider reselection and fencing verification. Do not promote on timeout.
+solution,reassess,5000,ms,E,,Revisit open recovery causes. Coalesce overlap without granting permission.
+solution,stopAdmission,1000,ms,E,,Quiesce on orderly shutdown. Fence late arrivals.
+solution,drain,15000,ms,E,,Shared maximum for all outstanding operations. Preserve subsystem-specific shorter waits.
+solution,workerStop,3000,ms,E,,Bound worker termination. Report unsettled operations.
+solution,deregister,2000,ms,E,,Bound deregistration. Registration remains subject to authoritative expiry.
+solution,resourceClose,4000,ms,E,,Close resources safely or report incomplete shutdown.
+solution,terminate,30000,ms,E,,Outer process allowance. Forced exit supplies no delivery guarantee.
+solution,shutdownReserve,5000,ms,E,,Reserve for scheduling and orchestrator action inside termination.
+database,acquire,1000,ms,E,,General JDBC pool acquisition. Fail before dispatch where proven.
+database,lock,500,ms,E,,Bound lock wait inside statement. Preserve actual transaction status.
+database,statement,2000,ms,E,,Per statement ceiling clipped to remaining transactional time.
+database,transaction,4000,ms,E,,Aggregate statements in ordinary transaction. Safe rollback when possible.
+database,commit,1500,ms,E,,Commit wait includes synchronous replication. Reconcile unknown result.
+database,cleanup,500,ms,E,,Isolate and signal unfinished cleanup. No abandoned integrity obligations.
+database,total,7000,ms,E,,Bound complete ordinary store operation inside applicable parent.
+database,socket,2000,ms,E,,Driver read guard only. Earlier application deadline always wins.
+database,pool,8,count,E,,Per participating process ordinary store pool ceiling. Allocate against database capacity before activation.
+themis-central,passportLife,7200000,ms,E,themis-central:passport.maximumLifetimeSeconds,Maximum issue or renewal lifetime subject to policy. No automatic extension.
+themis-central,management,3000,ms,E,kybernetes-central:themis.management.requestTimeoutMillis echo-central:themis.requestTimeoutMillis,Discovery and response for one management interaction. Reconcile ambiguous mutation.
+themis-central,oidc,3000,ms,E,,Authority discovery or key retrieval. Withhold on unavailable required verification.
+themis-central,keyCache,300000,ms,E,,Refresh trusted key material. Revocation or rotation invalidates earlier.
+themis-central,deploymentAge,120000,ms,E,,Deployment identity assertion age. Reject stale evidence.
+themis-central,deploymentSkew,15000,ms,E,,Future issue tolerance only for deployment assertion. Do not extend authority.
+themis-central,publication,500,ms,E,,Bound publication work. Missed publication cannot confer new authority.
+themis-central,snapshot,10000,ms,E,,Bound complete verified revision fetch. Block when required state is missing.
+themis-central,journalAppend,1000,ms,E,,"Lock, validate, append and synchronise essential custody. Withhold on uncertainty."
+themis-central,journalReplay,10000,ms,E,,Verify a bounded journal read. Retain unconfirmed source on interruption.
+themis-central,importAttempt,5000,ms,E,,Single authorised import including receipt. Preserve unresolved custody.
+themis-satellite,requestAge,15000,ms,E,kybernetes-central:themis.satellite.maximumRequestAgeMillis kybernetes-agent:themis.maximumRequestAgeMillis,Maximum trusted operation age at decision. Reject stale request.
+themis-satellite,refresh,1000,ms,E,,Bound revision poll exchange inside remaining authority.
+themis-satellite,renewLead,30000,ms,E,,Initiate permitted renewal before expiry. Never extend validity while waiting.
+themis-satellite,revocationAge,3000,ms,E,,Maximum age of trusted currency evidence. Known revocation is immediate.
+kybernetes-central,startupGrace,60000,ms,E,kybernetes-central:central.startupGracePeriodMillis,Startup supervision only. No permission by elapsed time.
+kybernetes-central,notify,4000,ms,E,,Central heartbeat notice cadence subject to earlier invalidation. Never renew grant.
+kybernetes-central,probeAcquire,250,ms,E,,Direct member connection within probe. No functional inference on timeout.
+kybernetes-central,probeSql,600,ms,E,,All member checks including role and rollback-only write. Preserve uncertainty.
+kybernetes-central,probeCleanup,150,ms,E,,Member rollback and close. Record overruns independently.
+kybernetes-central,probeCollect,500,ms,E,,Collect and settle both independent results inside cycle.
+kybernetes-central,probeOutstanding,1,count,E,,One cycle per observer. Coalesce ticks until prior resources released.
+kybernetes-central,probeWorkers,2,count,E,,Independent bounded HA member calls per observer.
+kybernetes-central,clearance,2000,ms,E,,"Revalidate causes, current epoch and supporting evidence through clearance commit. Retain unresolved hold."
+kybernetes-central,serviceProbe,1000,ms,E,,Functional service check. Expiry alone never proves loss.
+kybernetes-central,servicePoll,2000,ms,E,,Reassess functional state. Distinguish lack of evidence from failure.
+kybernetes-central,haltDelivery,900,ms,E,,Bounded protected control notification. Preserve unconfirmed delivery and local restrictions.
+kybernetes-central,controlChange,5000,ms,E,,OAM mutation and receipt. Reconcile authoritative revision on uncertainty.
+kybernetes-agent,centralNoticeAge,6000,ms,E,kybernetes-agent:agent.centralHeartbeatTimeoutMillis,Supervise Central notice gaps. Recheck current state without inferring halt or grant.
+kybernetes-agent,register,900,ms,E,,Registration exchange including failover. No implicit participation.
+kybernetes-agent,endpoints,2,count,E,,Maximum sequential Central attempts per bounded exchange.
+kybernetes-agent,settle,100,ms,E,,"Shared serialization, selection and settlement reserve per exchange."
+kybernetes-agent,handshake,150,ms,E,,Security negotiation inside connection limit. Refuse unauthenticated participation.
+kybernetes-agent,controlBody,50,ms,E,,Bound complete response body within interaction. Reject partial results.
+kybernetes-agent,controlIdle,25,ms,E,,Bound inactivity inside response budget.
+kybernetes-agent,evidenceQueue,256,count,E,kybernetes-agent:agent.echo.evidenceQueueCapacity,Bound local service observations. Surface pressure and withhold unsupported claims.
+kleio-agent,prepare,250,ms,E,,"Classify, bind and authorise before dispatch. Withhold on uncertainty."
+kleio-satellite,queue,64,count,E,,Per priority per Satellite. Stop admission under pressure.
+kleio-satellite,queueBytes,128,MiB,E,,Shared Satellite buffer pool. Direct bounded path for eligible large work.
+kleio-satellite,batch,16,count,E,,Maximum count. Flush sooner for deadlines.
+kleio-satellite,idlePoll,50,ms,E,,Recheck queue closure without intentional MANDATORY delay.
+kleio-satellite,shutdown,3000,ms,E,,Shared grace within caller and lifecycle limits. Settle remaining waiters unconfirmed.
+kleio-transport,transfer,750,ms,E,,Entire conveyance from opening including bounded reassembly. Discard incomplete transfer safely.
+kleio-transport,frameIdle,250,ms,E,,Limit inter-frame delay inside absolute transfer budget.
+kleio-transport,receipt,250,ms,E,,Response transmission and verification reserve. Correlate legitimate late results separately.
+kleio-transport,bufferedFrames,2,count,E,,Per open stream. Backpressure without unbounded reassembly.
+kleio-central,validate,250,ms,E,,Verify independent eligibility and evidence before execution. Withhold on missing facts.
+kleio-central,streams,16,count,E,,Concurrent ingress streams across target. Backpressure excess.
+kleio-central,ingressMemory,384,MiB,E,,Aggregate ingress memory including frame copies and metadata. Charge before allocation.
+kleio-central,queueMemory,384,MiB,E,,Aggregate queue memory including overhead. Restrict earlier than logical ceiling if needed.
+kleio-central,executionMemory,1024,MiB,E,,"Aggregate execution working set including decoded copies, driver and verification."
+kleio-central,overhead,64,MiB,E,,Minimum per-stage headroom inside ingress and queue memory ceilings.
+kleio-central,bufferPerWorker,32,MiB,E,,Working buffer reservation per executing persistence slot. Additional memory requires available credit.
+kleio-central,workingSet,2048,MiB,E,,Aggregate managed memory across stages per target. Avoid double admission during handoff.
+kleio-central,connections,16,count,E,,Aggregate writer connections per target including direct work. Backpressure if depleted.
+kleio-central,fairWait,150,ms,E,,Schedule eligible contenders or explicitly refuse within admission. Carry age on retry.
+kleio-central,lookup,3000,ms,E,,Authorised independent historical resolution. No unchecked content or substitution.
+kleio-central,accessHistory,2000,ms,E,,Record governed access before release. Withhold on uncertain recording.
+kleio-persistence,lock,250,ms,E,,Bound lock contention inside a statement.
+kleio-persistence,statement,1000,ms,E,,Per statement maximum clipped by remaining transaction.
+kleio-persistence,replication,900,ms,E,,Inside commit acknowledgement. Timeout leaves actual effect unresolved.
+echo-satellite,synchronous,256,count,E,,Per-process retained synchronous events. Backpressure at capacity.
+echo-satellite,asynchronous,4096,count,E,,Per-process retained asynchronous events. Backpressure without shedding.
+echo-satellite,ackAttempt,1000,ms,E,,Observe correlated Central acceptance. Missing receipt keeps caller pending.
+echo-satellite,retry,1000,ms,E,,Repeat unresolved delivery with same event identity after interval.
+echo-satellite,supervision,5000,ms,E,,Report blocked progress independently while retaining custody.
+echo-satellite,shutdown,10000,ms,E,,Shared orderly shutdown grace for synchronous callers. Explicitly unconfirmed on expiry.
+echo-central,queue,4096,count,E,echo-central:persistence.capacity,Accepted persistence outstanding per Central. Backpressure before acceptance.
+echo-central,batch,128,count,E,echo-central:persistence.batchSize,Maximum events per persistence batch.
+echo-central,writers,2,count,E,echo-central:persistence.writers,Bound concurrent writer tasks within pool.
+echo-central,retry,1000,ms,E,echo-central:persistence.retryDelayMillis,Retry unresolved persistence only when safe. Preserve original accountability.
+echo-central,poll,100,ms,E,,Recheck pending work and orderly shutdown.
+echo-central,retrieval,10000,ms,E,,Authorised viewer request. Stop release on incomplete result.
+echo-central,range,86400000,ms,E,echo-central:retrieval.maximumTimeRangeSeconds,Maximum query interval. Reject broader scope.
+echo-central,viewerPassport,120000,ms,E,echo-central:themis.operatorPassportLifetimeSeconds,Upper bound for operator Passport. Earlier invalidation wins.
+echo-central,eventSkew,300000,ms,E,,Maximum future event tolerance for log validation only.
+echo-central,httpClose,2000,ms,E,,Stop viewer workers within shared worker grace.
+pylai,mllpConnect,1000,ms,F,,Bound external connection including security where applicable.
+pylai,mllpIo,1000,ms,F,,Transfer one complete frame subject to negotiated boundaries.
+pylai,mllpIdle,30000,ms,F,,Idle connection limit between messages. No extension of active exchange.
+pylai,mllpAck,7000,ms,F,,End wait for correct protocol ACK. No AA without required downstream acceptance.
+pylai,mllpTotal,10000,ms,F,,Whole external exchange including close. Reconcile possible handoff.
+pylai,rest,10000,ms,F,,Bound FHIR REST response. Return contract-permitted uncertainty only.
+petasos,publish,2000,ms,F,,Broker acceptance including acknowledgement. Retain uncertain delivery responsibility.
+petasos,consumerAck,5000,ms,F,,Await consumer acceptance. Resolve unknown before unsafe repeat.
+petasos,redelivery,1000,ms,F,,Initial safe redelivery delay. Apply governed destination policy.
+petasos,redeliveryCount,3,count,F,,End active attempts and retain unresolved custody for recovery.
+petasos,redeliveryWindow,30000,ms,F,,Overall active redelivery window. Do not erase work.
+ponos,taskAcceptance,5000,ms,F,,Await work acceptance. Do not infer execution.
+ponos,supervision,2000,ms,F,,Recheck worker progress. Preserve governed business deadlines.
+ponos,lease,10000,ms,F,,Bound worker claim. Fence stale authority and reconcile effects.
+ponos,renew,3000,ms,F,,Schedule renewal before expiry. No implicit lease extension.
+ponos,execution,60000,ms,F,,Default technical watchdog for a bounded activity. Escalate without inferring business failure.
+ponos,cancel,5000,ms,F,,Bounded cancellation observation. Preserve unknown execution state.
+hestia,activeRead,1000,ms,F,,Bound Mneme access. Cache loss cannot create authority.
+hestia,durable,8000,ms,F,,Bound Mnemosyne handoff including store operation. Reconcile uncertain effect.
+iris,feedback,1000,ms,F,,Display pending state for delayed response without success claim.
+agora,operation,10000,ms,F,,Bound collaboration request. Reconcile provider effects.
+paradeigma,observation,30000,ms,F,,Synthetic observation budget only. No effect on production validity.
+themis-central,discoveryPoll,25,ms,E,,Retry member discovery inside management budget.
+themis-central,journalLock,200,ms,E,,Within append or replay. Withhold on contention.
+kybernetes-central,httpStop,1000,ms,E,,Within shared stop-admission stage. Close intake on time.
+kybernetes-central,confirmationWait,900,ms,E,,Bound control response confirmation within halt delivery. Keep unconfirmed cause.
+kybernetes-central,controlStore,75,ms,E,,Warm control-state lookup inside interaction. Withhold on unavailable authority.
+kybernetes-central,probeCadenceSlip,50,ms,E,,Maximum planned tick delay. No validity credit for missed tick.
+kybernetes-central,stability,2000,ms,E,,Observe recovery stability for diagnostics only. No delay of required transitions or automatic clearance.
+kleio-transport,open,250,ms,E,,Open transfer under reservation inside transfer budget. Backpressure on timeout.
+kleio-transport,dispose,100,ms,E,,Bound cleanup of incomplete transfer. Isolate overdue resources.
+kleio-transport,duplicateWindow,5000,ms,E,,Bound transient response correlation cache after local timeout. Durable correlation remains required.
+kleio-central,retrySignal,100,ms,E,,Signal overload within admission budget. No false commitment.
+kleio-central,backlogCheck,1000,ms,E,,Supervise unresolved queue pressure without delaying escalation.
+echo-central,acceptance,500,ms,E,,Bound individual acceptance evaluation. Sender remains responsible until ACK.
+echo-central,persistenceGrace,10000,ms,E,,Bound orderly worker drain within shared grace. Keep accepted work accountable.
+solution,workerIdle,30000,ms,E,,Release idle excess HTTP workers. Keep required core workers.
+solution,meshInterval,3000,ms,E,,Transport heartbeat emission for applicable JGroups stacks only.
+solution,meshSuspicion,9000,ms,E,,Trigger transport suspicion only. No authorisation or global outage inference.
+solution,meshJoin,5000,ms,E,,Bound membership join within rejoin. Verify authority independently.
+echo-central,viewerRecovery,30000,ms,E,,Reattempt unavailable retrieval service. Preserve explicit failure between checks.
+echo-central,viewerWorkers,8,count,E,,Per-host maximum retrieval workers. Refuse excess without disclosure.
+echo-central,viewerQueue,64,count,E,,Bound pending viewer requests without extending deadlines.
+echo-satellite,sendWorkers,2,count,E,,Use bounded workers. Retain events and backpressure on saturation.
+kybernetes-central,httpWorkers,16,count,E,,Per-host control worker ceiling. Explicitly account for saturation.
+kybernetes-central,httpQueue,256,count,E,,Bound queued HTTP interactions. Respect individual deadlines.
+solution,poolWait,250,ms,E,,Acquire a transport slot inside admission or reject before dispatch.
+solution,accept,250,ms,E,,Provider acceptance inside first response and ACK windows. Retain uncertainty if unconfirmed.
+solution,batchResidence,100,ms,E,,Flush ordinary eligible batch at first item deadline or size ceiling.
+solution,flush,500,ms,E,,Bound ordinary send including flush. Preserve outstanding work on uncertainty.
+solution,missedObservations,2,count,E,,Request diagnostic reassessment after consecutive missed intervals. No change to earlier expiry or determination of loss.
+solution,reconcileWindow,40000,ms,E,,Bound active outcome checks from first check. Preserve work and escalation age on exhaustion.
+database,replication,1000,ms,E,,Bound required replication acknowledgement within commit. Reconcile uncertain durability.
+kybernetes-agent,controlExchange,25,ms,E,,Remaining request transmission and handling allowance inside one control attempt.
+kleio-transport,streamWindow,16,MiB,E,,Bound unconsumed frame bodies per stream. Charge actual allocation including metadata to ingress.

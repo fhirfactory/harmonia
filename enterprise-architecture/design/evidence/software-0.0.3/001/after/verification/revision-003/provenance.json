@@ -1,0 +1,27 @@
+{
+  "outcome": "FAIL",
+  "version": "software-0.0.3",
+  "iteration": "001",
+  "records": [
+    "evidence/software-0.0.3/001/after/ai-agent-reports/20261221T042906Z-bl-0015-resumption.md",
+    "evidence/software-0.0.3/001/after/ai-agent-reports/UNRESOLVED-bl-0015-completion.md",
+    "evidence/software-0.0.3/001/before/ai-agent-tasks/UNRESOLVED-bl-0015-completion.md",
+    "evidence/software-0.0.3/001/before/ai-agent-tasks/UNRESOLVED-bl-0015-resumption.md"
+  ],
+  "errors": [
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.3/001/after/ai-agent-reports/20261217T065412Z-kleio-test-plan-report.md: missing conventional Markdown Report-Produced-At field",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.3/001/after/ai-agent-reports/UNRESOLVED-bl-0015-increment-1-report.md: missing conventional Markdown Report-Produced-At field",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.3/001/after/ai-agent-reports/UNRESOLVED-bl-0015-independent-review.md: missing conventional Markdown Report-Produced-At field",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.3/001/after/ai-agent-reports/UNRESOLVED-bl-0015-kleio-corrective-increment-1-report.md: missing conventional Markdown Report-Produced-At field",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.3/001/before/ai-agent-tasks/20261219T0232Z-bl-0015-increment-1-task.md: missing conventional Markdown Task-Issued-At field",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.3/001/before/ai-agent-tasks/UNRESOLVED-bl-0015-independent-review.md: missing conventional Markdown Task-Issued-At field",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.3/001/before/ai-agent-tasks/UNRESOLVED-bl-0015-kleio-corrective-increment-1.md: missing conventional Markdown Task-Issued-At field",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.3/001/before/ai-agent-tasks/unresolved-kleio-test-plan-task.md: missing conventional Markdown Task-Issued-At field"
+  ],
+  "unresolved": [
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.3/001/after/ai-agent-reports/UNRESOLVED-bl-0015-completion.md: original Report-Produced-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.3/001/before/ai-agent-tasks/UNRESOLVED-bl-0015-completion.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.3/001/before/ai-agent-tasks/UNRESOLVED-bl-0015-resumption.md: original Task-Issued-At and filename prefix require Solution Architect treatment"
+  ],
+  "limits": "Layout and recorded event/prefix correspondence only; no semantic coverage, authenticity or acceptance claim"
+}

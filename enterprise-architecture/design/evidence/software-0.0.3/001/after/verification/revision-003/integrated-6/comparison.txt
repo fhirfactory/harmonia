@@ -1,0 +1,2 @@
+integrated-6 18 suites {'PASS': 65}
+Compared to revision-003/integrated-5 65 previous PASS observations

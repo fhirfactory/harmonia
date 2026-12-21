@@ -7,6 +7,11 @@ import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import net.fhirfactory.harmonia.kybernetes.api.domain.ThemisIntegrityReport;
 import java.util.function.Consumer;
 import net.fhirfactory.harmonia.kybernetes.agent.AgentStateChangeChannel;
 import net.fhirfactory.harmonia.kybernetes.api.domain.ControlDirective;
@@ -136,6 +141,32 @@ public final class JGroupsAgentStateListener implements AgentStateChangeChannel 
         return value;
     }
 
+    /** One in-flight correlation per host. A timeout never upgrades an observation to a confirmed hold. */
+    private record Attempt(String nonce, org.jgroups.Address peer, CompletableFuture<Map<?,?>> response) { }
+    private final AtomicReference<Attempt> pending = new AtomicReference<>();
+
+    /** Unicast to a configured Central only. No Passport or report is broadcast to other participants. */
+    public long report(ThemisIntegrityReport report, String identity, String credential,
+                       String central, java.time.Duration budget) throws Exception {
+        long deadline = System.nanoTime() + budget.toNanos();
+        var active = Objects.requireNonNull(channel, "Mesh inactive");
+        var peer = active.getView().getMembers().stream().filter(a -> central.equals(centralId(a)))
+                .findFirst().orElseThrow();
+        var attempt = new Attempt(UUID.randomUUID().toString(), peer, new CompletableFuture<>());
+        if (!pending.compareAndSet(null, attempt)) throw new IllegalStateException("Reporting busy");
+        try {
+            byte[] payload = jsonCodec.encode(Map.of("integrity",report.fields(), "passport",credential,
+                    "destination",central, "attempt",attempt.nonce()));
+            if (payload.length > MAX_NOTICE_BYTES || deadline - System.nanoTime() <= 0)
+                throw new IllegalStateException("Reporting budget exhausted");
+            active.send(new org.jgroups.BytesMessage(peer, payload));
+            var result = attempt.response().get(deadline - System.nanoTime(), TimeUnit.NANOSECONDS);
+            return report.verify(identity, result);
+        } finally {
+            pending.compareAndSet(attempt, null);
+        }
+    }
+
     /** Per-channel JGroups adapter that validates transport frames before notifying the Agent off the receive thread. */
     private final class NoticeReceiver implements Receiver {
         /**
@@ -168,6 +199,17 @@ public final class JGroupsAgentStateListener implements AgentStateChangeChannel 
                 }
                 @SuppressWarnings("unchecked")
                 Map<String, Object> values = (Map<String, Object>) map;
+                if (values.containsKey("handling")) {
+                    var attempt = pending.get();
+                    if (attempt != null && attempt.peer().equals(message.getSrc())
+                            && active.getAddress().equals(message.getDest())
+                            && values.keySet().equals(java.util.Set.of("handling", "attempt"))
+                            && attempt.nonce().equals(values.get("attempt"))
+                            && values.get("handling") instanceof Map<?,?> receipt) {
+                        attempt.response().complete(receipt);
+                    }
+                    return;
+                }
                 if (values.containsKey("directiveType")) {
                     ControlDirective directive = ControlDirective.fromWireMap(values);
                     if (!expectedCentralId.equals(directive.sourceCentralId())) {

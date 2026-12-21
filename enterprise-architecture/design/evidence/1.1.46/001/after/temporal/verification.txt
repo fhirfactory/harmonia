@@ -1,0 +1,7 @@
+Illustrative shortened validity 650 ms. Expired support leaves zero validity.
+300 MiB example, 38 frames. Payload MiB/s for full transfer and after opening: 400.0 600.0
+PASS 241 parameters, 25 projections, 37 relationship groups, 27 rejected mutations
+Origins {'4.3': 5, '4.4': 7, '4.5': 6, '4.6': 4, '4.7': 5, '4.8': 2, '4.9': 5, '4.10': 5, '4.11': 7, '4.12': 7, '4.13': 7, '4.15': 1, 'E': 158, 'F': 22}
+Nominal full-grant margin 50 ms, observation margin 50 ms
+Maximum retry schedule 22750 ms excluding scheduling overhead
+Offline consistency only. No live performance, parser adoption or distributed result asserted.

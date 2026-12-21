@@ -1,0 +1,35 @@
+<temporal-defaults module="kybernetes-central" revision="001" standing="review">
+  <parameter name="registration" unit="ms" value="12000" basis="4.4" />
+  <parameter name="authority" unit="ms" value="5000" basis="4.4" />
+  <parameter name="grant" unit="ms" value="2500" basis="4.4" />
+  <parameter name="skew" unit="ms" value="1000" basis="4.4" />
+  <parameter name="observationCeiling" unit="ms" value="20000" basis="4.5" />
+  <parameter name="serviceAge" unit="ms" value="10000" basis="4.5" />
+  <parameter name="reconcile" unit="ms" value="500" basis="4.5" />
+  <parameter name="probeInterval" unit="ms" value="500" basis="4.6" />
+  <parameter name="memberProbe" unit="ms" value="1000" basis="4.6" />
+  <parameter name="probeCycle" unit="ms" value="1500" basis="4.6" />
+  <parameter name="probeLife" unit="ms" value="3000" basis="4.6" />
+  <parameter name="exceptionalAge" unit="ms" value="4000" basis="4.8" />
+  <parameter name="exceptionalRecheck" unit="ms" value="2000" basis="4.8" />
+  <parameter name="startupGrace" unit="ms" value="60000" basis="E" />
+  <parameter name="notify" unit="ms" value="4000" basis="E" />
+  <parameter name="probeAcquire" unit="ms" value="250" basis="E" />
+  <parameter name="probeSql" unit="ms" value="600" basis="E" />
+  <parameter name="probeCleanup" unit="ms" value="150" basis="E" />
+  <parameter name="probeCollect" unit="ms" value="500" basis="E" />
+  <parameter name="probeOutstanding" unit="count" value="1" basis="E" />
+  <parameter name="probeWorkers" unit="count" value="2" basis="E" />
+  <parameter name="clearance" unit="ms" value="2000" basis="E" />
+  <parameter name="serviceProbe" unit="ms" value="1000" basis="E" />
+  <parameter name="servicePoll" unit="ms" value="2000" basis="E" />
+  <parameter name="haltDelivery" unit="ms" value="900" basis="E" />
+  <parameter name="controlChange" unit="ms" value="5000" basis="E" />
+  <parameter name="httpStop" unit="ms" value="1000" basis="E" />
+  <parameter name="confirmationWait" unit="ms" value="900" basis="E" />
+  <parameter name="controlStore" unit="ms" value="75" basis="E" />
+  <parameter name="probeCadenceSlip" unit="ms" value="50" basis="E" />
+  <parameter name="stability" unit="ms" value="2000" basis="E" />
+  <parameter name="httpWorkers" unit="count" value="16" basis="E" />
+  <parameter name="httpQueue" unit="count" value="256" basis="E" />
+</temporal-defaults>

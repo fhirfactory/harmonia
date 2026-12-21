@@ -1,0 +1,9 @@
+test_identity_type_location_and_standing_fail_closed (test_continuum.ContinuumTests.test_identity_type_location_and_standing_fail_closed) ... ok
+test_duplicate_binding_and_withdrawn_id (test_continuum.ContinuumTests.test_duplicate_binding_and_withdrawn_id) ... ok
+test_projection_and_publication_are_deterministic_and_allocate_nothing (test_continuum.ContinuumTests.test_projection_and_publication_are_deterministic_and_allocate_nothing) ... ok
+test_published_projection_matches_source_and_checks_fail_without_writes (test_continuum.ContinuumTests.test_published_projection_matches_source_and_checks_fail_without_writes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 161.392s
+
+OK

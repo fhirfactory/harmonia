@@ -88,6 +88,20 @@ public final class CompositeRecoveryVerifier implements ControlRecoveryVerifier 
         return assess(snapshot).verified();
     }
 
+    /** Keep remote probes outside the writer lock. Only immutable deadlines are checked inside it. */
+    @Override
+    public java.util.function.BooleanSupplier prepare(ControlPlaneStateSnapshot snapshot) {
+        long tick = System.nanoTime();
+        Instant started = clock.instant();
+        Outcome result = assess(snapshot);
+        if (!result.verified()) return () -> false;
+        long remaining = java.time.Duration.between(started, result.validUntil()).toNanos();
+        return () -> {
+            Instant now = clock.instant();
+            return System.nanoTime() - tick < remaining && !now.isBefore(started) && now.isBefore(result.validUntil());
+        };
+    }
+
     /**
      * Evaluates every condition and reports the first unmet one, for diagnostics, metrics and operator feedback.
      *
@@ -104,25 +118,50 @@ public final class CompositeRecoveryVerifier implements ControlRecoveryVerifier 
             if (!snapshot.currentState().isCurrentAt(now) || !snapshot.authority().validUntil().isAfter(now)) {
                 return Outcome.unmet("AUTHORITY_NOT_CURRENT");
             }
-            String services = essentialServicesUnmet(serviceEvidence.currentAssessments(now), now);
+            var observed = serviceEvidence.currentAssessments(now);
+            var initial = observed == null ? null : new java.util.ArrayList<>(observed);
+            String services = essentialServicesUnmet(initial, now);
             if (services != null) {
                 return Outcome.unmet(services);
             }
             ControlState state = snapshot.authority().controlState();
             long epoch = snapshot.authority().controlEpoch();
+            Outcome result;
             if (state == ControlState.NONE) {
-                return themisSatelliteState.get() == AuthorityState.OPERATIONAL
+                result = themisSatelliteState.get() == AuthorityState.OPERATIONAL
                         ? Outcome.met() : Outcome.unmet("THEMIS_INTEGRITY_NOT_EVIDENCED");
+            } else {
+                List<ControlCause> causes = activeCauses.read();
+                if (causes == null) return Outcome.unmet("CONTROL_CAUSE_EVIDENCE_UNAVAILABLE");
+                if (causes.isEmpty() && state == ControlState.SYSTEM_HALT) {
+                    result = themisRestoration.restoredSince(epoch)
+                            ? Outcome.met() : Outcome.unmet("THEMIS_INTEGRITY_NOT_EVIDENCED");
+                } else {
+                    result = causeResolution.assess(causes, epoch);
+                }
             }
-            List<ControlCause> causes = activeCauses.read();
-            if (causes == null) {
-                return Outcome.unmet("CONTROL_CAUSE_EVIDENCE_UNAVAILABLE");
+            if (!result.verified()) {
+                return result;
             }
-            if (causes.isEmpty() && state == ControlState.SYSTEM_HALT) {
-                return themisRestoration.restoredSince(epoch)
-                        ? Outcome.met() : Outcome.unmet("THEMIS_INTEGRITY_NOT_EVIDENCED");
+            // Remote readiness probes may outlive the authority or service evidence used at entry.
+            Instant finished = clock.instant();
+            if (finished.isBefore(now) || !snapshot.currentState().isCurrentAt(finished)
+                    || !snapshot.authority().validUntil().isAfter(finished)) {
+                return Outcome.unmet("AUTHORITY_NOT_CURRENT");
             }
-            return causeResolution.assess(causes, epoch);
+            String expired = essentialServicesUnmet(initial, finished);
+            if (expired != null) {
+                return Outcome.unmet(expired);
+            }
+            Instant limit = snapshot.authority().validUntil();
+            if (result.validUntil().isBefore(limit)) limit = result.validUntil();
+            for (var assessment : initial) {
+                if (EssentialServiceAssessor.REQUIRED_SERVICE_IDS.contains(assessment.serviceId())
+                        && assessment.validUntil().isBefore(limit)) {
+                    limit = assessment.validUntil();
+                }
+            }
+            return new Outcome(true, "VERIFIED", limit);
         } catch (Exception unavailable) {
             return Outcome.unmet("RECOVERY_EVIDENCE_UNAVAILABLE");
         }
@@ -175,14 +214,15 @@ public final class CompositeRecoveryVerifier implements ControlRecoveryVerifier 
      *
      * @param verified whether every recovery condition is met
      * @param reasonCode {@code VERIFIED} or the first unmet condition
+     * @param validUntil exclusive upper bound for retained evidence
      */
-    public record Outcome(boolean verified, String reasonCode) {
+    public record Outcome(boolean verified, String reasonCode, Instant validUntil) {
         static Outcome met() {
-            return new Outcome(true, "VERIFIED");
+            return new Outcome(true, "VERIFIED", Instant.MAX);
         }
 
         static Outcome unmet(String reason) {
-            return new Outcome(false, reason);
+            return new Outcome(false, reason, Instant.MIN);
         }
     }
 }

@@ -1,0 +1,6 @@
+Compared reactor-3 to reactor-4 by suite and test name with occurrence counts. All 975 earlier PASS observations recur. Five additional PASS observations follow.
+net.fhirfactory.harmonia.kleio.persistence.AuditReconstructionTest malformedCaptureAndDetailCannotPassVerification
+net.fhirfactory.harmonia.kleio.persistence.AuditReconstructionTest originalCommitSurvivesWriterExit
+net.fhirfactory.harmonia.model.core.information.entity.SingleRepresentationTest advancingManagedRevisionDoesNotChangeNativeVersionOrActiveGeneration
+net.fhirfactory.harmonia.model.core.information.entity.SingleRepresentationTest existingUnitDoesNotAdmitASecondRepresentation
+net.fhirfactory.harmonia.model.core.information.entity.SingleRepresentationTest transformingToASummaryCreatesADerivedUnitWithoutRewritingTheSource

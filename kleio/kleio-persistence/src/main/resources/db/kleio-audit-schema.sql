@@ -1,8 +1,7 @@
 -- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
 -- Apply using the Kleio schema-owner account. Runtime connections are host supplied and are not an application API.
--- Increment 1 writes Context only when verified inline bytes are available; it rejects unverified references without
--- creating a row. The mandatory Value binding below is scoped to these confirmed R1 records, not a new global rule
--- against the separately accepted conditional reference-only path.
+-- A Context binds exactly one local Value or a protected historical attestation.
+-- Use a new synthetic schema. This installation does not migrate earlier evidence.
 CREATE SCHEMA IF NOT EXISTS kleio;
 
 -- CREATE TABLE IF NOT EXISTS does not compare an existing relation with the requested definition. Refuse the
@@ -20,7 +19,12 @@ BEGIN
     FOR expected_column IN
         SELECT * FROM (VALUES
             ('audit_context', 'event_id', 'uuid', TRUE),
-            ('audit_context', 'value_id', 'uuid', TRUE),
+            ('audit_context', 'creation_xid', 'xid8', TRUE),
+            ('audit_context', 'value_id', 'uuid', FALSE),
+            ('audit_context', 'history_binding', 'text[]', FALSE),
+            ('audit_context', 'enforcement_refs', 'text[]', FALSE),
+            ('audit_context', 'operation_facts', 'text[]', FALSE),
+            ('audit_context', 'corrects', 'uuid', FALSE),
             ('audit_context', 'captured_epoch_second', 'bigint', TRUE),
             ('audit_context', 'captured_nano', 'integer', TRUE),
             ('audit_context', 'persisted_epoch_second', 'bigint', TRUE),
@@ -90,7 +94,17 @@ $$;
 
 CREATE TABLE IF NOT EXISTS kleio.audit_context (
     event_id UUID PRIMARY KEY,
-    value_id UUID NOT NULL UNIQUE,
+    -- Epoch-qualified top-level transaction identity survives xid wrap and SAVEPOINT release.
+    creation_xid XID8 NOT NULL DEFAULT pg_current_xact_id(),
+    value_id UUID UNIQUE,
+    history_binding TEXT[],
+    enforcement_refs TEXT[] CHECK (cardinality(enforcement_refs) = 3),
+    operation_facts TEXT[] CHECK (cardinality(operation_facts) = 9),
+    corrects UUID REFERENCES kleio.audit_context(event_id) ON DELETE RESTRICT CHECK (corrects <> event_id),
+    CONSTRAINT audit_context_evidence CHECK (
+        (value_id IS NOT NULL AND history_binding IS NULL) OR
+        (value_id IS NULL AND history_binding IS NOT NULL AND cardinality(history_binding) = 11)
+    ),
     -- One canonical representation per instant; seconds/nanoseconds preserve all Java Instant precision.
     captured_epoch_second BIGINT NOT NULL,
     captured_nano INTEGER NOT NULL CHECK (captured_nano BETWEEN 0 AND 999999999),
@@ -129,8 +143,8 @@ CREATE TABLE IF NOT EXISTS kleio.audit_value (
     content_bytes BYTEA NOT NULL,
     content_sha256 BYTEA NOT NULL CHECK (octet_length(content_sha256) = 32),
     UNIQUE (value_id, event_id),
-    CONSTRAINT audit_value_context_fk FOREIGN KEY (event_id)
-        REFERENCES kleio.audit_context (event_id) DEFERRABLE INITIALLY DEFERRED
+    CONSTRAINT audit_value_context_fk FOREIGN KEY (event_id, value_id)
+        REFERENCES kleio.audit_context (event_id, value_id) DEFERRABLE INITIALLY DEFERRED
 );
 
 DO $$
@@ -195,6 +209,16 @@ BEGIN
 END;
 $$;
 
+-- Never trust an explicit caller-supplied creation transaction.
+CREATE OR REPLACE FUNCTION kleio.stamp_context_transaction() RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+    NEW.creation_xid := pg_current_xact_id();
+    RETURN NEW;
+END;
+$$;
+CREATE OR REPLACE TRIGGER stamp_context_transaction BEFORE INSERT ON kleio.audit_context
+    FOR EACH ROW EXECUTE FUNCTION kleio.stamp_context_transaction();
+
 -- A child may join its immutable parent only in the transaction that creates that parent. This prevents a later
 -- transaction from filling in or changing route, security membership, or source evidence after establishment.
 CREATE OR REPLACE FUNCTION kleio.require_initial_context_transaction()
@@ -205,7 +229,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM kleio.audit_context context_row
         WHERE context_row.event_id = NEW.event_id
-          AND context_row.xmin = pg_current_xact_id()::xid
+          AND context_row.creation_xid = pg_current_xact_id()
     ) THEN
         RAISE EXCEPTION 'Kleio Context children must be inserted with their initial Context transaction'
             USING ERRCODE = '55000';
@@ -275,11 +299,12 @@ BEGIN
             ('audit_context', 'audit_context_pkey', 'p', 'PRIMARY KEY (event_id)'),
             ('audit_context', 'audit_context_value_id_key', 'u', 'UNIQUE (value_id)'),
             ('audit_context', 'audit_context_event_id_value_id_key', 'u', 'UNIQUE (event_id, value_id)'),
+            ('audit_context', 'audit_context_corrects_fkey', 'f', 'FOREIGN KEY (corrects)'),
             ('audit_context', 'audit_context_value_fk', 'f', 'FOREIGN KEY (value_id, event_id)'),
             ('audit_value', 'audit_value_pkey', 'p', 'PRIMARY KEY (value_id)'),
             ('audit_value', 'audit_value_event_id_key', 'u', 'UNIQUE (event_id)'),
             ('audit_value', 'audit_value_value_id_event_id_key', 'u', 'UNIQUE (value_id, event_id)'),
-            ('audit_value', 'audit_value_context_fk', 'f', 'FOREIGN KEY (event_id)'),
+            ('audit_value', 'audit_value_context_fk', 'f', 'FOREIGN KEY (event_id, value_id)'),
             ('audit_context_route', 'audit_context_route_pkey', 'p', 'PRIMARY KEY (event_id, sequence_number)'),
             ('audit_context_route', 'audit_context_route_event_id_fkey', 'f', 'FOREIGN KEY (event_id)'),
             ('audit_context_security', 'audit_context_security_pkey', 'p',
@@ -297,6 +322,18 @@ BEGIN
             WHERE constraint_row.conrelid = format('kleio.%I', expected_constraint.table_name)::regclass
               AND constraint_row.conname = expected_constraint.constraint_name
               AND constraint_row.contype::TEXT = expected_constraint.constraint_type
+              AND constraint_row.convalidated
+              AND (constraint_row.contype <> 'f' OR (
+                  constraint_row.confrelid = CASE WHEN constraint_row.conname = 'audit_context_value_fk'
+                      THEN 'kleio.audit_value'::regclass ELSE 'kleio.audit_context'::regclass END
+                  AND constraint_row.confupdtype = 'a'
+                  AND ARRAY(SELECT attname::text FROM unnest(constraint_row.confkey)
+                      WITH ORDINALITY AS keys(num, pos)
+                      JOIN pg_attribute ON attrelid = constraint_row.confrelid AND attnum = keys.num
+                      ORDER BY keys.pos) = CASE WHEN constraint_row.conname = 'audit_context_value_fk'
+                          THEN ARRAY['value_id','event_id']
+                          WHEN constraint_row.conname = 'audit_value_context_fk' THEN ARRAY['event_id','value_id']
+                          ELSE ARRAY['event_id'] END))
               AND left(pg_get_constraintdef(constraint_row.oid),
                        length(expected_constraint.definition_prefix)) = expected_constraint.definition_prefix
         ) THEN
@@ -307,6 +344,8 @@ BEGIN
 
     FOR expected_check IN
         SELECT * FROM (VALUES
+            ('audit_context', 'audit_context_evidence',
+                'checkvalue_idisnotnullandhistory_bindingisnullorvalue_idisnullandhistory_bindingisnotnullandcardinalityhistory_binding=11'),
             ('audit_context', 'audit_context_captured_nano_check',
                 'checkcaptured_nano>=0andcaptured_nano<=999999999'),
             ('audit_context', 'audit_context_persisted_nano_check',
@@ -323,7 +362,7 @@ BEGIN
           FROM pg_constraint constraint_row
          WHERE constraint_row.conrelid = format('kleio.%I', expected_check.table_name)::regclass
            AND constraint_row.conname = expected_check.constraint_name
-           AND constraint_row.contype = 'c';
+           AND constraint_row.contype = 'c' AND constraint_row.convalidated;
         IF NOT FOUND OR actual_check_definition <> expected_check.normalized_definition THEN
             RAISE EXCEPTION 'incompatible Kleio audit check constraint: %.%',
                 expected_check.table_name, expected_check.constraint_name;
@@ -375,6 +414,12 @@ BEGIN
             JOIN pg_index index_metadata ON index_metadata.indexrelid = index_relation.oid
             WHERE index_schema.nspname = 'kleio'
               AND index_relation.relname = expected_index.index_name
+              AND index_metadata.indpred IS NULL
+              AND index_metadata.indexprs IS NULL
+              AND index_metadata.indrelid = CASE expected_index.index_name
+                  WHEN 'audit_context_route_component_idx' THEN 'kleio.audit_context_route'::regclass
+                  WHEN 'audit_context_security_topic_idx' THEN 'kleio.audit_context_security'::regclass
+                  ELSE 'kleio.audit_context'::regclass END
               AND index_metadata.indisvalid
               AND index_metadata.indisready
               AND position(expected_index.key_definition IN pg_get_indexdef(index_relation.oid)) > 0
@@ -437,3 +482,15 @@ BEGIN
     END IF;
 END;
 $$;
+
+-- Separate access evidence. The reader has no write access to the event tables.
+CREATE TABLE IF NOT EXISTS kleio.audit_access (
+    access_id UUID PRIMARY KEY,
+    event_id UUID NOT NULL REFERENCES kleio.audit_context(event_id),
+    reader_id UUID NOT NULL,
+    access_kind TEXT NOT NULL CHECK (access_kind IN ('NATIVE_READ','SUMMARY_DISCLOSURE')),
+    accessed_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
+);
+CREATE OR REPLACE TRIGGER audit_access_immutable
+    BEFORE UPDATE OR DELETE OR TRUNCATE ON kleio.audit_access
+    FOR EACH STATEMENT EXECUTE FUNCTION kleio.reject_audit_mutation();

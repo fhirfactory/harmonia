@@ -21,6 +21,8 @@ public enum KybernetesOperation {
     AGENT_STATE_READ,
     /** Retained inert catalogue context; no production route invokes it under DR-3. */
     SYSTEM_HALT_REPORT,
+    /** Forward a verified integrity observation without granting operational control. */
+    THEMIS_INTEGRITY_REPORT,
     /** Request a deployment-wide operational hold. */
     GLOBAL_HOLD,
     /** Request evidence-based reassessment of an active restriction. */

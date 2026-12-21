@@ -1,0 +1,4 @@
+kybernetes/kybernetes-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.kybernetes.agent.control.KybernetesAgentProcessingPolicy net.fhirfactory.harmonia.themis.central.distribution.KybernetesLiveAgentProcessingPolicy unchanged from HEAD
+themis/themis-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture net.fhirfactory.harmonia.themis.central.launch.support.CentralTestServices unchanged from HEAD
+themis/themis-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.themis.central.control.ControlSignalSink net.fhirfactory.harmonia.themis.central.launch.support.CentralTestServices unchanged from HEAD
+themis/themis-central/src/test/resources/META-INF/services/net.fhirfactory.harmonia.themis.central.control.ProcessingPermissionSource net.fhirfactory.harmonia.themis.central.launch.support.CentralTestServices unchanged from HEAD

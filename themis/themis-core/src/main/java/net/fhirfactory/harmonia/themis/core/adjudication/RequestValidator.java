@@ -84,7 +84,9 @@ public final class RequestValidator {
         if (context.status() != FactsStatus.VERIFIED) {
             return RequestValidationResult.invalidFacts(ReasonCode.UNTRUSTED_REQUEST_FACTS);
         }
-        if (!sameTopic(request.targetIUConcept(), context.targetIUConcept())
+        if (context.invocationContext() != null && !context.invocationContext().equals(registeredContextId)
+                || CompleteItemAdjudicator.requiresPurpose(registeredContextId) && context.invocationContext() == null
+                || !sameTopic(request.targetIUConcept(), context.targetIUConcept())
                 || !sameTopic(request.requestedFunction(), context.requestedFunction())
                 || !request.associatedInstant().equals(context.associatedInstant())
                 || !request.associatedLocation().equals(context.associatedLocation())
@@ -95,7 +97,7 @@ public final class RequestValidator {
             if (!request.dataSecurityRequirements().isEmpty()) {
                 return RequestValidationResult.invalidFacts(ReasonCode.UNTRUSTED_REQUEST_FACTS);
             }
-            return RequestValidationResult.validFacts();
+            return new RequestValidationResult(true, ReasonCode.VERIFIED_REQUEST_FACTS, context.invocationContext());
         }
         if (request.targetIU() == null || !sameTopic(request.targetIUConcept(), request.targetIU().concept())) {
             return RequestValidationResult.invalidFacts(ReasonCode.UNTRUSTED_REQUEST_FACTS);
@@ -116,7 +118,7 @@ public final class RequestValidator {
         if (!requested.equals(trusted)) {
             return RequestValidationResult.invalidFacts(ReasonCode.IU_REQUIREMENT_MISMATCH);
         }
-        return RequestValidationResult.validFacts();
+        return new RequestValidationResult(true, ReasonCode.VERIFIED_REQUEST_FACTS, context.invocationContext());
     }
 
     /**

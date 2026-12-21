@@ -18,14 +18,12 @@ import net.fhirfactory.harmonia.themis.api.vocabulary.AuthorisationDictionary;
  * Kybernetes-owned business-operation contexts bound to Themis-native function Topics.
  * The host registers these selectors; registration creates no role or permission.
  *
- * <p>Themis privileges match on information concept, function, time and location only; the context identifier is
- * not a policy dimension. Each privilege class that policy must be able to grant separately therefore uses its own
- * Kybernetes-owned information concept: Operational-Target-State administration, Agent participation, global
- * control, and read-only operational state. An Agent participation grant consequently cannot imply global hold,
- * recovery or target activation, and vice versa. The Themis function vocabulary (ACCESS/CHANGE) is unchanged.</p>
+ * <p>The four established concepts retain their original identities. Integrity
+ * reporting requires an explicit interaction constraint on a complete FORWARD
+ * privilege. An observer, participant or control grant cannot supply that right.</p>
  *
- * <p><b>Governed vocabulary (DR-8.1).</b> The four concepts and all 13 contexts are registered in the release-governed
- * Themis vocabulary ({@code themis-foundation-vocabulary.json}, release {@code software-0.0.2}) as
+ * <p><b>Governed vocabulary (DR-8.1).</b> The four concepts and all 14 contexts are registered in the release-governed
+ * Themis vocabulary ({@code themis-foundation-vocabulary.json}, release {@code software-0.0.3}) as
  * {@code kybernetesAgentParticipation}, {@code kybernetesGlobalControl}, {@code kybernetesOperationalTarget} and
  * {@code kybernetesOperationalState}. The canonical names below are those governed identities. This module depends
  * only on {@code themis-api}, so the host composition ({@code kybernetes-host}) verifies at start-up that every
@@ -71,6 +69,8 @@ public final class KybernetesOperationCatalogue {
                 AGENT_CONCEPT, AuthorisationDictionary.CHANGE_FUNCTION);
         define(registry, KybernetesOperation.AGENT_STATE_READ, "kybernetes.agent.state.read",
                 AGENT_CONCEPT, AuthorisationDictionary.ACCESS_FUNCTION);
+        define(registry, KybernetesOperation.THEMIS_INTEGRITY_REPORT, "kybernetes.themis-integrity.report",
+                SYSTEM_CONCEPT, AuthorisationDictionary.FORWARD_FUNCTION);
         // Inert under DR-3: retained for the accepted 13-context inventory; no route or workflow uses it. It keeps
         // its original concept/function (OperationalState + CHANGE). The governed Kybernetes policy grants only ACCESS
         // on OperationalState, so no Role is authorised for it and Agent participation cannot imply it.

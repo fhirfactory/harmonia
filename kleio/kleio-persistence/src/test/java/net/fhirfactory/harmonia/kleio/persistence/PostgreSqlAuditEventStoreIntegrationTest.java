@@ -266,6 +266,7 @@ class PostgreSqlAuditEventStoreIntegrationTest {
             try (Connection connection = administratorDataSource.getConnection(); var statement = connection.createStatement()) {
                 connection.setAutoCommit(false);
                 statement.execute("ALTER TABLE kleio.audit_context DISABLE TRIGGER USER");
+                statement.execute("ALTER TABLE kleio.audit_value DROP CONSTRAINT audit_value_context_fk");
                 statement.execute("ALTER TABLE kleio.audit_context DROP CONSTRAINT audit_context_value_fk");
                 updateContextValue(statement, BINDING_FIRST_ID, temporaryValue);
                 updateContextValue(statement, BINDING_SECOND_ID, firstValue);
@@ -278,6 +279,8 @@ class PostgreSqlAuditEventStoreIntegrationTest {
                     () -> store.retrieve(BINDING_FIRST_ID));
             assertEquals(AuditStoreException.Code.CORRUPT_RECORD, corruption.getCode());
             assertThrows(AuditStoreException.class, () -> store.retrieveNativeAuditEvent(BINDING_FIRST_ID));
+            assertEquals(FailureCode.CORRUPT_RECORD, store.establish(
+                    parcel(BINDING_FIRST_ID, PAYLOAD, Map.of()), DETECTOR).failureCode().orElseThrow());
         } finally {
             if (corruptionCommitted) {
                 try (Connection connection = administratorDataSource.getConnection();
@@ -287,6 +290,9 @@ class PostgreSqlAuditEventStoreIntegrationTest {
                     updateContextValue(statement, BINDING_FIRST_ID, temporaryValue);
                     updateContextValue(statement, BINDING_SECOND_ID, secondValue);
                     updateContextValue(statement, BINDING_FIRST_ID, firstValue);
+                    statement.execute("ALTER TABLE kleio.audit_value ADD CONSTRAINT audit_value_context_fk "
+                            + "FOREIGN KEY (event_id, value_id) REFERENCES kleio.audit_context (event_id, value_id) "
+                            + "DEFERRABLE INITIALLY DEFERRED");
                     statement.execute("ALTER TABLE kleio.audit_context ADD CONSTRAINT audit_context_value_fk "
                             + "FOREIGN KEY (value_id, event_id) REFERENCES kleio.audit_value (value_id, event_id) "
                             + "DEFERRABLE INITIALLY DEFERRED");
@@ -305,6 +311,7 @@ class PostgreSqlAuditEventStoreIntegrationTest {
         PostgreSqlAuditEventStore store = store(dataSource);
         assertEquals(Status.COMMITTED, store.establish(parcelWithSourceSecurity(IMMUTABLE_ID), DETECTOR).status());
         String id = IMMUTABLE_ID.toString();
+        var originalNative = store.retrieveNativeAuditEvent(IMMUTABLE_ID).orElseThrow();
         Map<String, String> updates = Map.of(
                 "kleio.audit_context", "UPDATE kleio.audit_context SET classification_topic = NULL WHERE event_id = '" + id + "'",
                 "kleio.audit_value", "UPDATE kleio.audit_value SET content_bytes = decode('00', 'hex') WHERE event_id = '" + id + "'",
@@ -341,8 +348,81 @@ class PostgreSqlAuditEventStoreIntegrationTest {
             assertMutationRejected(administratorDataSource, childInsert, "55000");
             assertMutationRejected(dataSource, childInsert, "55000");
         }
+        assertEquals(originalNative, store.retrieveNativeAuditEvent(IMMUTABLE_ID).orElseThrow());
         assertEquals(Optional.of(IMMUTABLE_ID), store.retrieve(IMMUTABLE_ID).map(AuditParcel::getIdentifier));
         assertEquals(1, store.retrieve(IMMUTABLE_ID).orElseThrow().getRouting().size());
     }
 
+
+    /** A missing native choice must never be credited even on a second submission. */
+    @Test
+    void emptyBinaryIsLegalInCalliopeButCannotBecomeAnIncompleteNativeEvent() {
+        var store = store(dataSource);
+        var source = parcel(UUID.randomUUID(), new byte[0], Map.of());
+        assertEquals(Status.UNCONFIRMED, store.establish(source, DETECTOR).status());
+        assertEquals(Status.UNCONFIRMED, store.establish(source, DETECTOR).status());
+        assertTrue(store.retrieve(source.getIdentifier()).isEmpty());
+        assertTrue(store.retrieveNativeAuditEvent(source.getIdentifier()).isEmpty());
+    }
+
+    /** PostgreSQL BEFORE INSERT triggers can silently suppress a child without throwing. */
+    @Test
+    void suppressedRouteRollsBackWholeAssertion() throws SQLException {
+        var store = store(dataSource);
+        UUID id = UUID.randomUUID();
+        try (var connection = administratorDataSource.getConnection(); var sql = connection.createStatement()) {
+            sql.execute("CREATE FUNCTION kleio.skip_route() RETURNS trigger LANGUAGE plpgsql AS "
+                    + "$$ BEGIN RETURN NULL; END; $$");
+            try {
+                sql.execute("CREATE TRIGGER skip_route BEFORE INSERT ON kleio.audit_context_route "
+                        + "FOR EACH ROW WHEN (NEW.event_id = '" + id + "') EXECUTE FUNCTION kleio.skip_route()");
+                assertEquals(FailureCode.STORAGE_FAILURE, store.establish(parcel(id, PAYLOAD, Map.of()), DETECTOR)
+                        .failureCode().orElseThrow());
+                assertTrue(store.retrieve(id).isEmpty());
+            } finally {
+                sql.execute("DROP FUNCTION kleio.skip_route() CASCADE");
+            }
+        }
+    }
+
+    /** KLEIO-CONTEXT-0001.13 exercises both native identifier forms and later loss. */
+    @Test
+    void historicalEvidenceIsResolvedAgainAndNeverCloned() throws SQLException {
+        for (boolean inline : List.of(true, false)) {
+            for (String target : List.of("https://history.example.org/Binary/1/_history/7",
+                    "urn:uuid:5b81afe4-8964-41f5-a8aa-28fc4c2a0011")) {
+                var binding = new HistoricalEvidence.Binding(URI.create(target), "synthetic-owner", UUID.randomUUID(),
+                        3L, target.startsWith("urn") ? null : "7", CAPTURED_AT, "source-revision-3", "proof-3",
+                        java.time.Instant.parse("2090-01-01T00:00:00Z"), java.time.Instant.MAX, inline);
+                var history = new HistoricalEvidence() {
+                    byte[] resolved = PAYLOAD;
+                    /** Return the independently chosen historical binding for this test iteration. */
+                    public Optional<Binding> select(AuditParcel source) { return Optional.of(binding); }
+                    /** Return the current test bytes so substitution can be detected against the original checksum. */
+                    public Resolution resolve(Binding expected) { return new Resolution(binding, resolved); }
+                };
+                var store = new PostgreSqlAuditEventStore(dataSource, KLEIO_INSTANCE, new AuditEventMapper(),
+                        KleioPersistenceStartupConfiguration.loadDefault(), history);
+                var original = parcel(UUID.randomUUID(), PAYLOAD, Map.of());
+                var info = original.getInformation();
+                UUID id = original.getIdentifier();
+                var source = inline ? original : AuditParcel.captured(id, CAPTURED_AT, original.getOrigin(), Map.of(),
+                        classification(), parcelSecurity(), AuditParcelContent.of(info.getContainerMetadata(),
+                                info.getContentMetadata(), Content.reference(binding.target()), info.getAuditChecksum()));
+                var first = store.establish(source, DETECTOR);
+                assertEquals(Status.COMMITTED, first.status(), () -> first.failureCode().toString());
+                assertEquals(first, store.establish(source, DETECTOR));
+                assertEquals(0, rowCount("kleio.audit_value", id));
+                var nativeEvent = new AuditEventMapper().parseEvent(store.retrieveNativeAuditEvent(id).orElseThrow());
+                var entity = nativeEvent.getEntityFirstRep();
+                assertTrue(entity.getDetail().isEmpty());
+                assertEquals(target, target.startsWith("urn") ? entity.getWhat().getIdentifier().getValue()
+                        : entity.getWhat().getReference());
+                history.resolved = new byte[]{1};
+                assertThrows(AuditStoreException.class, () -> store.retrieve(id));
+                assertEquals(Status.UNCONFIRMED, store.establish(source, DETECTOR).status());
+                assertEquals(1, rowCount("kleio.audit_context", id));
+            }
+        }
+    }
 }

@@ -19,7 +19,7 @@ public interface AuditEventStore {
      * Establishes an assertion or reconciles it against an existing event with the same stable identity.
      *
      * @param assertion immutable source assertion
-     * @param detector authenticated software instance that actually detected capture, distinct from origin and writer
+     * @param detector authenticated software instance that actually detected capture, independently verified even when also origin or writer
      * @return committed, unconfirmed, or definitive-failure result; only committed results contain a persisted parcel
      * @throws NullPointerException when the source assertion or detector is absent
      */

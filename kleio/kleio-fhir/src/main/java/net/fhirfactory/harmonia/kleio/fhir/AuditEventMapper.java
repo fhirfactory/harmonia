@@ -52,6 +52,21 @@ public final class AuditEventMapper {
     /** Reused context keeps all parsed and emitted resources on the native FHIR R5 model. */
     private static final FhirContext FHIR_CONTEXT = FhirContext.forR5();
 
+    /** Encode each projected event once. Validate the actual wire representation before disclosure. */
+    private final java.util.function.Function<AuditEvent, String> eventEncoder;
+
+    /** Resolve the native R5 types before the writer enters its first transaction budget. */
+    public AuditEventMapper() {
+        this(AuditEventMapper::encode);
+    }
+
+    /** Keep serialization local to the mapper so loss of a required element can be tested before release. */
+    AuditEventMapper(java.util.function.Function<AuditEvent, String> eventEncoder) {
+        this.eventEncoder = Objects.requireNonNull(eventEncoder);
+        FHIR_CONTEXT.getResourceDefinition(AuditEvent.class);
+        FHIR_CONTEXT.newJsonParser();
+    }
+
     /**
      * Maps an established parcel, preserving detector attribution independently of its route and final writer.
      *
@@ -65,6 +80,16 @@ public final class AuditEventMapper {
      */
     public FhirAuditEventDocument map(AuditParcel parcel,
                                       SoftwareComponentInstanceReference detector) {
+        return project(parcel, detector, null);
+    }
+
+    /**
+     * Project independently resolved and verified bytes as a reference, retaining
+     * their source markings without emitting any payload detail. Caller verifies
+     * the exact historical target and authorisation before projection.
+     */
+    public FhirAuditEventDocument project(AuditParcel parcel, SoftwareComponentInstanceReference detector,
+                                          java.net.URI historicalTarget) {
         AuditParcel established = Objects.requireNonNull(parcel, "parcel");
         SoftwareComponentInstanceReference actualDetector = Objects.requireNonNull(detector, "detector");
         Instant persistedAt = established.getTimePersisted()
@@ -73,11 +98,40 @@ public final class AuditEventMapper {
             throw new IllegalArgumentException("An established AuditEvent requires its establishing route");
         }
         if (!established.getInformation().getContent().isInline()) {
-            throw new IllegalArgumentException("A native AuditEvent requires verified local Value bytes in this increment");
+            throw new IllegalArgumentException("Projection requires verified evidence bytes");
         }
         validateSecurityRequirements(established);
         AuditEvent event = auditEvent(established, actualDetector, persistedAt);
-        return new FhirAuditEventDocument(established.getIdentifier(), encode(event),
+        if (historicalTarget != null) {
+            var entity = event.getEntityFirstRep();
+            entity.getDetail().clear();
+            var reference = new Reference();
+            if ("urn".equals(historicalTarget.getScheme())) {
+                reference.setIdentifier(new Identifier().setSystem("urn:ietf:rfc:3986")
+                        .setValue(historicalTarget.toString()));
+            } else {
+                reference.setReference(historicalTarget.toString());
+            }
+            entity.setWhat(reference);
+            String json = eventEncoder.apply(event);
+            var emitted = parseEvent(json).getEntityFirstRep();
+            if (emitted.hasDetail() || !reference.equalsDeep(emitted.getWhat())) {
+                throw new IllegalArgumentException("Historical reference was altered during serialization");
+            }
+            return new FhirAuditEventDocument(established.getIdentifier(), json, sourceSecurityLabelJson(established));
+        }
+        // HAPI may omit an empty primitive. A Java value alone cannot establish R5 detail.value[x].
+        String json = eventEncoder.apply(event);
+        AuditEvent emitted = parseEvent(json);
+        if (emitted.getEntity().size() != 1 || emitted.getEntityFirstRep().getDetail().size() != 1
+                || !new CodeableConcept().addCoding(capturedContentCoding()).equalsDeep(
+                        emitted.getEntityFirstRep().getDetailFirstRep().getType())
+                || !(emitted.getEntityFirstRep().getDetailFirstRep().getValue() instanceof Base64BinaryType value)
+                || value.isEmpty() || !java.util.Arrays.equals(value.getValue(),
+                        established.getInformation().getContent().getData().orElseThrow())) {
+            throw new IllegalArgumentException("Native captured evidence cannot be represented exactly");
+        }
+        return new FhirAuditEventDocument(established.getIdentifier(), json,
                 sourceSecurityLabelJson(established));
     }
 
@@ -89,7 +143,8 @@ public final class AuditEventMapper {
      * @throws ca.uhn.fhir.parser.DataFormatException when the JSON is not a valid R5 AuditEvent instance
      */
     public AuditEvent parseEvent(String auditEventJson) {
-        return FHIR_CONTEXT.newJsonParser().parseResource(AuditEvent.class,
+        return FHIR_CONTEXT.newJsonParser().setParserErrorHandler(new ca.uhn.fhir.parser.StrictErrorHandler())
+                .parseResource(AuditEvent.class,
                 Objects.requireNonNull(auditEventJson, "auditEventJson"));
     }
 
@@ -241,6 +296,7 @@ public final class AuditEventMapper {
      * @return compact R5 JSON serialization
      */
     private static String encode(Resource resource) {
-        return FHIR_CONTEXT.newJsonParser().setPrettyPrint(false).encodeResourceToString(resource);
+        return FHIR_CONTEXT.newJsonParser().setStripVersionsFromReferences(false)
+                .setPrettyPrint(false).encodeResourceToString(resource);
     }
 }

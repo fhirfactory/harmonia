@@ -1,0 +1,64 @@
+Parameter,Unit,Default,Direct and resolved production references outside profile validation
+agent.submission,ms,5000,AuditReconciliation.java:111 AuditReconciliation.java:147 AuditReconciliation.java:250 AuditReconciliation.java:254 AuditTiming.java:154
+satellite.mandatoryDelay,ms,0,
+satellite.highDelay,ms,0,
+satellite.mediumDelay,ms,25,AuditTiming.java:154
+satellite.lowDelay,ms,250,AuditTiming.java:155
+persistence.overall,ms,3000,PersistenceBudget.java:37
+persistence.acquire,ms,500,PersistenceBudget.java:45
+persistence.transaction,ms,1250,PersistenceBudget.java:83
+persistence.commit,ms,1000,PersistenceBudget.java:83 PersistenceBudget.java:99
+persistence.cleanup,ms,250,PersistenceBudget.java:45 PersistenceBudget.java:83 PersistenceBudget.java:100 PersistenceBudget.java:132
+agent.retryInitial,ms,1000,AuditReconciliation.java:291
+agent.retryFactor,factor,2,AuditReconciliation.java:292
+agent.retryCap,ms,4000,AuditReconciliation.java:292
+agent.retryJitter,ms,250,AuditReconciliation.java:293
+agent.attempts,count,3,AuditReconciliation.java:253
+agent.retryCycle,ms,30000,AuditReconciliation.java:250
+agent.escalation,ms,60000,AuditReconciliation.java:199
+agent.cycleInitial,ms,30000,AuditReconciliation.java:291
+agent.cycleFactor,factor,2,AuditReconciliation.java:292
+agent.cycleCap,ms,300000,AuditReconciliation.java:292
+agent.cycleJitter,ms,5000,AuditReconciliation.java:293
+agent.recoveryJitter,ms,5000,AuditReconciliation.java:64 AuditReconciliation.java:238
+agent.concurrent,count,4,AuditReconciliation.java:208
+agent.perAssertion,count,1,
+central.active,count,16,CentralCapacity.java:35 ReadBudget.java:25
+central.liveReserve,count,4,CentralCapacity.java:36
+central.retryReserve,count,4,CentralCapacity.java:37
+central.optionalCap,count,4,CentralCapacity.java:38
+central.queue,count,32,CentralCapacity.java:39
+central.queuedContent,MiB,256,CentralCapacity.java:40
+central.admission,ms,250,CentralCapacity.java:85
+transport.frame,MiB,8,ProtectedAuditChannel.java:59 AuditFrames.java:48
+agent.prepare,ms,250,AuditReconciliation.java:131 AuditTiming.java:155
+satellite.queue,count,64,AuditTiming.java:153 JGroupsAuditExchange.java:261
+satellite.queueBytes,MiB,128,AuditSatellite.java:103 AuditTiming.java:155 JGroupsAuditExchange.java:262
+satellite.batch,count,16,AuditTiming.java:153
+satellite.idlePoll,ms,50,AuditSatellite.java:102 AuditTiming.java:155
+satellite.shutdown,ms,3000,AuditTiming.java:154
+transport.transfer,ms,750,AuditFrames.java:52 JGroupsAuditExchange.java:219
+transport.frameIdle,ms,250,AuditFrames.java:51
+transport.receipt,ms,250,JGroupsAuditExchange.java:223
+transport.bufferedFrames,count,2,
+central.validate,ms,250,CentralCapacity.java:54
+central.streams,count,16,AuditFrames.java:45 AuditFrames.java:49
+central.ingressMemory,MiB,384,AuditFrames.java:50
+central.queueMemory,MiB,384,CentralCapacity.java:41
+central.executionMemory,MiB,1024,CentralCapacity.java:42
+central.overhead,MiB,64,AuditFrames.java:50 CentralCapacity.java:41
+central.bufferPerWorker,MiB,32,CentralCapacity.java:43
+central.workingSet,MiB,2048,
+central.connections,count,16,PersistenceBudget.java:26 ReadBudget.java:23 ReadBudget.java:24
+central.fairWait,ms,150,CentralCapacity.java:84
+central.lookup,ms,3000,ReadBudget.java:29 ReadBudget.java:32
+central.accessHistory,ms,2000,ReadBudget.java:36 ReadBudget.java:37
+persistence.lock,ms,250,PersistenceBudget.java:88
+persistence.statement,ms,1000,PersistenceBudget.java:90
+persistence.replication,ms,900,PersistenceBudget.java:99
+transport.open,ms,250,JGroupsAuditExchange.java:214
+transport.dispose,ms,100,ProtectedAuditChannel.java:160
+transport.duplicateWindow,ms,5000,JGroupsAuditExchange.java:189
+central.retrySignal,ms,100,CentralCapacity.java:85
+central.backlogCheck,ms,1000,AuditReconciliation.java:66
+transport.streamWindow,MiB,16,

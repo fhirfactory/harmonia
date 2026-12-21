@@ -96,6 +96,7 @@ public final class KybernetesCentralAssembly {
                             .ControlRecoveryVerifier>) controlStates -> new CompositeRecoveryVerifier(serviceEvidence,
                             participation, satellite::authorityState, controlStates::activeCauses, causeResolution,
                             clock), clock);
+            engine.integrity(configuration);
             engine.start();
             return new CentralRuntime(engine, satellite, managementClients);
         } catch (Exception failure) {
@@ -228,6 +229,7 @@ public final class KybernetesCentralAssembly {
             return client.readiness();
         }
 
+        /** Release every owned management channel on shutdown. */
         @Override
         public void close() {
             clients.values().forEach(ThemisManagementHolder::close);

@@ -1,0 +1,3 @@
+<temporal-defaults module="iris" revision="001" standing="review">
+  <parameter name="feedback" unit="ms" value="1000" basis="F" />
+</temporal-defaults>

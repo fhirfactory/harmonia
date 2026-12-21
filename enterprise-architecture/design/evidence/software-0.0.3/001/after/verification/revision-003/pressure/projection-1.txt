@@ -1,0 +1,18 @@
+Mon Dec 21 07:25:26 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+javac 21.0.13.1
+c69a11dcf9dc25eeedb23908b0bbd22a8034fb1441f4d3e167107198c2d1c4f2  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/../bind-witness.py
+Verified 887 inputs against reactor-9 9d4ebb324718b06a62d418635a6b2593024a4be7153a538ef91ec8c4f8c4897b
+Ordered runtime files 482 e607fe6be9ac75143f2f1c791c0e009af227594bf3adbb0657042f7199fd717c
+KLEIO_MIB=projection
+14d6789ed7ed200ac2e34b6086b5db1ae17baec45360ee1a4d2215b147852152  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/PressureWitness.java
+7b72c27d06b5be168062cdfbaa38b468c8943e11effe6af230a80a56d29ff170  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/pressure/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/pressure -XX:-UsePerfData
+29fafae169028be6c871ca1b7264f70f0c91c5efdc1450b300f6c78f94af6393  -
+PASS native projection ms=10525
+Mon Dec 21 07:25:41 UTC 2026
+KLEIO_MIB=projection
+Runtime correspondence PASS
+exit 0

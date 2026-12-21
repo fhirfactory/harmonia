@@ -92,4 +92,27 @@ class FileOccurrenceJournalTest {
         return new Occurrence(UUID.randomUUID(), Instant.parse("2026-01-01T00:00:00Z"),
                 "opaque-identity", "bootstrap.recovery", outcome);
     }
+
+    @Test
+    void protectedSourceAndCaptureTimeSurviveReopenWithoutUpgradingLegacyFacts(@TempDir Path directory)
+            throws Exception {
+        var path = directory.resolve("protected/source.jsonl");
+        var custody = new FileOccurrenceJournal(path, JOURNAL_KEY, new CanonicalJsonCodec());
+        var legacy = occurrence("LEGACY");
+        custody.append(legacy);
+        var component = net.fhirfactory.harmonia.model.core.naming.Topic.builder()
+                .addEntry("Component", "Central", "1").build();
+        var origin = new net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference(
+                "Synthetic", component, UUID.randomUUID());
+        var time = Instant.parse("2026-01-01T12:13:14.123456789Z");
+        var source = new SourceJournal(custody, origin, java.time.Clock.fixed(time, java.time.ZoneOffset.UTC));
+        var event = occurrence("RECOVERY");
+        var stamped = source.appendForCapture(event);
+        assertEquals(event.originalTime(), stamped.originalTime());
+        assertEquals(time, stamped.capturedAt());
+        assertEquals(origin, stamped.origin());
+        assertThrows(JournalException.class, () -> source.append(stamped));
+        assertEquals(List.of(legacy, stamped),
+                new FileOccurrenceJournal(path, JOURNAL_KEY, new CanonicalJsonCodec()).replay());
+    }
 }

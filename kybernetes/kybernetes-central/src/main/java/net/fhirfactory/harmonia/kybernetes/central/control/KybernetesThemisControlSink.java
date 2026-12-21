@@ -72,6 +72,12 @@ public final class KybernetesThemisControlSink implements ControlSignalSink {
      */
     @Override
     public void request(ControlSignal signal, String reasonCode) {
+        request(UUID.randomUUID(), signal, reasonCode);
+    }
+
+    /** Retry a missing acknowledgement under the original durable control operation identity. */
+    @Override public void request(UUID operation, ControlSignal signal, String reasonCode) {
+        Objects.requireNonNull(operation);
         Objects.requireNonNull(signal, "signal");
         Objects.requireNonNull(reasonCode, "reasonCode");
         if (!reasonCode.matches("[A-Z][A-Z0-9_]{0,63}")) {
@@ -80,11 +86,16 @@ public final class KybernetesThemisControlSink implements ControlSignalSink {
         if (signal != ControlSignal.HOLD_GLOBAL) {
             throw new IllegalArgumentException("SYSTEM_HALT_REQUIRES_POSTGRESQL_PAIR_LOSS");
         }
+        record(operation, reasonCode, ACTOR, () -> true);
+    }
+
+    /** Return only a durable, exactly correlated result after local invalidation and peer notification. */
+    long record(UUID operation, String reasonCode, String actor, java.util.function.BooleanSupplier eligible) {
         ControlStateResult result;
         try {
             // DR-8.3: the Themis reason is recorded as an attributable cause with its own epoch advance, so recovery
             // must later evidence resolution of this specific condition.
-            result = controlStates.recordThemisCause(UUID.randomUUID(), reasonCode, ACTOR);
+            result = controlStates.recordThemisCause(operation, reasonCode, actor, eligible);
         } catch (Exception unavailable) {
             throw new IllegalStateException("THEMIS_CONTROL_SIGNAL_UNRESOLVED");
         }
@@ -97,6 +108,7 @@ public final class KybernetesThemisControlSink implements ControlSignalSink {
         localInvalidation.run();
         try {
             publisher.publish(notice(result.controlEpoch(), reasonCode));
+            return result.controlEpoch();
         } catch (Exception undelivered) {
             // Peers converge on the durable hold at their next authoritative read or lease expiry; the caller is
             // told that the hold is persisted but that the advisory notice was not delivered.

@@ -21,15 +21,15 @@ central.mesh.transport.keyStoreType=JCEKS
 central.mesh.transport.passwordFile=/run/secrets/kybernetes/cp-mesh.password
 central.mesh.transport.keyAlias=harmonia-cp-mesh
 
-central.heartbeatLeaseMillis=30000
-central.maximumObservationLifetimeMillis=60000
-central.maximumClockSkewMillis=5000
-central.authorityLeaseMillis=10000
-central.grantLifetimeMillis=10000
+central.heartbeatLeaseMillis=12000
+central.maximumObservationLifetimeMillis=20000
+central.maximumClockSkewMillis=1000
+central.authorityLeaseMillis=5000
+central.grantLifetimeMillis=2500
 central.startupGracePeriodMillis=60000
-central.reconciliationIntervalMillis=1000
-central.postgresProbeIntervalMillis=1000
-central.postgresProbeLifetimeMillis=5000
+central.reconciliationIntervalMillis=500
+central.postgresProbeIntervalMillis=500
+central.postgresProbeLifetimeMillis=3000
 
 # The writer URL must already route to the current HA writer; member URLs bypass that route for independent probes.
 postgres.writer.jdbcUrl=jdbc:postgresql://postgres-writer.harmonia.internal:5432/harmonia?sslmode=verify-full&connectTimeout=5&socketTimeout=10
@@ -52,11 +52,11 @@ themis.central.passportFile=/run/secrets/kybernetes/central-readiness.passport
 themis.satellite.nodeId=kybernetes-central-a-satellite
 themis.satellite.identityEvidenceFile=/run/secrets/kybernetes/central-a-identity.jwt
 themis.satellite.trustedCentralIds=themis-a,themis-b
-themis.satellite.disconnectedOperationBoundMillis=5000
-themis.satellite.heartbeatMaximumAgeMillis=10000
-themis.satellite.heartbeatMaximumFutureSkewMillis=2000
-themis.satellite.pollingIntervalMillis=1000
-themis.satellite.maximumRequestAgeMillis=30000
+themis.satellite.disconnectedOperationBoundMillis=3000
+themis.satellite.heartbeatMaximumAgeMillis=3000
+themis.satellite.heartbeatMaximumFutureSkewMillis=1000
+themis.satellite.pollingIntervalMillis=500
+themis.satellite.maximumRequestAgeMillis=15000
 themis.satellite.transport.bindAddress=10.20.0.11
 themis.satellite.transport.bindPort=7810
 themis.satellite.transport.initialHosts=10.20.0.41[7700],10.20.0.42[7700]
@@ -97,7 +97,7 @@ agent.identity.agent-b.identityId=oidc:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 agent.identity.agent-b.instance.1=__CANONICAL_SOFTWARE_COMPONENT_INSTANCE_REFERENCE__
 agent.identity.agent-b.capabilities=agent-hosted-processing,echo-observation
 
-central.serviceEvidence.maximumAgeMillis=30000
+central.serviceEvidence.maximumAgeMillis=10000
 service.kybernetes.members=central-a,central-b
 service.kybernetes.observers=central-a,central-b
 service.echo-sync.members=echo-sync-a,echo-sync-b

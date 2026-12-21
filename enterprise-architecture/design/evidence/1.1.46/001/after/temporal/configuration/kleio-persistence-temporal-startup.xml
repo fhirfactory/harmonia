@@ -1,0 +1,10 @@
+<temporal-defaults module="kleio-persistence" revision="001" standing="review">
+  <parameter name="overall" unit="ms" value="3000" basis="4.10" />
+  <parameter name="acquire" unit="ms" value="500" basis="4.10" />
+  <parameter name="transaction" unit="ms" value="1250" basis="4.10" />
+  <parameter name="commit" unit="ms" value="1000" basis="4.10" />
+  <parameter name="cleanup" unit="ms" value="250" basis="4.10" />
+  <parameter name="lock" unit="ms" value="250" basis="E" />
+  <parameter name="statement" unit="ms" value="1000" basis="E" />
+  <parameter name="replication" unit="ms" value="900" basis="E" />
+</temporal-defaults>

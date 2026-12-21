@@ -1,0 +1,3 @@
+integrated-2 16 suites {'PASS': 62, 'FAIL': 1}
+Compared to integrated-2 63 previous PASS observations
+MISSING 1 net.fhirfactory.harmonia.themis.central.distribution.KybernetesDistributedControlPlaneLiveIT activeActiveCentralsIndependentAgentsPythonAndLiveEchoInteroperate

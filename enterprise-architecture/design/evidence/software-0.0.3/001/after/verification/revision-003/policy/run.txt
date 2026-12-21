@@ -1,0 +1,9 @@
+Mon Dec 21 03:57:22 UTC 2026
+52bf300dd467ead25e3a5c86884b21450de01b3d0f518dea1bfa30ae20c06325  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/policy/ControlledPolicy.java
+9f34daa66c04495243c81a14d6859c83f527beba2b2edaa3282e5ad813662307  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/policy/PolicyWitness.java
+7833f8211ee6864d7607094fa22d3a1e3ffead49304faeb1b93a7c49a5cd35c8  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/policy/run.sh
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+Outcome COMMITTED Optional.empty in 172 ms
+PASS local import grant did not override Central denial or change journal or storage
+PASS mandatory adapter, independent purpose checks, journal custody, signed receipt, one exact durable event
+Mon Dec 21 03:57:41 UTC 2026

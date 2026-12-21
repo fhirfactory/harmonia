@@ -17,6 +17,12 @@ public interface OccurrenceJournal {
      */
     void append(Occurrence occurrence) throws JournalException;
 
+    /** Return exactly the occurrence protected by this append for immediate submission. */
+    default Occurrence appendForCapture(Occurrence occurrence) throws JournalException {
+        append(occurrence);
+        return occurrence;
+    }
+
     /**
      * Replays all verified occurrences in original sequence order for later authoritative reconciliation.
      *

@@ -16,6 +16,8 @@ import java.util.TreeMap;
 import java.util.UUID;
 import javax.sql.DataSource;
 import net.fhirfactory.harmonia.kleio.core.AuditContextMetadata;
+import net.fhirfactory.harmonia.kleio.core.AuditOperation;
+import net.fhirfactory.harmonia.kleio.core.AuditEnforcement.Evidence;
 import net.fhirfactory.harmonia.kleio.core.AuditContextQuery;
 import net.fhirfactory.harmonia.kleio.core.AuditStoreException;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentDetail;
@@ -23,6 +25,7 @@ import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentD
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContainerMetadata;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.ContentMetadata;
 import net.fhirfactory.harmonia.model.core.information.entity.datatypes.SecurityMetadata;
+import net.fhirfactory.harmonia.kleio.core.AuditMembership;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareComponentInstanceReference;
 
@@ -34,7 +37,7 @@ import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareC
  */
 final class PostgreSqlAuditContextReader {
     /** Columns needed to rebuild a Context; the query deliberately names no Value table or payload column. */
-    private static final String SELECT_CONTEXT_COLUMNS = "SELECT c.event_id, c.value_id, c.captured_epoch_second, "
+    private static final String SELECT_CONTEXT_COLUMNS = "SELECT c.event_id, c.value_id, c.history_binding, c.operation_facts, c.enforcement_refs, c.corrects, c.captured_epoch_second, "
             + "c.captured_nano, c.persisted_epoch_second, c.persisted_nano, c.origin_solution, c.origin_topic, "
             + "c.origin_instance, c.detector_solution, c.detector_topic, c.detector_instance, "
             + "c.classification_topic, c.container_concept, c.container_schema, c.container_media_type, "
@@ -131,6 +134,8 @@ final class PostgreSqlAuditContextReader {
 
         try (Connection connection = dataSource.getConnection()) {
             connection.setReadOnly(true);
+            connection.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
+            connection.setAutoCommit(false);
             try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
                 bind(statement, bindings);
                 try (ResultSet rows = statement.executeQuery()) {
@@ -159,7 +164,7 @@ final class PostgreSqlAuditContextReader {
      * @throws AuditStoreException when any fingerprinted field or child row differs
      */
     void verifyIntegrity(ContextRecord record) {
-        if (!AuditContextIntegrity.matches(record.metadata(), record.sourceSecurityLabels(), record.contextDigest())) {
+        if (!AuditContextIntegrity.matches(record.metadata(), record.sourceSecurityLabels(), record.history(), record.operation(), record.evidence(), record.contextDigest())) {
             throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
         }
     }
@@ -230,11 +235,23 @@ final class PostgreSqlAuditContextReader {
         ContentMetadata content = ContentMetadata.of(topic(rows, "content_concept"),
                 topic(rows, "content_schema"), rows.getString("content_media_type"), detail);
         Map<Integer, SoftwareComponentInstanceReference> route = readRoute(connection, eventId);
-        SecurityMetadata security = SecurityMetadata.of(readSecurity(connection, eventId));
-        AuditContextMetadata metadata = new AuditContextMetadata(eventId, valueId, capturedAt, persistedAt,
+        SecurityMetadata security = AuditMembership.checked(readSecurity(connection, eventId));
+        AuditContextMetadata metadata = new AuditContextMetadata(eventId, Optional.ofNullable(valueId), capturedAt, persistedAt,
                 origin, detector, route, classification, security, container, content,
                 rows.getString("audit_checksum"));
-        return new ContextRecord(metadata, rows.getBytes("context_sha256"), readSourceLabels(connection, eventId));
+        var raw = rows.getArray("history_binding");
+        if ((raw == null) == (valueId == null)) {
+            throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
+        }
+        var refs = rows.getArray("enforcement_refs");
+        var facts = rows.getArray("operation_facts");
+        AuditOperation operation = facts == null ? null : AuditOperation.decode((String[]) facts.getArray());
+        if (!Objects.equals(rows.getObject("corrects", UUID.class), operation == null ? null : operation.corrects())) {
+            throw new AuditStoreException(AuditStoreException.Code.CORRUPT_RECORD);
+        }
+        return new ContextRecord(metadata, rows.getBytes("context_sha256"), readSourceLabels(connection, eventId),
+                raw == null ? null : HistoricalEvidence.Binding.decode((String[]) raw.getArray()), operation,
+                refs == null ? null : Evidence.decode((String[]) refs.getArray()));
     }
 
     /**
@@ -398,7 +415,8 @@ final class PostgreSqlAuditContextReader {
      * @param contextDigest stored 32-byte fingerprint, defensively copied
      * @param sourceSecurityLabels source Coding wrappers in stored order
      */
-    record ContextRecord(AuditContextMetadata metadata, byte[] contextDigest, List<String> sourceSecurityLabels) {
+    record ContextRecord(AuditContextMetadata metadata, byte[] contextDigest, List<String> sourceSecurityLabels,
+                         HistoricalEvidence.Binding history, AuditOperation operation, Evidence evidence) {
         /**
          * Defensively snapshots JDBC-owned digest bytes and the ordered label list.
          *

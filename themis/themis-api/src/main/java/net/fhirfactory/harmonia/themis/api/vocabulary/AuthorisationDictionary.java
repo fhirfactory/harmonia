@@ -22,7 +22,7 @@ import net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationR
  * operations remains explicitly unresolved and is not supplied by this class.</p>
  */
 public final class AuthorisationDictionary {
-    public static final String SOFTWARE_RELEASE = "software-0.0.2";
+    public static final String SOFTWARE_RELEASE = "software-0.0.3";
     public static final String FUNCTION_CORRESPONDENCE_STANDING = "UNRESOLVED_WITH_CRUD_OR_TRANSPORT";
     public static final String PATIENT_ACCESS_CONTEXT_ID = "patient.access.check";
     public static final String PATIENT_CHANGE_CONTEXT_ID = "patient.change.check";
@@ -32,6 +32,8 @@ public final class AuthorisationDictionary {
             "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=ACCESS");
     public static final Topic CHANGE_FUNCTION = Topic.fromCanonicalNameWithVersion(
             "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.Function:000\\.001=CHANGE");
+    public static final Topic FORWARD_FUNCTION = Topic.fromCanonicalNameWithVersion(
+            "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.3=Themis.Function:000\\.001=FORWARD");
     public static final Topic CONFIDENTIAL_REQUIREMENT = Topic.fromCanonicalNameWithVersion(
             "Domain=Health.Owner=Harmonia.Standard:software-0\\.0\\.0=Themis.SecurityRequirement:000\\.001=Confidential");
     public static final Topic FHIR_R4_PATIENT_CONTENT_SCHEMA =

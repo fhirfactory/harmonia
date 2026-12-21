@@ -9,6 +9,14 @@ import net.fhirfactory.harmonia.themis.api.authorisation.LocalAuthoriser;
 
 /** Fail-closed PEP adapter that delegates every business decision to the established Themis local authoriser. */
 public final class KybernetesThemisAuthorizer {
+    private static final ThreadLocal<net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem>
+            REPORT = new ThreadLocal<>();
+
+    /** Only the exact synchronous reporting invocation supplies trusted purpose. */
+    public static boolean reporting(net.fhirfactory.harmonia.model.core.security.authorisation.AuthorisationRequestItem item) {
+        return item != null && item == REPORT.get();
+    }
+
     private final LocalAuthoriser localAuthoriser;
     private final KybernetesOperationCatalogue operations;
     private final Clock clock;
@@ -43,9 +51,15 @@ public final class KybernetesThemisAuthorizer {
             return false;
         }
         try {
-            GroupedAuthorisationDecision decision = localAuthoriser.authorise(passport,
-                    operations.request(operation, clock.instant()));
-            return decision != null && decision.permits();
+            if (REPORT.get() != null) return false;
+            var request = operations.request(operation, clock.instant());
+            if (operation == KybernetesOperation.THEMIS_INTEGRITY_REPORT) REPORT.set(request.items().get(0));
+            try {
+                GroupedAuthorisationDecision decision = localAuthoriser.authorise(passport, request);
+                return decision != null && decision.permits();
+            } finally {
+                REPORT.remove();
+            }
         } catch (RuntimeException unavailable) {
             return false;
         }

@@ -1,0 +1,3 @@
+<temporal-defaults module="paradeigma" revision="001" standing="review">
+  <parameter name="observation" unit="ms" value="30000" basis="F" />
+</temporal-defaults>

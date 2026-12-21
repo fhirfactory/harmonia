@@ -1,0 +1,19 @@
+Mon Dec 21 07:43:33 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/signal -XX:-UsePerfData
+javac 21.0.13.1
+c69a11dcf9dc25eeedb23908b0bbd22a8034fb1441f4d3e167107198c2d1c4f2  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/signal/../bind-witness.py
+Verified 894 inputs against signal-7 eb86442770b80de757a8e14add80763710b25c2c9872a688407562220f8e4d53
+Ordered runtime files 1429 46b1cd3cc9dcc2558e1ee16e97973c8981699a1a79e1885f56ec39333dd43977
+Policy report
+e663842fdadf9749f1255c0ef391eefb7a74c6e4c759f84f525b3123bcad03e0  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/signal/../live-policy/ClusterPolicy.java
+c4b8fc520a977d0e177dd6db4bc0fd17cbba74af20c696aebd1721af1a2a8390  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/signal/SignalWitness.java
+db68e62f8794b8acd8a454ba09d608ce0d7e8a6d2f40d3185ec2ddfb1a584cee  enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/revision-003/signal/run.sh
+sha256:30a563de922f6676f6178d45389579f3b395dbf1a8b0c2e473a5b94b5b13aa27
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003/signal -XX:-UsePerfData
+fbecbac751bce9b8709f8df32de54d061fd438047deb6a10ef70a191a1d73220  -
+PASS initial single attributed hold epoch=2, no halt, custody checked
+PASS restart single attributed hold epoch=2, no halt, custody checked
+Mon Dec 21 07:44:23 UTC 2026
+Runtime correspondence PASS
+exit 0

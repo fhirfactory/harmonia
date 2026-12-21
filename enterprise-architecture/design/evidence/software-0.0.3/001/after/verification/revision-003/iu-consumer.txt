@@ -1,0 +1,21 @@
+Mon Dec 21 03:46:53 UTC 2026
+timeout 90s bash enterprise-architecture/design/evidence/software-0.0.3/001/after/verification/iu-consumer/check.sh
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/kleio-work -XX:-UsePerfData
+Note: /home/hunterm/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.10.2/junit-jupiter-params-5.10.2-sources.jar(/org/junit/jupiter/params/converter/StringToCommonJavaTypesConverter.java) uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/kleio-work -XX:-UsePerfData
+
+Test run finished after 162 ms
+[         4 containers found      ]
+[         0 containers skipped    ]
+[         4 containers started    ]
+[         0 containers aborted    ]
+[         4 containers successful ]
+[         0 containers failed     ]
+[        15 tests found           ]
+[         0 tests skipped         ]
+[        15 tests started         ]
+[         0 tests aborted         ]
+[        15 tests successful      ]
+[         0 tests failed          ]
+

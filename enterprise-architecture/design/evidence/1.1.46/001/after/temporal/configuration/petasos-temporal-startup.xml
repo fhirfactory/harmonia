@@ -1,0 +1,7 @@
+<temporal-defaults module="petasos" revision="001" standing="review">
+  <parameter name="publish" unit="ms" value="2000" basis="F" />
+  <parameter name="consumerAck" unit="ms" value="5000" basis="F" />
+  <parameter name="redelivery" unit="ms" value="1000" basis="F" />
+  <parameter name="redeliveryCount" unit="count" value="3" basis="F" />
+  <parameter name="redeliveryWindow" unit="ms" value="30000" basis="F" />
+</temporal-defaults>

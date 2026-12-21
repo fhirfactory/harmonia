@@ -148,17 +148,54 @@ class BootstrapAuthorityTest {
         assertEquals(3, journal.replay().size());
     }
 
+    /** Losing the first receipt must never cause protected replay under an ordinary grant. */
+    @Test
+    void bootstrapCompletionReplayRequiresIndependentImport(@TempDir java.nio.file.Path directory) throws Exception {
+        var journal = new FileOccurrenceJournal(directory.resolve("protected/replay.jsonl"),
+                new byte[32], new CanonicalJsonCodec());
+        var store = new PostCommitBootstrapStore();
+        var authority = authority(journal, new AtomicBoolean(false), (signal, reason) -> { }, store);
+        var id = UUID.randomUUID();
+        var first = new AtomicReference<Occurrence>();
+        var loader = new ThemisBootstrapRepositoryLoader(authority, store, codec, policyValidator,
+                journal, occurrence -> !first.compareAndSet(null, occurrence), (signal, reason) -> { },
+                Clock.fixed(NOW, ZoneOffset.UTC));
+        for (int attempt = 0; attempt < 2; attempt++) {
+            assertThrows(BootstrapOutcomeUncertainException.class,
+                    () -> loader.loadInitial(bootstrapPolicy, id, "bootstrap-subject", request()));
+            assertTrue(store.current().isEmpty());
+        }
+        var provider = new net.fhirfactory.harmonia.themis.central.audit.MandatoryAuditCapture() {
+            /** Fail the test if recovery silently falls back to ordinary submission. */
+            @Override public boolean captureConfirmed(Occurrence occurrence) {
+                throw new AssertionError("Ordinary submission cannot import journal evidence");
+            }
+
+            /** Allow only the original protected completion selected before the simulated interruption. */
+            @Override public boolean importConfirmed(Occurrence occurrence) {
+                return first.get().equals(occurrence);
+            }
+        };
+        var recovery = new ThemisBootstrapRepositoryLoader(authority, store, codec, policyValidator,
+                journal, provider, (signal, reason) -> { }, Clock.fixed(NOW, ZoneOffset.UTC));
+        var revision = recovery.loadInitial(bootstrapPolicy, id, "bootstrap-subject", request());
+        assertEquals(revision, store.current().orElseThrow().revision());
+        assertEquals(1, store.commitCount.get());
+    }
+
     @Test
     @DisplayName("THEMIS-JOURNAL-0001.05 and THEMIS-JOURNAL-0002.01 Throwing append withholds and requests SYSTEM_HALT")
     void missingOccurrenceJournalWithholdsBootstrapAndRequestsSystemHalt() {
         AtomicBoolean processingAllowed = new AtomicBoolean(false);
         AtomicInteger haltRequests = new AtomicInteger();
         OccurrenceJournal brokenJournal = new OccurrenceJournal() {
+            /** Exercise the local journal write boundary before the operation may claim recovery evidence. */
             @Override
             public void append(Occurrence occurrence) throws JournalException {
                 throw new JournalException("test journal failure");
             }
 
+            /** Expose only the entries recoverable from this fixture after the simulated interruption. */
             @Override
             public List<Occurrence> replay() {
                 return List.of();
@@ -186,6 +223,7 @@ class BootstrapAuthorityTest {
         FileOccurrenceJournal durable = new FileOccurrenceJournal(directory.resolve("protected/post-commit.jsonl"),
                 new byte[32], new CanonicalJsonCodec());
         OccurrenceJournal failSecondAppend = new OccurrenceJournal() {
+            /** Exercise the local journal write boundary before the operation may claim recovery evidence. */
             @Override
             public void append(Occurrence occurrence) throws JournalException {
                 if (appendCount.incrementAndGet() == 2) {
@@ -194,6 +232,7 @@ class BootstrapAuthorityTest {
                 durable.append(occurrence);
             }
 
+            /** Expose only the entries recoverable from this fixture after the simulated interruption. */
             @Override
             public List<Occurrence> replay() throws JournalException {
                 return durable.replay();
@@ -328,6 +367,7 @@ class BootstrapAuthorityTest {
                 new BootstrapStore(invalid, codec), evidence -> new VerifiedIdentity("issuer", evidence, NOW), invalid));
     }
 
+    /** Expose the controlled repository state used to exercise Bootstrap authorisation. */
     private static final class BootstrapStore implements PolicyRepositoryStore {
         private final StoredPolicyRevision stored;
 
@@ -336,26 +376,31 @@ class BootstrapAuthorityTest {
                     "bootstrap-test", NOW, codec.encode(content));
         }
 
+        /** Use the state supplied by this fixture without opening an external repository. */
         @Override
         public void initialize() {
         }
 
+        /** Return the revision visible to ordinary consumers under this fixture’s eligibility state. */
         @Override
         public java.util.Optional<StoredPolicyRevision> current() {
             return java.util.Optional.of(stored);
         }
 
+        /** Inspect committed state independently of the revision visible to consumers. */
         @Override
         public java.util.Optional<StoredPolicyRevision> latestCommitted() {
             return java.util.Optional.of(stored);
         }
 
+        /** Keep confirmation distinct from the preceding policy commit in the test store. */
         @Override
         public net.fhirfactory.harmonia.themis.central.repository.EligibilityConfirmationResult confirmEligibility(
                 UUID operationId, RepositoryRevision revision, UUID acknowledgedOccurrenceId) {
             return net.fhirfactory.harmonia.themis.central.repository.EligibilityConfirmationResult.ALREADY_CONFIRMED;
         }
 
+        /** Exercise the fixture’s write boundary independently of subsequent eligibility confirmation. */
         @Override
         public RepositoryRevision commit(byte[] canonicalContent, String contentSha256, UUID operationId,
                                          String actorIdentity, long expectedCurrentRevision) {
@@ -363,25 +408,30 @@ class BootstrapAuthorityTest {
         }
     }
 
+    /** Distinguish a recorded commit from eligibility when completion is interrupted. */
     private final class PostCommitBootstrapStore implements PolicyRepositoryStore {
         private final AtomicInteger commitCount = new AtomicInteger();
         private StoredPolicyRevision stored;
         private boolean eligible;
 
+        /** Use the state supplied by this fixture without opening an external repository. */
         @Override
         public void initialize() {
         }
 
+        /** Return the revision visible to ordinary consumers under this fixture’s eligibility state. */
         @Override
         public java.util.Optional<StoredPolicyRevision> current() {
             return eligible ? java.util.Optional.ofNullable(stored) : java.util.Optional.empty();
         }
 
+        /** Inspect committed state independently of the revision visible to consumers. */
         @Override
         public java.util.Optional<StoredPolicyRevision> latestCommitted() {
             return java.util.Optional.ofNullable(stored);
         }
 
+        /** Keep confirmation distinct from the preceding policy commit in the test store. */
         @Override
         public net.fhirfactory.harmonia.themis.central.repository.EligibilityConfirmationResult confirmEligibility(
                 UUID operationId, RepositoryRevision revision, UUID acknowledgedOccurrenceId) {
@@ -396,6 +446,7 @@ class BootstrapAuthorityTest {
             return net.fhirfactory.harmonia.themis.central.repository.EligibilityConfirmationResult.CONFIRMED;
         }
 
+        /** Exercise the fixture’s write boundary independently of subsequent eligibility confirmation. */
         @Override
         public RepositoryRevision commit(byte[] canonicalContent, String contentSha256, UUID operationId,
                                          String actorIdentity, long expectedCurrentRevision) {

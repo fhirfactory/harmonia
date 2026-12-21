@@ -1,0 +1,24 @@
+Mon Dec 21 03:32:32 UTC 2026
+e8563a76a6ca10dcd55f17a1534619ad98e5aaf9
+Linux 7.0.0-44-generic x86_64 GNU/Linux
+Picked up JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003 -XX:-UsePerfData
+[1mApache Maven 3.8.7[m
+Maven home: /usr/share/maven
+Java version: 21.0.13.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-21-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.0.0-44-generic", arch: "amd64", family: "unix"
+-Djava.io.tmpdir=/home/hunterm/Development/Code/harmonia/target/bl0015-003 -XX:-UsePerfData
+sha256:75f5a96988cdf694a215073c3e9c001b706b371e2f94df3967f2efdec2787f6b
+timeout -k 10s 420s mvn -o -B -fae -pl kleio/kleio-persistence -am -Dtest=ProcessAuditDeliveryTest\,ProtectedAuditDeliveryTest\,AuditTimingTest\,AuditFramesTest\,AuditAgentTest -Dsurefire.failIfNoSpecifiedTests=false test 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.126 s -- in net.fhirfactory.harmonia.kleio.core.transport.AuditFramesTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.092 s -- in net.fhirfactory.harmonia.kleio.core.AuditAgentTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in net.fhirfactory.harmonia.kleio.core.AuditTimingTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.07 s -- in net.fhirfactory.harmonia.kleio.persistence.ProtectedAuditDeliveryTest
+Synthetic Central PID 75635 sender PID 77104 attempt 1 confirmed, one durable row
+Synthetic Central PID 75635 sender PID 77158 attempt 2 confirmed, one durable row
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.784 s -- in net.fhirfactory.harmonia.kleio.persistence.ProcessAuditDeliveryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  27.555 s
+exit 0

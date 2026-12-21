@@ -8,7 +8,12 @@ import net.fhirfactory.harmonia.model.core.security.authorisation.valuesets.Reas
  * safe reason code, avoiding retention or accidental logging of request values while keeping unavailable,
  * mismatched and malformed authority distinguishable.
  */
-public record RequestValidationResult(boolean valid, ReasonCode reason) {
+public record RequestValidationResult(boolean valid, ReasonCode reason, String invocationContext) {
+    /** Until independent invocation evidence is checked, no context-sensitive item can match. */
+    public RequestValidationResult(boolean valid, ReasonCode reason) {
+        this(valid, reason, null);
+    }
+
     /**
      * Enforces the unique sentinel for successful validation and forbids using it for a failure result.
      *

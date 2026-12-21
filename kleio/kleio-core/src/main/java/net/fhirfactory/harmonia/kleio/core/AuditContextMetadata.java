@@ -19,7 +19,7 @@ import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareC
  * Immutable selected Context metadata without a Value carrier or any captured payload bytes.
  *
  * @param identifier stable event identity
- * @param valueIdentifier identity of the separate payload Value row, not its bytes
+ * @param valueIdentifier local Value identity, absent for a historical binding
  * @param timeCaptured original capture Instant
  * @param timePersisted database-confirmed persistence Instant
  * @param origin originating software component instance
@@ -31,7 +31,7 @@ import net.fhirfactory.harmonia.model.core.operations.entity.datatypes.SoftwareC
  * @param contentMetadata captured content concept, schema, media type and typed details
  * @param auditChecksum SHA-256 checksum of Value bytes only
  */
-public record AuditContextMetadata(UUID identifier, UUID valueIdentifier, Instant timeCaptured, Instant timePersisted,
+public record AuditContextMetadata(UUID identifier, Optional<UUID> valueIdentifier, Instant timeCaptured, Instant timePersisted,
                                    SoftwareComponentInstanceReference origin,
                                    SoftwareComponentInstanceReference detector,
                                    Map<Integer, SoftwareComponentInstanceReference> routing,
