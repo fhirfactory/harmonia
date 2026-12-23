@@ -229,7 +229,7 @@ index 76a3f3ed..dad71c29 100644
 +    <dependencies>
 +        <dependency>
 +            <groupId>net.fhirfactory.harmonia</groupId>
-+            <artifactId>calliope</artifactId>
++            <artifactid>harmonia-calliope</artifactId>
 +            <version>${project.version}</version>
 +        </dependency>
 +        <dependency>
@@ -252,7 +252,7 @@ index a02b2b80..b3c3ab71 100644
 +    <dependencies>
 +        <dependency>
 +            <groupId>net.fhirfactory.harmonia</groupId>
-+            <artifactId>calliope</artifactId>
++            <artifactid>harmonia-calliope</artifactId>
 +            <version>${project.version}</version>
 +        </dependency>
 +        <dependency>

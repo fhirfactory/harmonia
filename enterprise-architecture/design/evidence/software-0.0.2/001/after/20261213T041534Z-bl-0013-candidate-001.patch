@@ -2487,7 +2487,7 @@ index 00000000..d774ac86
 +    <dependencies>
 +        <dependency>
 +            <groupId>net.fhirfactory.harmonia</groupId>
-+            <artifactId>calliope</artifactId>
++            <artifactid>harmonia-calliope</artifactId>
 +            <version>${project.version}</version>
 +        </dependency>
 +        <dependency>

@@ -1,4 +1,6 @@
-/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package net.fhirfactory.harmonia.kybernetes.central.http;
 
 import net.fhirfactory.harmonia.kybernetes.api.domain.AuditRecoveryPath;

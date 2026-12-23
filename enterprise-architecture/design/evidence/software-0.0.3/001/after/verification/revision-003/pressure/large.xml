@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <kleio-timing revision="001">
   <parameter name="agent.submission" unit="ms" value="90000" />
   <parameter name="satellite.mandatoryDelay" unit="ms" value="0" />

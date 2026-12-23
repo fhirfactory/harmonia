@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <xs:schema xmlns="http://www.opengroup.org/xsd/archimate/3.0/"
            targetNamespace="http://www.opengroup.org/xsd/archimate/3.0/"
            xmlns:xs="http://www.w3.org/2001/XMLSchema"

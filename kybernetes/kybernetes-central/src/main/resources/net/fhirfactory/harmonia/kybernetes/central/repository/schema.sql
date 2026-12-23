@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 -- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
 CREATE TABLE IF NOT EXISTS kybernetes_target_revision (
     revision BIGINT PRIMARY KEY CHECK (revision > 0),

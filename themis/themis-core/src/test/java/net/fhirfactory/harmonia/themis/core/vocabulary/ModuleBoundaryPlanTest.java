@@ -1,4 +1,6 @@
-/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package net.fhirfactory.harmonia.themis.core.vocabulary;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,7 +29,7 @@ class ModuleBoundaryPlanTest {
         assertTrue(aggregator.contains("<module>themis-core</module>"));
         assertTrue(aggregator.contains("<module>themis-central</module>"));
         assertTrue(aggregator.contains("<module>themis-satellite</module>"));
-        assertTrue(api.contains("<artifactId>calliope</artifactId>"));
+        assertTrue(api.contains("<artifactid>harmonia-calliope</artifactId>"));
         assertFalse(api.contains("<artifactId>themis-core</artifactId>"));
         assertFalse(api.contains("<artifactId>themis-central</artifactId>"));
         assertFalse(api.contains("org.jgroups"));

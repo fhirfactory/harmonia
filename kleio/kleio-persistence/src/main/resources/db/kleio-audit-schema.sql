@@ -483,6 +483,10 @@ BEGIN
 END;
 $$;
 
+/*
+ * Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 -- Separate access evidence. The reader has no write access to the event tables.
 CREATE TABLE IF NOT EXISTS kleio.audit_access (
     access_id UUID PRIMARY KEY,

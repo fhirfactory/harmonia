@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <temporal-defaults module="hestia" revision="001" standing="review">
   <parameter name="activeRead" unit="ms" value="1000" basis="F" />
   <parameter name="durable" unit="ms" value="8000" basis="F" />

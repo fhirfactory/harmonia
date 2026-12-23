@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>net.fhirfactory.harmonia</groupId>
+        <artifactId>harmonia-mechane-mesh</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>harmonia-mechane-mesh-endpoint</artifactId>
+    <packaging>jar</packaging>
+    <name>Harmonia :: Mechane :: Mesh :: Endpoint</name>
+
+    <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+
+        <!-- *********************************************** -->
+        <!-- Jakarta Libraries                               -->
+        <!-- *********************************************** -->
+        <dependency>
+            <groupId>jakarta.enterprise</groupId>
+            <artifactId>jakarta.enterprise.cdi-api</artifactId>
+            <version>${jakarta.enterprise.cdi-api.version}</version>
+        </dependency>
+
+        <!-- *********************************************** -->
+        <!-- JGroups (Cluster-Based Messaging + RMI)         -->
+        <!-- *********************************************** -->
+
+        <dependency>
+            <groupId>org.jgroups</groupId>
+            <artifactId>jgroups</artifactId>
+            <version>${jgroups.version}</version>
+        </dependency>
+
+        <!-- ******************************************************** -->
+        <!-- Harmonia :: Calliope (Harmonia's Canonical Model Library -->
+        <!-- ******************************************************** -->
+
+        <dependency>
+            <groupId>net.fhirfactory.harmonia</groupId>
+            <artifactId>harmonia-calliope</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- ******************************************************** -->
+        <!-- Harmonia :: Mechane :: Mesh :: Core (Model Library)      -->
+        <!-- ******************************************************** -->
+
+        <dependency>
+            <groupId>net.fhirfactory.harmonia</groupId>
+            <artifactId>harmonia-mechane-mesh-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- ******************************************************** -->
+        <!-- SFL4J Logging API                                        -->
+        <!-- ******************************************************** -->
+
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${version-ch.qos.logback-classic}</version>
+            <scope>compile</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-core</artifactId>
+	    <version>${version-ch.qos.logback}</version>
+            <scope>compile</scope>
+        </dependency>
+
+        <!-- *********************************************** -->
+        <!-- Test Dependencies                               -->
+        <!-- *********************************************** -->
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit-jupiter.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+</project>

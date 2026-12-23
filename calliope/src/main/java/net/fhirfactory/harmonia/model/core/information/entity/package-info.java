@@ -1,4 +1,6 @@
-/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
 /**
  * The Calliope InformationUnit model (BL-0005, Draft 002.007 §1).
  *

@@ -1,4 +1,6 @@
-/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
 /**
  * Immutable constituent values of a Calliope InformationUnit.
  *

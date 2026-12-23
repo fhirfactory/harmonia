@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
+#
 # Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
-# Run from repository root. All build temporaries stay in the designated workspace.
+#
 set -eu
 export TMPDIR="$PWD/target/bl0015-003"
 export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$TMPDIR -XX:-UsePerfData"

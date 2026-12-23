@@ -1,4 +1,6 @@
-/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
 package net.fhirfactory.harmonia.echo.api.operational;
 
 /** Receives payload-free outcome observations without becoming part of Echo's delivery or persistence authority. */

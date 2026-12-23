@@ -1,4 +1,6 @@
-/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
 /**
  * Bounded TopicMask matching: wildcard and version-constraint descriptions,
  * compiled criteria, the evaluator and optional invocation-local diagnostics.

@@ -1,4 +1,6 @@
-/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
 /**
  * Infrastructure-independent Themis application contracts, grouped beneath
  * concept-specific subpackages. The API depends only on JDK abstractions and

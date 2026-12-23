@@ -1,4 +1,8 @@
 <?xml version='1.0' encoding='UTF-8'?>
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <item xmlns="http://www.opengroup.org/xsd/archimate/3.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" identifier="workspace-04179944a6c610d6a759c58485418bdd">
           <label xml:lang="en">[Topic] Care</label>
           <item identifier="workspace-1bb481e1b485b626981c12b72f913c75" identifierRef="id-395f82a0d8664955b6f542d80de3f5b5"/>

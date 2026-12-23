@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
+#
 # Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+#
 set -euo pipefail
 
 stage_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)

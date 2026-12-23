@@ -1,5 +1,6 @@
--- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
--- Apply once to the separately governed Logging schema using the database owner account.
+/*
+ * Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
 CREATE SCHEMA IF NOT EXISTS logging;
 
 CREATE TABLE IF NOT EXISTS logging.log_event (

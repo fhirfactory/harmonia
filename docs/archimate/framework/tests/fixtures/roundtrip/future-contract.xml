@@ -1,6 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- NON-GOVERNED SYNTHETIC TRANSPORT TEST. These UUID strings are not allocations. -->
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
 <model xmlns="http://www.opengroup.org/xsd/archimate/3.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" identifier="test-roundtrip-model" xsi:schemaLocation="http://www.opengroup.org/xsd/archimate/3.0/ http://www.opengroup.org/xsd/archimate/3.1/archimate3_Diagram.xsd">
   <name xml:lang="en">NON-GOVERNED Synthetic Future Contract</name>
   <documentation xml:lang="en">Increment 1 transport fixture only. Not Harmonia architecture. Literal qualified test names do not establish a derivation grammar. Never merge this model into the accepted architecture.</documentation>

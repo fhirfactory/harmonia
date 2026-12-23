@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
+#
 # Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+#
 set -eu
 here=$(dirname "$0")
 export TMPDIR="$PWD/target/bl0015-003/bootstrap"

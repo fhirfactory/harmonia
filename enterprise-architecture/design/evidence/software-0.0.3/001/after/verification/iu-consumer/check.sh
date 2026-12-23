@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
+#
 # Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
-# Start at the repository root after the reactor has built Calliope.
+#
 set -eu
 d=$(dirname "$0")
 export TMPDIR="$PWD/target/kleio-work"

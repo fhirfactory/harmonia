@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <temporal-defaults module="agora" revision="001" standing="review">
   <parameter name="operation" unit="ms" value="10000" basis="F" />
 </temporal-defaults>

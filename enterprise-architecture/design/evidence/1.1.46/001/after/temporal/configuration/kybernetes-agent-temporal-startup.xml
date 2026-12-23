@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <temporal-defaults module="kybernetes-agent" revision="001" standing="review">
   <parameter name="heartbeat" unit="ms" value="2000" basis="4.4" />
   <parameter name="grantCeiling" unit="ms" value="3000" basis="4.4" />

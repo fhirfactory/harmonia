@@ -1,5 +1,6 @@
-// Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
-// DOM-contract smoke test; this does not claim a visual browser inspection.
+/*
+ * Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const html = fs.readFileSync(process.argv[2], 'utf8');
 const data = html.match(/<script type="application\/json" id="architecture">([\s\S]*?)<\/script>/)[1];

@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <temporal-defaults module="solution" revision="001" standing="review">
   <parameter name="scheduling" unit="ms" value="50" basis="E" />
   <parameter name="clockError" unit="ms" value="50" basis="E" />

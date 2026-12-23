@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <temporal-defaults module="themis-central" revision="001" standing="review">
   <parameter name="heartbeat" unit="ms" value="500" basis="4.3" />
   <parameter name="passportLife" unit="ms" value="7200000" basis="E" />

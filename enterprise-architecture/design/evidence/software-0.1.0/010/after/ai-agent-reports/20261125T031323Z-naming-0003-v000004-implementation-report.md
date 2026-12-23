@@ -155,7 +155,7 @@ candidate patch applies cleanly to the recorded foundation HEAD.
 
 The repository search for `import net.fhirfactory.harmonia.model.core.naming`
 found no Java importers; a POM artifact search found only Calliope's own
-`<artifactId>calliope</artifactId>` declaration. The accepted preparation
+`<artifactid>harmonia-calliope</artifactId>` declaration. The accepted preparation
 report's 50-POM reactor survey likewise found no consumer. No direct or indirect
 consumer required refactoring. The repository cannot establish behavior for
 external or dynamically loaded consumers; none was inferred.

@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <temporal-defaults module="themis-satellite" revision="001" standing="review">
   <parameter name="disconnected" unit="ms" value="3000" basis="4.3" />
   <parameter name="heartbeatAge" unit="ms" value="3000" basis="4.3" />

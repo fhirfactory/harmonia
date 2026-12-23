@@ -1,5 +1,6 @@
--- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
--- Run from a primary session after restore with the retained baseline; uses a temporary reference table, no persistent DDL.
+/*
+ * Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
 \set ON_ERROR_STOP on
 \if :{?expected_ledger_sha256}
 \else

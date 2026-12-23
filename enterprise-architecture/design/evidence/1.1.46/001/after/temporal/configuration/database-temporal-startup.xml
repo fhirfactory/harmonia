@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <temporal-defaults module="database" revision="001" standing="review">
   <parameter name="acquire" unit="ms" value="1000" basis="E" />
   <parameter name="lock" unit="ms" value="500" basis="E" />

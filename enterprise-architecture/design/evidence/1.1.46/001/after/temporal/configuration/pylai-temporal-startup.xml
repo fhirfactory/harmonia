@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <temporal-defaults module="pylai" revision="001" standing="review">
   <parameter name="mllpConnect" unit="ms" value="1000" basis="F" />
   <parameter name="mllpIo" unit="ms" value="1000" basis="F" />

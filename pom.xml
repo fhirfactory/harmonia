@@ -1,20 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Copyright (c) 2026 Mark Hunter
-
-  This program is free software: you can redistribute it and/or modify
-  it under the terms of the GNU General Public License as published by
-  the Free Software Foundation, either version 3 of the License, or
-  (at your option) any later version.
-
-  This program is distributed in the hope that it will be useful,
-  but WITHOUT ANY WARRANTY; without even the implied warranty of
-  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-  GNU General Public License for more details.
-
-  You should have received a copy of the GNU General Public License
-  along with this program.  If not, see <https://www.gnu.org/licenses/>.
--->
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
 
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -69,6 +56,18 @@
         <maven-jar-plugin.version>3.4.1</maven-jar-plugin.version>
         <maven-war-plugin.version>3.4.0</maven-war-plugin.version>
 
+
+        <harmonia.calliope.version>0.1.0-SNAPSHOT</harmonia.calliope.version>
+
+        <version-ch.qos.logback-classic>1.5.18</version-ch.qos.logback-classic>
+        <version-ch.qos.logback>0.5</version-ch.qos.logback>
+
+        <version-org.jgroups-jgroups>5.4.4.Final</version-org.jgroups-jgroups>
+        <version-org.jgroups.kubernetes-jgroups-kubernetes>5.4.4.Final</version-org.jgroups.kubernetes-jgroups-kubernetes>
+
+        <version-org.apache.commons-lang3>3.14.0</version-org.apache.commons-lang3>
+
+        <jakarta.enterprise.cdi-api.version>4.0.0</jakarta.enterprise.cdi-api.version>
         <jgroups.version>5.4.4.Final</jgroups.version>
         <junit-jupiter.version>5.10.2</junit-jupiter.version>
     </properties>

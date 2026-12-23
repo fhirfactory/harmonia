@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <temporal-defaults module="iris" revision="001" standing="review">
   <parameter name="feedback" unit="ms" value="1000" basis="F" />
 </temporal-defaults>

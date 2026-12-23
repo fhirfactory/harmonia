@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <temporal-defaults module="kybernetes-central" revision="001" standing="review">
   <parameter name="registration" unit="ms" value="12000" basis="4.4" />
   <parameter name="authority" unit="ms" value="5000" basis="4.4" />

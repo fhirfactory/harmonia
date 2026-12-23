@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 -- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
 -- Controlled rollback stops post-cutover writers and records its sequence boundary; provenance evidence is preserved.
 BEGIN;

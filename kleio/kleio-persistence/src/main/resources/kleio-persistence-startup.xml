@@ -1,18 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Copyright (c) 2026 Mark Hunter
-  SPDX-License-Identifier: GPL-3.0-or-later
-
-  maximumInlineContentBytes is a non-negative base-10 byte count. Zero (the
-  default) imposes no additional application-level Content limit; JVM byte[]
-  and PostgreSQL BYTEA constraints still apply. A positive value accepts an
-  inline value exactly at the limit and rejects a larger new value before any
-  write transaction begins. An existing UUID is reconciled read-only before
-  applying a newly lowered limit. The store never truncates bytes or silently
-  substitutes a reference. The caller must handle the explicit
-  CONTENT_SIZE_LIMIT_EXCEEDED definitive failure as an unsuccessful mandatory
-  audit operation.
--->
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
 <kleio-persistence-startup version="1">
     <maximumInlineContentBytes>0</maximumInlineContentBytes>
 </kleio-persistence-startup>

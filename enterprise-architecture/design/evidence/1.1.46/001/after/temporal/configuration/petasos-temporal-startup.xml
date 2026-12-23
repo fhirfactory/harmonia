@@ -1,3 +1,7 @@
+<!--
+  ~ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+
 <temporal-defaults module="petasos" revision="001" standing="review">
   <parameter name="publish" unit="ms" value="2000" basis="F" />
   <parameter name="consumerAck" unit="ms" value="5000" basis="F" />

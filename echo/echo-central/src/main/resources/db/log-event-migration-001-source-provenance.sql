@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 -- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
 -- Apply once per controlled writer cutover using the governed Logging database owner.
 -- Writers must be paused while this transaction classifies the exact pre-cutover row set.

@@ -1,4 +1,6 @@
-/* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+ */
 /**
  * Workflow entities and their validated, immutable Calliope projections.
  * {@link net.fhirfactory.harmonia.model.core.workflow.entity.Pragma} composes
