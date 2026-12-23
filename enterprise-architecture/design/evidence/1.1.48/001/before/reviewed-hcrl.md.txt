@@ -1,0 +1,178 @@
+<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
+
+| Decision Review | Subject | Solution Architect Disposition | Comment |
+| --- | --- | --- | --- |
+| [DR-1](#dr-1) | Representation hierarchy | Not recorded | — |
+| [DR-2](#dr-2) | Ownership and incorporation | Not recorded | — |
+| [DR-3](#dr-3) | Metamodel scope | Not recorded | — |
+| [DR-4](#dr-4) | Import revision and fidelity | Not recorded | — |
+| [DR-5](#dr-5) | Element and datatype closure | Not recorded | — |
+| [DR-6](#dr-6) | Generic test foundation | Not recorded | — |
+| [DR-7](#dr-7) | Java extension boundary | Not recorded | — |
+| [DR-8](#dr-8) | Concept and naming | Not recorded | — |
+| [DR-9](#dr-9) | Instance identity | Not recorded | — |
+| [DR-10](#dr-10) | Parent and children | Not recorded | — |
+| [DR-11](#dr-11) | Containment lifecycle | Not recorded | — |
+| [DR-12](#dr-12) | OperationalState semantics | Not recorded | — |
+| [DR-13](#dr-13) | State progression | Not recorded | — |
+| [DR-14](#dr-14) | Mechane dependency direction | Not recorded | — |
+| [DR-15](#dr-15) | Hosting association | Not recorded | — |
+| [DR-16](#dr-16) | Application behaviour navigation | Not recorded | — |
+| [DR-17](#dr-17) | Topic direction and selection | Not recorded | — |
+| [DR-18](#dr-18) | Metrics ownership | Not recorded | — |
+| [DR-19](#dr-19) | Configuration binding | Not recorded | — |
+| [DR-20](#dr-20) | Themis agent associations | Not recorded | — |
+| [DR-21](#dr-21) | Plant audit defaults | Not recorded | — |
+| [DR-22](#dr-22) | Individual tracking | Not recorded | — |
+| [DR-23](#dr-23) | Downstream scope | Not recorded | — |
+| [DR-24](#dr-24) | Software sequencing and verification | Not recorded | — |
+| [DR-25](#dr-25) | Task issuance evidence | Not recorded | — |
+| [DR-26](#dr-26) | Bounded Minutiae | Not recorded | — |
+
+# HCRL — BL-0016 Mechane Foundation
+
+**Pending Architecture 1.1.48/001** · Codex for Mark Hunter, Solution Architect · 23 December 2026.
+Origin [Architecture 1.1.47](../../register/1.1.47/hcrl-1.1.47-001.complete.md),
+`feature/BL-0016-Mechane-Foundation` at `bf9a981ae305b2f7a9ef84327f9a26264b89a032`.
+Review prepared under the [Task](../../evidence/1.1.48/001/before/ai-agent-tasks/UNRESOLVED-bl-0016-mechane-foundation.md).
+The [proposal](../../evidence/1.1.48/001/after/mechane-foundation-proposal.md) supplies source analysis,
+axiom alignment and dependency paths for DR-1–23. [BL-0016](../../../backlog/BacklogItem-0016-Mechane-Foundation.v000.001.md)
+specifies prospective work. The [Report](../../evidence/1.1.48/001/after/ai-agent-reports/20261223T055212Z-bl-0016-mechane-foundation.md)
+records preparation checks only. Task §6 decisions are preserved as supplied context.
+Each open treatment requires its own disposition. No canonical application, software submission,
+release allocation or final confirmation. Reassess baseline drift before application.
+
+<a id="dr-1"></a>
+## DR-1 — Representation hierarchy
+
+Task §§3–4 direct the three levels. Adopt ApplicationComponent for architectural structure, SoftwareComponent for library or realised components, and MechaneSoftwareComponent for operational actors. Keep native models usable without engineering state. This decision alone grants no detailed design approval.
+
+<a id="dr-2"></a>
+## DR-2 — Ownership and incorporation
+
+Place the first two representations in Calliope-Models and the third in Mechane. Propose a Calliope responsibility clarification and separately governed engineering guidance. Decide the exact ADD targets before application. No current authority establishes a Mechane deployment or new module.
+
+<a id="dr-3"></a>
+## DR-3 — Metamodel scope
+
+Keep specialisation at software representation level. A formal Continuum profile extension would require separate classification, names, identity, relationships and tooling review. Decide whether any such extension is required.
+
+<a id="dr-4"></a>
+## DR-4 — Import revision and fidelity
+
+Approve or replace the proposal's local source pin 3c03750a6863b2c48343c4fbe8c4e19fd846b6cf for Increment 1. Preserve the 79-type package and applicable tests. Require traceable source standing, licence and comparison evidence before relying on the import.
+
+<a id="dr-5"></a>
+## DR-5 — Element and datatype closure
+
+Decide whether to admit the verified dependency closure of Element including the sealed datatype family. Static inspection reaches 37 datatype files. Reducing that graph by changing public semantics requires renewed review. Keep existing Harmonia core, including the three differing files.
+
+<a id="dr-6"></a>
+## DR-6 — Generic test foundation
+
+Approve the abstract CompositeBusinessElement support class needed by existing fixtures and hierarchy assertions, or specify equivalent fidelity evidence. No concrete healthcare composites or wholesale HCIM intake.
+
+<a id="dr-7"></a>
+## DR-7 — Java extension boundary
+
+Propose direct Java subclassing in extension packages outside model.core and cim.archimate. Decide public construction, abstraction and accessor contracts before each subtype. Preserve final Element methods, native type inventory and reverse-dependency checks.
+
+<a id="dr-8"></a>
+## DR-8 — Concept and naming
+
+Use the existing Topic as Concept. Derive presentation names and avoid a second mutable concept alongside the instance reference. Decide whether any definition can exist without an instance.
+
+<a id="dr-9"></a>
+## DR-9 — Instance identity
+
+Reuse SoftwareComponentInstanceReference with complete entry versions, solution namespace and UUID. Decide identity uniqueness scope and continuity across replacement. Neither Topic equality nor a process incarnation alone supplies that identity.
+
+<a id="dr-10"></a>
+## DR-10 — Parent and children
+
+Propose zero or one parent and zero or more ordered direct SoftwareComponent children, with a single inverse link per child. Decide root, duplicate identity and shared-child rules consistent with Element validation.
+
+<a id="dr-11"></a>
+## DR-11 — Containment lifecycle
+
+Prefer validating an assembled tree before exposure. Decide whether moves are supported and whether to use replacement or atomic mutation. A failed move must leave both navigation directions consistent.
+
+<a id="dr-12"></a>
+## DR-12 — OperationalState semantics
+
+Specify the component-local vocabulary and uncertainty representation. No general Calliope equivalent was found. Kybernetes Availability and aggregate OperationalStatus have narrower or different subjects. Require an explicit semantic gap before introducing a new contract.
+
+<a id="dr-13"></a>
+## DR-13 — State progression
+
+Decide initial state, transition owner, invalid transitions, observation freshness and restart treatment. Keep actual, requested and unknown state distinct. No automatic readiness, durability or processing grant.
+
+<a id="dr-14"></a>
+## DR-14 — Mechane dependency direction
+
+Decide the physical framework boundary and permitted dependencies. Recommend Mechane foundation depending only on Calliope among Harmonia modules, with downstream composition outside both. Verify direct and transitive paths. No provider implementation or reverse edge.
+
+<a id="dr-15"></a>
+## DR-15 — Hosting association
+
+Determine typed ProcessingPlant reference, cardinality, attachment lifetime and plant self-host treatment. Hosting need not follow containment. Defer unresolved binding without a substitute class.
+
+<a id="dr-16"></a>
+## DR-16 — Application behaviour navigation
+
+Determine cardinalities and reference versus containment for ApplicationFunction, ApplicationService and ApplicationInterface. Preserve distinct meanings and avoid duplicate containment of shared descriptions.
+
+<a id="dr-17"></a>
+## DR-17 — Topic direction and selection
+
+Use independent publication and subscription views. Decide cardinalities, version matching, duplicate policy and whether a TopicMask may select subscriptions. No distributed communications scope.
+
+<a id="dr-18"></a>
+## DR-18 — Metrics ownership
+
+Task §6 assigns each actor its own set. Decide typed metric identity and set lifetime, preserving individual attribution. Reconcile any additional logging or OA&M monitoring obligation with qualified NFR-093 before expanding it.
+
+<a id="dr-19"></a>
+## DR-19 — Configuration binding
+
+Decide configuration type, file association cardinality, absence handling and revision correspondence per actor. Keep file loading and secret management downstream.
+
+<a id="dr-20"></a>
+## DR-20 — Themis agent associations
+
+Preserve one or more agents per actor. Decide binding identity, selection and unbound construction semantics. Keep enforcement with Themis, including host-local Satellite obligations. No component-supplied authority or dependency on a concrete agent.
+
+<a id="dr-21"></a>
+## DR-21 — Plant audit defaults
+
+Preserve the directed single Kleio agent per plant and true originating component. Decide how component-specific default priority and granularity reach that agent under the existing Kleio contract. No weakening of mandatory capture or Kleio refactoring.
+
+<a id="dr-22"></a>
+## DR-22 — Individual tracking
+
+Preserve individual Kybernetes tracking. Decide the downstream component-to-incarnation mapping and bootstrap dependencies without circular registration prerequisites or treating tracking as permission. Preserve Architecture 1.1.42 and 1.1.47 controls.
+
+<a id="dr-23"></a>
+## DR-23 — Downstream scope
+
+Carry Task §6 plant replication separately from local concurrency and the three named publication/subscription capabilities. Confirm deferral of ProcessingPlant, Workshop, MechaneErgon and MechaneWorker. No inferred Workshop messaging rule or reuse of exploratory work.
+
+<a id="dr-24"></a>
+## DR-24 — Software sequencing and verification
+
+Review BL-0016 revision 000.001 as three separately verifiable increments. Determine assignment boundaries and roadmap placement without displacing pending Kleio or the integrated Paradeigma gate. Require a separately established software predecessor, target and integrated evidence before software acceptance.
+
+<a id="dr-25"></a>
+## DR-25 — Task issuance evidence
+
+The instruction is retained verbatim. Its system entry timestamp and filename prefix remain UNRESOLVED. Supply attributable evidence or explicitly disposition this gap before closure. No previous exception is carried forward.
+
+<a id="dr-26"></a>
+## DR-26 — Bounded Minutiae
+
+Review only Task and Report retention, cross-references and formatting. DR-25 separately governs the missing time. Material proposal, dependency and backlog decisions remain above.
+
+```text
+Minutiae-Accepted: [awaiting Solution Architect entry: Yes | No]
+Comment: [awaiting Solution Architect / ARB comment]
+```

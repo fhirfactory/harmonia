@@ -1,0 +1,7 @@
+test_published_projection_matches_source_and_checks_fail_without_writes (test_continuum.ContinuumTests.test_published_projection_matches_source_and_checks_fail_without_writes) ... ok
+test_next_release_publication_retains_predecessor_and_does_not_increment (test_continuum.ContinuumTests.test_next_release_publication_retains_predecessor_and_does_not_increment) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 129.757s
+
+OK

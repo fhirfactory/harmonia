@@ -1,0 +1,17 @@
+{
+  "outcome": "FAIL",
+  "version": "1.1.48",
+  "iteration": "001",
+  "records": [
+    "evidence/1.1.48/001/after/ai-agent-reports/20261223T061714Z-bl-0016-application.md",
+    "evidence/1.1.48/001/before/ai-agent-tasks/UNRESOLVED-bl-0016-dispositions.md"
+  ],
+  "errors": [
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.48/001/after/ai-agent-reports/20261223T055212Z-bl-0016-mechane-foundation.md: missing conventional Markdown Report-Produced-At field",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.48/001/before/ai-agent-tasks/UNRESOLVED-bl-0016-mechane-foundation.md: missing conventional Markdown Task-Issued-At field"
+  ],
+  "unresolved": [
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.48/001/before/ai-agent-tasks/UNRESOLVED-bl-0016-dispositions.md: original Task-Issued-At and filename prefix require Solution Architect treatment"
+  ],
+  "limits": "Layout and recorded event/prefix correspondence only; no semantic coverage, authenticity or acceptance claim"
+}

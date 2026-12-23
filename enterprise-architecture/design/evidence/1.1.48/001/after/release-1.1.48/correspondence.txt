@@ -1,0 +1,18 @@
+Verified documentation/continuum-manifest/published/1.1.47 4 inventory entries
+Verified documentation/continuum-rad/published/1.1.47 11 inventory entries
+Both XML copies 1.1.47 1a35524bbe8769964345e4e3479fe040647b1c1d5672191a3a5d1b11e4644ee4
+Verified documentation/continuum-manifest/published/1.1.48 4 inventory entries
+Verified documentation/continuum-rad/published/1.1.48 11 inventory entries
+Both XML copies 1.1.48 b065b5b8608cf8e9a921b43794d7313231e148bbaabec4c51d025e1991be9dec
+PASS all candidate hashes with preserved original manifest, XML and manifest release number change only
+Pages:           2131
+Reader and PDF 1.1.48
+Reader and PDF Mechane enforcement
+Reader and PDF Mechane capture
+Reader and PDF Individual Mechane tracking
+Reader and PDF Mechane engineering responsibilities
+b99b6af67751c2e566e08403e4057f0b91def82287bfdbab3b80f57eede0c500 documentation/continuum-rad/published/1.1.48/continuum-rad.pdf
+ceb94354ff80cd84d3f862297dd0f89923aef9ba5d3bf92d3659667d65a74628 documentation/continuum-manifest/published/1.1.48/continuum.html
+a24d668948f75c5e2298591d10072a385a0723a299c6b0d638a4735fb3b3895c continuum/MANIFEST.md
+f398643cc9c33586006bf66f0defe42c82b9fb93b047f26668c55c2dce2580d6 ../architecture-release.json
+PASS
