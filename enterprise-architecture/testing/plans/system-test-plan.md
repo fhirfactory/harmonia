@@ -2,6 +2,8 @@
 
 # Harmonia System Test Plan
 
+- Proposed revision · **000.004** · Calliope plan reference only. Existing schedule and gates unchanged.
+
 - Revision · **000.003** · Kleio plan reference aligned with [1.1.46/001](../../design/review/1.1.46/hcrl-1.1.46-001.pending.md#dr-6). The 000.002 schedule is unchanged.
 - Original standing · Top-level maintained verification plan accepted under [Architecture 1.1.30/001](../../design/register/1.1.30/hcrl-1.1.30-001.complete.md).
 - Schedule · [software-0.0.2 DR-10](../../design/register/software-0.0.2/hcrl-software-0.0.2-001.complete.md#dr-10) revises 000.001 at `623eeee9b3f8e04c5d8e848352b60a575f9a1676`.
@@ -57,6 +59,8 @@ From 0.0.3 bind every run to complete source and effective configuration invento
 [K13](../../design/evidence/software-0.0.2/001/after/kybernetes-outstanding-issues.md#documentation-and-evidence-deficiencies), with secrets excluded.
 
 ## Subsystem plans
+
+- [Calliope 000.001](calliope-test-plan.v000.001.md) is proposed for BL-0016 Increment 2. It adds no execution or acceptance claim.
 
 - [Kleio 000.003](kleio-test-plan.v000.003.md) records the revised verification scope for BL-0015 and software 0.0.3.
   The integrated Paradeigma gate and existing case ownership remain unchanged.

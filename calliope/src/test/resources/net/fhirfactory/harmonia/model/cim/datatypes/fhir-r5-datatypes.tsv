@@ -1,0 +1,85 @@
+# fhir-release=5.0.0
+# source-url=https://hl7.org/fhir/R5/profiles-types.json
+# source-sha256=0665193eff0bc0b9e773c0422afb8d7831b9653ce75060902f7bca5e3e5ef97b
+# datatype	element	cardinality	FHIR type	Java record component	snapshot path	mapping-kind	qualification
+Coding	system	0..1	uri	system	Coding.system	native	native
+Coding	version	0..1	string	version	Coding.version	native	native
+Coding	code	0..1	code	code	Coding.code	native	optional partial coding retained
+Coding	display	0..1	string	display	Coding.display	native	native
+Coding	userSelected	0..1	boolean	userSelected	Coding.userSelected	native	native
+CodeableConcept	coding	0..*	Coding	coding	CodeableConcept.coding	native	ordered repeated alternatives
+CodeableConcept	text	0..1	string	text	CodeableConcept.text	native	native
+Identifier	use	0..1	code	use	Identifier.use	native	required binding enum
+Identifier	type	0..1	CodeableConcept	type	Identifier.type	native	native
+Identifier	system	0..1	uri	system	Identifier.system	native	native
+Identifier	value	0..1	string	value	Identifier.value	native	leading zeroes retained
+Identifier	period	0..1	Period	period	Identifier.period	native	native
+Identifier	assigner	0..1	Reference	assigner	Identifier.assigner	native	native
+Reference	reference	0..1	string	reference	Reference.reference	native	literal retained
+Reference	type	0..1	uri	type	Reference.type	native	native
+Reference	identifier	0..1	Identifier	identifier	Reference.identifier	native	logical designation retained
+Reference	display	0..1	string	display	Reference.display	native	native
+Quantity	value	0..1	decimal	value	Quantity.value	native	BigDecimal scale preserved
+Quantity	comparator	0..1	code	comparator	Quantity.comparator	native	semantic qualifier
+Quantity	unit	0..1	string	unit	Quantity.unit	native	native
+Quantity	system	0..1	uri	system	Quantity.system	native	native
+Quantity	code	0..1	code	code	Quantity.code	native	qty-3 system required when code exists
+SimpleQuantity	value	0..1	decimal	value	Quantity.value	profiled	comparator excluded
+SimpleQuantity	unit	0..1	string	unit	Quantity.unit	profiled	native
+SimpleQuantity	system	0..1	uri	system	Quantity.system	profiled	native
+SimpleQuantity	code	0..1	code	code	Quantity.code	profiled	qty-3 system required when code exists
+Period	start	0..1	dateTime	start	Period.start	native	partial precision retained
+Period	end	0..1	dateTime	end	Period.end	native	inclusive end retained
+Range	low	0..1	Quantity	low	Range.low	profiled	SimpleQuantity profile; inclusive bound
+Range	high	0..1	Quantity	high	Range.high	profiled	SimpleQuantity profile; inclusive bound
+Ratio	numerator	0..1	Quantity	numerator	Ratio.numerator	native	rat-1 paired presence
+Ratio	denominator	0..1	Quantity	denominator	Ratio.denominator	profiled	R5 SimpleQuantity profile
+HumanName	use	0..1	code	use	HumanName.use	native	required binding enum
+HumanName	text	0..1	string	text	HumanName.text	native	native
+HumanName	family	0..1	string	family	HumanName.family	native	native
+HumanName	given	0..*	string	given	HumanName.given	native	order and primitive alignment retained
+HumanName	prefix	0..*	string	prefix	HumanName.prefix	native	order and primitive alignment retained
+HumanName	suffix	0..*	string	suffix	HumanName.suffix	native	order and primitive alignment retained
+HumanName	period	0..1	Period	period	HumanName.period	native	native
+Address	use	0..1	code	use	Address.use	native	required binding enum
+Address	type	0..1	code	type	Address.type	native	required binding enum
+Address	text	0..1	string	text	Address.text	native	native
+Address	line	0..*	string	line	Address.line	native	order and primitive alignment retained
+Address	city	0..1	string	city	Address.city	native	native
+Address	district	0..1	string	district	Address.district	native	native
+Address	state	0..1	string	state	Address.state	native	native
+Address	postalCode	0..1	string	postalCode	Address.postalCode	native	native
+Address	country	0..1	string	country	Address.country	native	native
+Address	period	0..1	Period	period	Address.period	native	native
+ContactPoint	system	0..1	code	system	ContactPoint.system	native	required binding enum
+ContactPoint	value	0..1	string	value	ContactPoint.value	native	cpt-2 requires system when value exists
+ContactPoint	use	0..1	code	use	ContactPoint.use	native	required binding enum
+ContactPoint	rank	0..1	positiveInt	rank	ContactPoint.rank	native	positive constraint
+ContactPoint	period	0..1	Period	period	ContactPoint.period	native	native
+ExtendedContactDetail	purpose	0..1	CodeableConcept	purpose	ExtendedContactDetail.purpose	native	native
+ExtendedContactDetail	name	0..*	HumanName	name	ExtendedContactDetail.name	native	repeated names retained within one contact
+ExtendedContactDetail	telecom	0..*	ContactPoint	telecom	ExtendedContactDetail.telecom	native	ordered occurrences
+ExtendedContactDetail	address	0..1	Address	address	ExtendedContactDetail.address	native	native
+ExtendedContactDetail	organization	0..1	Reference	organization	ExtendedContactDetail.organization	native	native
+ExtendedContactDetail	period	0..1	Period	period	ExtendedContactDetail.period	native	native
+Availability	availableTime	0..*	Element	availableTime	Availability.availableTime	native	grouped occurrences
+Availability	notAvailableTime	0..*	Element	notAvailableTime	Availability.notAvailableTime	native	grouped occurrences
+Availability.AvailableTime	daysOfWeek	0..*	code	daysOfWeek	Availability.availableTime.daysOfWeek	native	required binding enum
+Availability.AvailableTime	allDay	0..1	boolean	allDay	Availability.availableTime.allDay	native	av-1
+Availability.AvailableTime	availableStartTime	0..1	time	availableStartTime	Availability.availableTime.availableStartTime	native	av-1
+Availability.AvailableTime	availableEndTime	0..1	time	availableEndTime	Availability.availableTime.availableEndTime	native	av-1
+Availability.NotAvailableTime	description	0..1	string	description	Availability.notAvailableTime.description	native	native
+Availability.NotAvailableTime	during	0..1	Period	during	Availability.notAvailableTime.during	native	native
+Extension	id	0..1	id	id	Extension.id	native	inherited Element.id
+Extension	url	1..1	uri	url	Extension.url	native	System.String annotated uri
+Extension	value	0..1	choice	value	Extension.value[x]	native	ext-1
+Extension	extension	0..*	Extension	extensions	Extension.extension	native	ext-1
+PrimitiveValue	type	1..1	primitive-type	type	-	local-projection	primitive discriminator
+PrimitiveValue	lexicalValue	0..1	primitive	lexicalValue	-	local-projection	lexical spelling retained
+Canonical	url	0..1	uri	url	-	local-projection	url is absent only for a fragment-only #id
+Canonical	version	0..1	string	version	-	local-projection	business version retained
+Canonical	fragment	0..1	string	fragment	-	local-projection	fragment retained
+FhirDate	value	1..1	date	value	-	local-projection	year/month/day precision
+FhirDateTime	value	1..1	dateTime	value	-	local-projection	partial date and offset precision
+FhirInstant	value	1..1	instant	value	-	local-projection	mandatory timezone
+FhirTime	value	1..1	time	value	-	local-projection	fractional precision retained

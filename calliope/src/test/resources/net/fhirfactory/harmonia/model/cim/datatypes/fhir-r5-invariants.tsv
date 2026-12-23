@@ -1,0 +1,14 @@
+# FHIR R5 core invariants and local implementation disposition
+Coding	cod-1	WARNING	R5 permits partial coding; warning prohibits display without code
+Extension	ext-1	ENFORCED	value[x] xor nested extension
+Period	per-1	PARTIAL	precision intervals and leap seconds are compared; date-only reversal retains HCIM calendar policy and contextual timezone remains partial
+Quantity	qty-3	ENFORCED	unit code requires system, including extension-only element presence
+SimpleQuantity	sqty-1	ENFORCED	comparator prohibited, including comparator metadata
+Range	unit-match	ENFORCED	both bounds require matching unit, system and code; no conversion
+Range	rng-2	ENFORCED	rejects only when low.lowBoundary() exceeds high.highBoundary(); scale and matching-unit checks are preserved
+Ratio	rat-1	ENFORCED	numerator and denominator co-occur or both are absent with extension
+ContactPoint	cpt-2	ENFORCED	system required when value exists, including primitive extension presence
+Availability	av-1	ENFORCED	all-day availability forbids start/end time elements
+Reference	ref-2	ENFORCED	requires reference, identifier, display or extension
+Reference	ref-1	DEFERRED	contained reference target membership requires enclosing resource context
+Element	ele-1	PARTIAL	empty implemented values rejected where explicit value content is available

@@ -1,0 +1,87 @@
+# fhir-release=5.0.0
+# source-url=https://hl7.org/fhir/R5/profiles-types.json
+# source-sha256=0665193eff0bc0b9e773c0422afb8d7831b9653ce75060902f7bca5e3e5ef97b
+# source-size=3004087
+# source-structure-definitions=71
+structure-definition	path	cardinality	type-codes	fhir-type-annotations	profiles	target-profiles	binding	invariant-key-severities
+Address	Address.city	0..1	string					ele-1:error
+Address	Address.country	0..1	string					ele-1:error
+Address	Address.district	0..1	string					ele-1:error
+Address	Address.line	0..*	string					ele-1:error
+Address	Address.period	0..1	Period					ele-1:error
+Address	Address.postalCode	0..1	string					ele-1:error
+Address	Address.state	0..1	string					ele-1:error
+Address	Address.text	0..1	string					ele-1:error
+Address	Address.type	0..1	code				required|http://hl7.org/fhir/ValueSet/address-type|5.0.0	ele-1:error
+Address	Address.use	0..1	code				required|http://hl7.org/fhir/ValueSet/address-use|5.0.0	ele-1:error
+Availability	Availability.availableTime	0..*	Element					av-1:error;ele-1:error
+Availability	Availability.availableTime.allDay	0..1	boolean					ele-1:error
+Availability	Availability.availableTime.availableEndTime	0..1	time					ele-1:error
+Availability	Availability.availableTime.availableStartTime	0..1	time					ele-1:error
+Availability	Availability.availableTime.daysOfWeek	0..*	code				required|http://hl7.org/fhir/ValueSet/days-of-week|5.0.0	ele-1:error
+Availability	Availability.notAvailableTime	0..*	Element					ele-1:error
+Availability	Availability.notAvailableTime.description	0..1	string					ele-1:error
+Availability	Availability.notAvailableTime.during	0..1	Period					ele-1:error
+CodeableConcept	CodeableConcept.coding	0..*	Coding					ele-1:error
+CodeableConcept	CodeableConcept.text	0..1	string					ele-1:error
+Coding	Coding	0..*						cod-1:warning;ele-1:error
+Coding	Coding.code	0..1	code					ele-1:error
+Coding	Coding.display	0..1	string					ele-1:error
+Coding	Coding.system	0..1	uri					ele-1:error
+Coding	Coding.userSelected	0..1	boolean					ele-1:error
+Coding	Coding.version	0..1	string					ele-1:error
+ContactPoint	ContactPoint.period	0..1	Period					ele-1:error
+ContactPoint	ContactPoint.rank	0..1	positiveInt					ele-1:error
+ContactPoint	ContactPoint.system	0..1	code				required|http://hl7.org/fhir/ValueSet/contact-point-system|5.0.0	ele-1:error
+ContactPoint	ContactPoint.use	0..1	code				required|http://hl7.org/fhir/ValueSet/contact-point-use|5.0.0	ele-1:error
+ContactPoint	ContactPoint.value	0..1	string					ele-1:error
+ExtendedContactDetail	ExtendedContactDetail.address	0..1	Address					ele-1:error
+ExtendedContactDetail	ExtendedContactDetail.name	0..*	HumanName					ele-1:error
+ExtendedContactDetail	ExtendedContactDetail.organization	0..1	Reference			http://hl7.org/fhir/StructureDefinition/Organization		ele-1:error
+ExtendedContactDetail	ExtendedContactDetail.period	0..1	Period					ele-1:error
+ExtendedContactDetail	ExtendedContactDetail.purpose	0..1	CodeableConcept				preferred|http://terminology.hl7.org/ValueSet/contactentity-type	ele-1:error
+ExtendedContactDetail	ExtendedContactDetail.telecom	0..*	ContactPoint					ele-1:error
+Extension	Extension	0..*						ele-1:error;ext-1:error
+Extension	Extension.extension	0..*	Extension					ele-1:error;ext-1:error
+Extension	Extension.id	0..1	http://hl7.org/fhirpath/System.String	http://hl7.org/fhirpath/System.String=id				
+Extension	Extension.url	1..1	http://hl7.org/fhirpath/System.String	http://hl7.org/fhirpath/System.String=uri				
+Extension	Extension.value[x]	0..1	base64Binary;boolean;canonical;code;date;dateTime;decimal;id;instant;integer;integer64;markdown;oid;positiveInt;string;time;unsignedInt;uri;url;uuid;Address;Age;Annotation;Attachment;CodeableConcept;CodeableReference;Coding;ContactPoint;Count;Distance;Duration;HumanName;Identifier;Money;Period;Quantity;Range;Ratio;RatioRange;Reference;SampledData;Signature;Timing;ContactDetail;DataRequirement;Expression;ParameterDefinition;RelatedArtifact;TriggerDefinition;UsageContext;Availability;ExtendedContactDetail;Dosage;Meta					ele-1:error
+HumanName	HumanName.family	0..1	string					ele-1:error
+HumanName	HumanName.given	0..*	string					ele-1:error
+HumanName	HumanName.period	0..1	Period					ele-1:error
+HumanName	HumanName.prefix	0..*	string					ele-1:error
+HumanName	HumanName.suffix	0..*	string					ele-1:error
+HumanName	HumanName.text	0..1	string					ele-1:error
+HumanName	HumanName.use	0..1	code				required|http://hl7.org/fhir/ValueSet/name-use|5.0.0	ele-1:error
+Identifier	Identifier.assigner	0..1	Reference			http://hl7.org/fhir/StructureDefinition/Organization		ele-1:error
+Identifier	Identifier.period	0..1	Period					ele-1:error
+Identifier	Identifier.system	0..1	uri					ele-1:error
+Identifier	Identifier.type	0..1	CodeableConcept				extensible|http://hl7.org/fhir/ValueSet/identifier-type	ele-1:error
+Identifier	Identifier.use	0..1	code				required|http://hl7.org/fhir/ValueSet/identifier-use|5.0.0	ele-1:error
+Identifier	Identifier.value	0..1	string					ele-1:error
+Period	Period	0..*						ele-1:error;per-1:error
+Period	Period.end	0..1	dateTime					ele-1:error
+Period	Period.start	0..1	dateTime					ele-1:error
+Quantity	Quantity	0..*						ele-1:error;qty-3:error
+Quantity	Quantity.code	0..1	code					ele-1:error
+Quantity	Quantity.comparator	0..1	code				required|http://hl7.org/fhir/ValueSet/quantity-comparator|5.0.0	ele-1:error
+Quantity	Quantity.system	0..1	uri					ele-1:error
+Quantity	Quantity.unit	0..1	string					ele-1:error
+Quantity	Quantity.value	0..1	decimal					ele-1:error
+Range	Range	0..*						ele-1:error;rng-2:error
+Range	Range.high	0..1	Quantity		http://hl7.org/fhir/StructureDefinition/SimpleQuantity			ele-1:error
+Range	Range.low	0..1	Quantity		http://hl7.org/fhir/StructureDefinition/SimpleQuantity			ele-1:error
+Ratio	Ratio	0..*						ele-1:error;rat-1:error
+Ratio	Ratio.denominator	0..1	Quantity		http://hl7.org/fhir/StructureDefinition/SimpleQuantity			ele-1:error
+Ratio	Ratio.numerator	0..1	Quantity					ele-1:error
+Reference	Reference	0..*						ele-1:error;ref-1:error;ref-2:error
+Reference	Reference.display	0..1	string					ele-1:error
+Reference	Reference.identifier	0..1	Identifier					ele-1:error
+Reference	Reference.reference	0..1	string					ele-1:error
+Reference	Reference.type	0..1	uri				extensible|http://hl7.org/fhir/ValueSet/resource-types	ele-1:error
+SimpleQuantity	Quantity	0..*						ele-1:error;qty-3:error;sqty-1:error
+SimpleQuantity	Quantity.code	0..1	code					ele-1:error
+SimpleQuantity	Quantity.comparator	0..0	code				required|http://hl7.org/fhir/ValueSet/quantity-comparator|5.0.0	ele-1:error
+SimpleQuantity	Quantity.system	0..1	uri					ele-1:error
+SimpleQuantity	Quantity.unit	0..1	string					ele-1:error
+SimpleQuantity	Quantity.value	0..1	decimal					ele-1:error
