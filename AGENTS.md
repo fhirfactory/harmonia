@@ -543,6 +543,16 @@ POM dependency, process or deployment boundary; physical allocation remains
 downstream. The canonical [Calliope boundary](enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#calliope-realisation)
 records the adjudicated architecture.
 
+[HCRL 1.1.50/001 DR-1](enterprise-architecture/design/review/1.1.50/hcrl-1.1.50-001.pending.md#dr-1)
+retires the 1.1.49 Calliope Jakarta lifecycle and test CDI exception.
+Calliope retains reusable values, heartbeat data and JDK-only ProtectedResource.
+Mechane-Foundation owns SoftwareComponent and MechaneSoftwareComponent.
+Calliope is its only direct or transitive Harmonia dependency. Permit provided
+Jakarta lifecycle annotations, CDI and injection APIs where binding requires
+them, and a test provider for real CDI tests. Runtime composition supplies
+CDI and Camel. Foundation excludes WildFly APIs and concrete service dependencies.
+Virtual threads require actual WildFly managed execution and CDI verification.
+
 Agora's collaboration responsibility is broader than its historical Matrix
 projection/module description: **Agora controls; Omilia operates.** Agora owns
 Harmonia collaboration semantics, managed Room/Space intent and native
@@ -585,7 +595,7 @@ accept BL-0010 or BL-0011 or authorise implementation.
                     Responsibility        Dependencies      Constraints
   ----------------- --------------------- ----------------- ---------------------
   **Calliope**      Canonical Schemas,    JDK, HAPI FHIR    Pure domain models;
-  (`calliope`)      Common Models,        Structures        zero dependencies on
+  (`calliope`)      Common Models,        Structures and    zero dependencies on
                     HL7/FHIR converters,                    higher layers
                     Topic definitions                       (Themis, Hestia,
                                                             Petasos, Energeia,

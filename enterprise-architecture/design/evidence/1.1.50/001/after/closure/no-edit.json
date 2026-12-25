@@ -1,0 +1,151 @@
+{
+  "workbench": {
+    "schemaVersion": 1,
+    "standing": "UNREVIEWED; no application authority",
+    "baselineSha256": "ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908",
+    "submissionSha256": "ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908",
+    "elementChanges": [],
+    "relationshipAndViewChanges": [],
+    "unresolved": [],
+    "canonicalIdsAllocated": 0,
+    "canonicalSourcesChanged": 0
+  },
+  "exchange": {
+    "comparison_status": "EQUIVALENT",
+    "purpose": "Raw representation fidelity; use continuum_workbench for canonical Change Review; no architecture acceptance",
+    "published_sha256": "ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908",
+    "incoming_sha256": "ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908",
+    "input_issues": {
+      "published": [],
+      "incoming": []
+    },
+    "classifications": {
+      "SEMANTICALLY EQUIVALENT NORMALISATION": 0,
+      "PRESENTATION-PRESERVING TRANSFORMATION": 0,
+      "INFORMATION LOSS": 0,
+      "SEMANTIC DIFFERENCE": 0,
+      "UNEXPLAINED DIFFERENCE": 0
+    },
+    "metrics": {
+      "published": {
+        "semantic_elements": 6565,
+        "relationships": 9427,
+        "views": 1304,
+        "visual_objects": 4599,
+        "visual_connections": 2042,
+        "largest_view": {
+          "identifier": "id-9ac38e89ff405925aaa995f4f9ae79e8",
+          "name": [
+            {
+              "text": "Business Capability Model \u2014 v0.2",
+              "attributes": {
+                "{http://www.w3.org/XML/1998/namespace}lang": "en"
+              }
+            }
+          ],
+          "elements": 200,
+          "visual_objects": 200,
+          "connections": 182
+        },
+        "xml_bytes": 48882146,
+        "xml_decimal_mb": 48.882146
+      },
+      "incoming": {
+        "semantic_elements": 6565,
+        "relationships": 9427,
+        "views": 1304,
+        "visual_objects": 4599,
+        "visual_connections": 2042,
+        "largest_view": {
+          "identifier": "id-9ac38e89ff405925aaa995f4f9ae79e8",
+          "name": [
+            {
+              "text": "Business Capability Model \u2014 v0.2",
+              "attributes": {
+                "{http://www.w3.org/XML/1998/namespace}lang": "en"
+              }
+            }
+          ],
+          "elements": 200,
+          "visual_objects": 200,
+          "connections": 182
+        },
+        "xml_bytes": 48882146,
+        "xml_decimal_mb": 48.882146
+      }
+    },
+    "elements": {
+      "before": 6565,
+      "after": 6565,
+      "retained_ids": 6565,
+      "missing_ids": [],
+      "additional_ids": [],
+      "changed_records": []
+    },
+    "relationships": {
+      "before": 9427,
+      "after": 9427,
+      "retained_ids": 9427,
+      "missing_ids": [],
+      "additional_ids": [],
+      "changed_records": []
+    },
+    "presentation": {
+      "before": 1304,
+      "after": 1304,
+      "retained_ids": 1304,
+      "missing_ids": [],
+      "additional_ids": [],
+      "changed_records": [],
+      "node_identity": {
+        "before": 4599,
+        "after": 4599,
+        "retained": 4599,
+        "missing": [],
+        "additional": []
+      },
+      "connection_identity": {
+        "before": 2042,
+        "after": 2042,
+        "retained": 2042,
+        "missing": [],
+        "additional": []
+      },
+      "coverage": "View-local visual IDs, parent/nesting, membership, coordinates, dimensions, ordered bendpoints, child order, style, labels and residual XML; no presentation replay or speculative equivalence rules"
+    },
+    "contract_properties": {
+      "canonicalId": {
+        "published_owners": 6565,
+        "exact_value_language_multiplicity_owner_preserved": 6565,
+        "changes": []
+      },
+      "displayName": {
+        "published_owners": 6565,
+        "exact_value_language_multiplicity_owner_preserved": 6565,
+        "changes": []
+      },
+      "friendlyName": {
+        "published_owners": 6557,
+        "exact_value_language_multiplicity_owner_preserved": 6557,
+        "changes": []
+      },
+      "canonicalName": {
+        "published_owners": 5261,
+        "exact_value_language_multiplicity_owner_preserved": 5261,
+        "changes": []
+      },
+      "archimateType": {
+        "published_owners": 6565,
+        "exact_value_language_multiplicity_owner_preserved": 6565,
+        "changes": []
+      },
+      "harmoniaType": {
+        "published_owners": 4409,
+        "exact_value_language_multiplicity_owner_preserved": 4409,
+        "changes": []
+      }
+    },
+    "findings": [],
+    "empirical_archi_fidelity": "UNRESOLVED: comparator alone does not authenticate an Archi execution; use the hash-pinned evidence procedure"
+  }
+}

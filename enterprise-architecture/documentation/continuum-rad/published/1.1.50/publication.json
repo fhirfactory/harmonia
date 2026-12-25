@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "release": {
+    "version": "1.1.50",
+    "previous_version": "1.1.49"
+  },
+  "canonicalSources": 6565,
+  "narrativeDescriptions": 5638,
+  "historicalReferencesInModelHierarchy": 927,
+  "architectureHeadings": 7105,
+  "architectureHeadingOrigins": {
+    "canonical Continuum navigation": 7105
+  },
+  "aiAssistance": "Retained source-cited reader notes and deterministic presentation. Canonical descriptions are rendered without semantic rewriting. Diagrams select existing native assertions with direction/state/standing.",
+  "sourceInputs": [
+    "canonical Continuum Markdown",
+    "enterprise-architecture/continuum/navigation.json",
+    "enterprise-architecture/design/archimate/projection-template.xml",
+    "enterprise-architecture/documentation/continuum-rad/reader-notes.json",
+    "enterprise-architecture/documentation/continuum-rad/templates/publication.tex",
+    "architecture-release.json"
+  ],
+  "allocatedIdentities": 0,
+  "legacyRadIngested": false,
+  "sha256": {
+    "README.md": "ea717d39183631dad5c6e3e6e2f03e5b00a2f6fcfce48453bde0ec8bfd2c903a",
+    "continuum-rad.tex": "404e6a471ae1d847dee720b923840dcecfefbb99802abc98562f6627a0aa8a78",
+    "parts/application.tex": "25830d7baf6fef46c69d53d8386c6151626d6cc0f624979df465b24f99a3c53a",
+    "parts/architecture-governance.tex": "bb8b35a7b23d47c22c5d0ef8eaf7ac926f2f4f2ddc5c082cb7eaf4a350e13821",
+    "parts/business.tex": "fd1b5b1d70ff1da94afe207b49a3eda271da661a99e99153f453702be17581ee",
+    "parts/cross-cutting-references.tex": "75bf79e567c6609d96ccf3ea5965e1ee00739e4e26577e664181150142657248",
+    "parts/implementation-and-migration.tex": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+    "parts/motivation.tex": "0c7e306b341b99ecbea91683b4e7cfc0b4a4eb8be640c434f13775d7a0983cf5",
+    "parts/strategy.tex": "c92a2801ae6bc74788e371c6362304ee4bf54539198421c17adf01b1e81e0d26",
+    "parts/technology.tex": "a87c87047219e0a44ad3f04382c5ad534ae99da21a5bfd37595dc3bf0c09869d",
+    "structure.json": "94ff827b1b87996e5327696210657e71c5bc5f6de4a09ba728a89990c54ec6af"
+  }
+}

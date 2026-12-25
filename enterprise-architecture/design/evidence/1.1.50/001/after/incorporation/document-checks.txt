@@ -1,0 +1,6 @@
+PASS all 43 original entry hashes accounted for, 39 unchanged and 4 authorised updates with exact inputs retained
+PASS 15 dispositions, DR-10.02 open, 18 ACs
+PASS calliope-test-plan.v000.002.md 81 planned IDs, additions ['CALLIOPE-SC-0026.02']
+PASS mechane-test-plan.v000.001.md 39 planned IDs, additions ['MECHANE-ACT-0010', 'MECHANE-ACT-0011', 'MECHANE-REG-0002']
+PASS 72 original vectors, six MC aliases, seven operations, no 1.1.50 publications or registration
+PASS 169 local links and anchors in review, planning, guardrail and application records

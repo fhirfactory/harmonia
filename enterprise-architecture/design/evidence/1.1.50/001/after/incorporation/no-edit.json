@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "standing": "UNREVIEWED; no application authority",
+  "baselineSha256": "ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908",
+  "submissionSha256": "ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908",
+  "elementChanges": [],
+  "relationshipAndViewChanges": [],
+  "unresolved": [],
+  "canonicalIdsAllocated": 0,
+  "canonicalSourcesChanged": 0
+}

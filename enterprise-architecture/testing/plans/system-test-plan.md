@@ -60,7 +60,8 @@ From 0.0.3 bind every run to complete source and effective configuration invento
 
 ## Subsystem plans
 
-- [Calliope 000.001](calliope-test-plan.v000.001.md) is proposed for BL-0016 Increment 2. It adds no execution or acceptance claim.
+- [Calliope 000.002](calliope-test-plan.v000.002.md) maintains BL-0016 utility, value and inherited component vectors from [000.001](calliope-test-plan.v000.001.md).
+- [Mechane 000.001](mechane-test-plan.v000.001.md) exercises Foundation, plant composition, suspension, supervision, metrics and downstream demonstrations. Both plans remain unexecuted. Existing System due points stand.
 
 - [Kleio 000.003](kleio-test-plan.v000.003.md) records the revised verification scope for BL-0015 and software 0.0.3.
   The integrated Paradeigma gate and existing case ownership remain unchanged.

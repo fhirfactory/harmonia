@@ -1,0 +1,38 @@
+make -C enterprise-architecture/tooling all (420 s unittest limit, make reported Error 124)
+TIMEOUT. 46 tests reported ok. Last completed and active test at termination:
+test_projection_and_publication_are_deterministic_and_allocate_nothing (test_continuum.ContinuumTests.test_projection_and_publication_are_deterministic_and_allocate_nothing) ... ok
+test_published_projection_matches_source_and_checks_fail_without_writes (test_continuum.ContinuumTests.test_published_projection_matches_source_and_checks_fail_without_writes) ... make: *** [Makefile:39: test] Error 124
+Time limit sent TERM. No substantive failure reported. No complete serial result.
+
+timeout -k 6 600 python3 -B enterprise-architecture/tooling/verify_continuum_reproducibility.py --report <iteration>/after/verification/independence.json (600 s outer limit, exit 124)
+TIMEOUT. 46 tests reported ok. Last completed and active test at termination:
+test_projection_and_publication_are_deterministic_and_allocate_nothing (test_continuum.ContinuumTests.test_projection_and_publication_are_deterministic_and_allocate_nothing) ... ok
+test_published_projection_matches_source_and_checks_fail_without_writes (test_continuum.ContinuumTests.test_published_projection_matches_source_and_checks_fail_without_writes) ...
+Time limit sent TERM. No substantive failure reported. No complete serial result.
+
+Independent run completed these steps before serial tests:
+Running: enterprise-architecture/tooling/architecture_continuum.py validate
+PASS: enterprise-architecture/tooling/architecture_continuum.py
+Running: enterprise-architecture/tooling/continuum_manifest.py
+PASS: enterprise-architecture/tooling/continuum_manifest.py
+Running: enterprise-architecture/tooling/architecture_continuum.py project --output enterprise-architecture/documentation/continuum-manifest/published/1.1.49/Harmonia-Architecture.xml --publish
+PASS: enterprise-architecture/tooling/architecture_continuum.py
+Running: enterprise-architecture/tooling/publish_continuum.py --output enterprise-architecture/documentation/continuum-manifest/published/1.1.49
+PASS: enterprise-architecture/tooling/publish_continuum.py
+Running: enterprise-architecture/tooling/publish_continuum_rad.py --output enterprise-architecture/documentation/continuum-rad/published/1.1.49
+PASS: enterprise-architecture/tooling/publish_continuum_rad.py
+Running: enterprise-architecture/tooling/continuum_manifest.py --check
+PASS: enterprise-architecture/tooling/continuum_manifest.py
+Running: enterprise-architecture/tooling/architecture_continuum.py project --output enterprise-architecture/documentation/continuum-manifest/published/1.1.49/Harmonia-Architecture.xml --publish --check
+PASS: enterprise-architecture/tooling/architecture_continuum.py
+Running: enterprise-architecture/tooling/publish_continuum.py --output enterprise-architecture/documentation/continuum-manifest/published/1.1.49 --check
+PASS: enterprise-architecture/tooling/publish_continuum.py
+Running: enterprise-architecture/tooling/publish_continuum_rad.py --output enterprise-architecture/documentation/continuum-rad/published/1.1.49 --check
+PASS: enterprise-architecture/tooling/publish_continuum_rad.py
+Running: enterprise-architecture/tooling/verify_continuum_links.py --report links.json
+PASS: enterprise-architecture/tooling/verify_continuum_links.py
+Running: enterprise-architecture/tooling/continuum_workbench.py review --baseline enterprise-architecture/documentation/continuum-manifest/published/1.1.49/Harmonia-Architecture.xml --submitted enterprise-architecture/documentation/continuum-manifest/published/1.1.49/Harmonia-Architecture.xml --output review.json
+PASS: enterprise-architecture/tooling/continuum_workbench.py
+Running: enterprise-architecture/tooling/exchange_compare.py compare --baseline enterprise-architecture/documentation/continuum-manifest/published/1.1.49/Harmonia-Architecture.xml --submitted enterprise-architecture/documentation/continuum-manifest/published/1.1.49/Harmonia-Architecture.xml --report raw.json
+PASS: enterprise-architecture/tooling/exchange_compare.py
+Use the group results and direct byte comparisons for this iteration. For future diagnosis profile the repeated XML projections and time individual suites before choosing serial limits.

@@ -1,0 +1,23 @@
+{
+  "outcome": "UNRESOLVED",
+  "version": "1.1.50",
+  "iteration": "001",
+  "records": [
+    "evidence/1.1.50/001/after/ai-agent-reports/20261225T223040Z-mechane-reconciliation.md",
+    "evidence/1.1.50/001/after/ai-agent-reports/20261225T224518Z-activity-lifecycle.md",
+    "evidence/1.1.50/001/after/ai-agent-reports/20261225T233801Z-architecture-150-application.md",
+    "evidence/1.1.50/001/after/ai-agent-reports/20261225T234835Z-architecture-150-publication.md",
+    "evidence/1.1.50/001/before/ai-agent-tasks/unresolved-activity-lifecycle.md",
+    "evidence/1.1.50/001/before/ai-agent-tasks/unresolved-architecture-150-application.md",
+    "evidence/1.1.50/001/before/ai-agent-tasks/unresolved-architecture-150-publication.md",
+    "evidence/1.1.50/001/before/ai-agent-tasks/unresolved-mechane-reconciliation.md"
+  ],
+  "errors": [],
+  "unresolved": [
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.50/001/before/ai-agent-tasks/unresolved-activity-lifecycle.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.50/001/before/ai-agent-tasks/unresolved-architecture-150-application.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.50/001/before/ai-agent-tasks/unresolved-architecture-150-publication.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.50/001/before/ai-agent-tasks/unresolved-mechane-reconciliation.md: original Task-Issued-At and filename prefix require Solution Architect treatment"
+  ],
+  "limits": "Layout and recorded event/prefix correspondence only; no semantic coverage, authenticity or acceptance claim"
+}

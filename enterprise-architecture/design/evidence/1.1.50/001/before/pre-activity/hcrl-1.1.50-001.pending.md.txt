@@ -1,0 +1,110 @@
+<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
+
+| Decision Review | Subject | Solution Architect Disposition | Comment |
+| --- | --- | --- | --- |
+| [DR-1](#dr-1) | Allocation and dependencies | Not recorded | — |
+| [DR-2](#dr-2) | Identity and containment | Not recorded | — |
+| [DR-3](#dr-3) | Configuration reconciliation | Not recorded | — |
+| [DR-4](#dr-4) | Lifecycle and CDI composition | Not recorded | — |
+| [DR-5](#dr-5) | Registry and shared providers | Not recorded | — |
+| [DR-6](#dr-6) | Execution and supervision | Not recorded | — |
+| [DR-7](#dr-7) | Metrics ownership and capture | Not recorded | — |
+| [DR-8](#dr-8) | Calculated reporting | Not recorded | — |
+| [DR-9](#dr-9) | Increment boundaries and delivery | Not recorded | — |
+| [DR-10](#dr-10) | Task issuance time | Not recorded | — |
+| [DR-11](#dr-11) | Bounded Minutiae | Not recorded | — |
+
+# HCRL · BL-0016 Mechane Foundation · prospective Architecture 1.1.50/001
+
+Pending · Codex · 26 December 2026 Sydney · Mark Hunter, Solution Architect.
+[Task](../../evidence/1.1.50/001/before/ai-agent-tasks/unresolved-mechane-reconciliation.md)
+authorises preparation only. [1.1.48](../../register/1.1.48/hcrl-1.1.48-001.complete.md)
+and [1.1.49](../../register/1.1.49/hcrl-1.1.49-001.complete.md) are abbreviated 48 and 49.
+Immediate origin is registered 1.1.49 in the working tree over HEAD 9e7d597e.
+[Preflight](../../evidence/1.1.50/001/after/reconciliation.md) confirms eight incorporated hashes.
+No application, allocation, confirmation or software acceptance. All dispositions await Mark.
+
+[BL-0016 000.004](../../../backlog/BacklogItem-0016-Mechane-Foundation.v000.004.md) ·
+[Engineering options](../../../implementation/bl-0016-increment-2-design-note.v000.002.md) ·
+[Calliope](../../../testing/plans/calliope-test-plan.v000.002.md) ·
+[Mechane](../../../testing/plans/mechane-test-plan.v000.001.md) ·
+[Conditional assignment](../../evidence/1.1.50/001/after/proposed-junie-2a.md) ·
+[Report](../../evidence/1.1.50/001/after/ai-agent-reports/20261225T223040Z-mechane-reconciliation.md)
+
+<a id="dr-1"></a>
+## DR-1 · Allocation and dependencies
+
+48 DR-1–7/14 and 49 DR-4 locate SoftwareComponent in Calliope. Move both bases to Foundation and retire the unused guardrail exception after checking scopes, or retain the current split and hold 2B. Confirm generic heartbeat data and JDK utility allocation before 2A. AC-1–7,10–11.
+
+[Proposed wording](../../evidence/1.1.50/001/after/proposal.md#dr-1)
+
+<a id="dr-2"></a>
+## DR-2 · Identity and containment
+
+Retain 48 DR-8–11/22 and 49 DR-1. Require plant namespace, atomic runtime inverse cleanup and registration generation checks in addition to fresh UUIDs. Alternatively defer the control mapping and block live replacement claims. Full reference equality supports this, Topic equality alone loses versions. AC-4–5,15.
+
+[Proposed wording](../../evidence/1.1.50/001/after/proposal.md#dr-2)
+
+<a id="dr-3"></a>
+## DR-3 · Configuration reconciliation
+
+Extend 48 DR-19 and 49 DR-3 with parent bootstrap and authorised Kybernetes reconciliation. Require confirmed effective behaviour and hold ambiguous effects. Alternatively keep loading deferred and withhold live convergence. Review lock and type options before SC-24/25. AC-6,11–12,14.
+
+[Proposed wording](../../evidence/1.1.50/001/after/proposal.md#dr-3)
+
+<a id="dr-4"></a>
+## DR-4 · Lifecycle and CDI composition
+
+Refine 49 DR-4 with identity before INITIALISING, guarded callbacks and closure on failed publication. Advance configured child assembly and one JVM/CDI/plant/Camel context with three prerequisite contexts, or retain root-only scope. Final Element methods constrain proxies. Require actual production binding evidence. AC-5–7,10–12,16.
+
+[Proposed wording](../../evidence/1.1.50/001/after/proposal.md#dr-4)
+
+<a id="dr-5"></a>
+## DR-5 · Registry and shared providers
+
+Extend 48 DR-20–22 and 49 DR-5 with one self-accounted Kybernetes actor serving registry, metrics and configuration. Bind plant Themis, Kleio and Echo through independent ports. Preserve signed authority, origin, mandatory capture and ACK semantics. Existing component-bound audit construction needs adaptation. Alternatively defer binding and keep live gates open. AC-10,13–16.
+
+[Proposed wording](../../evidence/1.1.50/001/after/proposal.md#dr-5)
+
+<a id="dr-6"></a>
+## DR-6 · Execution and supervision
+
+Extend 48 DR-13/22 with plant-managed capacity, independent supervision, actor-owned activities, one assessing watchdog and correlated scoped heartbeats. Alternatively defer scheduling and withhold operational readiness. Timing boundaries and escalation need review. AC-6,15,17.
+
+[Proposed wording](../../evidence/1.1.50/001/after/proposal.md#dr-6)
+
+<a id="dr-7"></a>
+## DR-7 · Metrics ownership and capture
+
+Supersede 48 DR-18 actor ownership with one Kybernetes-owned set per actor and direct bounded capture. Preserve per-instance attribution. Retaining current ownership requires revising AC-9 and broker design before work. Select mechanism only after loss, capacity and overhead evidence. AC-9,15,18.
+
+[Proposed wording](../../evidence/1.1.50/001/after/proposal.md#dr-7)
+
+<a id="dr-8"></a>
+## DR-8 · Calculated reporting
+
+Advance 48 DR-18 aggregation deferral to asynchronous lifetime and UTC window statistics with immutable retryable results. Alternatively leave aggregation deferred and AC-18 incomplete. Requires DR-7 or revised ownership, reviewed timing, partial coverage and retention bounds. No persistence mandate.
+
+[Proposed wording](../../evidence/1.1.50/001/after/proposal.md#dr-8)
+
+<a id="dr-9"></a>
+## DR-9 · Increment boundaries and delivery
+
+Advance 48 DR-15/23–24 deferrals through 2A, 2B, 3A–C and separately assigned concrete bindings, or retain earlier scope and hold expanded work. Keep typed associations, recipient accountability and MC-01–06. Mesh mechanisms, software sequence, Kleio and Paradeigma remain separately governed. AC-7–8,11,13–18.
+
+[Proposed wording](../../evidence/1.1.50/001/after/proposal.md#dr-9)
+
+<a id="dr-10"></a>
+## DR-10 · Task issuance time
+
+The approval establishes scope. Instruction-entry event time and UTC filename prefix are UNRESOLVED. Supply attributable evidence or expressly disposition this Task alone before closure. Prior exceptions do not apply. No exception requested for unrelated records.
+
+<a id="dr-11"></a>
+## DR-11 · Bounded Minutiae
+
+Review only supporting Task and Report linkage, entry inventory, navigation and formatting. DR-10 and substantive proposals are excluded. Reject for correction if correspondence is insufficient.
+
+```text
+Minutiae-Accepted: [awaiting Solution Architect entry: Yes | No]
+Comment: [awaiting Solution Architect / ARB comment]
+```

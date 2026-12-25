@@ -1,0 +1,11 @@
+1.1.48 continuum-manifest 4 inventory files verified
+1.1.48 continuum-rad 11 inventory files verified
+1.1.48 both XML copies b065b5b8608cf8e9a921b43794d7313231e148bbaabec4c51d025e1991be9dec
+Calliope ID id-c870b3bd8d3c5a1686648ec78539bd50
+1.1.49 continuum-manifest 4 inventory files verified
+1.1.49 continuum-rad 11 inventory files verified
+1.1.49 both XML copies bca47c5f42f24d9967ef4fe74867bcce339e11629b07314af0458ace1aed4754
+Calliope ID id-c870b3bd8d3c5a1686648ec78539bd50
+PASS identical Exchange model outside Calliope and release value, including organisation and views
+PASS application task SHA-256 70df4c36c3463dc7ef6f844741327e92fa177109f94b16431e1642fde2ee1cc6
+PASS unchanged information naming results, including 19 unresolved classifications

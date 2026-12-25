@@ -1,0 +1,5 @@
+PASS input archive and five source metadata comparisons. Only standing and attributable provenance appended.
+PASS unchanged information naming, including 19 unresolved classifications
+PASS entire XML tree unchanged outside release and documentation of ['id-15fea896b0875dac896412e99ba6a558', 'id-35b5e4c8377a5a628f55d519212a5124', 'id-3e045743cb6f5764a05a74a9870c8425', 'id-c870b3bd8d3c5a1686648ec78539bd50', 'id-d6e1b1c535985930a5d9805d0f3f0c53']
+PASS predecessor SHA-256 bca47c5f42f24d9967ef4fe74867bcce339e11629b07314af0458ace1aed4754
+PASS candidate SHA-256 ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908

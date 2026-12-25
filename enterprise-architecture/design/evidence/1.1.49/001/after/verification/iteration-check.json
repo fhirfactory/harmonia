@@ -1,0 +1,17 @@
+{
+  "outcome": "UNRESOLVED",
+  "version": "1.1.49",
+  "iteration": "001",
+  "records": [
+    "evidence/1.1.49/001/after/ai-agent-reports/20261223T093723Z-bl-0016-increment-2-design.md",
+    "evidence/1.1.49/001/after/ai-agent-reports/20261225T093711Z-architecture-149-application.md",
+    "evidence/1.1.49/001/before/ai-agent-tasks/unresolved-architecture-149-application.md",
+    "evidence/1.1.49/001/before/ai-agent-tasks/unresolved-bl-0016-increment-2-design.md"
+  ],
+  "errors": [],
+  "unresolved": [
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.49/001/before/ai-agent-tasks/unresolved-architecture-149-application.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.49/001/before/ai-agent-tasks/unresolved-bl-0016-increment-2-design.md: original Task-Issued-At and filename prefix require Solution Architect treatment"
+  ],
+  "limits": "Layout and recorded event/prefix correspondence only; no semantic coverage, authenticity or acceptance claim"
+}

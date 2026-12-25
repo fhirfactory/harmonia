@@ -1,0 +1,14 @@
+PASS 26 exact inputs design/evidence/1.1.50/001/after/incorporation/incorporated.sha256
+PASS documentation/continuum-manifest/published/1.1.49 4 listed products
+PASS documentation/continuum-manifest/published/1.1.50 4 listed products
+PASS documentation/continuum-rad/published/1.1.49 11 listed products
+PASS documentation/continuum-rad/published/1.1.50 11 listed products
+PASS both XML copies match confirmed projection ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908
+PASS structure unchanged navigation.json metadata deltas {'/roots/*/children/*/children/*/children/*/children/*/children/*/standing/incorporation150': 2}
+PASS structure unchanged structure.json metadata deltas {'/release/previous_version': 1, '/release/version': 1, '/modelSha256': 1, '/elements/*/sourceSha256': 5, '/elements/*/standing/incorporation150': 5}
+Changed HTML rows 5
+II.1.2.8.2.5 [CT3] Log Server & Persistence Independence
+II.1.2.8.6.1 [CT3] Controlled Service Recovery
+IV.3.2.1.1 Calliope
+IV.3.10.1.1 Kleio
+IV.3.15.1.1 Themis

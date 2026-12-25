@@ -1,0 +1,9 @@
+PDF and HTML: 1.1.49
+PDF and HTML: mandatory Role Topic
+PDF and HTML: public immutable Java record
+PDF and HTML: stable protected resources
+PDF and HTML: Actual CDI execution
+PDF and HTML: Aggregate communications infrastructure, not operational availability or delivery accountability.
+1.1.49 Overfull 32 Underfull 4459
+1.1.48 Overfull 32 Underfull 4459
+2131 pages. Visually sampled physical pages 1659 and 1660 (printed 1603 and 1604), Calliope including Mechane. No clipping observed there.

@@ -1,0 +1,16 @@
+Pages:           2133
+Page size:       595.28 x 841.89 pts (A4)
+File size:       7060464 bytes
+HTML True PDF physical pages [1661] Calliope activityBlocking=true
+HTML True PDF physical pages [1661] Calliope must reacquire it
+HTML True PDF physical pages [1661] Calliope Local signals wake all currently registered waiters
+HTML True PDF physical pages [1659] Calliope shared resource locks across external waits
+HTML True PDF physical pages [1660] Calliope The hosting KybernetesAgent owns it
+HTML True PDF physical pages [1354] Controlled Service Recovery It adds no attribute to SoftwareComponent identity
+HTML True PDF physical pages [1675] Kleio Bind AuditForwarder
+HTML True PDF physical pages [1713] Themis The shared agent serves PolicyDecisionPoint
+HTML True PDF physical pages [1337] Log Server & Persistence Independence Bind LogForwarder
+1.1.49 Overfull hboxes 32 Underfull hboxes 4459 missing characters 0 undefined references 0
+1.1.50 Overfull hboxes 32 Underfull hboxes 4463 missing characters 0 undefined references 0
+PASS sample text and HTML checks, no claim of exhaustive visual inspection.
+Visual sample PASS for physical pages 1659–1661 (printed 1603–1605). No clipping observed. Long identifiers and method declarations wrap. No exhaustive visual review.

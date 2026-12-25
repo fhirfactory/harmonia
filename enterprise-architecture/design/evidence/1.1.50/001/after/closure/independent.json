@@ -1,0 +1,178 @@
+{
+  "status": "PASS",
+  "canonicalSources": 6565,
+  "identicalArtifacts": {
+    "enterprise-architecture/design/archimate/published/1.1.50/Harmonia-Architecture.xml": "ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908",
+    "Harmonia-Architecture.xml": "ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908",
+    "continuum.html": "b4e317858e5d207f3194f85d89800a6841f9173494d9d82b9d80afc7c8a98055",
+    "README.md": "6f04172f6030a50cb8acbf05ee4c75e60c2883c4ef1301e7c4aeadf775567c03",
+    "continuum-catalogue.tex": "e5bf5471cf1817fbb81c79bd7af7262efd1860da41eeb4d35f4b7145d7f7124d",
+    "navigation.json": "cb8f7d00c6cb814acf987f0fcc0e50ee88e12b4e526934aaa1b4b0bdd6f3f2b1",
+    "publication.json": "90ef38c6d162ae2d4dce84db0b550a8625c58889c59ed085c2545e6a7bdeb135",
+    "enterprise-architecture/continuum/MANIFEST.md": "f1d350c9419f6fa33a88e12b4cc4bcae928494aded71011477c9c20dde12ea14",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/parts/architecture-governance.tex": "bb8b35a7b23d47c22c5d0ef8eaf7ac926f2f4f2ddc5c082cb7eaf4a350e13821",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/parts/motivation.tex": "0c7e306b341b99ecbea91683b4e7cfc0b4a4eb8be640c434f13775d7a0983cf5",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/parts/strategy.tex": "c92a2801ae6bc74788e371c6362304ee4bf54539198421c17adf01b1e81e0d26",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/parts/business.tex": "fd1b5b1d70ff1da94afe207b49a3eda271da661a99e99153f453702be17581ee",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/parts/application.tex": "25830d7baf6fef46c69d53d8386c6151626d6cc0f624979df465b24f99a3c53a",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/parts/technology.tex": "a87c87047219e0a44ad3f04382c5ad534ae99da21a5bfd37595dc3bf0c09869d",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/parts/implementation-and-migration.tex": "cc088fb5e4a5189f8f669d5c30c830cc75bc53068673bde335306341efdd3353",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/parts/cross-cutting-references.tex": "75bf79e567c6609d96ccf3ea5965e1ee00739e4e26577e664181150142657248",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/continuum-rad.tex": "404e6a471ae1d847dee720b923840dcecfefbb99802abc98562f6627a0aa8a78",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/structure.json": "94ff827b1b87996e5327696210657e71c5bc5f6de4a09ba728a89990c54ec6af",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/README.md": "ea717d39183631dad5c6e3e6e2f03e5b00a2f6fcfce48453bde0ec8bfd2c903a",
+    "enterprise-architecture/documentation/continuum-rad/published/1.1.50/publication.json": "2b1164344e128419f26c16c093f359ac56eed84d4f2aae94fe869887ab8e8938"
+  },
+  "steps": [
+    {
+      "command": [
+        "enterprise-architecture/tooling/architecture_continuum.py",
+        "validate"
+      ],
+      "status": "PASS",
+      "summary": "{\"status\": \"PASS\", \"elements\": 6565, \"relationships\": 9427, \"qualifiedSourcePredicates\": 462, \"canonicalIdentities\": 6565, \"representationIdentities\": 6565, \"provenanceCoverage\": 6565, \"sourceBindings\": 8468, \"supportedNativeTypes\": 60, \"navigation\": \"PASS\", \"architecturalAcceptance\": \"See governed HCRLs; validation supplies no acceptance\"}\n"
+    },
+    {
+      "command": [
+        "enterprise-architecture/tooling/continuum_manifest.py"
+      ],
+      "status": "PASS",
+      "summary": "{\"status\": \"PASS\", \"manifest\": \"enterprise-architecture/continuum/MANIFEST.md\", \"check\": false, \"sha256\": \"f1d350c9419f6fa33a88e12b4cc4bcae928494aded71011477c9c20dde12ea14\"}\n"
+    },
+    {
+      "command": [
+        "enterprise-architecture/tooling/architecture_continuum.py",
+        "project",
+        "--output",
+        "enterprise-architecture/documentation/continuum-manifest/published/1.1.50/Harmonia-Architecture.xml",
+        "--publish"
+      ],
+      "status": "PASS",
+      "summary": "absent_identity\": 0, \"canonical_ids_allocated\": 0, \"metadata_changes\": {}}, \"offlineXsd\": \"PASS\", \"exchangeReferences\": \"PASS\", \"outputSha256\": \"ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908\", \"publicationAllocatedIdentities\": 0, \"actualArchiTransport\": \"NOT_PERFORMED\", \"publishedProjection\": \"enterprise-architecture/design/archimate/published/1.1.50/Harmonia-Architecture.xml\"}\n"
+    },
+    {
+      "command": [
+        "enterprise-architecture/tooling/publish_continuum.py",
+        "--output",
+        "enterprise-architecture/documentation/continuum-manifest/published/1.1.50"
+      ],
+      "status": "PASS",
+      "summary": "{\"status\": \"PASS\", \"artifacts\": 5, \"check\": false}\n"
+    },
+    {
+      "command": [
+        "enterprise-architecture/tooling/publish_continuum_rad.py",
+        "--output",
+        "enterprise-architecture/documentation/continuum-rad/published/1.1.50"
+      ],
+      "status": "PASS",
+      "summary": "{\"status\": \"PASS\", \"artifacts\": 12, \"check\": false}\n"
+    },
+    {
+      "command": [
+        "enterprise-architecture/tooling/continuum_manifest.py",
+        "--check"
+      ],
+      "status": "PASS",
+      "summary": "{\"status\": \"PASS\", \"manifest\": \"enterprise-architecture/continuum/MANIFEST.md\", \"check\": true, \"sha256\": \"f1d350c9419f6fa33a88e12b4cc4bcae928494aded71011477c9c20dde12ea14\"}\n"
+    },
+    {
+      "command": [
+        "enterprise-architecture/tooling/architecture_continuum.py",
+        "project",
+        "--output",
+        "enterprise-architecture/documentation/continuum-manifest/published/1.1.50/Harmonia-Architecture.xml",
+        "--publish",
+        "--check"
+      ],
+      "status": "PASS",
+      "summary": "absent_identity\": 0, \"canonical_ids_allocated\": 0, \"metadata_changes\": {}}, \"offlineXsd\": \"PASS\", \"exchangeReferences\": \"PASS\", \"outputSha256\": \"ecab0b471c6bac98bc0807aa5c5a1cd473eda1d8306d9c35f015f79ca7b83908\", \"publicationAllocatedIdentities\": 0, \"actualArchiTransport\": \"NOT_PERFORMED\", \"publishedProjection\": \"enterprise-architecture/design/archimate/published/1.1.50/Harmonia-Architecture.xml\"}\n"
+    },
+    {
+      "command": [
+        "enterprise-architecture/tooling/publish_continuum.py",
+        "--output",
+        "enterprise-architecture/documentation/continuum-manifest/published/1.1.50",
+        "--check"
+      ],
+      "status": "PASS",
+      "summary": "{\"status\": \"PASS\", \"artifacts\": 5, \"check\": true}\n"
+    },
+    {
+      "command": [
+        "enterprise-architecture/tooling/publish_continuum_rad.py",
+        "--output",
+        "enterprise-architecture/documentation/continuum-rad/published/1.1.50",
+        "--check"
+      ],
+      "status": "PASS",
+      "summary": "{\"status\": \"PASS\", \"artifacts\": 12, \"check\": true}\n"
+    },
+    {
+      "command": [
+        "enterprise-architecture/tooling/verify_continuum_links.py",
+        "--report",
+        "links.json"
+      ],
+      "status": "PASS",
+      "summary": "PASS\n"
+    },
+    {
+      "command": [
+        "enterprise-architecture/tooling/continuum_workbench.py",
+        "review",
+        "--baseline",
+        "enterprise-architecture/documentation/continuum-manifest/published/1.1.50/Harmonia-Architecture.xml",
+        "--submitted",
+        "enterprise-architecture/documentation/continuum-manifest/published/1.1.50/Harmonia-Architecture.xml",
+        "--output",
+        "review.json"
+      ],
+      "status": "PASS",
+      "summary": "{\"elementChanges\": 0, \"relationshipAndViewChanges\": 0, \"unresolved\": 0}\n"
+    },
+    {
+      "command": [
+        "enterprise-architecture/tooling/exchange_compare.py",
+        "compare",
+        "--baseline",
+        "enterprise-architecture/documentation/continuum-manifest/published/1.1.50/Harmonia-Architecture.xml",
+        "--submitted",
+        "enterprise-architecture/documentation/continuum-manifest/published/1.1.50/Harmonia-Architecture.xml",
+        "--report",
+        "raw.json"
+      ],
+      "status": "PASS",
+      "summary": "EQUIVALENT\n"
+    },
+    {
+      "command": [
+        "/tmp/bl150-tests.py",
+        "isolated"
+      ],
+      "status": "PASS",
+      "summary": ""
+    }
+  ],
+  "legacyRadPresent": false,
+  "scriptsPresent": false,
+  "historicalConfigurationPresent": false,
+  "allocatedLiveIdentities": 0,
+  "currentDesignLinkTargets": [
+    "enterprise-architecture/design/evidence/1.1.20/001/before/CapabilityReplacementTask.md",
+    "enterprise-architecture/design/evidence/1.1.29/001/after/passport-lifecycle/amended-drps/DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+    "enterprise-architecture/design/evidence/1.1.29/001/after/passport-lifecycle/amended-drps/DRP-Themis-Policy-Encapsulation-and-Adjudication.Draft.000.009.md",
+    "enterprise-architecture/design/evidence/1.1.29/001/before/accepted-inputs/DRP-Authentication-Authorisation-Framework.Draft.000.010.md",
+    "enterprise-architecture/design/evidence/1.1.29/001/before/accepted-inputs/DRP-Harmonia-Logging-Architecture.Draft.000.005.md",
+    "enterprise-architecture/design/evidence/1.1.29/001/before/accepted-inputs/DRP-Kleio-Audit-Agent-and-Satellite.Draft.000.003.md",
+    "enterprise-architecture/design/evidence/1.1.29/001/before/accepted-inputs/DRP-Kybernetes-Reference-Architecture.Draft.000.007.md",
+    "enterprise-architecture/design/evidence/1.1.42/001/before/ai-agent-tasks/unresolved-kybernetes-release-closure-task.md",
+    "enterprise-architecture/design/offline-design/DRP-Topic-and-TopicMask.Final.003.md",
+    "enterprise-architecture/design/register/1.1.23/hcrl-1.1.23-001.complete.md",
+    "enterprise-architecture/design/register/1.1.24/hcrl-1.1.24-001.complete.md",
+    "enterprise-architecture/design/register/1.1.25/hcrl-1.1.25-001.complete.md",
+    "enterprise-architecture/design/register/1.1.32/hcrl-1.1.32-001.complete.md"
+  ],
+  "inputs": "EA continuum, governance, design presentation/declared retained evidence, tooling, OpenSpec and the history index; root release and installed Python dependencies",
+  "limits": "Synthetic creation/application and transport fixtures; no actual Archi execution, visual inspection or architectural acceptance asserted."
+}

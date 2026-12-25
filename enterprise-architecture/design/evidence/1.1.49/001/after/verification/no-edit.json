@@ -1,0 +1,15 @@
+{
+  "review": {
+    "schemaVersion": 1,
+    "standing": "UNREVIEWED; no application authority",
+    "baselineSha256": "bca47c5f42f24d9967ef4fe74867bcce339e11629b07314af0458ace1aed4754",
+    "submissionSha256": "bca47c5f42f24d9967ef4fe74867bcce339e11629b07314af0458ace1aed4754",
+    "elementChanges": [],
+    "relationshipAndViewChanges": [],
+    "unresolved": [],
+    "canonicalIdsAllocated": 0,
+    "canonicalSourcesChanged": 0
+  },
+  "comparison": "EQUIVALENT",
+  "limits": "UNRESOLVED: comparator alone does not authenticate an Archi execution; use the hash-pinned evidence procedure"
+}
