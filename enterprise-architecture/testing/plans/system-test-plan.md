@@ -2,7 +2,9 @@
 
 # Harmonia System Test Plan
 
-- Proposed revision · **000.004** · Calliope plan reference only. Existing schedule and gates unchanged.
+- Revision · **000.006** · BL-0016 configuration supplement changes the Calliope reference only.
+- Prior proposal · **000.005** · BL-0016 2A heartbeat vector update only. System gates unchanged.
+- Previous revision · **000.004** · Calliope plan reference only. Existing schedule and gates unchanged.
 
 - Revision · **000.003** · Kleio plan reference aligned with [1.1.46/001](../../design/review/1.1.46/hcrl-1.1.46-001.pending.md#dr-6). The 000.002 schedule is unchanged.
 - Original standing · Top-level maintained verification plan accepted under [Architecture 1.1.30/001](../../design/register/1.1.30/hcrl-1.1.30-001.complete.md).
@@ -60,8 +62,9 @@ From 0.0.3 bind every run to complete source and effective configuration invento
 
 ## Subsystem plans
 
-- [Calliope 000.002](calliope-test-plan.v000.002.md) maintains BL-0016 utility, value and inherited component vectors from [000.001](calliope-test-plan.v000.001.md).
-- [Mechane 000.001](mechane-test-plan.v000.001.md) exercises Foundation, plant composition, suspension, supervision, metrics and downstream demonstrations. Both plans remain unexecuted. Existing System due points stand.
+- [Calliope 000.005](calliope-test-plan.v000.005.md) adds 8 declaration and 23 environmental vectors to the 45 retained in 2A under BL-0016 000.005. Existing System gates and classifications remain unchanged.
+- [Calliope 000.003](calliope-test-plan.v000.003.md) previously specified BL-0016 utility, value and inherited component vectors from [000.001](calliope-test-plan.v000.001.md).
+- [Mechane 000.001](mechane-test-plan.v000.001.md) exercises Foundation, plant composition, suspension, supervision, metrics and downstream demonstrations. Existing System due points stand.
 
 - [Kleio 000.003](kleio-test-plan.v000.003.md) records the revised verification scope for BL-0015 and software 0.0.3.
   The integrated Paradeigma gate and existing case ownership remain unchanged.

@@ -287,6 +287,37 @@ These subpackages MUST NOT be created merely to satisfy a template. Their existe
 
 Primary domain objects should remain readily discoverable at the root of their logical package. Supporting implementation detail should not obscure the principal model.
 
+<a id="topic-identification"></a>
+#### Topic identification
+
+Use [Topic](../continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md) as the common identification type.
+The attribute name tells readers what a Topic identifies. For example, `concept`,
+`instance`, `role` and `heartbeatIdentifier` can all hold Topics. The relative
+distinguished names (RDNs) supply context and granularity. An instance Topic may
+reuse concept entries and add Site, Platform or an instance UUID. Each owning
+contract determines the entries and their order. There is no universal template.
+
+Use TopicMask for matching. Preserve case and the ordered qualifier/value path.
+Versions alone cannot distinguish identities. Avoid specialised Topic subclasses,
+compound identifiers and extra ID fields solely to convey a role the attribute
+already expresses. Preserve independently governed identity fields and references.
+
+**Prospective UUID text across Harmonia.** Use unpadded Base64url for UUID text,
+including InformationUnit Topic designations. Keep native Java UUIDs where appropriate.
+At the owning boundary, represent all 128 bits as 16 octets in standard UUID byte
+order, most significant first. Encode as exactly 22 case-sensitive Base64url
+characters without padding. Decode only that alphabet and length, require 16
+octets and compare the canonical re-encoding exactly with the input. This rejects
+nonzero unused bits and aliases. Never fold case, trim or accept padding.
+Topic treats the value as opaque text and performs no UUID conversion.
+
+Preserve existing identifiers unchanged. The prospective InformationUnit designation
+is `harmonia.mneme.iu.<base64url-uuid>`. The prior hexadecimal form creates no permanent
+IU exception. Before implementing the convention, obtain separate explicit decisions on
+[compatibility](../design/review/1.1.51/hcrl-1.1.51-001.pending.md#dr-2-01) and
+[transition](../design/review/1.1.51/hcrl-1.1.51-001.pending.md#dr-2-02).
+No codec, migration or change to current interfaces is authorised here.
+
 ### 7.3 Separation of Information Models, Interfaces and Implementations
 
 Information models, logical interfaces and component implementations represent different engineering concerns.

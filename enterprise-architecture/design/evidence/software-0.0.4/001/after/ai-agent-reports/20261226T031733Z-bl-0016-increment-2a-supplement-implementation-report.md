@@ -1,0 +1,31 @@
+Report-Produced-At: 2026-12-26T03:17:33.443475Z
+
+Event source: architecture_review_evidence.emit_record system UTC clock immediately after completed initial Report emission; field/filename synchronization is provenance maintenance.
+
+<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
+
+# BL-0016 Increment 2A supplementary Implementation Report
+
+## Assignment and authority
+
+This Report records the implementation performed under issued [Task 000.004](../junie-bl-0016-2a.v000.004.md), for BL-0016 revision `000.005` and software HCRL `software-0.0.4/001`. The governing baselines are registered [Architecture 1.1.50](../../../../../register/1.1.50/hcrl-1.1.50-001.complete.md), [BL-0016 revision 000.005](../../../../../../backlog/BacklogItem-0016-Mechane-Foundation.v000.005.md), [Design Note 000.005](../../../../../../implementation/bl-0016-increment-2-design-note.v000.005.md), [Calliope Test Plan 000.005](../../../../../../testing/plans/calliope-test-plan.v000.005.md), and [System Test Plan 000.006](../../../../../../testing/plans/system-test-plan.md). The Solution Architect's [DR-9 dispositions](../../../../../review/software-0.0.4/hcrl-software-0.0.4-001.pending.md#dr-9) authorise this bounded additive Calliope work; no Continuum amendment or architecture release allocation applies.
+
+The starting source is accepted Increment 1 `HEAD` `7b5073e505461dc4eb7ab3a1b560ed18fd5da037` on `feature/BL-0016-Mechane-Foundation`. The 14-file prior Increment 2A candidate and its 45-vector Report remain unchanged and were re-hashed against their original inventory. The seven supplementary source/test files and local JAR hash are in the [supplementary candidate inventory](../calliope-increment-2a-supplement-candidate-inventory.md); explicit dispositions for all 76 active vectors are in the [supplementary Test Report](../calliope-increment-2a-supplement-test-report.md).
+
+## Implementation and conformance
+
+- **AC-19 / CF-01–04:** Added extensible `ConfigurationFile`, `SolutionOwner`, and `SoftwareComponentConfigurationFile` in `model.configuration`, with private fields, public no-argument construction, ordinary accessors, and semantic JavaDoc for field meaning, ownership, mutability, lifetime, and authority limits. The component type directly extends `ConfigurationFile`; its declaration version, opaque checksum, mutable owner, and distinct immutable Concept/Role Topics remain independent and are not interpreted as effective configuration or identity.
+- **AC-20 / ENV-01–07:** Added JDK-only `HarmoniaEnvironmentProperties` in `frameworks.configuration`. It normalizes keys with `Locale.ROOT`, replaces each period/hyphen independently, provides mandatory and explicit-default optional reads for String/Boolean/Integer/typed Enum, and distinguishes invalid arguments, missing keys, invalid input, and environment access failure. Only absence uses a default; strings preserve permitted padding/empty/whitespace semantics; Boolean/Integer/Enum parsers are strict. Public failures use fixed value-free messages and omit unsafe causes; no values/defaults are logged or rendered.
+- **AC-6 / configuration value regression:** Existing `ConfigurationObject` and its source bytes were preserved; both CO vectors passed with the complete candidate. The declaration classes do not inherit from or publish through `ConfigurationObject`.
+- **AC-11 / regression:** All 45 original PR/OS/CO/HB vectors passed against the combined Calliope candidate. The module clean package executed 615 total Calliope tests successfully. Solution-wide AC-11 acceptance remains unestablished because the required full-reactor verification timed out and System gates remain open.
+- **Architecture and implementation guide:** The additions implement the accepted DR-9 scope and are consistent with AX-07 (no authority from input), AX-08 (traceable evidence), AX-09/AX-14 (declaration versus effective state and distinct absence/invalidity), AX-15 (uncertain timeout remains unresolved), and AX-17 (no inferred acceptance). No consumer, POM, native/core model, `ConfigurationObject`, identifier, architecture baseline, or effective-configuration behavior was changed. Production classes are under the 500-line limit; strict Javadoc/doclint passed. The implementation adds no loader, file override, checksum verification, authentication, authorization, reconciliation, infrastructure, deployment, or 2B behavior.
+
+## Verification outcome
+
+The supplementary 31 vectors pass, and the final exact Calliope `clean package` passes all 615 tests. Strict JavaDoc, dependency-tree, packaged API/bytecode, and `git diff --check` checks passed. Exact commands, environment, all vector identifiers, and per-vector dispositions are recorded in the linked supplementary Test Report.
+
+The required bounded `timeout --signal=TERM --kill-after=5s 600s mvn -B -ntp clean verify` returned `TIMEOUT` (exit `124`) after 600 seconds while the 61-module reactor was at module 53, `kleio-persistence`. It did not establish full-reactor success or failure. Earlier 480/580-second timeouts remain documented in the prior Test Report; the present run was the bounded exact-candidate attempt, and no unchanged retry was performed.
+
+Under System Test Plan `000.006`, no composed runtime/Paradeigma run was performed. K01–K11, all Kybernetes cases/vectors across CP-1–3, THEMIS-RECOV-0004 (TF-SY03), LOGGING-SYSTEM-0002, and expressly carried Kleio witnesses remain for independent integrated verification. These outstanding gates require explicit Solution Architect treatment if unmet before acceptance. The full candidate is therefore returned pending independent review; this Report does not claim solution-wide readiness or waive any verification.
+
+The existing formal Task record preserves `Task-Issued-At: UNRESOLVED`; the original instruction-entry timestamp and filename prefix remain for Solution Architect treatment under DR-4. This Report's own production timestamp is emitted by the repository evidence machinery. No Increment 2B work, implementation acceptance, software release allocation/closure, publication, deployment, commit, push, or Git branch transition was performed.
