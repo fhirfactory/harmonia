@@ -13,6 +13,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter.TransportEventEnum;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.messaging.RequestExchangeTracker;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.routing.DomainRoutingTable;
@@ -28,8 +29,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum.ENDPOINT_ANNOUNCEMENT;
+import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum.RMI_REQUEST;
+import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum.RMI_RESPONSE;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Control scheduling at submission and discovery, independently of network convergence. */
 @Timeout(12)
@@ -82,6 +92,9 @@ class TransportLifetimeTest {
             y.get(3, TimeUnit.SECONDS);
         }
         assertEquals(1, events.events().count("CONFLICT"));
+        var conflict = events.events().latest(TransportEventEnum.CONFLICT);
+        assertEquals("USER_SPACE_RMI", conflict.domain());
+        assertNotEquals("-", conflict.source());
         assertThrows(NoSuchElementException.class, () -> routes.resolveEndpointInstance(participant));
         var eligible = Topic.fromCanonicalName("Action=Eligible");
         var withdrawal = control(client, right, second.bridgeWebSocketId(),
@@ -152,11 +165,66 @@ class TransportLifetimeTest {
             delayed.completeExceptionally(new IllegalStateException());
             slots.complete(old, peer, reply);
             assertFalse(current.isDone());
+            slots.complete(next, UUID.randomUUID(), reply);
+            assertEquals(1, events.events().count("UNMATCHED"));
+            assertFalse(current.isDone());
             slots.complete(next, peer, reply);
             assertSame(reply, current.get(2, TimeUnit.SECONDS));
+            assertEquals(1, events.events().count("REMOTE_SUCCESS"));
+            assertEquals(0, events.events().count("REMOTE_FAILURE"));
             assertEquals(1, events.events().count("STALE_RESPONSE"));
             assertEquals(2, events.events().count("STALE_CALLBACK"));
         } finally {
+            slots.stop();
+        }
+    }
+
+    @Test
+    void diagnosticSamplesPreserveGenerationAndExcludeTopicText() {
+        var secret = Topic.fromCanonicalName("Role=PRIVATE_VALUE");
+        events.identify(client, MeshFixture.DOMAIN);
+        events.starting();
+        var old = events.snapshot();
+        var request = NativeParcelBuilder.parcel(client, plant, RMI_REQUEST, secret, secret,
+                "PRIVATE_VALUE".getBytes(UTF_8), lease);
+        old.observe(TransportEventEnum.SENT, request);
+        events.starting();
+        old.observe(TransportEventEnum.ACCEPTED, request);
+        var accepted = events.events().latest(TransportEventEnum.ACCEPTED);
+        assertEquals(1, accepted.generation());
+        assertEquals("USER_SPACE_RMI", accepted.domain());
+        assertEquals(accepted.owner(), accepted.source());
+        assertNotEquals("-", accepted.target());
+        assertNotEquals("-", accepted.owner());
+        assertFalse(accepted.toString().contains("PRIVATE_VALUE"));
+        assertNull(events.events().latest(TransportEventEnum.REMOTE_SUCCESS));
+        events.observe(TransportEventEnum.REMOTE_FAILURE, NativeParcelBuilder.reply(request, Instant.now(), null));
+        var failed = events.events().latest(TransportEventEnum.REMOTE_FAILURE);
+        assertEquals(2, failed.generation());
+        assertNotEquals("-", failed.correlation());
+        assertEquals(accepted.parcel(), failed.correlation());
+    }
+
+    @Test
+    void interruptionFreesTheOnlySlotWithoutReportingRemoteSuccess() throws Exception {
+        var slots = new RequestExchangeTracker(events);
+        var routes = table();
+        var peer = UUID.randomUUID();
+        var request = NativeParcelBuilder.parcel(client, client, RMI_REQUEST,
+                MeshFixture.OP, MeshFixture.WORKER, new byte[0], lease);
+        RequestExchangeTracker.Generation channel = (to, envelope) -> CompletableFuture.completedFuture(null);
+        slots.start(channel);
+        try {
+            Thread.currentThread().interrupt();
+            assertThrows(InterruptedException.class, () -> slots.await(channel, peer, request,
+                    RMI_RESPONSE, lease.toNanos(), System.nanoTime(), routes, 1));
+            assertEquals(1, events.events().count("INTERRUPTED"));
+            assertThrows(java.util.concurrent.TimeoutException.class, () -> slots.await(channel, peer, request,
+                    RMI_RESPONSE, 0, System.nanoTime(), routes, 1));
+            assertEquals(0, events.events().count("CAPACITY_REJECTED"));
+            assertEquals(0, events.events().count("REMOTE_SUCCESS"));
+        } finally {
+            Thread.interrupted();
             slots.stop();
         }
     }

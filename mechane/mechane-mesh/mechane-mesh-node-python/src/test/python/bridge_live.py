@@ -12,6 +12,7 @@ from pathlib import Path
 
 import websockets
 import live
+from mechane_mesh.instrumentation import fingerprint
 from mechane_mesh import DOMAINS, EndpointConfig, Participant, Parcel, instance
 
 DATA = bytes(range(256))
@@ -151,12 +152,25 @@ def run():
         asyncio.run(exercise(root))
 
 
+async def renewed(endpoints):
+    """Require a new controller-confirmed lease in each domain after the recovery stimulus."""
+    before = [x.events["announced"] for x in endpoints]
+    await until(lambda: all(x.eligible and x.events["announced"] > count
+                            for x, count in zip(endpoints, before)))
+    print("PASS six fresh eligibility confirmations", [x.events["announced"] for x in endpoints])
+
+
 async def more(root, plant, endpoints, ids, seen, target):
     e = endpoints[-1]
     for cmd, value in (("message", "true"), ("notify", "sent"), ("aggregate", "false"),
                        ("reject", "true"), ("heartbeat", "VALID"), ("slow", "timeout")):
         await ask("a", cmd, value)
     await until(lambda: e.events["late_completion"] == 1)
+    assert int(await ask("a", "ACCEPTED")) > 0
+    assert int(await ask("a", "REMOTE_SUCCESS")) == 2  # RMI and Message
+    assert int(await ask("a", "REMOTE_FAILURE")) == 2  # Aggregate and unbound RMI
+    assert int(await ask("a", "TIMEOUT")) == 1
+    print("PASS Java local acceptance, two successes, two functional failures, one timeout")
     assert len(seen) == 4 and e.events["listener_failure"] == 1
     for p in seen:
         assert (p.bridgeWebSocketId, p.bridgeJGroupsId) == e.crossing
@@ -171,15 +185,19 @@ async def more(root, plant, endpoints, ids, seen, target):
     assert seen[-1].matches_announcement(Parcel.decode((root/"original").read_bytes()))
     assert (seen[-1].bridgeWebSocketId, seen[-1].bridgeJGroupsId) == e.crossing
     original = e.parcel("NOTIFICATION", target, OP, OP, DATA, 3)
-    await e.socket.send(original.encode())
+    await e._socket.send(original.encode())
     await until((root/"seen-NOTIFICATION").exists)
     assert Parcel.decode((root/"seen-NOTIFICATION").read_bytes()).matches_announcement(original)
     print("PASS exact envelopes except for both validated crossing attributes")
     prior = (root/"seen-NOTIFICATION").read_bytes()
     await e.notify(target, OP, OP, DATA)
+    submitted = e.diagnostics["sent"]
+    assert submitted.operation == "NOTIFICATION"
     await until(lambda: (root/"seen-NOTIFICATION").read_bytes() not in (b"", prior))
     for kind in ("RMI_REQUEST", "MESSAGE", "NOTIFICATION"):
         p = Parcel.decode((root/("seen-"+kind)).read_bytes())
+        if kind == "NOTIFICATION":
+            assert submitted.parcel == fingerprint(p.parcelId) and submitted.parcel != "-"
         assert p.payload == DATA and (p.bridgeWebSocketId, p.bridgeJGroupsId) == e.crossing
         assert p.sourceId == e.instance and p.targetId == target
     try:
@@ -195,7 +213,7 @@ async def more(root, plant, endpoints, ids, seen, target):
     previous = (root/"seen-NOTIFICATION").read_bytes()
     children["a"].send_signal(signal.SIGSTOP)
     try:
-        await e.socket.send(e.parcel("NOTIFICATION", target, OP, OP, DATA, .3).encode())
+        await e._socket.send(e.parcel("NOTIFICATION", target, OP, OP, DATA, .3).encode())
         await asyncio.sleep(.8)
     finally:
         children["a"].send_signal(signal.SIGCONT)
@@ -205,12 +223,12 @@ async def more(root, plant, endpoints, ids, seen, target):
     print("PASS delayed expiry without listener dispatch")
     await claims(plant, e)
     await negatives(root, plant, e, target)
-    old = [x.socket for x in endpoints]
+    old = [x._socket for x in endpoints]
     await ask("b0", "down 0", "ok")
     await until(lambda: endpoints[0].address == endpoints[0].urls[1])
     await ask("b0", "up 0", "ok")
-    await asyncio.sleep(1)
-    assert all(x.socket is s for x, s in zip(endpoints[1:], old[1:]))
+    await renewed(endpoints)
+    assert all(x._socket is s for x, s in zip(endpoints[1:], old[1:]))
     assert endpoints[0].address == endpoints[0].urls[1]
     print("PASS isolated domain failover, five sockets unchanged")
     await stop("b0", True)
@@ -221,10 +239,10 @@ async def more(root, plant, endpoints, ids, seen, target):
     await plant.stop()
     await asyncio.wait_for(plant.start(), 12)
     assert all(x.address == x.urls[1] for x in endpoints)
-    old = [x.socket for x in endpoints]
+    old = [x._socket for x in endpoints]
     await launch("b0")
-    await asyncio.sleep(2)
-    assert old == [x.socket for x in endpoints]
+    await renewed(endpoints)
+    assert old == [x._socket for x in endpoints]
     print("PASS startup without preferred and non-preemption on preferred return")
     for name in ("b0", "b2", "b1"):
         await stop(name, True)
@@ -233,6 +251,7 @@ async def more(root, plant, endpoints, ids, seen, target):
     assert not plant.ready
     await launch("b0")
     await until(lambda: plant.ready)
+    await renewed(endpoints)
     assert ids == [x.instance for x in endpoints]
     await discover(e)
     await ask("a", "rmi", "true")
@@ -294,14 +313,30 @@ async def claims(plant, e):
 async def negatives(root, plant, e, target):
     url = e.urls[2]
     for name in ("wrong", "expired", "group", None):
+        denied = int(await ask("b2", "count 5 TLS_DENIED"))
+        opened = int(await ask("b2", "count 5 WSS_CONNECTED"))
         ctx = ssl.create_default_context(cafile=root/"ca.pem")
         if name:
             ctx.load_cert_chain(root/(name+".pem"), root/(name+".key"))
         try:
             async with websockets.connect(url, ssl=ctx, open_timeout=3):
                 raise AssertionError(name)
-        except (OSError, websockets.InvalidHandshake):
-            pass
+        except (ConnectionResetError, ssl.SSLError, websockets.InvalidMessage):
+            assert int(await ask("b2", "count 5 WSS_CONNECTED")) == opened
+            if name:
+                assert int(await ask("b2", "count 5 TLS_DENIED")) == denied + 1, name
+        # Missing certificates can fail in JSSE before the trust manager is invoked.
+        # A valid control on the same listener must still complete the upgrade.
+        async with websockets.connect(url, ssl=plant.context, open_timeout=3) as control:
+            assert control.open
+        assert int(await ask("b2", "count 5 WSS_CONNECTED")) == opened + 1
+        print("PASS no upgrade and adjacent valid control", name or "missing certificate")
+    malformed = int(await ask("b2", "count 5 MALFORMED"))
+    async with websockets.connect(url, ssl=plant.context) as client:
+        await client.send(b"invalid")
+        await asyncio.wait_for(client.wait_closed(), 3)
+    assert int(await ask("b2", "count 5 MALFORMED")) == malformed + 1
+    policy = int(await ask("b2", "count 5 WSS_DENIED"))
     ad = e.parcel("ENDPOINT_ANNOUNCEMENT", e.instance, e.role, plant.role,
                   plant.instance.encode(), 12)
     baseline = int(await ask("a", "conflict"))
@@ -339,6 +374,9 @@ async def negatives(root, plant, e, target):
             await asyncio.wait_for(client.wait_closed(), 3)
     await asyncio.sleep(.4)
     assert (root/"seen-NOTIFICATION").read_bytes() == original
+    assert int(await ask("b2", "count 5 WSS_DENIED")) == policy + 3
+    assert int(await ask("b0", "count 5 SESSION_CONFLICT")) >= 1
+    assert int(await ask("b0", "count 5 WSS_SENT")) > 0
     print("PASS credential, role, entitlement, source and provenance rejection without dispatch")
 
 

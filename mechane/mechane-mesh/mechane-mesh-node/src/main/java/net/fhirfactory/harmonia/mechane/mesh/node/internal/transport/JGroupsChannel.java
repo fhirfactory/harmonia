@@ -3,7 +3,6 @@ package net.fhirfactory.harmonia.mechane.mesh.node.internal.transport;
 
 import java.net.InetAddress;
 import java.time.Instant;
-import net.fhirfactory.harmonia.mechane.mesh.node.internal.messaging.RequestExchangeTracker;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -11,6 +10,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.function.BiConsumer;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter.TransportEventEnum;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter;
+import net.fhirfactory.harmonia.mechane.mesh.node.internal.messaging.RequestExchangeTracker;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.wire.CborParcelCodec;
 import net.fhirfactory.harmonia.model.configuration.MeshConfiguration.Endpoint;
 import net.fhirfactory.harmonia.model.configuration.MeshLimits.Frames;
@@ -33,7 +33,12 @@ import org.jgroups.protocols.pbcast.NAKACK2;
 import org.jgroups.protocols.pbcast.STABLE;
 import org.jgroups.util.TLS;
 
-/** A single start generation. Old callbacks cannot deliver to the next channel after restart. */
+/**
+ * One endpoint start owns one native channel. JGroups supplies the transport threads.
+ * Closing fences new work. An in-flight callback may still run, so the endpoint receives
+ * the original channel for admission checks and observations retain the start generation.
+ * A successful local submission supplies no evidence of remote dispatch.
+ */
 public final class JGroupsChannel implements Receiver, RequestExchangeTracker.Generation {
     /** Native delivery retains the source channel so the endpoint can reject retired callbacks. */
     @FunctionalInterface
@@ -67,7 +72,7 @@ public final class JGroupsChannel implements Receiver, RequestExchangeTracker.Ge
     public JGroupsChannel(Endpoint c, TLS tls, AUTH auth, MeshEventCounter.Recorder events,
                           BiConsumer<JGroupsChannel, List<Address>> membership, Delivery delivery)
             throws Exception {
-        this.events = events;
+        this.events = events.snapshot();
         this.membership = membership;
         this.delivery = delivery;
         frames = c.limits().frames();
@@ -103,7 +108,12 @@ public final class JGroupsChannel implements Receiver, RequestExchangeTracker.Ge
      * @throws Exception if the channel cannot join
      */
     public void open(String cluster) throws Exception {
-        channel.connect(cluster);
+        try {
+            channel.connect(cluster);
+        } catch (SecurityException rejected) {
+            events.observe(TransportEventEnum.GROUP_DENIED);
+            throw rejected;
+        }
         if (links() == 0) throw new IllegalStateException("No authenticated router");
     }
 
@@ -112,15 +122,14 @@ public final class JGroupsChannel implements Receiver, RequestExchangeTracker.Ge
      * @return current count, zero after close
      */
     public synchronized int links() {
-        int n = closed ? 0 : transport.getStubManager().connectedStubs();
-        if (n != connected) {
-            events.observe(n > connected ? TransportEventEnum.CONNECTED : TransportEventEnum.LINK_LOST);
-            connected = n;
+        int available = closed ? 0 : transport.getStubManager().connectedStubs();
+        if (available != connected) {
+            events.observe(available > connected ? TransportEventEnum.CONNECTED : TransportEventEnum.LINK_LOST);
+            connected = available;
         }
-        return n;
+        return available;
     }
 
-    /** Deliver view changes to discovery without waiting for a response under the GMS lock. */
     /** {@return size of a live view containing this channel, or zero during transition} */
     public int members() {
         var view = channel.getView();
@@ -128,10 +137,15 @@ public final class JGroupsChannel implements Receiver, RequestExchangeTracker.Ge
                 ? view.size() : 0;
     }
 
+    /** Deliver membership on the GMS callback without waiting for remote responses. */
     @Override
     public void viewAccepted(View view) {
-        if (!closed) membership.accept(this, view.getMembers());
-        else events.observe(TransportEventEnum.STALE_CALLBACK);
+        if (closed) {
+            events.observe(TransportEventEnum.STALE_CALLBACK);
+            return;
+        }
+        events.observe(view.size() == 1 ? TransportEventEnum.SINGLETON_VIEW : TransportEventEnum.SHARED_VIEW);
+        membership.accept(this, view.getMembers());
     }
 
     /**
@@ -143,18 +157,24 @@ public final class JGroupsChannel implements Receiver, RequestExchangeTracker.Ge
             events.observe(TransportEventEnum.STALE_CALLBACK);
             return;
         }
+        MechaneMeshParcel parcel;
         try {
             if (!(msg instanceof BytesMessage) || msg.getLength() > frames.frame())
                 throw new IllegalArgumentException();
-            var parcel =
+            parcel =
                     CborParcelCodec.decode(
                             Arrays.copyOfRange(
                                     msg.getArray(),
                                     msg.getOffset(),
                                     msg.getOffset() + msg.getLength()), frames);
-            delivery.receive(this, msg.getSrc(), parcel);
         } catch (Exception malformed) {
-            events.observe(TransportEventEnum.RECEIVE_FAILED);
+            events.observe(TransportEventEnum.MALFORMED);
+            return;
+        }
+        try {
+            delivery.receive(this, msg.getSrc(), parcel);
+        } catch (RuntimeException failed) {
+            events.observe(TransportEventEnum.DISPATCH_FAILED, parcel);
         }
     }
 
@@ -162,26 +182,36 @@ public final class JGroupsChannel implements Receiver, RequestExchangeTracker.Ge
      * Submit without extending the caller deadline for socket backpressure.
      * @param to destination member or null for multicast
      * @param p validated envelope
-     * @return local submission completion
+     * @return local submission completion, with no guarantee of remote execution
      */
     public CompletableFuture<Object> send(Address to, MechaneMeshParcel p) {
-        if (closed || !channel.isConnected())
+        if (closed || !channel.isConnected()) {
+            events.observe(TransportEventEnum.UNREACHABLE, p);
             throw new IllegalStateException("Channel unavailable");
+        }
+        BytesMessage msg;
         try {
-            var msg = new BytesMessage(to, CborParcelCodec.encode(p, frames));
+            msg = new BytesMessage(to, CborParcelCodec.encode(p, frames));
             if (closed || !Instant.now().isBefore(p.expiryInstant())) {
-                events.observe(closed ? TransportEventEnum.STALE_CALLBACK : TransportEventEnum.EXPIRED);
+                events.observe(closed ? TransportEventEnum.STALE_CALLBACK : TransportEventEnum.EXPIRED, p);
                 throw new IllegalStateException("Retired or expired submission");
             }
             msg.setFlag(Message.TransientFlag.DONT_BLOCK);
-            events.observe(TransportEventEnum.SENT);
+        } catch (java.io.IOException failure) {
+            events.observe(TransportEventEnum.MALFORMED, p);
+            throw new IllegalArgumentException("Unencodable parcel", failure);
+        }
+        events.observe(TransportEventEnum.SENT, p);
+        try {
             return channel.down(msg, true)
                     .whenComplete(
                             (result, error) -> {
-                                if (error != null) events.observe(TransportEventEnum.SEND_FAILED);
+                                events.observe(error == null ? TransportEventEnum.ACCEPTED
+                                        : TransportEventEnum.SEND_FAILED, p);
                             });
-        } catch (java.io.IOException failure) {
-            throw new IllegalArgumentException("Unencodable parcel", failure);
+        } catch (RuntimeException failure) {
+            events.observe(TransportEventEnum.SEND_FAILED, p);
+            throw failure;
         }
     }
 

@@ -1,25 +1,18 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.mechane.mesh.bridge.components;
 
-import io.undertow.Handlers;
 import io.undertow.Undertow;
-import io.undertow.UndertowOptions;
 import io.undertow.websockets.core.AbstractReceiveListener;
 import io.undertow.websockets.core.BufferedBinaryMessage;
 import io.undertow.websockets.core.StreamSourceFrameChannel;
-import io.undertow.websockets.core.WebSocketCallback;
 import io.undertow.websockets.core.WebSocketChannel;
 import io.undertow.websockets.core.WebSockets;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.nio.ByteBuffer;
-import java.security.cert.X509Certificate;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Map;
-import net.fhirfactory.harmonia.mechane.mesh.node.internal.wire.NativeParcelBuilder;
-import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum.HEARTBEAT_CHALLENGE;
-import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum.HEARTBEAT_RESPONSE;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,12 +21,14 @@ import net.fhirfactory.harmonia.mechane.foundation.components.MechaneSoftwareCom
 import net.fhirfactory.harmonia.mechane.foundation.services.ComponentRegistry;
 import net.fhirfactory.harmonia.mechane.foundation.services.ConfigurationServer;
 import net.fhirfactory.harmonia.mechane.foundation.valuesets.LifecycleStateEnum;
+import net.fhirfactory.harmonia.mechane.mesh.bridge.internal.websocket.SecureListener;
 import net.fhirfactory.harmonia.mechane.mesh.bridge.services.GatewayPort;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter.TransportEventEnum;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.routing.BridgeForwardingAdapter;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.security.ListenerTransportTrust;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.wire.CborParcelCodec;
+import net.fhirfactory.harmonia.mechane.mesh.node.internal.wire.NativeParcelBuilder;
 import net.fhirfactory.harmonia.mechane.mesh.node.services.MeshPort;
 import net.fhirfactory.harmonia.model.configuration.MeshConfiguration.Endpoint;
 import net.fhirfactory.harmonia.model.configuration.MeshConfiguration.Gateway;
@@ -44,11 +39,11 @@ import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.operations.OperationalState;
 import net.fhirfactory.harmonia.model.operations.OperationalStatusEnum;
 import org.xnio.IoUtils;
-import org.xnio.Options;
-import org.xnio.SslClientAuthMode;
 import org.xnio.XnioWorker;
 
 import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum.ENDPOINT_ANNOUNCEMENT;
+import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum.HEARTBEAT_CHALLENGE;
+import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum.HEARTBEAT_RESPONSE;
 
 /**
  * One WSS boundary. Owns live authenticated socket bindings only. Discovery and ambiguity decisions
@@ -62,11 +57,12 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
     private final Topic domain;
     private final Topic name;
     private final MeshEventCounter.Recorder recorder = new MeshEventCounter.Recorder();
-    private BridgeForwardingAdapter forwarding;
+    /** Pin native forwarding and its observation context together across delayed socket callbacks. */
+    private record Lifetime(BridgeForwardingAdapter forwarding, MeshEventCounter.Recorder events) {}
     private Topic websocket, bridge;
     private ListenerTransportTrust trust;
     // The monitor covers only local ownership and retirement, never transport work.
-    private volatile Object generation;
+    private volatile Lifetime generation;
     private final Map<Topic, Session> owners = new ConcurrentHashMap<>();
     private final Set<WebSocketChannel> channels = ConcurrentHashMap.newKeySet();
     private volatile Undertow server;
@@ -117,6 +113,7 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
 
     @Override
     protected void initialiseComponent() {
+        recorder.identify(getComponentInstance(), domain);
         if (!domain.equals(endpoint.getConfiguration().domain()))
             throw new IllegalArgumentException("Wrong forwarding domain");
         bridge = endpoint.getComponentInstance();
@@ -125,17 +122,18 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
 
     @Override
     protected void startComponent() {
-        if (!endpoint.ready()) throw new IllegalStateException("Native endpoint unavailable");
-        generation = new Object();
-        forwarding = endpoint.forwarding();
-        forwarding.bind(this);
+        recorder.starting();
         try {
+            if (!endpoint.ready()) throw new IllegalStateException("Native endpoint unavailable");
+            generation = new Lifetime(endpoint.forwarding(), recorder.snapshot());
+            generation.forwarding.bind(this);
             trust.validateLocal();
             open();
             if (!bound()) throw new IllegalStateException("Listener unavailable");
             recorder.observe(TransportEventEnum.LISTENING);
             setOperationalState(new OperationalState(OperationalStatusEnum.OPERATIONAL));
         } catch (Exception failure) {
+            recorder.observe(TransportEventEnum.START_FAILED);
             var problem = new IllegalStateException("Listener start failed", failure);
             try {
                 release();
@@ -173,48 +171,15 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
         return listening() && admission.getAsBoolean();
     }
 
-    /**
-     * Require the TLS peer leaf from the actual connection at upgrade. No forwarded identity
-     * headers.
-     */
+    /** Capture the start identity before publishing the listener to Undertow workers. */
     private void open() {
         var lifetime = generation;
         var nativeSettings = (Endpoint) endpoint.getConfiguration().settings();
         if (!nativeSettings.limits().frames().equals(binding().limits().frames())) {
             throw new IllegalStateException("Inconsistent crossing budgets");
         }
-        server =
-                Undertow.builder()
-                        .setIoThreads(binding().limits().ioThreads())
-                        .setWorkerThreads(binding().limits().workers())
-                        .setServerOption(UndertowOptions.SHUTDOWN_TIMEOUT, binding().limits().shutdownMillis())
-                        .addHttpsListener(
-                                binding().port(),
-                                binding().bind(),
-                                trust.tls().getSSLContext())
-                        .setSocketOption(Options.SSL_CLIENT_AUTH_MODE, SslClientAuthMode.REQUIRED)
-                        .setHandler(
-                                exchange -> {
-                                    if (!admitting()) {
-                                        exchange.setStatusCode(503).endExchange();
-                                        return;
-                                    }
-                                    if (!"/mesh".equals(exchange.getRequestPath())) {
-                                        exchange.setStatusCode(404).endExchange();
-                                        return;
-                                    }
-                                    var cert =
-                                            (X509Certificate)
-                                                    exchange.getConnection()
-                                                            .getSslSession()
-                                                            .getPeerCertificates()[0];
-                                    var role = ListenerTransportTrust.role(cert);
-                                    Handlers.websocket(
-                                                    (request, socket) ->
-                                                            new Session(socket, role, lifetime).open())
-                                            .handleRequest(exchange);
-                                })
-                        .build();
+        server = SecureListener.build(binding(), trust, this::admitting,
+                (socket, role) -> new Session(socket, role, lifetime).open());
         server.start();
     }
 
@@ -233,6 +198,7 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
     /** Admission has already closed. Withdraw while native forwarding is available. */
     private void release() {
         var current = server;
+        var active = generation;
         synchronized (owners) {
             generation = null;
         }
@@ -266,24 +232,22 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
             if (first == null) first = failed;
             else if (first != failed) first.addSuppressed(failed);
         }
-        if (forwarding != null) forwarding.bind(null);
+        if (active != null) active.forwarding.bind(null);
+        if (first != null) recorder.observe(TransportEventEnum.RELEASE_FAILED);
         if (first instanceof Error error) throw error;
         if (first instanceof RuntimeException failure) throw failure;
         if (first != null) throw new IllegalStateException("Session close failed", first);
     }
 
-    /**
-     * JGroups has already checked the native sender. Only the uniquely associated live client can
-     * receive.
-     */
+    /** Native membership checks precede this final unique crossing check. */
     @Override
     public void deliver(MechaneMeshParcel p) {
         var session = owners.get(p.targetId());
         if (!listening() || p.bridgeJGroupsId() != null
                 || session == null
                 || !session.routable()
-                || !forwarding.via(p.targetId(), bridge, websocket)) {
-            recorder.observe(TransportEventEnum.UNROUTABLE);
+                || !session.transport.via(p.targetId(), bridge, websocket)) {
+            recorder.observe(TransportEventEnum.UNROUTABLE, p);
             return;
         }
         session.write(enrich(p));
@@ -296,30 +260,20 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
         var session = owners.get(p.sourceId());
         if (session == null || !session.live()) return;
         var claim = session.claim;
-        if (p.parcelId().equals(claim.parcelId()) && forwarding.observed(p)) {
+        if (p.parcelId().equals(claim.parcelId()) && session.transport.observed(p)) {
             session.challenge(claim);
-        } else if (claim.parcelId().equals(p.payloadType()) && forwarding.confirmed(p)) {
+        } else if (claim.parcelId().equals(p.payloadType()) && session.transport.confirmed(p)) {
             session.assessedUntil = claim.expiryInstant();
             session.write(p);
         }
     }
 
-    private MechaneMeshParcel enrich(MechaneMeshParcel p) {
-        return new MechaneMeshParcel(
-                p.parcelVersion(),
-                p.parcelId(),
-                p.correlationId(),
-                p.sourceId(),
-                p.targetId(),
-                websocket,
-                bridge,
-                p.interactionType(),
-                p.interactionTopic(),
-                p.sendInstant(),
-                p.expiryInstant(),
-                p.payloadType(),
-                p.payload());
+    private MechaneMeshParcel enrich(MechaneMeshParcel parcel) {
+        return SecureListener.cross(parcel, websocket, bridge);
     }
+
+    /** Distinguish a competing live owner after leaving the ownership monitor. */
+    private static final class SessionConflict extends SecurityException {}
 
     /**
      * One authenticated connection can own one assertion. Renewals must preserve plant and
@@ -329,7 +283,7 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
         private final WebSocketChannel socket;
         private final String role;
         private volatile MechaneMeshParcel claim;
-        private final Object lifetime;
+        private final Lifetime lifetime;
         private final BridgeForwardingAdapter transport;
         private MechaneMeshParcel probe;
         private volatile Instant assessedUntil = Instant.EPOCH;
@@ -340,9 +294,9 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
         }
         private boolean closed;
 
-        Session(WebSocketChannel socket, String role, Object lifetime) {
+        Session(WebSocketChannel socket, String role, Lifetime lifetime) {
             this.lifetime = lifetime;
-            this.transport = forwarding;
+            this.transport = lifetime.forwarding;
             this.socket = socket;
             this.role = role;
         }
@@ -353,6 +307,8 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
                 if (generation == lifetime && channels.size() < limit) channels.add(socket);
             }
             if (!channels.contains(socket)) {
+                lifetime.events.observe(generation == lifetime ? TransportEventEnum.CAPACITY_REJECTED
+                        : TransportEventEnum.STALE_CALLBACK);
                 IoUtils.safeClose(socket);
                 return;
             }
@@ -364,7 +320,7 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
             socket.setIdleTimeout(binding().limits().admissionMillis());
             socket.getReceiveSetter().set(this);
             socket.resumeReceives();
-            recorder.observe(TransportEventEnum.WSS_CONNECTED);
+            lifetime.events.observe(TransportEventEnum.WSS_CONNECTED);
         }
 
         boolean live() {
@@ -384,19 +340,34 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
         /** Reject text without buffering arbitrary input. */
         @Override
         protected void onText(WebSocketChannel ws, StreamSourceFrameChannel message) {
+            lifetime.events.observe(TransportEventEnum.MALFORMED);
             IoUtils.safeClose(ws);
         }
 
         /** Reassemble exactly one map and release Undertow's pooled buffers on every path. */
         @Override
         protected void onFullBinaryMessage(WebSocketChannel ws, BufferedBinaryMessage message) {
+            MechaneMeshParcel parcel;
             try (var pooled = message.getData()) {
                 ByteBuffer buffer = WebSockets.mergeBuffers(pooled.getResource());
                 byte[] bytes = new byte[buffer.remaining()];
                 buffer.get(bytes);
-                accept(CborParcelCodec.decode(bytes, binding().limits().frames()));
+                parcel = CborParcelCodec.decode(bytes, binding().limits().frames());
             } catch (Exception invalid) {
-                recorder.observe(TransportEventEnum.WSS_DENIED);
+                lifetime.events.observe(TransportEventEnum.MALFORMED);
+                IoUtils.safeClose(socket);
+                return;
+            }
+            try {
+                accept(parcel);
+            } catch (SessionConflict conflict) {
+                lifetime.events.observe(TransportEventEnum.SESSION_CONFLICT, parcel);
+                IoUtils.safeClose(socket);
+            } catch (SecurityException denied) {
+                lifetime.events.observe(TransportEventEnum.WSS_DENIED, parcel);
+                IoUtils.safeClose(socket);
+            } catch (RuntimeException failed) {
+                lifetime.events.observe(TransportEventEnum.DISPATCH_FAILED, parcel);
                 IoUtils.safeClose(socket);
             }
         }
@@ -426,7 +397,7 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
                         || !probe.interactionTopic().equals(response.interactionTopic())
                         || !probe.payloadType().equals(response.payloadType())
                         || !Arrays.equals(probe.payload(), response.payload())) {
-                    recorder.observe(TransportEventEnum.STALE_RESPONSE);
+                    lifetime.events.observe(TransportEventEnum.STALE_RESPONSE, response);
                     return;
                 }
                 probe = null;
@@ -436,13 +407,13 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
 
         private void accept(MechaneMeshParcel p) {
             if (generation != lifetime) {
-                recorder.observe(TransportEventEnum.STALE_CALLBACK);
+                lifetime.events.observe(TransportEventEnum.STALE_CALLBACK);
                 return;
             }
             if (!listening() || p.bridgeJGroupsId() != null)
                 throw new SecurityException();
             if (!Instant.now().isBefore(p.expiryInstant())) {
-                recorder.observe(TransportEventEnum.EXPIRED);
+                lifetime.events.observe(TransportEventEnum.EXPIRED, p);
                 return;
             }
             if (p.interactionType() == ENDPOINT_ANNOUNCEMENT) {
@@ -458,8 +429,9 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
                         throw new SecurityException();
                     previous = owners.get(p.sourceId());
                     if (previous != null && previous != this
-                            && Instant.now().isBefore(previous.claim.expiryInstant()))
-                        throw new SecurityException();
+                            && Instant.now().isBefore(previous.claim.expiryInstant())) {
+                        throw new SessionConflict();
+                    }
                     if (previous != null && previous != this) previous.closed = true;
                     claim = p;
                     probe = null;
@@ -479,36 +451,17 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
             }
             var target = transport.nativeDestination(p.targetId());
             if (!routable() || target == null || !transport.via(p.sourceId(), bridge, websocket)) {
-                recorder.observe(TransportEventEnum.UNROUTABLE);
+                lifetime.events.observe(TransportEventEnum.UNROUTABLE, p);
                 return;
             }
             if (!live()) return;
             target.accept(enrich(p));
-            recorder.observe(TransportEventEnum.WSS_TO_MESH);
+            lifetime.events.observe(TransportEventEnum.WSS_TO_MESH, p);
         }
 
         void write(MechaneMeshParcel p) {
             if (!live() || !Instant.now().isBefore(p.expiryInstant())) return;
-            try {
-                WebSockets.sendBinary(
-                        ByteBuffer.wrap(CborParcelCodec.encode(p, binding().limits().frames())),
-                        socket,
-                        new WebSocketCallback<Void>() {
-                            @Override
-                            public void complete(WebSocketChannel ws, Void unused) {
-                                recorder.observe(live() ? TransportEventEnum.WSS_SENT : TransportEventEnum.STALE_CALLBACK);
-                            }
-
-                            @Override
-                            public void onError(WebSocketChannel ws, Void unused, Throwable cause) {
-                                recorder.observe(live() ? TransportEventEnum.WSS_FAILED : TransportEventEnum.STALE_CALLBACK);
-                                IoUtils.safeClose(ws);
-                            }
-                        });
-            } catch (Exception failure) {
-                recorder.observe(TransportEventEnum.WSS_FAILED);
-                IoUtils.safeClose(socket);
-            }
+            SecureListener.send(socket, p, binding().limits().frames(), this::live, lifetime.events);
         }
 
         /**
@@ -516,7 +469,7 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
          */
         void withdraw() {
             channels.remove(socket);
-            recorder.observe(TransportEventEnum.WSS_DISCONNECTED);
+            lifetime.events.observe(TransportEventEnum.WSS_DISCONNECTED);
             releaseClaim();
         }
 
@@ -528,14 +481,14 @@ public abstract class MeshWebSocketGateway extends MechaneSoftwareComponent<Mesh
                 removed = claim != null && owners.remove(claim.sourceId(), this);
             }
             if (!removed) {
-                if (claim != null && lifetime == generation) recorder.observe(TransportEventEnum.STALE_CALLBACK);
+                if (claim != null && lifetime == generation) lifetime.events.observe(TransportEventEnum.STALE_CALLBACK);
                 return;
             }
             if (!Instant.now().isBefore(claim.expiryInstant())) return;
             try {
                 transport.announce(enrich(transport.withdrawal(claim)));
             } catch (RuntimeException failure) {
-                recorder.observe(TransportEventEnum.WITHDRAW_UNCONFIRMED);
+                lifetime.events.observe(TransportEventEnum.WITHDRAW_UNCONFIRMED, claim);
             }
         }
     }

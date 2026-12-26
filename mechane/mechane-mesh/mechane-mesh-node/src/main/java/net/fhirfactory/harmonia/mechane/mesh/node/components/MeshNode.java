@@ -56,6 +56,7 @@ public class MeshNode extends Workshop<MeshNodeConfiguration> implements MeshMan
 
     @Override
     protected void initialiseComponent() {
+        recorder.identify(getComponentInstance(), null);
         requireContainer(allocation.plantRole());
         // A failed CDI construction already handles its own partial shutdown.
         controller.initialise();
@@ -68,6 +69,7 @@ public class MeshNode extends Workshop<MeshNodeConfiguration> implements MeshMan
 
     @Override
     protected void startComponent() {
+        recorder.starting();
         controller.start();
         report(controller.getOperationalState());
     }

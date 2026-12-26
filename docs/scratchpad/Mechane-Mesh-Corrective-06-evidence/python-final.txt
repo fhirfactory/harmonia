@@ -1,0 +1,20 @@
+test_context_construction_and_dispatch (test_foundation.FoundationTest.test_context_construction_and_dispatch) ... ok
+test_independent_windows_and_provenance_budget (test_foundation.FoundationTest.test_independent_windows_and_provenance_budget) ... ok
+test_shared_vectors (test_foundation.FoundationTest.test_shared_vectors) ... ok
+test_cancel_and_failure_do_not_claim_transport_acceptance (test_lifetime.LifetimeTest.test_cancel_and_failure_do_not_claim_transport_acceptance) ... ok
+test_connection_and_echo_cannot_open_gate (test_lifetime.LifetimeTest.test_connection_and_echo_cannot_open_gate) ... ok
+test_diagnostics_distinguish_attempt_acceptance_and_functional_result (test_lifetime.LifetimeTest.test_diagnostics_distinguish_attempt_acceptance_and_functional_result) ... ok
+test_exhaustion_interruption_restart_and_stale_response (test_lifetime.LifetimeTest.test_exhaustion_interruption_restart_and_stale_response) ... ok
+test_revocation_restart_and_terminal_release (test_lifetime.LifetimeTest.test_revocation_restart_and_terminal_release) ... ok
+test_stop_during_fanout_prevents_next_callback (test_lifetime.LifetimeTest.test_stop_during_fanout_prevents_next_callback) ... ok
+test_binary_and_correlation (test_participant.ParticipantContract.test_binary_and_correlation) ... ok
+test_exact_reply_after_original_deadline_is_late (test_participant.ParticipantContract.test_exact_reply_after_original_deadline_is_late) ... ok
+test_expiry_and_registration_ownership (test_participant.ParticipantContract.test_expiry_and_registration_ownership) ... ok
+test_malformed_frames (test_participant.ParticipantContract.test_malformed_frames) ... ok
+test_notification_fanout_and_removal (test_participant.ParticipantContract.test_notification_fanout_and_removal) ... ok
+test_only_current_correlated_response_completes (test_participant.ParticipantContract.test_only_current_correlated_response_completes) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.086s
+
+OK

@@ -152,7 +152,9 @@ def run():
     expect(a, None, "ready")
     wrong = start("z", "different", *ports, negative=True)
     assert wrong.wait(timeout=9) != 0
-    assert "java.lang.SecurityException: authentication failed" in wrong.stderr.read()
+    rejection = wrong.stderr.read()
+    assert "java.lang.SecurityException: authentication failed" in rejection
+    assert "event=GROUP_DENIED" in rejection and "domain=USER_SPACE_RMI" in rejection
     print("PASS mismatched AUTH refused")
     z = start("z", "token", *ports)
     expect(z, None, "ready")

@@ -3,6 +3,7 @@ package net.fhirfactory.harmonia.mechane.mesh.node.internal.wire;
 
 import java.time.Duration;
 import java.time.Instant;
+import net.fhirfactory.harmonia.model.configuration.MeshConfiguration.Endpoint;
 import net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum;
 import net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshParcel;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
@@ -92,5 +93,17 @@ public final class NativeParcelBuilder {
                 p.expiryInstant(),
                 probe ? PROBE : result == null ? FAILURE : SUCCESS,
                 result == null ? new byte[0] : result);
+    }
+
+    /** Preserve plant Topic versions on the wire while advertising a self-addressed lease.
+     * @param instance registered endpoint
+     * @param role endpoint Role
+     * @param settings current endpoint snapshot
+     * @return an announcement without Bridge provenance */
+    public static MechaneMeshParcel announcement(Topic instance, Topic role, Endpoint settings) {
+        return parcel(instance, instance, MechaneMeshInteractionTypeEnum.ENDPOINT_ANNOUNCEMENT,
+                role, settings.identity().plantRole(),
+                settings.plantInstance().getCanonicalNameWithVersion().getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                settings.lease());
     }
 }

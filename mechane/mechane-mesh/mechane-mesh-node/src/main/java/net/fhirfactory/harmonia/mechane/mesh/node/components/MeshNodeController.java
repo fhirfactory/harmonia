@@ -35,7 +35,10 @@ import static net.fhirfactory.harmonia.model.operations.OperationalStatusEnum.ST
 
 /**
  * One controller owns independent membership, lease and affinity state per domain. Kybernetes owns
- * component state. An announcement remains an assertion by a current member.
+ * containment. Consuming a qualified CDI service does not establish a parent. The controller
+ * coordinates its Workshop siblings, which retain their own settings, workers and shutdown
+ * obligations. Discovery may run during startup before functional admission. A local view or
+ * assertion by a current member alone cannot establish remote agreement.
  */
 @ApplicationScoped
 @Typed({MeshDiscovery.class, EndpointRouting.class})
@@ -156,6 +159,7 @@ public class MeshNodeController extends MechaneSoftwareComponent<MeshControllerC
     /** Initialise in dependency order. Failed CDI construction cleans itself up. */
     @Override
     protected final void initialiseComponent() {
+        events.identify(getComponentInstance(), null);
         clear();
         initialiseRouters();
         endpoints.forEach(this::acquire);
@@ -184,6 +188,7 @@ public class MeshNodeController extends MechaneSoftwareComponent<MeshControllerC
     /** Admit discovery before connect. A failed start has no restart path. */
     @Override
     protected final void startComponent() {
+        events.starting();
         active = true;
         established = false;
         try {
@@ -217,7 +222,11 @@ public class MeshNodeController extends MechaneSoftwareComponent<MeshControllerC
         return assess();
     }
 
-    /** Sample every domain even if an earlier one is unavailable. */
+    /**
+     * Sample every domain even if an earlier one is unavailable. Missing mandatory capability
+     * prevents initial readiness or marks loss after establishment. A usable set below its
+     * desired redundancy is degraded. Reassessment never changes the plant lifecycle.
+     */
     private OperationalState assess() {
         boolean usable = endpoints.size() == domains.size() && bridgeReady();
         boolean reduced = false;

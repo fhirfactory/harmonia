@@ -22,7 +22,7 @@ import static net.fhirfactory.harmonia.model.operations.OperationalStatusEnum.OP
 /**
  * In a Bridge deployment CDI specialisation inherits the local controller
  * qualifiers and disables the ordinary bean. All six routing views still
- * belong to the single controller injected into endpoints and plant.
+ * belong to the single controller consumed by sibling endpoints and the MeshNode Workshop. The plant calls MeshManagement.
  */
 @ApplicationScoped
 @Specializes

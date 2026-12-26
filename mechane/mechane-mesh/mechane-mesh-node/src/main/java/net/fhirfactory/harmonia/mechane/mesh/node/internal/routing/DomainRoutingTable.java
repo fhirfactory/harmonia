@@ -17,8 +17,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.fhirfactory.harmonia.mechane.foundation.components.MechaneSoftwareComponent.ComponentCredential;
-import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter.TransportEventEnum;
+import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter;
 import net.fhirfactory.harmonia.model.configuration.MeshConfiguration.Endpoint;
 import net.fhirfactory.harmonia.model.configuration.MeshControllerConfiguration;
 import net.fhirfactory.harmonia.model.configuration.MeshDiscoveryConfiguration;
@@ -34,7 +34,10 @@ import static net.fhirfactory.harmonia.model.operations.ComponentInstanceTopics.
 
 /**
  * One controller-owned discovery view per channel. A member can own one native identity and
- * advertise many participants. Never collapse two member claims into a last writer.
+ * advertise many participants. The table monitor serialises view, lease, proof and conflict
+ * updates. A returned address can become stale immediately. Only a fresh challenge can restore
+ * delegated eligibility after a conflict. No route lookup changes configuration or chooses
+ * the policy of another domain.
  */
 public final class DomainRoutingTable {
     private record Key(Address member, Topic endpoint) {}
@@ -73,7 +76,7 @@ public final class DomainRoutingTable {
         this.configuration = configuration;
         this.active = active;
         this.permits = permits;
-        this.events = events;
+        this.events = events.domain(domain);
     }
 
     private MeshDiscoveryConfiguration policy() {
@@ -93,6 +96,7 @@ public final class DomainRoutingTable {
                 || !e.identity().plantRole().equals(policy().owners().get(role))
                 || !belongsTo(e.identity().plantRole(), e.plantInstance()))
             throw new SecurityException("Invalid discovery binding");
+        events.starting();
         attached = credential;
     }
 
@@ -201,11 +205,11 @@ public final class DomainRoutingTable {
      */
     private Key unique(Topic id) {
         Key found = null;
-        for (var key : routes.keySet())
-            if (key.endpoint.equals(id)) {
-                if (found != null) return null;
-                found = key;
-            }
+        for (var key : routes.keySet()) {
+            if (!key.endpoint.equals(id)) continue;
+            if (found != null) return null;
+            found = key;
+        }
         if (found == null) return null;
         var claim = routes.get(found);
         if (ambiguous(claim)) return null;
@@ -283,14 +287,14 @@ public final class DomainRoutingTable {
                         if (ELIGIBLE.equals(p.interactionTopic())) {
                             if (key.equals(unique(p.sourceId())) && challenged.remove(key)) {
                                 verified.put(key, old);
-                                events.observe(TransportEventEnum.ELIGIBLE);
-                            } else events.observe(TransportEventEnum.STALE_RESPONSE);
+                                events.observe(TransportEventEnum.ELIGIBLE, p);
+                            } else events.observe(TransportEventEnum.STALE_RESPONSE, p);
                             return;
                         }
                         retire(key, old);
                         routes.remove(key);
                         expire();
-                        events.observe(TransportEventEnum.WITHDRAWN);
+                        events.observe(TransportEventEnum.WITHDRAWN, p);
                     }
                     return;
                 }
@@ -298,7 +302,7 @@ public final class DomainRoutingTable {
             validate(p, lease, delegated);
             var prior = delegated ? retired.get(key) : null;
             if (prior != null && !p.sendInstant().isAfter(prior)) {
-                events.observe(TransportEventEnum.STALE_CALLBACK);
+                events.observe(TransportEventEnum.STALE_CALLBACK, p);
                 return;
             }
             if (!delegated && member != null && !member.sourceId().equals(p.sourceId()))
@@ -314,13 +318,15 @@ public final class DomainRoutingTable {
             routes.put(key, p);
             if (unique(p.sourceId()) == null) {
                 expire();
-                events.observe(TransportEventEnum.CONFLICT);
+                events.observe(TransportEventEnum.CONFLICT, p);
             } else {
                 if (delegated) challenged.add(key);
-                events.observe(TransportEventEnum.ANNOUNCED);
+                events.observe(TransportEventEnum.ANNOUNCED, p);
             }
-        } catch (RuntimeException denied) {
-            events.observe(TransportEventEnum.IDENTITY_DENIED);
+        } catch (SecurityException | IllegalArgumentException denied) {
+            events.observe(TransportEventEnum.IDENTITY_DENIED, p);
+        } catch (RuntimeException failed) {
+            events.observe(TransportEventEnum.DISPATCH_FAILED, p);
         }
     }
 

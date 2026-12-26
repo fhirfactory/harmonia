@@ -1,19 +1,98 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.LongAdder;
+import java.util.regex.Pattern;
 import net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum;
+import net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshParcel;
+import net.fhirfactory.harmonia.model.core.messaging.mesh.valuesets.MeshDomainEnum;
+import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.operations.HeartbeatStatusEnum;
 
-/** Per-component observations. Fixed names cap cardinality and prevent payload disclosure. */
+/**
+ * Component-local evidence for later provider integration. Only the fixed counter names belong
+ * in MetricsBroker. The latest sample per event is diagnostic context for Echo. Security
+ * observations require separate policy adjudication for Kleio. None of these local observations
+ * establishes provider delivery, audit durability or remote execution.
+ *
+ * Concurrent samples can overwrite one another. Counters and samples are independent observations,
+ * never a transaction or a causal ordering. Correlation tokens are truncated fingerprints of
+ * opaque Instance suffixes only. They confer no authority and never enter metric dimensions.
+ */
 public final class MeshEventCounter {
     private final ConcurrentHashMap<String, LongAdder> counts = new ConcurrentHashMap<>();
 
+    private final ConcurrentHashMap<TransportEventEnum, Diagnostic> samples = new ConcurrentHashMap<>();
+    private volatile String owner = "-";
+    private static final Pattern INSTANCE = Pattern.compile("[a-zA-Z0-9_-]{21}[AQgw]");
+
     private MeshEventCounter() {}
+
+    /** Immutable evidence. A dash means no safe identifier was available.
+     * @param owner component instance fingerprint
+     * @param domain closed domain name or aggregate scope
+     * @param generation local start sequence, zero before startup
+     * @param event phase or failure classification
+     * @param operation interaction kind only
+     * @param source asserted source fingerprint
+     * @param target destination fingerprint
+     * @param parcel envelope fingerprint
+     * @param correlation original envelope fingerprint */
+    public record Diagnostic(String owner, String domain, long generation, TransportEventEnum event,
+            String operation, String source, String target, String parcel, String correlation) {}
+
+    /** Read a replaceable local sample, never a delivery receipt.
+     * @param event fixed observation
+     * @return last sample or null before first observation */
+    public Diagnostic latest(TransportEventEnum event) {
+        return samples.get(event);
+    }
+
+    private static String token(Topic topic) {
+        if (topic == null) return "-";
+        var entry = topic.getEntries().getLast();
+        if (!"Instance".equals(entry.getQualifier()) || !INSTANCE.matcher(entry.getValue()).matches()) return "-";
+        try {
+            var digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(entry.getValue().getBytes(StandardCharsets.US_ASCII)), 0, 12);
+        } catch (NoSuchAlgorithmException unavailable) {
+            return "-";
+        }
+    }
 
     /** Fixed transport observations prevent external adapters from logging arbitrary content. */
     public enum TransportEventEnum {
+        /** Native group admission raised a security rejection during connect. */
+        GROUP_DENIED,
+        /** The local view contains only this member. Normal during independent bootstrap. */
+        SINGLETON_VIEW,
+        /** A multi-member view arrived. Agreement with all other observers remains unknown. */
+        SHARED_VIEW,
+        /** Local native submission completed without a reported error. */
+        ACCEPTED,
+        /** WebSocket submission attempted. */
+        WSS_ATTEMPT,
+        /** Invalid frame or unsupported encoding. */
+        MALFORMED,
+        /** Valid frame reached a failing downstream handler. */
+        DISPATCH_FAILED,
+        /** Confirmed functional result, excluding heartbeat and notification. */
+        REMOTE_SUCCESS,
+        /** Confirmed remote functional rejection. */
+        REMOTE_FAILURE,
+        /** Local waiting stopped with remote effect unknown. */
+        INTERRUPTED,
+        /** No authenticated usable channel or listener could be established. */
+        START_FAILED,
+        /** Release could not be confirmed. */
+        RELEASE_FAILED,
+        /** A peer attempted to displace a live owner. */
+        SESSION_CONFLICT,
         /** No eligible session or native destination. */
         UNROUTABLE,
         /** A callback belongs to a retired transport or claim. */
@@ -84,8 +163,6 @@ public final class MeshEventCounter {
         NO_LISTENER,
         /** The endpoint received a parcel. */
         RECEIVED,
-        /** Transport delivery failed. */
-        RECEIVE_FAILED,
         /** Transport submission failed. */
         SEND_FAILED,
         /** Submission to JGroups was attempted. */
@@ -112,29 +189,66 @@ public final class MeshEventCounter {
     public static final class Recorder {
         private final MeshEventCounter events;
 
-        /** Allocate independent counters for a standalone transport. */
+        private volatile String domain = "ALL";
+        private volatile long generation;
+
+        /** Allocate independent counters for one component. */
         public Recorder() {
-            this(new MeshEventCounter());
+            events = new MeshEventCounter();
         }
 
-        private Recorder(MeshEventCounter events) {
-            this.events = events;
+        private Recorder(Recorder parent) {
+            events = parent.events;
+            domain = parent.domain;
+            generation = parent.generation;
         }
+
+        /** Bind after registry allocation, before transport callbacks.
+         * @param instance owning component
+         * @param slot domain or null for an aggregate component */
+        public void identify(Topic instance, Topic slot) {
+            events.owner = token(instance);
+            if (slot != null) domain = MeshDomainEnum.fromId(slot).name();
+        }
+
+        /** Scope a controller's aggregate counters to a single discovery view.
+         * @param slot canonical communication domain
+         * @return independent context sharing component counters */
+        public Recorder domain(Topic slot) {
+            var view = snapshot();
+            view.domain = MeshDomainEnum.fromId(slot).name();
+            return view;
+        }
+
+        /** Advance under the owning lifecycle lock before transport acquisition. */
+        public void starting() { generation++; }
+
+        /** {@return context pinned to this start for asynchronous callbacks} */
+        public Recorder snapshot() { return new Recorder(this); }
 
         /** {@return read-only observations including earlier starts of this component} */
-        public MeshEventCounter events() {
-            return events;
-        }
+        public MeshEventCounter events() { return events; }
 
-        /**
-         * Count a transport outcome and warn only for routing and access anomalies.
-         * @param event fixed observation from the owning transport
-         */
-        public void observe(TransportEventEnum event) {
+        /** Record a lifecycle or membership observation.
+         * @param event fixed classification */
+        public void observe(TransportEventEnum event) { observe(event, null); }
+
+        /** Extract allowlisted context immediately. Do not retain the envelope or exception.
+         * @param event fixed observation
+         * @param parcel optional validated envelope */
+        public void observe(TransportEventEnum event, MechaneMeshParcel parcel) {
+            events.record(event.name());
+            var sample = parcel == null
+                    ? new Diagnostic(events.owner, domain, generation, event, "-", "-", "-", "-", "-")
+                    : new Diagnostic(events.owner, domain, generation, event, parcel.interactionType().name(),
+                            token(parcel.sourceId()), token(parcel.targetId()), token(parcel.parcelId()),
+                            token(parcel.correlationId()));
+            events.samples.put(event, sample);
             switch (event) {
                 case UNROUTABLE, WSS_DENIED, CONFLICT, IDENTITY_DENIED, INVALID_PROBE,
-                        RECEIVE_FAILED, TLS_DENIED -> events.anomaly(event.name());
-                default -> events.record(event.name());
+                        MALFORMED, DISPATCH_FAILED, TLS_DENIED, GROUP_DENIED, SESSION_CONFLICT,
+                        START_FAILED, RELEASE_FAILED -> events.warn(sample);
+                default -> { /* Local sample only. */ }
             }
         }
 
@@ -152,13 +266,17 @@ public final class MeshEventCounter {
         }
     }
 
-    private void record(String event) {
-        counts.computeIfAbsent(event, k -> new LongAdder()).increment();
+    /** A failed local sink must never mask a transport error or prevent resource cleanup. */
+    private void warn(Diagnostic sample) {
+        try {
+            System.getLogger("harmonia.mesh").log(System.Logger.Level.WARNING, sample.toString());
+        } catch (RuntimeException unavailable) {
+            record("LOCAL_DIAGNOSTIC_FAILURE");
+        }
     }
 
-    private void anomaly(String event) {
-        record(event);
-        System.getLogger("harmonia.mesh").log(System.Logger.Level.WARNING, event);
+    private void record(String event) {
+        counts.computeIfAbsent(event, k -> new LongAdder()).increment();
     }
 
     /**

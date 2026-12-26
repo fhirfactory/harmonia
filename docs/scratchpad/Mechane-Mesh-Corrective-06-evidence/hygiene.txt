@@ -1,0 +1,4 @@
+PASS entry and result HEAD 7b84987e8688063dcb2b67c43d293539156ca74a index listing SHA-256 6770da10c9c08677b4114409a855e09b8ec5b9befcf78deb2ef162d9b84a279f
+PASS git diff --check, scope, whitespace and basic test-secret marker scan
+PASS 93 recorded source and POM digests including every changed Mesh source
+PASS Q01–Q20 in order and local document destinations (anchors not evaluated)

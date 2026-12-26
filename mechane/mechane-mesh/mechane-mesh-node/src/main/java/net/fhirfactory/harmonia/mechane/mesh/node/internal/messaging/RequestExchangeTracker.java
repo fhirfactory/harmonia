@@ -10,8 +10,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter.TransportEventEnum;
+import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.routing.DomainRoutingTable;
 import net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum;
 import net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshParcel;
@@ -26,7 +26,10 @@ import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInte
 
 /**
  * Correlates live requests only. Termination, cancellation and timeout release the pending slot.
- * Retransmission belongs to JGroups. This table never resubmits a functional operation.
+ * Admission, retirement and reply matching share a monitor. Blocking submission and waits
+ * run outside it. An exact-value removal cannot evict a successor that reused the key.
+ * Only a validated response within both deadlines supplies a functional outcome. Failure or
+ * interruption after submission leaves remote effects uncertain. This table never resubmits.
  */
 public final class RequestExchangeTracker {
     private final MeshEventCounter.Recorder events;
@@ -107,16 +110,17 @@ public final class RequestExchangeTracker {
             long start,
             DomainRoutingTable controller, int capacity)
             throws InterruptedException, TimeoutException {
+        var observations = events.snapshot();
         var to = request.targetId();
         var kind = request.interactionType();
         var wait = new Pending(current, address, request, expected, new CompletableFuture<>());
         synchronized (this) {
             if (current == null || current != active) {
-                events.observe(TransportEventEnum.STALE_CALLBACK);
+                observations.observe(TransportEventEnum.STALE_CALLBACK, request);
                 throw new IllegalStateException("Transport retired");
             }
             if (pending.size() >= capacity) {
-                events.observe(TransportEventEnum.CAPACITY_REJECTED);
+                observations.observe(TransportEventEnum.CAPACITY_REJECTED, request);
                 throw new IllegalStateException("Exchange capacity exhausted");
             }
             if (pending.putIfAbsent(request.parcelId(), wait) != null)
@@ -130,7 +134,7 @@ public final class RequestExchangeTracker {
                     .whenComplete(
                             (r, error) -> {
                                 synchronized (this) {
-                                    if (active != current) events.observe(TransportEventEnum.STALE_CALLBACK);
+                                    if (active != current) observations.observe(TransportEventEnum.STALE_CALLBACK, request);
                                     else if (error != null) wait.reply.completeExceptionally(error);
                                 }
                             });
@@ -142,10 +146,17 @@ public final class RequestExchangeTracker {
                         || Arrays.equals(request.payload(), response.payload())))
                     controller.contacted(address, to);
             }
-            events.observe(TransportEventEnum.COMPLETED);
+            observations.observe(TransportEventEnum.COMPLETED, response);
+            if (expected != HEARTBEAT_RESPONSE) {
+                observations.observe(SUCCESS.equals(response.payloadType())
+                        ? TransportEventEnum.REMOTE_SUCCESS : TransportEventEnum.REMOTE_FAILURE, response);
+            }
             return response;
+        } catch (InterruptedException interrupted) {
+            observations.observe(TransportEventEnum.INTERRUPTED, request);
+            throw interrupted;
         } catch (TimeoutException expired) {
-            events.observe(TransportEventEnum.TIMEOUT);
+            observations.observe(TransportEventEnum.TIMEOUT, request);
             throw expired;
         } catch (ExecutionException | IllegalStateException failure) {
             synchronized (this) {
@@ -165,12 +176,12 @@ public final class RequestExchangeTracker {
      */
     public synchronized void complete(Generation source, Address from, MechaneMeshParcel reply) {
         if (source == null || active != source) {
-            events.observe(TransportEventEnum.STALE_RESPONSE);
+            events.observe(TransportEventEnum.STALE_RESPONSE, reply);
             return;
         }
         var wait = pending.get(reply.correlationId());
         if (!Instant.now().isBefore(reply.expiryInstant())) {
-            events.observe(TransportEventEnum.LATE);
+            events.observe(TransportEventEnum.LATE, reply);
             return;
         }
         if (wait == null || wait.generation != source
@@ -184,6 +195,6 @@ public final class RequestExchangeTracker {
                         ? PROBE.equals(reply.payloadType())
                         : SUCCESS.equals(reply.payloadType())
                                 || FAILURE.equals(reply.payloadType()))
-                || !wait.reply.complete(reply)) events.observe(TransportEventEnum.UNMATCHED);
+                || !wait.reply.complete(reply)) events.observe(TransportEventEnum.UNMATCHED, reply);
     }
 }

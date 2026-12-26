@@ -19,8 +19,9 @@ import net.fhirfactory.harmonia.mechane.mesh.node.internal.messaging.RequestExch
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.routing.BridgeForwardingAdapter;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.routing.DomainRoutingTable;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.routing.EndpointRouting;
-import net.fhirfactory.harmonia.mechane.mesh.node.internal.security.PlantTrustManager;
+import net.fhirfactory.harmonia.mechane.mesh.node.internal.security.EndpointCredentials;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.transport.JGroupsChannel;
+import net.fhirfactory.harmonia.mechane.mesh.node.internal.wire.NativeParcelBuilder;
 import net.fhirfactory.harmonia.mechane.mesh.node.services.MeshListener;
 import net.fhirfactory.harmonia.mechane.mesh.node.services.MeshPort;
 import net.fhirfactory.harmonia.model.configuration.MeshConfiguration.Endpoint;
@@ -35,7 +36,6 @@ import net.fhirfactory.harmonia.model.operations.HeartbeatSnapshot;
 import net.fhirfactory.harmonia.model.operations.OperationalState;
 import net.fhirfactory.harmonia.model.operations.OperationalStatusEnum;
 import org.jgroups.Address;
-import org.jgroups.protocols.AUTH;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static net.fhirfactory.harmonia.mechane.foundation.valuesets.LifecycleStateEnum.STARTED;
@@ -55,7 +55,9 @@ import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInte
 /**
  * One native communications domain. Caller threads await individual replies. JGroups delivers
  * incoming operations directly to explicitly registered targets. A timeout leaves effects
- * uncertain.
+ * uncertain. The controller coordinates sibling starts and owns routing. This endpoint owns
+ * its credentials, channel, exchanges and registrations. The exchange monitor fences view
+ * changes and retirement. User handlers run outside it and can outlive their original channel.
  */
 public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration> implements MeshPort {
     private final Topic domain;
@@ -130,8 +132,7 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
 
     private volatile JGroupsChannel channel;
     private JGroupsChannel retiring;
-    private PlantTrustManager trust;
-    private AUTH auth;
+    private EndpointCredentials credentials;
     private ComponentCredential binding;
     private volatile ListenerRegistry listeners;
 
@@ -153,42 +154,28 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
         if (!domain.equals(c.domain()) || !(c.settings() instanceof Endpoint e)) {
             throw new IllegalArgumentException("Incorrect endpoint allocation");
         }
-        if (trust != null) {
-            var previous = settings();
-            if (!previous.identity().equals(e.identity())
-                    || !previous.admission().equals(e.admission())
-                    || !previous.plantInstance().equals(e.plantInstance())
-                    || !previous.cluster().equals(e.cluster()))
-                throw new IllegalArgumentException("Plant restart required");
-            return;
-        }
-        try {
-            var checked = new PlantTrustManager(e.identity(), events);
-            var admission = PlantTrustManager.admission(e.admission());
-            trust = checked;
-            auth = admission;
-        } catch (Exception invalid) {
-            throw new IllegalStateException("Invalid endpoint credential", invalid);
-        }
+        if (credentials == null) credentials = new EndpointCredentials(e, events);
+        else credentials.requireCompatible(e);
     }
 
     /** Bind listener ownership only after successful local registration. */
     @Override
     protected void initialiseComponent() {
+        events.identify(getComponentInstance(), domain);
         listeners = new ListenerRegistry(componentCredential(), events);
     }
 
     /** Join only after validating the local identity against permitted configuration. */
     @Override
     protected void startComponent() {
+        events.starting();
         var c = settings();
         // Delay the proxy call until the owning controller has completed CDI creation.
         controller = routing.domain(domain);
         controller.attach(componentCredential(), getComponentRole(), c);
         binding = componentCredential();
         try {
-            trust.validateLocal();
-            var next = new JGroupsChannel(c, trust.tls(), auth, events, this::members, this::receive);
+            var next = credentials.channel(c, events, this::members, this::receive);
             synchronized (exchanges) {
                 exchanges.start(next);
                 channel = next;
@@ -197,6 +184,7 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
             announce();
             assessTransport();
         } catch (Exception failure) {
+            events.observe(TransportEventEnum.START_FAILED);
             var problem = new IllegalStateException("Mesh join failed", failure);
             try {
                 release();
@@ -237,6 +225,7 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
             if (first == null) first = failure;
             else if (failure != first) first.addSuppressed(failure);
         }
+        if (first != null) events.observe(TransportEventEnum.RELEASE_FAILED);
         if (first instanceof RuntimeException problem) throw problem;
         if (first instanceof Error error) throw error;
     }
@@ -252,19 +241,20 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
     protected void shutdownComponent() {
         release();
         listeners = null;
-        trust = null;
-        auth = null;
+        credentials = null;
     }
 
     @Override
     public int connections() {
-        var c = channel;
-        if (c == null) return 0;
-        int n = c.links();
-        if (n == 0) synchronized (exchanges) {
-            if (current(c)) controller.disconnected();
+        var transport = channel;
+        if (transport == null) return 0;
+        int links = transport.links();
+        if (links == 0) {
+            synchronized (exchanges) {
+                if (current(transport)) controller.disconnected();
+            }
         }
-        return n;
+        return links;
     }
 
     private void members(JGroupsChannel source, List<Address> members) {
@@ -316,16 +306,7 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
     }
 
     private void advertise(JGroupsChannel current, Endpoint c) {
-        current.send(
-                null,
-                parcel(
-                        getComponentInstance(),
-                        getComponentInstance(),
-                        ENDPOINT_ANNOUNCEMENT,
-                        getComponentRole(),
-                        c.identity().plantRole(),
-                        c.plantInstance().getCanonicalNameWithVersion().getBytes(UTF_8),
-                        c.lease()));
+        current.send(null, NativeParcelBuilder.announcement(getComponentInstance(), getComponentRole(), c));
     }
 
     @Override
@@ -414,17 +395,8 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
         var current = channel;
         var address = destination(to);
         if (current == null || current != channel) throw new IllegalStateException("Disconnected");
-        return current.send(
-                        address,
-                        parcel(
-                                getComponentInstance(),
-                                to,
-                                NOTIFICATION,
-                                operation,
-                                type,
-                                data,
-                                settings().lifetime()))
-                .thenApply(ignored -> null);
+        var envelope = parcel(getComponentInstance(), to, NOTIFICATION, operation, type, data, settings().lifetime());
+        return current.send(address, envelope).thenApply(ignored -> null);
     }
 
     @Override
@@ -436,14 +408,8 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
         beat.issueChallenge(challenge, Instant.now());
         try {
             var response =
-                    exchange(
-                            to,
-                            HEARTBEAT_CHALLENGE,
-                            PROBE,
-                            PROBE,
-                            challenge.getBytes(UTF_8),
-                            window,
-                            HEARTBEAT_RESPONSE);
+                    exchange(to, HEARTBEAT_CHALLENGE, PROBE, PROBE, challenge.getBytes(UTF_8),
+                            window, HEARTBEAT_RESPONSE);
             var echo = new String(response.payload(), UTF_8);
             var now = Instant.now();
             if (challenge.equals(echo)) beat.recordValidResponse(echo, now, now);
@@ -460,14 +426,14 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
     /** Validate membership and deadline before invoking any integration code. */
     private void receive(JGroupsChannel source, Address from, MechaneMeshParcel p) {
         if (!current(source)) {
-            if (p.interactionType().response()) events.observe(TransportEventEnum.STALE_RESPONSE);
+            if (p.interactionType().response()) events.observe(TransportEventEnum.STALE_RESPONSE, p);
             return;
         }
         if (connections() == 0) return;
-        events.observe(TransportEventEnum.RECEIVED);
+        events.observe(TransportEventEnum.RECEIVED, p);
         if (!Instant.now().isBefore(p.expiryInstant())) {
-            events.observe(TransportEventEnum.EXPIRED);
-            if (p.interactionType().response()) events.observe(TransportEventEnum.LATE);
+            events.observe(TransportEventEnum.EXPIRED, p);
+            if (p.interactionType().response()) events.observe(TransportEventEnum.LATE, p);
             return;
         }
         if (p.interactionType() == ENDPOINT_ANNOUNCEMENT) {
@@ -480,9 +446,12 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
             if (receiver != null && current(source)) receiver.confirm(p);
             return;
         }
-        if (!ready() || !routing.admitting()) return;
+        if (!ready() || !routing.admitting()) {
+            events.observe(TransportEventEnum.UNREACHABLE, p);
+            return;
+        }
         if (!controller.accepts(from, p)) {
-            events.observe(TransportEventEnum.IDENTITY_DENIED);
+            events.observe(TransportEventEnum.IDENTITY_DENIED, p);
             return;
         }
         var forwarding = gateway;
@@ -492,7 +461,7 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
             return;
         }
         if (!getComponentInstance().equals(p.targetId())) {
-            events.observe(TransportEventEnum.IDENTITY_DENIED);
+            events.observe(TransportEventEnum.IDENTITY_DENIED, p);
             return;
         }
         if (p.interactionType().response()) {
@@ -501,7 +470,7 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
         }
         if (p.interactionType() == HEARTBEAT_CHALLENGE
                 && (!PROBE.equals(p.payloadType()) || !PROBE.equals(p.interactionTopic()))) {
-            events.observe(TransportEventEnum.INVALID_PROBE);
+            events.observe(TransportEventEnum.INVALID_PROBE, p);
             return;
         }
         boolean probe = p.interactionType() == HEARTBEAT_CHALLENGE;
@@ -511,7 +480,7 @@ public class MeshNodeEndpoint extends MechaneSoftwareComponent<MeshConfiguration
         if (p.interactionType() == NOTIFICATION) return;
         var now = Instant.now();
         if (!now.isBefore(p.expiryInstant())) {
-            events.observe(TransportEventEnum.LATE_COMPLETION);
+            events.observe(TransportEventEnum.LATE_COMPLETION, p);
             return;
         }
         source.send(from, reply(p, now, result));

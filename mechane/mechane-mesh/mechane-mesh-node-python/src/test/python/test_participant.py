@@ -44,7 +44,7 @@ class ParticipantContract(unittest.IsolatedAsyncioTestCase):
                         payloadType="Result=SUCCESS")
         future = asyncio.get_running_loop().create_future()
         e = self.endpoint
-        e.pending[Topic.parse(p.parcelId)] = p, future, e._generation
+        e._pending[Topic.parse(p.parcelId)] = p, future, e._generation
         e.complete(e._generation, replace(reply, sourceId=instance("Concept=MeshNodeEndpoint.Role=Java")))
         now = time.time_ns()
         e.complete(e._generation, replace(reply, sendInstant=stamp(now-10000), expiryInstant=stamp(now-1)))
@@ -52,6 +52,24 @@ class ParticipantContract(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((e.events["unmatched"], e.events["late"]), (1, 1))
         e.complete(e._generation, reply)
         self.assertEqual(future.result(), reply)
+        self.assertEqual(e.events["remote_success"], 1)
+
+    async def test_exact_reply_after_original_deadline_is_late(self):
+        # Advance only the clock. Changing the peer's expiry would also invalidate correlation.
+        from unittest.mock import patch
+        from mechane_mesh.wire import instant
+        p = self.request
+        reply = replace(p, interactionType="RMI_RESPONSE", sourceId=p.targetId,
+                        targetId=p.sourceId, correlationId=p.parcelId, parcelId=instance("Id=Reply"),
+                        payloadType="Result=SUCCESS")
+        e = self.endpoint
+        future = asyncio.get_running_loop().create_future()
+        e._pending[Topic.parse(p.parcelId)] = p, future, e._generation
+        with patch("time.time_ns", return_value=instant(p.expiryInstant)):
+            e.complete(e._generation, reply)
+        self.assertFalse(future.done())
+        self.assertEqual((e.events["late"], e.events["completed"]), (1, 0))
+        future.cancel()
 
     async def test_expiry_and_registration_ownership(self):
         e = self.endpoint
@@ -70,7 +88,7 @@ class ParticipantContract(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(KeyError):
             e.deregister(owner, unregister)
         now = time.time_ns()
-        await e.dispatch(e._generation, e.socket, replace(self.request, sendInstant=stamp(now-10000),
+        await e.dispatch(e._generation, e._socket, replace(self.request, sendInstant=stamp(now-10000),
                                            expiryInstant=stamp(now-1)))
         self.assertEqual(calls, [])
         self.assertEqual(e.events["skipped"], 1)
@@ -89,11 +107,11 @@ class ParticipantContract(unittest.IsolatedAsyncioTestCase):
         p = replace(self.request, interactionType="NOTIFICATION")
         first = e.register(owner, "NOTIFICATION", p.interactionTopic, fail)
         second = e.register(owner, "NOTIFICATION", p.interactionTopic, observe)
-        await e.dispatch(e._generation, e.socket, p)
+        await e.dispatch(e._generation, e._socket, p)
         e.deregister(owner, first)
-        await e.dispatch(e._generation, e.socket, p)
+        await e.dispatch(e._generation, e._socket, p)
         e.deregister(owner, second)
-        await e.dispatch(e._generation, e.socket, p)
+        await e.dispatch(e._generation, e._socket, p)
         self.assertEqual(calls, [p, p])
         self.assertEqual(e.events["NOTIFICATION", "Result=FAILURE"], 2)
         self.assertEqual(e.events["NOTIFICATION", "Result=SUCCESS"], 1)

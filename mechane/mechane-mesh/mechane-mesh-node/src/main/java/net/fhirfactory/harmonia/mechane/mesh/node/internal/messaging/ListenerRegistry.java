@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import net.fhirfactory.harmonia.mechane.foundation.components.MechaneSoftwareComponent.ComponentCredential;
-import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter;
 import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter.TransportEventEnum;
+import net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter;
 import net.fhirfactory.harmonia.mechane.mesh.node.services.MeshListener;
 import net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum;
 import net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshParcel;
@@ -20,10 +20,15 @@ import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInte
 import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum.NOTIFICATION;
 import static net.fhirfactory.harmonia.model.core.messaging.mesh.MechaneMeshInteractionTypeEnum.RMI_REQUEST;
 
-/** Local capability table. Snapshot under lock and release before invoking application code. */
+/**
+ * Local capability table. Snapshot under lock and release before invoking application code.
+ * RMI selects one target. Message and Notification visit the captured fan-out even after an
+ * ordinary rejection. Registry withdrawal, retirement and expiry fence further admissions
+ * without cancelling work that already entered a listener.
+ */
 public final class ListenerRegistry {
     private record RegisteredMethod(
-            ComponentCredential credential, Topic owner, MeshListener target) {}
+            ComponentCredential credential, MeshListener target) {}
 
     private final Map<Topic, RegisteredMethod> rmiListenerMap = new HashMap<>();
     private final Map<Topic, List<RegisteredMethod>> messageListenerMap = new HashMap<>(),
@@ -82,7 +87,7 @@ public final class ListenerRegistry {
         Objects.requireNonNull(topic);
         Objects.requireNonNull(listener);
         sweep();
-        var entry = new RegisteredMethod(owner, owner.instance(), listener);
+        var entry = new RegisteredMethod(owner, listener);
         if (kind == RMI_REQUEST) {
             if (add) {
                 if (rmiListenerMap.putIfAbsent(topic, entry) != null)
@@ -128,12 +133,13 @@ public final class ListenerRegistry {
      * @param active admission check for the original channel
      * @return reply bytes or null on aggregate rejection */
     public byte[] dispatch(MechaneMeshParcel p, java.util.function.BooleanSupplier active) {
+        var observations = events.snapshot();
         var targets = snapshot(p);
-        if (targets.isEmpty()) events.observe(TransportEventEnum.NO_LISTENER);
+        if (targets.isEmpty()) observations.observe(TransportEventEnum.NO_LISTENER, p);
         boolean success = !targets.isEmpty();
         byte[] result = new byte[0];
         if (!Instant.now().isBefore(p.expiryInstant())) {
-            events.observe(TransportEventEnum.EXPIRED);
+            observations.observe(TransportEventEnum.EXPIRED, p);
             return null;
         }
         boolean interrupted = false;
@@ -142,16 +148,16 @@ public final class ListenerRegistry {
                 if (!endpoint.sharesRegistry(method.credential)) throw new SecurityException();
                 if (!active.getAsBoolean()) return null;
                 if (!Instant.now().isBefore(p.expiryInstant())) {
-                    events.observe(TransportEventEnum.EXPIRED);
+                    observations.observe(TransportEventEnum.EXPIRED, p);
                     return null;
                 }
                 var value = method.target.invoke(p);
                 if (p.interactionType() == RMI_REQUEST) result = Objects.requireNonNull(value);
-                events.observe(TransportEventEnum.INVOKED);
+                observations.observe(TransportEventEnum.INVOKED, p);
             } catch (Exception rejected) {
                 if (rejected instanceof InterruptedException) interrupted = true;
                 success = false;
-                events.observe(TransportEventEnum.INVOCATION_FAILED);
+                observations.observe(TransportEventEnum.INVOCATION_FAILED, p);
             }
         }
         if (interrupted) Thread.currentThread().interrupt();

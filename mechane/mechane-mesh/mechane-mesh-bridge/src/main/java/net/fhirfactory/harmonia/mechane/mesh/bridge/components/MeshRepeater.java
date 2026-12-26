@@ -91,17 +91,19 @@ public class MeshRepeater extends MechaneSoftwareComponent<MeshConfiguration> im
     /** Allocate no open sockets during bootstrap. */
     @Override
     protected void initialiseComponent() {
+        recorder.identify(getComponentInstance(), domain);
         recorder.observe(TransportEventEnum.INITIALISED);
     }
 
     /** Disable the separate diagnostics socket before accepting any clients. */
     @Override
     protected void startComponent() {
+        recorder.starting();
         var c = (Repeater) getConfiguration().settings();
         try {
             trust.validateLocal();
             router =
-                    new LimitedRouter(c)
+                    new LimitedRouter(c, recorder.snapshot())
                             .useNio(false)
                             .jmx(false)
                             .emitSuspectEvents(false)
@@ -112,6 +114,7 @@ public class MeshRepeater extends MechaneSoftwareComponent<MeshConfiguration> im
             recorder.observe(TransportEventEnum.LISTENING);
             setOperationalState(new OperationalState(OperationalStatusEnum.OPERATIONAL));
         } catch (Exception failure) {
+            recorder.observe(TransportEventEnum.START_FAILED);
             var problem = new IllegalStateException("Router start failed", failure);
             try {
                 release();
@@ -146,8 +149,13 @@ public class MeshRepeater extends MechaneSoftwareComponent<MeshConfiguration> im
 
     private void release() {
         if (router != null) {
-            router.stop();
-            if (router.running()) throw new IllegalStateException("Router release unconfirmed");
+            try {
+                router.stop();
+                if (router.running()) throw new IllegalStateException("Router release unconfirmed");
+            } catch (RuntimeException | Error failure) {
+                recorder.observe(TransportEventEnum.RELEASE_FAILED);
+                throw failure;
+            }
             router = null;
             recorder.observe(TransportEventEnum.CLOSED);
         }
@@ -172,8 +180,11 @@ public class MeshRepeater extends MechaneSoftwareComponent<MeshConfiguration> im
         private final int limit;
         private final Set<Connection> clients = ConcurrentHashMap.newKeySet();
 
-        LimitedRouter(Repeater settings) throws Exception {
+        private final MeshEventCounter.Recorder events;
+
+        LimitedRouter(Repeater settings, MeshEventCounter.Recorder events) throws Exception {
             super(settings.bind(), settings.port());
+            this.events = events;
             limit = settings.connections();
         }
 
@@ -189,7 +200,10 @@ public class MeshRepeater extends MechaneSoftwareComponent<MeshConfiguration> im
                 admitted = clients.size() < limit && clients.add(connection);
             }
             if (admitted) super.connectionEstablished(connection);
-            else Util.close(connection);
+            else {
+                events.observe(TransportEventEnum.CAPACITY_REJECTED);
+                Util.close(connection);
+            }
         }
 
         @Override

@@ -375,6 +375,10 @@ public class BridgeFixture
                 if (cmd.equals("stop")) break;
                 String[] parts = cmd.split(" ");
                 var gateway = container.select(GatewayPort.class, new Slot(MeshDomainEnum.values()[Integer.parseInt(parts[1])])).get();
+                if (parts[0].equals("count")) {
+                    System.out.println("@" + gateway.events().count(parts[2]));
+                    continue;
+                }
                 if (parts[0].equals("down")) gateway.stop();
                 else if (parts[0].equals("up")) gateway.start();
                 System.out.println("@ok");

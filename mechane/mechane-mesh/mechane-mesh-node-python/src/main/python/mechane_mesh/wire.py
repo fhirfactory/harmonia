@@ -4,11 +4,12 @@ import calendar
 import io
 import re
 import time
-from .topics import Topic, belongs, instance, topic
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 
 import cbor2
+
+from .topics import Topic, topic
 
 @dataclass(frozen=True, slots=True)
 class Frames:
@@ -30,12 +31,14 @@ NS = 10**9
 
 
 def stamp(ns):
+    """Render an absolute UTC deadline without losing fractional nanoseconds."""
     seconds, fraction = divmod(ns, NS)
     prefix = datetime.fromtimestamp(seconds, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     return f"{prefix}.{fraction:09d}Z"
 
 
 def instant(text):
+    """Compare Java and Python UTC renderings as integer nanoseconds."""
     match = re.fullmatch(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?Z", text)
     if not match:
         raise ValueError("invalid UTC instant")
@@ -102,6 +105,7 @@ class Parcel:
         return time.time_ns() >= instant(self.expiryInstant)
 
     def encode(self, limits=Frames()):
+        """Enforce the base budget before crossing and the larger frame ceiling after enrichment."""
         fields = asdict(self)
         if self.bridgeJGroupsId is None:
             del fields["bridgeJGroupsId"], fields["bridgeWebSocketId"]

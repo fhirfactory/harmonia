@@ -1,0 +1,619 @@
+START b0 543194
+Dec 27, 2026 8:32:13 AM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 27, 2026 8:32:13 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 8:32:13 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container d175fe83-d431-4c58-9d18-c917221a1a24 initialized
+Dec 27, 2026 8:32:13 AM org.jgroups.JChannel setAddress
+INFO: local_addr: fb45bd97-a6c7-40b3-be7f-749a9effa069, name: mhasus18-22692
+Dec 27, 2026 8:32:15 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-22692: no members discovered after 1502 ms: creating cluster as coordinator
+Dec 27, 2026 8:32:15 AM org.jgroups.JChannel setAddress
+INFO: local_addr: d0901308-cfb5-4bab-89ee-4ca88954ce88, name: mhasus18-32051
+Dec 27, 2026 8:32:17 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-32051: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 8:32:17 AM org.jgroups.JChannel setAddress
+INFO: local_addr: a2a04bac-48d4-452f-b82a-d11cb000facc, name: mhasus18-20454
+Dec 27, 2026 8:32:18 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-20454: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 8:32:18 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 3f1cc7eb-1672-4fc5-bfb0-628c423323d3, name: mhasus18-47043
+Dec 27, 2026 8:32:20 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-47043: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 8:32:20 AM org.jgroups.JChannel setAddress
+INFO: local_addr: c010170c-1f96-412e-b230-fcdb176e70fa, name: mhasus18-52483
+Dec 27, 2026 8:32:21 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-52483: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 8:32:21 AM org.jgroups.JChannel setAddress
+INFO: local_addr: a2b06a26-2a16-449d-bce8-0e9e005a56b2, name: mhasus18-37529
+Dec 27, 2026 8:32:23 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-37529: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 8:32:23 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:23 AM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 27, 2026 8:32:23 AM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 27, 2026 8:32:23 AM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 27, 2026 8:32:23 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:23 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:23 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:23 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:23 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS 21 registrations, 18 unique CDI selections, restricted types, live update rejected
+Mesh assessment DEGRADED
+SAMPLE pid=543194 domain=Mesh=Communications.Domain=ControlPlaneMetrics links=1 view=1 status=DEGRADED
+SAMPLE pid=543194 domain=Mesh=Communications.Domain=ControlPlaneConfiguration links=1 view=1 status=DEGRADED
+SAMPLE pid=543194 domain=Mesh=Communications.Domain=Logging links=1 view=1 status=DEGRADED
+SAMPLE pid=543194 domain=Mesh=Communications.Domain=Authorisation links=1 view=1 status=DEGRADED
+SAMPLE pid=543194 domain=Mesh=Communications.Domain=Audit links=1 view=1 status=DEGRADED
+SAMPLE pid=543194 domain=Mesh=Communications.Domain=UserSpaceRMI links=1 view=1 status=DEGRADED
+PASS startup gate and preferred six-domain affinity
+START b1 545193
+Dec 27, 2026 8:32:23 AM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 27, 2026 8:32:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 8:32:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 957803fa-7f39-4878-948b-bf57ff5ac517 initialized
+Dec 27, 2026 8:32:24 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 84675469-71d4-4a95-8fcf-5da4d50dee63, name: mhasus18-4076
+Dec 27, 2026 8:32:25 AM org.jgroups.JChannel setAddress
+INFO: local_addr: cb69f3a6-ea9b-4eda-885c-bb4ef7cba62c, name: mhasus18-18723
+Dec 27, 2026 8:32:25 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 8438ee31-43e2-4e5d-9b04-ce7b99379726, name: mhasus18-40626
+Dec 27, 2026 8:32:25 AM org.jgroups.JChannel setAddress
+INFO: local_addr: fd69323f-b301-4717-a1cd-62c3b3d86a9b, name: mhasus18-27701
+Dec 27, 2026 8:32:25 AM org.jgroups.JChannel setAddress
+INFO: local_addr: e1ee0128-5504-4f2a-bba5-3a0dfe126b46, name: mhasus18-40029
+Dec 27, 2026 8:32:25 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 03ed777d-fca4-43e0-a899-98e6210bcfd6, name: mhasus18-37001
+Dec 27, 2026 8:32:26 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:26 AM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 27, 2026 8:32:26 AM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 27, 2026 8:32:26 AM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 27, 2026 8:32:26 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:26 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:26 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:26 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:26 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS 21 registrations, 18 unique CDI selections, restricted types, live update rejected
+Mesh assessment DEGRADED
+SAMPLE pid=545193 domain=Mesh=Communications.Domain=ControlPlaneMetrics links=2 view=2 status=DEGRADED
+SAMPLE pid=545193 domain=Mesh=Communications.Domain=ControlPlaneConfiguration links=2 view=2 status=DEGRADED
+SAMPLE pid=545193 domain=Mesh=Communications.Domain=Logging links=2 view=2 status=DEGRADED
+SAMPLE pid=545193 domain=Mesh=Communications.Domain=Authorisation links=2 view=2 status=DEGRADED
+SAMPLE pid=545193 domain=Mesh=Communications.Domain=Audit links=2 view=2 status=DEGRADED
+SAMPLE pid=545193 domain=Mesh=Communications.Domain=UserSpaceRMI links=2 view=2 status=DEGRADED
+START b2 545773
+Dec 27, 2026 8:32:26 AM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 27, 2026 8:32:26 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 8:32:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 0fb4c858-dfec-4c30-a04d-cb8236647025 initialized
+Dec 27, 2026 8:32:27 AM org.jgroups.JChannel setAddress
+INFO: local_addr: a7a66513-96b0-4fd6-af3e-de1af7c7d5a4, name: mhasus18-17233
+Dec 27, 2026 8:32:28 AM org.jgroups.JChannel setAddress
+INFO: local_addr: c25d20b1-2552-4914-8fe2-2dc8f8c0fb3a, name: mhasus18-31516
+Dec 27, 2026 8:32:28 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 5a879171-e977-47f1-99de-9645a3ec9f15, name: mhasus18-32296
+Dec 27, 2026 8:32:28 AM org.jgroups.JChannel setAddress
+INFO: local_addr: ccf769a2-d520-4f2c-99a6-e8bc906945a6, name: mhasus18-50783
+Dec 27, 2026 8:32:28 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 14fab70b-8068-46a6-a342-b563ce4455f7, name: mhasus18-4663
+Dec 27, 2026 8:32:28 AM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-40029: dropped message from non-member mhasus18-4663 (view=[mhasus18-52483|1] (2) [mhasus18-52483, mhasus18-40029])
+Dec 27, 2026 8:32:28 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe, name: mhasus18-34504
+Dec 27, 2026 8:32:28 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:28 AM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 27, 2026 8:32:28 AM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 27, 2026 8:32:29 AM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 27, 2026 8:32:29 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:29 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:29 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:29 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:29 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS 21 registrations, 18 unique CDI selections, restricted types, live update rejected
+Mesh assessment OPERATIONAL
+SAMPLE pid=545773 domain=Mesh=Communications.Domain=ControlPlaneMetrics links=3 view=3 status=OPERATIONAL
+SAMPLE pid=545773 domain=Mesh=Communications.Domain=ControlPlaneConfiguration links=3 view=3 status=OPERATIONAL
+SAMPLE pid=545773 domain=Mesh=Communications.Domain=Logging links=3 view=3 status=OPERATIONAL
+SAMPLE pid=545773 domain=Mesh=Communications.Domain=Authorisation links=3 view=3 status=OPERATIONAL
+SAMPLE pid=545773 domain=Mesh=Communications.Domain=Audit links=3 view=3 status=OPERATIONAL
+SAMPLE pid=545773 domain=Mesh=Communications.Domain=UserSpaceRMI links=3 view=3 status=OPERATIONAL
+START a 546544
+Dec 27, 2026 8:32:29 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 026378dc-feb9-49fb-9c3f-df466290309b, name: mhasus18-30461
+PASS discovered Concept=MeshNodeEndpoint.Role=Java5.Instance=zKCkbccKRv25Ulxn1Ces9w Concept=MeshNodeEndpoint.Role=Python5.Instance=Ltic7Y4dQQqy5d_BbeWhgQ
+PASS bidirectional RMI
+PASS exact envelopes except for both validated crossing attributes
+PASS Message Notification aggregation rejection correlation provenance heartbeat timeouts
+PASS delayed expiry without listener dispatch
+Dec 27, 2026 8:32:35 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=a873a84275ad95055f8f3c98, domain=USER_SPACE_RMI, generation=1, event=SESSION_CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=30333a6a7c0a4ceadbfe5304, target=30333a6a7c0a4ceadbfe5304, parcel=a59e5c6f0c23e8b3cac55e56, correlation=-]
+Dec 27, 2026 8:32:35 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=a873a84275ad95055f8f3c98, domain=USER_SPACE_RMI, generation=1, event=WSS_DENIED, operation=ENDPOINT_ANNOUNCEMENT, source=30333a6a7c0a4ceadbfe5304, target=30333a6a7c0a4ceadbfe5304, parcel=a59e5c6f0c23e8b3cac55e56, correlation=-]
+PASS concurrent claims, one winner, expired takeover and stale close followed by renewal
+Dec 27, 2026 8:32:36 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=6c6f6ad3ee207c39862dbd9f, domain=USER_SPACE_RMI, generation=1, event=TLS_DENIED, operation=-, source=-, target=-, parcel=-, correlation=-]
+PASS no upgrade and adjacent valid control wrong
+Dec 27, 2026 8:32:36 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=6c6f6ad3ee207c39862dbd9f, domain=USER_SPACE_RMI, generation=1, event=TLS_DENIED, operation=-, source=-, target=-, parcel=-, correlation=-]
+PASS no upgrade and adjacent valid control expired
+Dec 27, 2026 8:32:36 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=6c6f6ad3ee207c39862dbd9f, domain=USER_SPACE_RMI, generation=1, event=TLS_DENIED, operation=-, source=-, target=-, parcel=-, correlation=-]
+PASS no upgrade and adjacent valid control group
+PASS no upgrade and adjacent valid control missing certificate
+Dec 27, 2026 8:32:36 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=6c6f6ad3ee207c39862dbd9f, domain=USER_SPACE_RMI, generation=1, event=MALFORMED, operation=-, source=-, target=-, parcel=-, correlation=-]
+Dec 27, 2026 8:32:36 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=8222056a987c0329556564ac, correlation=-]
+Dec 27, 2026 8:32:36 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=be6ba5cb1bf1bb80066538ec, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=8222056a987c0329556564ac, correlation=-]
+Dec 27, 2026 8:32:36 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=8222056a987c0329556564ac, correlation=-]
+Dec 27, 2026 8:32:36 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=8ff68477ebf5e18f53ac6f17, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=8222056a987c0329556564ac, correlation=-]
+Dec 27, 2026 8:32:37 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=be6ba5cb1bf1bb80066538ec, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=f0c8bb3241f13101a06c1c50, correlation=-]
+Dec 27, 2026 8:32:37 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=f0c8bb3241f13101a06c1c50, correlation=-]
+Dec 27, 2026 8:32:37 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=f0c8bb3241f13101a06c1c50, correlation=-]
+Dec 27, 2026 8:32:37 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=8ff68477ebf5e18f53ac6f17, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=f0c8bb3241f13101a06c1c50, correlation=-]
+Dec 27, 2026 8:32:39 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=be6ba5cb1bf1bb80066538ec, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=3ad549a7b40a846815f236fe, correlation=-]
+Dec 27, 2026 8:32:39 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=3ad549a7b40a846815f236fe, correlation=-]
+Dec 27, 2026 8:32:39 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=3ad549a7b40a846815f236fe, correlation=-]
+Dec 27, 2026 8:32:39 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=8ff68477ebf5e18f53ac6f17, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=3ad549a7b40a846815f236fe, correlation=-]
+PASS conflicting ownership instrumented and excluded
+PASS withdrawal and fresh Heartbeat restore unique route and participant readiness
+Dec 27, 2026 8:32:42 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=6c6f6ad3ee207c39862dbd9f, domain=USER_SPACE_RMI, generation=1, event=WSS_DENIED, operation=ENDPOINT_ANNOUNCEMENT, source=26b2dcbf8b2862b74d37ad0a, target=26b2dcbf8b2862b74d37ad0a, parcel=8222056a987c0329556564ac, correlation=-]
+Dec 27, 2026 8:32:42 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=6c6f6ad3ee207c39862dbd9f, domain=USER_SPACE_RMI, generation=1, event=WSS_DENIED, operation=NOTIFICATION, source=25d409bab31b72ef38059add, target=944100a4a4e2b80c395e7142, parcel=35ef7b641f3fb386ce5cc7e6, correlation=-]
+Dec 27, 2026 8:32:42 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=6c6f6ad3ee207c39862dbd9f, domain=USER_SPACE_RMI, generation=1, event=WSS_DENIED, operation=NOTIFICATION, source=26b2dcbf8b2862b74d37ad0a, target=944100a4a4e2b80c395e7142, parcel=35ef7b641f3fb386ce5cc7e6, correlation=-]
+PASS credential, role, entitlement, source and provenance rejection without dispatch
+Dec 27, 2026 8:32:42 AM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:32:43 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS six fresh eligibility confirmations [12, 11, 11, 11, 11, 9]
+PASS isolated domain failover, five sockets unchanged
+EXIT b0 543194 -9
+Dec 27, 2026 8:32:45 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=AUDIT, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=62c77c9c3da416e5b9264339, target=62c77c9c3da416e5b9264339, parcel=5687951b485a33291574fd91, correlation=-]
+Dec 27, 2026 8:32:45 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=dbc979515995eee111452911, correlation=-]
+Dec 27, 2026 8:32:45 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=dbc979515995eee111452911, correlation=-]
+Dec 27, 2026 8:32:45 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=AUDIT, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=62c77c9c3da416e5b9264339, target=62c77c9c3da416e5b9264339, parcel=5687951b485a33291574fd91, correlation=-]
+Dec 27, 2026 8:32:45 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=CONTROL_PLANE_CONFIGURATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=72a3e2f66ff254a72ef44565, target=72a3e2f66ff254a72ef44565, parcel=932720dd12cd999db8b68e76, correlation=-]
+Dec 27, 2026 8:32:45 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=AUTHORISATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=22ef8fd5fdde5e17bb0f0afc, target=22ef8fd5fdde5e17bb0f0afc, parcel=629880857e3c3308d491f58a, correlation=-]
+Dec 27, 2026 8:32:45 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=8ff68477ebf5e18f53ac6f17, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=dbc979515995eee111452911, correlation=-]
+Dec 27, 2026 8:32:45 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=LOGGING, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=5415151eb34094761e2814c2, target=5415151eb34094761e2814c2, parcel=a475928a97ad81c28b3600a6, correlation=-]
+Dec 27, 2026 8:32:45 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=AUTHORISATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=22ef8fd5fdde5e17bb0f0afc, target=22ef8fd5fdde5e17bb0f0afc, parcel=629880857e3c3308d491f58a, correlation=-]
+Dec 27, 2026 8:32:45 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=CONTROL_PLANE_CONFIGURATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=72a3e2f66ff254a72ef44565, target=72a3e2f66ff254a72ef44565, parcel=932720dd12cd999db8b68e76, correlation=-]
+Dec 27, 2026 8:32:45 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=LOGGING, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=5415151eb34094761e2814c2, target=5415151eb34094761e2814c2, parcel=a475928a97ad81c28b3600a6, correlation=-]
+Dec 27, 2026 8:32:47 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=1d4b6909343b8bd14bd1eb26, correlation=-]
+Dec 27, 2026 8:32:47 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=CONTROL_PLANE_CONFIGURATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=72a3e2f66ff254a72ef44565, target=72a3e2f66ff254a72ef44565, parcel=a79f0794f3cd8ba9ba90c508, correlation=-]
+Dec 27, 2026 8:32:47 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=AUDIT, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=62c77c9c3da416e5b9264339, target=62c77c9c3da416e5b9264339, parcel=0a6beb23a9e18169d14f65cd, correlation=-]
+Dec 27, 2026 8:32:47 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=8ff68477ebf5e18f53ac6f17, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=1d4b6909343b8bd14bd1eb26, correlation=-]
+Dec 27, 2026 8:32:47 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=1d4b6909343b8bd14bd1eb26, correlation=-]
+Dec 27, 2026 8:32:47 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=CONTROL_PLANE_CONFIGURATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=72a3e2f66ff254a72ef44565, target=72a3e2f66ff254a72ef44565, parcel=a79f0794f3cd8ba9ba90c508, correlation=-]
+Dec 27, 2026 8:32:47 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=AUDIT, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=62c77c9c3da416e5b9264339, target=62c77c9c3da416e5b9264339, parcel=0a6beb23a9e18169d14f65cd, correlation=-]
+Dec 27, 2026 8:32:47 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=AUTHORISATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=22ef8fd5fdde5e17bb0f0afc, target=22ef8fd5fdde5e17bb0f0afc, parcel=b9f5c64873e9397f13acab72, correlation=-]
+Dec 27, 2026 8:32:47 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=AUTHORISATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=22ef8fd5fdde5e17bb0f0afc, target=22ef8fd5fdde5e17bb0f0afc, parcel=b9f5c64873e9397f13acab72, correlation=-]
+Dec 27, 2026 8:32:47 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=LOGGING, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=5415151eb34094761e2814c2, target=5415151eb34094761e2814c2, parcel=3e8841011d0644cb6299a30c, correlation=-]
+Dec 27, 2026 8:32:47 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=LOGGING, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=5415151eb34094761e2814c2, target=5415151eb34094761e2814c2, parcel=3e8841011d0644cb6299a30c, correlation=-]
+Dec 27, 2026 8:32:49 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=AUDIT, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=62c77c9c3da416e5b9264339, target=62c77c9c3da416e5b9264339, parcel=a1c00e97c75a279b2d02d856, correlation=-]
+Dec 27, 2026 8:32:49 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=CONTROL_PLANE_CONFIGURATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=72a3e2f66ff254a72ef44565, target=72a3e2f66ff254a72ef44565, parcel=461152a0358e447ff4a8dfac, correlation=-]
+Dec 27, 2026 8:32:49 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=CONTROL_PLANE_CONFIGURATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=72a3e2f66ff254a72ef44565, target=72a3e2f66ff254a72ef44565, parcel=461152a0358e447ff4a8dfac, correlation=-]
+Dec 27, 2026 8:32:49 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=420c72f048deee3fc4a197cd, correlation=-]
+Dec 27, 2026 8:32:49 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=AUTHORISATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=22ef8fd5fdde5e17bb0f0afc, target=22ef8fd5fdde5e17bb0f0afc, parcel=1e549935945e2fcac87f37c9, correlation=-]
+Dec 27, 2026 8:32:49 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=8ff68477ebf5e18f53ac6f17, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=420c72f048deee3fc4a197cd, correlation=-]
+Dec 27, 2026 8:32:49 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=AUDIT, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=62c77c9c3da416e5b9264339, target=62c77c9c3da416e5b9264339, parcel=a1c00e97c75a279b2d02d856, correlation=-]
+Dec 27, 2026 8:32:49 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=LOGGING, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=5415151eb34094761e2814c2, target=5415151eb34094761e2814c2, parcel=f881d9e0c295f02378e42cba, correlation=-]
+Dec 27, 2026 8:32:49 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=LOGGING, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=5415151eb34094761e2814c2, target=5415151eb34094761e2814c2, parcel=f881d9e0c295f02378e42cba, correlation=-]
+Dec 27, 2026 8:32:49 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=9911ecd9d0819a9e158e584c, domain=AUTHORISATION, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=22ef8fd5fdde5e17bb0f0afc, target=22ef8fd5fdde5e17bb0f0afc, parcel=1e549935945e2fcac87f37c9, correlation=-]
+Dec 27, 2026 8:32:49 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter$Recorder observe
+WARNING: Diagnostic[owner=65f3aab85b0e29c403932580, domain=USER_SPACE_RMI, generation=1, event=CONFLICT, operation=ENDPOINT_ANNOUNCEMENT, source=25d409bab31b72ef38059add, target=25d409bab31b72ef38059add, parcel=420c72f048deee3fc4a197cd, correlation=-]
+PASS complete JVM loss and rediscovery
+START b0 549171
+Dec 27, 2026 8:32:52 AM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 27, 2026 8:32:52 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 8:32:52 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 619b77be-08c6-4e28-a89d-60f93e367a26 initialized
+Dec 27, 2026 8:32:52 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-32051 in cluster Mesh=Communications.Domain=ControlPlaneConfiguration not found
+Dec 27, 2026 8:32:52 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-47043 in cluster Mesh=Communications.Domain=Authorisation not found
+Dec 27, 2026 8:32:53 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 4a5704c8-942b-440e-8e6c-77b85120e6dc, name: mhasus18-33388
+Dec 27, 2026 8:32:53 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-52483 in cluster Mesh=Communications.Domain=Audit not found
+Dec 27, 2026 8:32:55 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-32051 in cluster Mesh=Communications.Domain=ControlPlaneConfiguration not found
+Dec 27, 2026 8:32:55 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-37529 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:32:57 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-47043 in cluster Mesh=Communications.Domain=Authorisation not found
+Dec 27, 2026 8:32:57 AM org.jgroups.stack.GossipRouter route
+WARNING: dest a2a04bac-48d4-452f-b82a-d11cb000facc in cluster Mesh=Communications.Domain=Logging not found
+Dec 27, 2026 8:32:58 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-20454 in cluster Mesh=Communications.Domain=Logging not found
+Dec 27, 2026 8:32:58 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-52483 in cluster Mesh=Communications.Domain=Audit not found
+Dec 27, 2026 8:32:58 AM org.jgroups.stack.GossipRouter route
+WARNING: dest fb45bd97-a6c7-40b3-be7f-749a9effa069 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:32:59 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-32051 in cluster Mesh=Communications.Domain=ControlPlaneConfiguration not found
+Dec 27, 2026 8:32:59 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-47043 in cluster Mesh=Communications.Domain=Authorisation not found
+Dec 27, 2026 8:32:59 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-32051 in cluster Mesh=Communications.Domain=ControlPlaneConfiguration not found
+Dec 27, 2026 8:32:59 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-32051 in cluster Mesh=Communications.Domain=ControlPlaneConfiguration not found
+Dec 27, 2026 8:32:59 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:32:59 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-20454 in cluster Mesh=Communications.Domain=Logging not found
+Dec 27, 2026 8:33:00 AM org.jgroups.stack.GossipRouter route
+WARNING: dest a2b06a26-2a16-449d-bce8-0e9e005a56b2 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:33:01 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-47043 in cluster Mesh=Communications.Domain=Authorisation not found
+Dec 27, 2026 8:33:02 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-32051 in cluster Mesh=Communications.Domain=ControlPlaneConfiguration not found
+Dec 27, 2026 8:33:07 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:09 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+WARNING: mhasus18-33388: too many JOIN attempts (10): becoming singleton
+Dec 27, 2026 8:33:09 AM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-33388: dropped message from non-member mhasus18-4076 (view=[mhasus18-33388|0] (1) [mhasus18-33388])
+Dec 27, 2026 8:33:09 AM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-4076: dropped message from non-member mhasus18-33388 (view=[mhasus18-22692|2] (3) [mhasus18-22692, mhasus18-4076, mhasus18-17233])
+Dec 27, 2026 8:33:09 AM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-17233: dropped message from non-member mhasus18-33388 (view=[mhasus18-22692|2] (3) [mhasus18-22692, mhasus18-4076, mhasus18-17233])
+Dec 27, 2026 8:33:09 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 1ff4aa9d-8bf5-4c2d-9e48-0653c71657bd, name: mhasus18-23279
+Dec 27, 2026 8:33:13 AM org.jgroups.stack.GossipRouter route
+WARNING: dest fb45bd97-a6c7-40b3-be7f-749a9effa069 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:14 AM org.jgroups.stack.GossipRouter route
+WARNING: dest a2a04bac-48d4-452f-b82a-d11cb000facc in cluster Mesh=Communications.Domain=Logging not found
+Dec 27, 2026 8:33:16 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:17 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-37529 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:33:18 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-37529 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:33:19 AM org.jgroups.stack.GossipRouter route
+WARNING: dest fb45bd97-a6c7-40b3-be7f-749a9effa069 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:22 AM org.jgroups.stack.GossipRouter route
+WARNING: dest d0901308-cfb5-4bab-89ee-4ca88954ce88 in cluster Mesh=Communications.Domain=ControlPlaneConfiguration not found
+Dec 27, 2026 8:33:24 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:25 AM org.jgroups.stack.GossipRouter route
+WARNING: dest c010170c-1f96-412e-b230-fcdb176e70fa in cluster Mesh=Communications.Domain=Audit not found
+Dec 27, 2026 8:33:25 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:25 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+WARNING: mhasus18-23279: too many JOIN attempts (10): becoming singleton
+Dec 27, 2026 8:33:25 AM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-23279: dropped message from non-member mhasus18-18723 (view=[mhasus18-23279|0] (1) [mhasus18-23279])
+Dec 27, 2026 8:33:25 AM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-31516: dropped message from non-member mhasus18-23279 (view=[mhasus18-32051|2] (3) [mhasus18-32051, mhasus18-18723, mhasus18-31516])
+Dec 27, 2026 8:33:25 AM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-18723: dropped message from non-member mhasus18-23279 (view=[mhasus18-32051|2] (3) [mhasus18-32051, mhasus18-18723, mhasus18-31516])
+Dec 27, 2026 8:33:25 AM org.jgroups.JChannel setAddress
+INFO: local_addr: f91639cd-4a89-474c-bf72-d8615d3cf9c5, name: mhasus18-52336
+Dec 27, 2026 8:33:25 AM org.jgroups.stack.GossipRouter route
+WARNING: dest fb45bd97-a6c7-40b3-be7f-749a9effa069 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:26 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-32051 in cluster Mesh=Communications.Domain=ControlPlaneConfiguration not found
+Dec 27, 2026 8:33:26 AM org.jgroups.stack.GossipRouter route
+WARNING: dest c010170c-1f96-412e-b230-fcdb176e70fa in cluster Mesh=Communications.Domain=Audit not found
+Dec 27, 2026 8:33:27 AM org.jgroups.stack.GossipRouter route
+WARNING: dest fb45bd97-a6c7-40b3-be7f-749a9effa069 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:27 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-20454 in cluster Mesh=Communications.Domain=Logging not found
+Dec 27, 2026 8:33:27 AM org.jgroups.stack.GossipRouter route
+WARNING: dest fb45bd97-a6c7-40b3-be7f-749a9effa069 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:28 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:28 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:29 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:29 AM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-23279: dropped message from non-member mhasus18-31516 (view=[mhasus18-23279|0] (1) [mhasus18-23279])
+Dec 27, 2026 8:33:29 AM org.jgroups.stack.GossipRouter route
+WARNING: dest fb45bd97-a6c7-40b3-be7f-749a9effa069 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:30 AM org.jgroups.stack.GossipRouter route
+WARNING: dest fb45bd97-a6c7-40b3-be7f-749a9effa069 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:30 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 1bc0aace-b414-433f-be90-d589766feb70, name: mhasus18-43213
+Dec 27, 2026 8:33:30 AM org.jgroups.stack.GossipRouter route
+WARNING: dest fb45bd97-a6c7-40b3-be7f-749a9effa069 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:30 AM org.jgroups.JChannel setAddress
+INFO: local_addr: e8dc95b7-9efd-4bc9-9241-c829d9decf9a, name: mhasus18-54683
+Dec 27, 2026 8:33:30 AM org.jgroups.JChannel setAddress
+INFO: local_addr: e0adfac5-cdc4-4ace-b549-24daeaf45181, name: mhasus18-45730
+Dec 27, 2026 8:33:31 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:33:31 AM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 27, 2026 8:33:31 AM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 27, 2026 8:33:31 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:31 AM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 27, 2026 8:33:31 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:33:31 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:33:31 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:33:31 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:33:31 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS 21 registrations, 18 unique CDI selections, restricted types, live update rejected
+Mesh assessment OPERATIONAL
+SAMPLE pid=549171 domain=Mesh=Communications.Domain=ControlPlaneMetrics links=3 view=1 status=OPERATIONAL
+SAMPLE pid=549171 domain=Mesh=Communications.Domain=ControlPlaneConfiguration links=3 view=1 status=OPERATIONAL
+SAMPLE pid=549171 domain=Mesh=Communications.Domain=Logging links=3 view=3 status=OPERATIONAL
+SAMPLE pid=549171 domain=Mesh=Communications.Domain=Authorisation links=3 view=3 status=OPERATIONAL
+SAMPLE pid=549171 domain=Mesh=Communications.Domain=Audit links=3 view=3 status=OPERATIONAL
+SAMPLE pid=549171 domain=Mesh=Communications.Domain=UserSpaceRMI links=3 view=4 status=OPERATIONAL
+Dec 27, 2026 8:33:31 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:31 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+Dec 27, 2026 8:33:32 AM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-22692 in cluster Mesh=Communications.Domain=ControlPlaneMetrics not found
+PASS six fresh eligibility confirmations [36, 33, 33, 33, 33, 31]
+PASS startup without preferred and non-preemption on preferred return
+EXIT b0 549171 -9
+EXIT b2 545773 -9
+EXIT b1 545193 -9
+START b0 554580
+Dec 27, 2026 8:33:33 AM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 27, 2026 8:33:33 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 8:33:33 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 02a3cc7d-17e3-463b-8db2-94d0c0e8045e initialized
+Dec 27, 2026 8:33:34 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 8c5d869e-6ea5-4b20-800f-f38f53f70a57, name: mhasus18-2802
+Dec 27, 2026 8:33:35 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-2802: no members discovered after 1502 ms: creating cluster as coordinator
+Dec 27, 2026 8:33:35 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 7def4c19-ad13-4753-b0f1-976d1b2bb57f, name: mhasus18-31644
+Dec 27, 2026 8:33:37 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-31644: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 8:33:37 AM org.jgroups.JChannel setAddress
+INFO: local_addr: c5a7ca17-4db8-43fc-9d4c-a3144676382b, name: mhasus18-60464
+Dec 27, 2026 8:33:38 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-60464: no members discovered after 1501 ms: creating cluster as coordinator
+Dec 27, 2026 8:33:38 AM org.jgroups.JChannel setAddress
+INFO: local_addr: a095ae1e-fc22-444e-88d3-0e9bdde45068, name: mhasus18-49239
+Dec 27, 2026 8:33:40 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-49239: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 8:33:40 AM org.jgroups.JChannel setAddress
+INFO: local_addr: fae20c8c-6b8a-4c47-b4da-56f53145111b, name: mhasus18-56681
+Dec 27, 2026 8:33:42 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-56681: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 8:33:42 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 9ffd3771-a400-408b-98fd-a643dac71fcc, name: mhasus18-44816
+Dec 27, 2026 8:33:43 AM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-30461: dropped message from non-member mhasus18-44816 (view=[mhasus18-37001|5] (4) [mhasus18-37001, mhasus18-34504, mhasus18-30461, mhasus18-45730])
+Dec 27, 2026 8:33:43 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:33:43 AM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 27, 2026 8:33:43 AM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 27, 2026 8:33:43 AM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 27, 2026 8:33:43 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:33:43 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:33:43 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:33:43 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:33:43 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS 21 registrations, 18 unique CDI selections, restricted types, live update rejected
+Mesh assessment DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=ControlPlaneMetrics links=1 view=1 status=DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=ControlPlaneConfiguration links=1 view=1 status=DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=Logging links=1 view=1 status=DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=Authorisation links=1 view=1 status=DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=Audit links=1 view=1 status=DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=UserSpaceRMI links=1 view=1 status=DEGRADED
+PASS six fresh eligibility confirmations [38, 35, 35, 35, 35, 33]
+Dec 27, 2026 8:33:45 AM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-44816: dropped message from non-member mhasus18-30461 (view=[mhasus18-44816|0] (1) [mhasus18-44816])
+Dec 27, 2026 8:33:51 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:33:59 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:01 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:01 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:01 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:02 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:02 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:02 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:02 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:02 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:02 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:03 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:03 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:03 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:03 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:03 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:03 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:03 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:04 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:04 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:04 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:04 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:04 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:04 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:05 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:05 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:05 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:05 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:05 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:05 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:06 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:06 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:06 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:06 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:06 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:06 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:07 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:07 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:07 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:07 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:07 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:07 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:08 AM org.jgroups.stack.GossipRouter route
+WARNING: dest e0adfac5-cdc4-4ace-b549-24daeaf45181 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:08 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 15e8ac98-686f-4e28-a5b7-7d52ef40f0fe in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+Dec 27, 2026 8:34:08 AM org.jgroups.stack.GossipRouter route
+WARNING: dest 03ed777d-fca4-43e0-a899-98e6210bcfd6 in cluster Mesh=Communications.Domain=UserSpaceRMI not found
+PASS total outage, recovery, identities stable, seven expected Python dispatches, zero duplicates
+EXIT a 546544 0
+Mesh assessment DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=ControlPlaneMetrics links=1 view=1 status=DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=ControlPlaneConfiguration links=1 view=1 status=DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=Logging links=1 view=1 status=DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=Authorisation links=1 view=1 status=DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=Audit links=1 view=1 status=DEGRADED
+SAMPLE pid=554580 domain=Mesh=Communications.Domain=UserSpaceRMI links=1 view=1 status=DEGRADED
+Dec 27, 2026 8:34:08 AM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:34:08 AM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:34:08 AM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:34:08 AM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:34:08 AM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 27, 2026 8:34:08 AM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+PASS reconstructed STOPPED plant snapshot and stable identity
+RELEASED b0
+Dec 27, 2026 8:34:08 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 02a3cc7d-17e3-463b-8db2-94d0c0e8045e shut down
+EXIT b0 554580 0
+PASS bounded shutdown, all 36 ports released
