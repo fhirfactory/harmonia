@@ -1,0 +1,4 @@
+Production JavaDoc --release 21 -Xdoclint:all -Werror exit 0, empty diagnostics
+PASS whitespace, conflict markers, private key markers, source lengths: 44
+{'calliope': [], 'mechane-foundation': ['calliope'], 'mechane-moirai': ['mechane-foundation'], 'mechane-mesh': ['mechane-foundation']}
+PASS Maven module DAG

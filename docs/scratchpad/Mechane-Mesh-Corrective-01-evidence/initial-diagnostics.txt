@@ -1,0 +1,17 @@
+[ERROR] net.fhirfactory.harmonia.mechane.mesh.node.TransportRejectionTest.lateSubmissionAfterCleanTermination -- Time elapsed: 0.020 s <<< ERROR!
+java.lang.ExceptionInInitializerError
+	at org.jgroups.logging.LogFactory.<clinit>(LogFactory.java:32)
+	at org.jgroups.util.ThreadPool.init(ThreadPool.java:198)
+	at net.fhirfactory.harmonia.mechane.mesh.node.TransportRejectionTest.lateSubmissionAfterCleanTermination(TransportRejectionTest.java:49)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.RuntimeException: java.net.SocketException: Operation not permitted (Socket creation failed)
+	at org.jgroups.util.Util.<clinit>(Util.java:137)
+[ERROR] COMPILATION ERROR :
+[ERROR] /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-bridge/src/test/java/net/fhirfactory/harmonia/mechane/mesh/bridge/BridgePeer.java:[82,29] record(java.lang.String) is not public in net.fhirfactory.harmonia.mechane.mesh.node.MeshEvents; cannot be accessed from outside package
+[ERROR] /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-bridge/src/test/java/net/fhirfactory/harmonia/mechane/mesh/bridge/BridgePeer.java:[111,45] cannot find symbol
+[ERROR] /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-bridge/src/test/java/net/fhirfactory/harmonia/mechane/mesh/bridge/BridgePeer.java:[120,69] address(net.fhirfactory.harmonia.model.core.naming.Topic) is not public in net.fhirfactory.harmonia.mechane.mesh.node.MeshNodeController; cannot be accessed from outside package
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:testCompile (default-testCompile) on project mechane-mesh-bridge: Compilation failure: Compilation failure:
+[ERROR] /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-bridge/src/test/java/net/fhirfactory/harmonia/mechane/mesh/bridge/BridgePeer.java:[82,29] record(java.lang.String) is not public in net.fhirfactory.harmonia.mechane.mesh.node.MeshEvents; cannot be accessed from outside package
+[ERROR] /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-bridge/src/test/java/net/fhirfactory/harmonia/mechane/mesh/bridge/BridgePeer.java:[111,45] cannot find symbol

@@ -46,6 +46,7 @@
         <module>calliope</module>
         <module>mechane/mechane-foundation</module>
         <module>mechane/mechane-moirai</module>
+        <module>mechane/mechane-mesh</module>
         <module>themis</module>
         <module>echo</module>
         <module>kybernetes</module>

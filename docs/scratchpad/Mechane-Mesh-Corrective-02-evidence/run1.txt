@@ -1,0 +1,20 @@
+b0 subject=CN = b0
+sha256 Fingerprint=09:84:DB:CB:CC:DE:8B:E0:4B:DD:74:4F:A5:1A:72:C2:26:E9:40:23:BD:1E:F8:91:C7:33:3D:FF:AA:8B:C1:64
+b1 subject=CN = b1
+sha256 Fingerprint=5B:F7:8B:3F:6A:D6:62:CE:5B:1F:47:4B:4B:D4:11:32:7D:A7:79:DD:D8:ED:DF:89:EB:1E:A4:A5:AD:6D:16:EF
+b2 subject=CN = b2
+sha256 Fingerprint=0C:DF:8C:8B:F9:80:9C:D4:2A:19:9B:CF:FC:5A:74:99:78:46:13:0D:A4:BC:84:F0:D0:93:9D:72:E1:34:E2:C8
+a subject=CN = a
+sha256 Fingerprint=B1:3D:34:A6:9E:AB:96:C0:73:42:B8:5B:FF:BA:C4:DB:97:4A:87:35:C3:06:C4:56:D3:9F:58:C7:9E:3B:91:97
+group subject=CN = group
+sha256 Fingerprint=55:A4:F1:5B:2F:2D:02:AA:22:7B:96:61:D5:B3:08:1A:9C:D5:95:3F:6B:46:74:F5:CB:13:5C:D2:EF:7F:E7:FC
+py subject=CN = py
+sha256 Fingerprint=21:DB:12:13:4E:F0:15:85:C3:6C:6E:EB:3E:2E:4A:2C:D8:C2:76:AE:6F:A2:33:BE:75:E9:F3:D1:2E:8B:05:CE
+Traceback (most recent call last):
+  File "/home/hunterm/Development/Code/harmonia/docs/scratchpad/Mechane-Mesh-Corrective-02-evidence/run.py", line 110, in <module>
+    exec(compile(base,'overlay','exec'))
+  File "overlay", line 343, in <module>
+  File "overlay", line 142, in run
+  File "/usr/lib/python3.12/socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted

@@ -1,0 +1,162 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Harmonia Platform Parent                                           [pom]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library)            [jar]
+[INFO] Harmonia :: Mechane Foundation                                     [jar]
+[INFO] Harmonia :: Mechane Moirai                                         [jar]
+[INFO] Harmonia :: Mechane Mesh                                           [pom]
+[INFO] Harmonia :: Mechane Mesh Node                                      [jar]
+[INFO] Harmonia :: Mechane Mesh Bridge                                    [jar]
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:harmonia-parent >--------------
+[INFO] Building Harmonia Platform Parent 0.1.0-SNAPSHOT                   [1/7]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -----------------< net.fhirfactory.harmonia:calliope >------------------
+[INFO] Building Harmonia :: Calliope (Canonical Model & Schema Library) 0.1.0-SNAPSHOT [2/7]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ calliope ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/calliope/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ calliope ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 8 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] ------------< net.fhirfactory.harmonia:mechane-foundation >-------------
+[INFO] Building Harmonia :: Mechane Foundation 0.1.0-SNAPSHOT             [3/7]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ mechane-foundation ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-foundation/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ mechane-foundation ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 30 source files with javac [debug release 21] to target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ mechane-foundation ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-foundation/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ mechane-foundation ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug release 21] to target/test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:mechane-moirai >---------------
+[INFO] Building Harmonia :: Mechane Moirai 0.1.0-SNAPSHOT                 [4/7]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ mechane-moirai ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-moirai/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ mechane-moirai ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug release 21] to target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ mechane-moirai ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-moirai/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ mechane-moirai ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug release 21] to target/test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] ---------------< net.fhirfactory.harmonia:mechane-mesh >----------------
+[INFO] Building Harmonia :: Mechane Mesh 0.1.0-SNAPSHOT                   [5/7]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -------------< net.fhirfactory.harmonia:mechane-mesh-node >-------------
+[INFO] Building Harmonia :: Mechane Mesh Node 0.1.0-SNAPSHOT              [6/7]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ mechane-mesh-node ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ mechane-mesh-node ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 33 source files with javac [debug release 21] to target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ mechane-mesh-node ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ mechane-mesh-node ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug release 21] to target/test-classes
+[INFO] /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node/src/test/java/net/fhirfactory/harmonia/mechane/mesh/node/components/TransportProbe.java: /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node/src/test/java/net/fhirfactory/harmonia/mechane/mesh/node/components/TransportProbe.java uses or overrides a deprecated API.
+[INFO] /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node/src/test/java/net/fhirfactory/harmonia/mechane/mesh/node/components/TransportProbe.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.1:test-jar (default) @ mechane-mesh-node ---
+[INFO] Building jar: /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node/target/mechane-mesh-node-0.1.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] ------------< net.fhirfactory.harmonia:mechane-mesh-bridge >------------
+[INFO] Building Harmonia :: Mechane Mesh Bridge 0.1.0-SNAPSHOT            [7/7]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ mechane-mesh-bridge ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-bridge/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ mechane-mesh-bridge ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [debug release 21] to target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ mechane-mesh-bridge ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-bridge/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ mechane-mesh-bridge ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug release 21] to target/test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --- maven-dependency-plugin:3.7.0:build-classpath (live-fixture-classpath) @ mechane-mesh-bridge ---
+[INFO] Skipped writing classpath file '/home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-bridge/target/live-classpath.txt'.  No changes found.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Harmonia Platform Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] Harmonia Platform Parent ........................... SUCCESS [  0.001 s]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library) SUCCESS [  0.286 s]
+[INFO] Harmonia :: Mechane Foundation ..................... SUCCESS [  1.150 s]
+[INFO] Harmonia :: Mechane Moirai ......................... SUCCESS [  0.440 s]
+[INFO] Harmonia :: Mechane Mesh ........................... SUCCESS [  0.000 s]
+[INFO] Harmonia :: Mechane Mesh Node ...................... SUCCESS [  0.754 s]
+[INFO] Harmonia :: Mechane Mesh Bridge .................... SUCCESS [  0.661 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.480 s
+[INFO] Finished at: 2026-12-26T23:47:24+11:00
+[INFO] ------------------------------------------------------------------------

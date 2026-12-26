@@ -1,0 +1,1 @@
+Strict JavaDoc exit status 0

@@ -278,6 +278,7 @@ with explicit field conversions.
 | interactionType | MechaneMeshInteractionTypeEnum | Enumeration name as text |
 | interactionTopic | Topic | Text string |
 | sendInstant | Instant | ISO-8601 UTC text string |
+| expiryInstant | Absolute exclusive expiry Instant | ISO-8601 UTC text string |
 | payloadType | Topic | Text string |
 | payload | Binary content | Native byte string |
 
@@ -302,7 +303,7 @@ The interaction types are `RMI_REQUEST`, `RMI_RESPONSE`, `MESSAGE`,
 
 Exclude Java object serialisation, fully qualified Java class names, reflection
 artefacts, Base64 payloads and language-specific default object mappings.
-Jackson CBOR and Python cbor2 are candidates for evaluation.
+Use Jackson CBOR in Java and the corresponding Python cbor2 map representation.
 
 <a id="mesh-trust"></a>
 
@@ -405,19 +406,43 @@ authentication protocol.
 
 <a id="open-engineering"></a>
 
-## 11. Outstanding engineering considerations
+## 11. Accepted delivery and reachability decisions
 
-The following remain open for subsequent resolution.
+The originating MeshNodeEndpoint sets `Instant expiryInstant` once. RMI_REQUEST
+and MESSAGE use the effective response timeout, including overrides. A
+HEARTBEAT_CHALLENGE uses its response window. Each response retains its
+request deadline and must be suppressed if already out of time. NOTIFICATION
+uses an independently configurable lifetime. ENDPOINT_ANNOUNCEMENT uses a
+bounded discovery lease renewed by fresh announcements. Deployment requires
+reasonably synchronised clocks. MeshBridge preserves expiry. Reconnection and
+retransmission cannot extend it. Reject and instrument arrivals at or past
+expiry before functional dispatch. Expiry alone never interrupts work in progress.
 
-- Selection and verification of the appropriate stock JGroups authenticated
-  cluster admission configuration.
-- Compatibility with the actual WildFly runtime.
-- Implementation of identity correlation and anomaly reporting.
-- Behaviour during complete MeshBridge JVM failure.
-- Concurrent cross-bridge ownership conflicts and stale withdrawal ordering.
-- Delayed parcel delivery following transport recovery.
-- Parcel expiry and stale interaction handling.
+Rely on transport duplicate suppression. Test duplicate delivery during failure
+and recovery. A Mesh duplicate cache requires executable justification and
+separate approval. Mesh never retries functional interactions automatically.
+Functional Integration APIs own retry decisions and operation idempotency.
 
-Detailed language bindings and announcement addressing also remain open.
-No implementation or formal Enterprise Architecture reconciliation is
-authorised by this scratchpad.
+If multiple valid Bridge associations claim one Endpoint Instance Topic,
+detect, instrument and report the conflict. Exclude that endpoint from
+resolution until membership, Heartbeat and expiry establish unambiguous valid
+reachability. Never choose an arbitrary association. Introduce no distributed
+lock or additional consensus mechanism.
+
+## 12. Accepted implementation sequence
+
+1. **Native Java Mesh** covers the parcel and CBOR, listener registration and
+   dispatch, JGroups MeshNodeEndpoint, MeshNodeController, MeshRepeater,
+   authentication, identity correlation and native Java transport verification.
+2. **MeshBridge and Python** covers WebSocket transport, MeshBridge ProcessingPlant,
+   native Python participants, provenance enrichment, bridged discovery and
+   reachability, affinity-based non-preemptive failover and concurrent Bridge ownership.
+3. **ProcessingPlant integration and assurance** covers all six mandatory domains,
+   full ProcessingPlant lifecycle integration, Moirai execution management,
+   metrics and wellbeing integration, failure recovery and WildFly verification.
+
+The separate assignment authorises only Increment 1. See the
+[engineering notes](Mechane-Mesh-Increment-01-engineering-notes.md) for the
+native bindings, stock admission selection, verification and remaining limits.
+Whole MeshBridge JVM loss and stale withdrawal ordering require subsequent
+verification. Formal Enterprise Architecture reconciliation remains open.

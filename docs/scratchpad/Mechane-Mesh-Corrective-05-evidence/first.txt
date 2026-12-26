@@ -1,0 +1,683 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Harmonia Platform Parent                                           [pom]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library)            [jar]
+[INFO] Harmonia :: Mechane Foundation                                     [jar]
+[INFO] Harmonia :: Mechane Moirai                                         [jar]
+[INFO] Harmonia :: Mechane Mesh                                           [pom]
+[INFO] Harmonia :: Mechane Mesh Node                                      [jar]
+[INFO] Harmonia :: Mechane Mesh Bridge                                    [jar]
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:harmonia-parent >--------------
+[INFO] Building Harmonia Platform Parent 0.1.0-SNAPSHOT                   [1/7]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -----------------< net.fhirfactory.harmonia:calliope >------------------
+[INFO] Building Harmonia :: Calliope (Canonical Model & Schema Library) 0.1.0-SNAPSHOT [2/7]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ calliope ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/calliope/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ calliope ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 8 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ calliope ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ calliope ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.frameworks.configuration.HarmoniaEnvironmentPropertiesTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.882 s -- in net.fhirfactory.harmonia.frameworks.configuration.HarmoniaEnvironmentPropertiesTest
+[INFO] Running net.fhirfactory.harmonia.frameworks.concurrent.ProtectedResourceConcurrencyTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in net.fhirfactory.harmonia.frameworks.concurrent.ProtectedResourceConcurrencyTest
+[INFO] Running net.fhirfactory.harmonia.frameworks.concurrent.ProtectedResourceContractTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.440 s -- in net.fhirfactory.harmonia.frameworks.concurrent.ProtectedResourceContractTest
+[INFO] Running net.fhirfactory.harmonia.model.configuration.ConfigurationDeclarationsTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in net.fhirfactory.harmonia.model.configuration.ConfigurationDeclarationsTest
+[INFO] Running net.fhirfactory.harmonia.model.configuration.ConfigurationObjectTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in net.fhirfactory.harmonia.model.configuration.ConfigurationObjectTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingXmlCodecTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.080 s -- in net.fhirfactory.harmonia.model.core.naming.NamingXmlCodecTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.canonical.CanonicalParserTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in net.fhirfactory.harmonia.model.core.naming.canonical.CanonicalParserTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in net.fhirfactory.harmonia.model.core.naming.NamingBoundaryTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.NamingStructureTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in net.fhirfactory.harmonia.model.core.naming.NamingStructureTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.MaskCanonicalExpressionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.core.naming.MaskCanonicalExpressionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.naming.TopicTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.MatchDiagnosticsTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in net.fhirfactory.harmonia.model.core.naming.MatchDiagnosticsTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.VersionConstraintTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.core.naming.VersionConstraintTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.SerializationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.054 s -- in net.fhirfactory.harmonia.model.core.naming.SerializationTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.ConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.naming.ConcurrencyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicMaskTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.naming.TopicMaskTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicBuilderTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in net.fhirfactory.harmonia.model.core.naming.TopicBuilderTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.matching.FieldPatternTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in net.fhirfactory.harmonia.model.core.naming.matching.FieldPatternTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.ResourceBoundsTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in net.fhirfactory.harmonia.model.core.naming.ResourceBoundsTest
+[INFO] Running net.fhirfactory.harmonia.model.core.naming.TopicCanonicalParserTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in net.fhirfactory.harmonia.model.core.naming.TopicCanonicalParserTest
+[INFO] Running net.fhirfactory.harmonia.model.core.workflow.entity.DeltionMetadataTransitionTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s -- in net.fhirfactory.harmonia.model.core.workflow.entity.DeltionMetadataTransitionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.workflow.entity.PragmaAssemblyTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in net.fhirfactory.harmonia.model.core.workflow.entity.PragmaAssemblyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.CalliopePackageBoundaryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in net.fhirfactory.harmonia.model.core.CalliopePackageBoundaryTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRevisionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRevisionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestMaskTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestMaskTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationVocabularyTest
+[INFO] Tests run: 156, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationVocabularyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationMetadataTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationMetadataTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.PragmaAdapterCompatibilityTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.model.core.information.entity.PragmaAdapterCompatibilityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.AuditParcelContentTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.core.information.entity.AuditParcelContentTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRelationshipTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitRelationshipTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.SingleRepresentationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in net.fhirfactory.harmonia.model.core.information.entity.SingleRepresentationTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.StandardDefinedTopicHierarchyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.core.information.entity.StandardDefinedTopicHierarchyTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitIdentityTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitIdentityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestRevisionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestRevisionTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.AuditParcelTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in net.fhirfactory.harmonia.model.core.information.entity.AuditParcelTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationStructureTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationStructureTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationUnitDigestTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationRepresentationTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationRepresentationTest
+[INFO] Running net.fhirfactory.harmonia.model.core.information.entity.InformationQualityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.core.information.entity.InformationQualityTest
+[INFO] Running net.fhirfactory.harmonia.model.core.security.RoleRetrievalScopeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.core.security.RoleRetrievalScopeTest
+[INFO] Running net.fhirfactory.harmonia.model.core.security.ThemisSecurityModelTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in net.fhirfactory.harmonia.model.core.security.ThemisSecurityModelTest
+[INFO] Running net.fhirfactory.harmonia.model.core.operations.entity.DeltionContractTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.core.operations.entity.DeltionContractTest
+[INFO] Running net.fhirfactory.harmonia.model.core.operations.entity.datatypes.OperationalReferenceTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in net.fhirfactory.harmonia.model.core.operations.entity.datatypes.OperationalReferenceTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.ElementDigestMatchingTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.cim.ElementDigestMatchingTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.ElementDigestEntryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in net.fhirfactory.harmonia.model.cim.ElementDigestEntryTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.DatatypesTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.cim.DatatypesTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_05RangePrecisionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_05RangePrecisionTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_02ContactNameTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_02ContactNameTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_06TemporalTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_06TemporalTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.MetadataTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.cim.datatypes.MetadataTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_04MetadataTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_04MetadataTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.HealthcareDirectoryFixtureTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.cim.datatypes.HealthcareDirectoryFixtureTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_05QuantityRangeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_05QuantityRangeTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.TemporalTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.model.cim.datatypes.TemporalTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_07PositiveIntLexicalTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_07PositiveIntLexicalTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.QuantityTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in net.fhirfactory.harmonia.model.cim.datatypes.QuantityTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_07PrimitiveFidelityTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_07PrimitiveFidelityTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_03ReferenceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_03ReferenceTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.LaboratoryObservationFixtureTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in net.fhirfactory.harmonia.model.cim.datatypes.LaboratoryObservationFixtureTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.NamesContactsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in net.fhirfactory.harmonia.model.cim.datatypes.NamesContactsTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.ReferenceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in net.fhirfactory.harmonia.model.cim.datatypes.ReferenceTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.TerminologyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in net.fhirfactory.harmonia.model.cim.datatypes.TerminologyTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_06LeapPrecisionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_06LeapPrecisionTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.PrimitiveValueTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in net.fhirfactory.harmonia.model.cim.datatypes.PrimitiveValueTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_01CodingTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in net.fhirfactory.harmonia.model.cim.datatypes.CorrectiveI2_01CodingTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.datatypes.FhirR5CorrespondenceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.cim.datatypes.FhirR5CorrespondenceTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.InternalReferenceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.model.cim.InternalReferenceTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.RelationshipTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.cim.RelationshipTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.HierarchyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in net.fhirfactory.harmonia.model.cim.HierarchyTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.DataConceptAspectTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.model.cim.DataConceptAspectTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.ElementDigestIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in net.fhirfactory.harmonia.model.cim.ElementDigestIntegrationTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.ElementDigestTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in net.fhirfactory.harmonia.model.cim.ElementDigestTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.ElementInspectionTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in net.fhirfactory.harmonia.model.cim.ElementInspectionTest
+[INFO] Running net.fhirfactory.harmonia.model.cim.ArchiMateModelIncorporationInvariantTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in net.fhirfactory.harmonia.model.cim.ArchiMateModelIncorporationInvariantTest
+[INFO] Running net.fhirfactory.harmonia.model.operations.OperationalStateTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in net.fhirfactory.harmonia.model.operations.OperationalStateTest
+[INFO] Running net.fhirfactory.harmonia.model.operations.SoftwareComponentTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in net.fhirfactory.harmonia.model.operations.SoftwareComponentTest
+[INFO] Running net.fhirfactory.harmonia.model.operations.HeartbeatTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in net.fhirfactory.harmonia.model.operations.HeartbeatTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 619, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ------------< net.fhirfactory.harmonia:mechane-foundation >-------------
+[INFO] Building Harmonia :: Mechane Foundation 0.1.0-SNAPSHOT             [3/7]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ mechane-foundation ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-foundation/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ mechane-foundation ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ mechane-foundation ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-foundation/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ mechane-foundation ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ mechane-foundation ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.mechane.foundation.components.MechaneSoftwareComponentTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.199 s -- in net.fhirfactory.harmonia.mechane.foundation.components.MechaneSoftwareComponentTest
+[INFO] Running net.fhirfactory.harmonia.mechane.foundation.components.FoundationCdiTest
+Dec 27, 2026 12:00:23 AM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container ee7e2c98-f36f-4d48-9c2d-f52bbaf341bf initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container ee7e2c98-f36f-4d48-9c2d-f52bbaf341bf shut down
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.292 s -- in net.fhirfactory.harmonia.mechane.foundation.components.FoundationCdiTest
+[INFO] Running net.fhirfactory.harmonia.mechane.foundation.components.ProcessingPlantTest
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container cdfd630f-8dd6-4442-8797-933106c0ec60 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container cdfd630f-8dd6-4442-8797-933106c0ec60 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 5d54bb29-1618-4d3b-8a3e-7f7fd43e172f initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 5d54bb29-1618-4d3b-8a3e-7f7fd43e172f shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container bc2e508d-88a6-4a14-bd5a-53266977ea43 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container bc2e508d-88a6-4a14-bd5a-53266977ea43 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 43e0d3d8-2e98-4819-952a-7f74b725ed54 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bean.ManagedBean destroy
+ERROR: WELD-000019: Error destroying an instance net.fhirfactory.harmonia.mechane.foundation.components.PlantFixture$TestPlant@68ed96ca of Managed Bean [class net.fhirfactory.harmonia.mechane.foundation.components.PlantFixture$TestPlant] with qualifiers [@Any @Default]
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 43e0d3d8-2e98-4819-952a-7f74b725ed54 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 4f3a4fe7-d63b-4d34-b87a-b00877467ce9 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 4f3a4fe7-d63b-4d34-b87a-b00877467ce9 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container dee69c8e-4aaa-4fce-b817-107a97a52bb4 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bean.ManagedBean destroy
+ERROR: WELD-000019: Error destroying an instance net.fhirfactory.harmonia.mechane.foundation.components.PlantFixture$TestPlant@59221b97 of Managed Bean [class net.fhirfactory.harmonia.mechane.foundation.components.PlantFixture$TestPlant] with qualifiers [@Any @Default]
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container dee69c8e-4aaa-4fce-b817-107a97a52bb4 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container b6a2ae5a-db66-4596-b21b-c7266e13e80f initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bean.ManagedBean destroy
+ERROR: WELD-000019: Error destroying an instance net.fhirfactory.harmonia.mechane.foundation.components.PlantFixture$TestPlant@6c2d4cc6 of Managed Bean [class net.fhirfactory.harmonia.mechane.foundation.components.PlantFixture$TestPlant] with qualifiers [@Any @Default]
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container b6a2ae5a-db66-4596-b21b-c7266e13e80f shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 49ce8d99-0a91-4550-8c17-65db91264119 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 49ce8d99-0a91-4550-8c17-65db91264119 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 52f564f0-6712-427c-9f2e-6532c122d1a1 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 52f564f0-6712-427c-9f2e-6532c122d1a1 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container a2ab36e1-9297-4b56-b074-5190d50f7bf6 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container a2ab36e1-9297-4b56-b074-5190d50f7bf6 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container ad875882-a7d1-45c5-a6a0-fc5a7a1e641b initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container ad875882-a7d1-45c5-a6a0-fc5a7a1e641b shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 4ffcae19-82c7-4653-b021-8b9498534518 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 4ffcae19-82c7-4653-b021-8b9498534518 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container d86dad3d-4d0a-4bec-864a-1555be5bc677 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container d86dad3d-4d0a-4bec-864a-1555be5bc677 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 907e32f1-d076-4d3d-9952-1bac2f4fddfd initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 907e32f1-d076-4d3d-9952-1bac2f4fddfd shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 8c6ee498-3f14-486f-baf9-f10be49a7744 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 8c6ee498-3f14-486f-baf9-f10be49a7744 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container eb3abd86-52ef-4c4d-bdc2-9175102f8689 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container eb3abd86-52ef-4c4d-bdc2-9175102f8689 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container d68ed6c7-9b98-40d9-91c4-ba670c933112 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container d68ed6c7-9b98-40d9-91c4-ba670c933112 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container b036f24c-7549-4b47-bd24-a6e1c2f3ad00 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container b036f24c-7549-4b47-bd24-a6e1c2f3ad00 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 0da56eb2-1f8e-4916-a81d-e81a3c4808d5 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 0da56eb2-1f8e-4916-a81d-e81a3c4808d5 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container f677d6de-c9cc-405d-888c-34461fb0edc5 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container f677d6de-c9cc-405d-888c-34461fb0edc5 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container d4b02bca-2083-4dee-bb6e-ddf15f9daa5b initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container d4b02bca-2083-4dee-bb6e-ddf15f9daa5b shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 171485df-27ad-4995-a91f-608abc2031dd initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 171485df-27ad-4995-a91f-608abc2031dd shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container c095d8e0-3a1b-41fa-a932-a349f71492b8 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container c095d8e0-3a1b-41fa-a932-a349f71492b8 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container c2e7cb63-8863-4350-8177-87ae35555819 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container c2e7cb63-8863-4350-8177-87ae35555819 shut down
+Dec 27, 2026 12:00:24 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 995a0854-f5e9-48de-afc3-82641f7a4025 initialized
+Dec 27, 2026 12:00:24 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 995a0854-f5e9-48de-afc3-82641f7a4025 shut down
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.777 s -- in net.fhirfactory.harmonia.mechane.foundation.components.ProcessingPlantTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --------------< net.fhirfactory.harmonia:mechane-moirai >---------------
+[INFO] Building Harmonia :: Mechane Moirai 0.1.0-SNAPSHOT                 [4/7]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ mechane-moirai ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-moirai/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ mechane-moirai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ mechane-moirai ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-moirai/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ mechane-moirai ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ mechane-moirai ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.mechane.moirai.MoiraiTest
+Dec 27, 2026 12:00:25 AM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 27, 2026 12:00:25 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 07701216-1fbf-4e00-a064-74ace3497a37 initialized
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 07701216-1fbf-4e00-a064-74ace3497a37 shut down
+Dec 27, 2026 12:00:25 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container ccba242d-47a0-4644-a7eb-228ca261952b initialized
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container ccba242d-47a0-4644-a7eb-228ca261952b shut down
+Dec 27, 2026 12:00:25 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 3c47e612-fc38-4905-9d30-ad4039e87761 initialized
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 3c47e612-fc38-4905-9d30-ad4039e87761 shut down
+Dec 27, 2026 12:00:25 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 68c08bfc-e2e5-40c3-8f9d-f7b6b5938b8e initialized
+Dec 27, 2026 12:00:25 AM org.jboss.weld.bean.ManagedBean destroy
+ERROR: WELD-000019: Error destroying an instance net.fhirfactory.harmonia.mechane.moirai.MoiraiFixture$Plant@30c31dd7 of Managed Bean [class net.fhirfactory.harmonia.mechane.moirai.MoiraiFixture$Plant] with qualifiers [@Any @Default]
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 68c08bfc-e2e5-40c3-8f9d-f7b6b5938b8e shut down
+Dec 27, 2026 12:00:25 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container fa852ed5-a148-41ba-a620-06e85d1099aa initialized
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container fa852ed5-a148-41ba-a620-06e85d1099aa shut down
+Dec 27, 2026 12:00:25 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 702d2072-a226-4b1e-80e1-a2e58578db96 initialized
+Dec 27, 2026 12:00:25 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 702d2072-a226-4b1e-80e1-a2e58578db96 shut down
+Dec 27, 2026 12:00:25 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container acd06345-c270-4e52-a05e-24f2662f8a7f initialized
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container acd06345-c270-4e52-a05e-24f2662f8a7f shut down
+Dec 27, 2026 12:00:26 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container fd6978ae-6193-4893-afe9-ae7d72206297 initialized
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container fd6978ae-6193-4893-afe9-ae7d72206297 shut down
+Dec 27, 2026 12:00:26 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 8ac27b6f-043b-450f-bce0-a0aa8b387ae0 initialized
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 8ac27b6f-043b-450f-bce0-a0aa8b387ae0 shut down
+Dec 27, 2026 12:00:26 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 5143247a-73ff-4eb9-87ca-9608c160e1b7 initialized
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 5143247a-73ff-4eb9-87ca-9608c160e1b7 shut down
+Dec 27, 2026 12:00:26 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container edaa9a61-ab54-46de-a034-83b24f483674 initialized
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container edaa9a61-ab54-46de-a034-83b24f483674 shut down
+Dec 27, 2026 12:00:26 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 1bd183b1-86a8-46b4-aae4-3c0601664381 initialized
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 1bd183b1-86a8-46b4-aae4-3c0601664381 shut down
+Dec 27, 2026 12:00:26 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 700c9953-3712-486b-966a-8535a75739ca initialized
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 700c9953-3712-486b-966a-8535a75739ca shut down
+Dec 27, 2026 12:00:26 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container d1b3785f-b128-4014-b2d0-471363bcf837 initialized
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container d1b3785f-b128-4014-b2d0-471363bcf837 shut down
+Dec 27, 2026 12:00:26 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 386bc13c-e31f-4fd3-a25d-e048e481530c initialized
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 386bc13c-e31f-4fd3-a25d-e048e481530c shut down
+Dec 27, 2026 12:00:26 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 908ac914-23a9-41dd-9fd9-1207b70c3eeb initialized
+Dec 27, 2026 12:00:26 AM org.jboss.weld.bean.ManagedBean destroy
+ERROR: WELD-000019: Error destroying an instance net.fhirfactory.harmonia.mechane.moirai.MoiraiFixture$Plant@13cd7ea5 of Managed Bean [class net.fhirfactory.harmonia.mechane.moirai.MoiraiFixture$Plant] with qualifiers [@Any @Default]
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 908ac914-23a9-41dd-9fd9-1207b70c3eeb shut down
+Dec 27, 2026 12:00:26 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:26 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container cf9545b7-29c9-443a-bbf9-1f42e7bcd557 initialized
+Dec 27, 2026 12:00:27 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container cf9545b7-29c9-443a-bbf9-1f42e7bcd557 shut down
+Dec 27, 2026 12:00:27 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:27 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container ed21dd8b-0a03-41b9-84b3-db93a27a9266 initialized
+Dec 27, 2026 12:00:28 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container ed21dd8b-0a03-41b9-84b3-db93a27a9266 shut down
+Dec 27, 2026 12:00:28 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:00:28 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container ee16828f-a2db-4219-ad69-538dbb67755e initialized
+Dec 27, 2026 12:00:28 AM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container ee16828f-a2db-4219-ad69-538dbb67755e shut down
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.771 s -- in net.fhirfactory.harmonia.mechane.moirai.MoiraiTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ---------------< net.fhirfactory.harmonia:mechane-mesh >----------------
+[INFO] Building Harmonia :: Mechane Mesh 0.1.0-SNAPSHOT                   [5/7]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -------------< net.fhirfactory.harmonia:mechane-mesh-node >-------------
+[INFO] Building Harmonia :: Mechane Mesh Node 0.1.0-SNAPSHOT              [6/7]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ mechane-mesh-node ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ mechane-mesh-node ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 33 source files with javac [debug release 21] to target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ mechane-mesh-node ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ mechane-mesh-node ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug release 21] to target/test-classes
+[INFO] /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node/src/test/java/net/fhirfactory/harmonia/mechane/mesh/node/components/TransportProbe.java: /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node/src/test/java/net/fhirfactory/harmonia/mechane/mesh/node/components/TransportProbe.java uses or overrides a deprecated API.
+[INFO] /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node/src/test/java/net/fhirfactory/harmonia/mechane/mesh/node/components/TransportProbe.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.1:test-jar (default) @ mechane-mesh-node ---
+[INFO] Building jar: /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node/target/mechane-mesh-node-0.1.0-SNAPSHOT-tests.jar
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ mechane-mesh-node ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running net.fhirfactory.harmonia.mechane.mesh.node.components.TransportRejectionTest
+[ERROR] Tests run: 2, Failures: 0, Errors: 2, Skipped: 0, Time elapsed: 0.035 s <<< FAILURE! -- in net.fhirfactory.harmonia.mechane.mesh.node.components.TransportRejectionTest
+[ERROR] net.fhirfactory.harmonia.mechane.mesh.node.components.TransportRejectionTest.lateSubmissionAfterCleanTermination -- Time elapsed: 0.022 s <<< ERROR!
+java.lang.ExceptionInInitializerError
+	at org.jgroups.logging.LogFactory.<clinit>(LogFactory.java:32)
+	at org.jgroups.util.ThreadPool.init(ThreadPool.java:198)
+	at net.fhirfactory.harmonia.mechane.mesh.node.components.TransportRejectionTest.lateSubmissionAfterCleanTermination(TransportRejectionTest.java:51)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.RuntimeException: java.net.SocketException: Operation not permitted (Socket creation failed)
+	at org.jgroups.util.Util.<clinit>(Util.java:137)
+	... 6 more
+Caused by: java.net.SocketException: Operation not permitted (Socket creation failed)
+	at java.base/java.net.NetworkInterface.getAll(Native Method)
+	at java.base/java.net.NetworkInterface.getNetworkInterfaces(NetworkInterface.java:347)
+	at org.jgroups.util.Util.getAllAvailableInterfaces(Util.java:4838)
+	at org.jgroups.util.Util.<clinit>(Util.java:133)
+	... 6 more
+
+[ERROR] net.fhirfactory.harmonia.mechane.mesh.node.components.TransportRejectionTest.capacityRejectionWhileWorkerIsBusy -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.NoClassDefFoundError: Could not initialize class org.jgroups.logging.LogFactory
+	at org.jgroups.util.ThreadPool.init(ThreadPool.java:198)
+	at net.fhirfactory.harmonia.mechane.mesh.node.components.TransportRejectionTest.capacityRejectionWhileWorkerIsBusy(TransportRejectionTest.java:25)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.ExceptionInInitializerError [in thread "main"]
+	at org.jgroups.logging.LogFactory.<clinit>(LogFactory.java:32)
+	at org.jgroups.util.ThreadPool.init(ThreadPool.java:198)
+	at net.fhirfactory.harmonia.mechane.mesh.node.components.TransportRejectionTest.lateSubmissionAfterCleanTermination(TransportRejectionTest.java:51)
+	... 3 more
+
+[INFO] Running net.fhirfactory.harmonia.mechane.mesh.node.components.MeshTest
+Dec 27, 2026 12:00:29 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: IDENTITY_DENIED
+Dec 27, 2026 12:00:29 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: IDENTITY_DENIED
+Dec 27, 2026 12:00:29 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: IDENTITY_DENIED
+Dec 27, 2026 12:00:29 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: CONFLICT
+Dec 27, 2026 12:00:30 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: CONFLICT
+Dec 27, 2026 12:00:30 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: IDENTITY_DENIED
+Dec 27, 2026 12:00:30 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: IDENTITY_DENIED
+Dec 27, 2026 12:00:30 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: IDENTITY_DENIED
+Dec 27, 2026 12:00:30 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: IDENTITY_DENIED
+Dec 27, 2026 12:00:30 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: IDENTITY_DENIED
+Dec 27, 2026 12:00:30 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: IDENTITY_DENIED
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.134 s -- in net.fhirfactory.harmonia.mechane.mesh.node.components.MeshTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   TransportRejectionTest.capacityRejectionWhileWorkerIsBusy:25 » NoClassDefFound Could not initialize class org.jgroups.logging.LogFactory
+[ERROR]   TransportRejectionTest.lateSubmissionAfterCleanTermination:51 » ExceptionInInitializer
+[INFO] 
+[ERROR] Tests run: 11, Failures: 0, Errors: 2, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Harmonia Platform Parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] Harmonia Platform Parent ........................... SUCCESS [  0.001 s]
+[INFO] Harmonia :: Calliope (Canonical Model & Schema Library) SUCCESS [  9.234 s]
+[INFO] Harmonia :: Mechane Foundation ..................... SUCCESS [  2.676 s]
+[INFO] Harmonia :: Mechane Moirai ......................... SUCCESS [  3.125 s]
+[INFO] Harmonia :: Mechane Mesh ........................... SUCCESS [  0.000 s]
+[INFO] Harmonia :: Mechane Mesh Node ...................... FAILURE [  1.922 s]
+[INFO] Harmonia :: Mechane Mesh Bridge .................... SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.141 s
+[INFO] Finished at: 2026-12-27T00:00:30+11:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project mechane-mesh-node: 
+[ERROR] 
+[ERROR] Please refer to /home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :mechane-mesh-node

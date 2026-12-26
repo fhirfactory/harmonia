@@ -1,0 +1,10 @@
+Surefire XML module, suite count, [cases, failures, errors, skips]
+calliope 77 [619, 0, 0, 0]
+mechane/mechane-foundation 3 [39, 0, 0, 0]
+mechane/mechane-moirai 1 [19, 0, 0, 0]
+mechane/mechane-mesh/mechane-mesh-node 2 [8, 0, 0, 0]
+{'calliope': set(), 'mechane-foundation': {'calliope'}, 'mechane-moirai': {'mechane-foundation'}, 'mechane-mesh': set(), 'mechane-mesh-bridge': {'mechane-mesh-node'}, 'mechane-mesh-node': {'mechane-foundation'}}
+PASS module DAG including both children and test dependencies
+PASS explicit imports and Node isolation
+PASS original source mapping, unchanged unit test bodies, Python assertions and participant bytes
+Strict JavaDoc exit 0, 0 bytes diagnostics

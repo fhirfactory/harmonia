@@ -1,0 +1,607 @@
+START b0 92744
+Dec 26, 2026 10:19:54 PM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 26, 2026 10:19:54 PM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 26, 2026 10:19:54 PM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container f177b6a1-803d-4aeb-8473-e861931cf04c initialized
+Dec 26, 2026 10:19:54 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 4c66afd4-c2b9-4be2-a725-ecba8b4096e0, name: mhasus18-27448
+Dec 26, 2026 10:19:56 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-27448: no members discovered after 1501 ms: creating cluster as coordinator
+Dec 26, 2026 10:19:56 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 02057986-92a7-4829-813f-2ace0d612392, name: mhasus18-49422
+Dec 26, 2026 10:19:57 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-49422: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 10:19:57 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 6e852345-882a-4957-b4b8-996792500a94, name: mhasus18-34649
+Dec 26, 2026 10:19:59 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-34649: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 10:19:59 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 2fd7c1cd-0324-4f5f-94fe-4f071af019bf, name: mhasus18-51636
+Dec 26, 2026 10:20:01 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-51636: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 10:20:01 PM org.jgroups.JChannel setAddress
+INFO: local_addr: a03776af-80a7-4f86-9bbc-bce50a7e483e, name: mhasus18-42419
+Dec 26, 2026 10:20:02 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-42419: no members discovered after 1501 ms: creating cluster as coordinator
+Dec 26, 2026 10:20:02 PM org.jgroups.JChannel setAddress
+INFO: local_addr: b10e8a62-055e-43a1-a0dd-9a5c2033500d, name: mhasus18-23500
+Dec 26, 2026 10:20:04 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-23500: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 10:20:04 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:04 PM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 26, 2026 10:20:04 PM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 26, 2026 10:20:04 PM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 26, 2026 10:20:04 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:04 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:04 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:04 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:04 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS startup gate and preferred six-domain affinity
+START b1 93329
+Dec 26, 2026 10:20:04 PM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 26, 2026 10:20:05 PM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 26, 2026 10:20:05 PM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 4de560a5-e018-47a4-a5f7-d7272070da9d initialized
+Dec 26, 2026 10:20:05 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 6ed612f4-af64-440a-b2e4-2b8fdd46e491, name: mhasus18-5373
+Dec 26, 2026 10:20:05 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 09b9f1d2-ecd4-4fc9-bac3-b5d9c5b569ce, name: mhasus18-38572
+Dec 26, 2026 10:20:06 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 9084f0cf-3427-461e-8307-896c67bb72fd, name: mhasus18-43977
+Dec 26, 2026 10:20:06 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 12b5834b-9ed8-4ad8-af06-b725cf0b18ff, name: mhasus18-8628
+Dec 26, 2026 10:20:06 PM org.jgroups.JChannel setAddress
+INFO: local_addr: f12553c1-be9a-44d5-b928-16feebf8bd09, name: mhasus18-21193
+Dec 26, 2026 10:20:06 PM org.jgroups.JChannel setAddress
+INFO: local_addr: a060add1-8a97-4b00-be5f-196721b70f36, name: mhasus18-43767
+Dec 26, 2026 10:20:06 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:06 PM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 26, 2026 10:20:06 PM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 26, 2026 10:20:06 PM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 26, 2026 10:20:06 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:06 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:06 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:06 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:06 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+START b2 93515
+Dec 26, 2026 10:20:06 PM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 26, 2026 10:20:07 PM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 26, 2026 10:20:07 PM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container bad47453-d88e-440d-b441-8c0eded32516 initialized
+Dec 26, 2026 10:20:07 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 7debe786-fcd1-40bc-8371-2fddede4b01f, name: mhasus18-33886
+Dec 26, 2026 10:20:07 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 3f2a8405-af59-4303-bf54-9eea79d31245, name: mhasus18-9726
+Dec 26, 2026 10:20:08 PM org.jgroups.JChannel setAddress
+INFO: local_addr: fbc707ae-fcfb-479f-a18d-1b488883449d, name: mhasus18-2401
+Dec 26, 2026 10:20:08 PM org.jgroups.JChannel setAddress
+INFO: local_addr: ada29d01-c57c-4092-9c8e-71014a937585, name: mhasus18-48506
+Dec 26, 2026 10:20:08 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 4c707a49-77eb-438b-913e-41dbccc2d3d3, name: mhasus18-59536
+Dec 26, 2026 10:20:08 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 49116546-1daa-49ea-9250-af405ae27c5e, name: mhasus18-31880
+Dec 26, 2026 10:20:08 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:08 PM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 26, 2026 10:20:08 PM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 26, 2026 10:20:08 PM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 26, 2026 10:20:08 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:08 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:08 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:08 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:08 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+START a 93669
+Dec 26, 2026 10:20:09 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 93c86f62-a977-4e34-9bae-e0744d526e82, name: mhasus18-35549
+PASS discovered Concept=MeshNodeEndpoint.Role=Java5.Instance=1udyde3lTHOt8jEj7qvOGg Concept=MeshNodeEndpoint.Role=Python5.Instance=p96a9p9zTJyrTrEQtYDWEQ
+PASS bidirectional RMI
+PASS Message Notification aggregation rejection correlation provenance heartbeat timeouts
+PASS delayed expiry without listener dispatch
+Dec 26, 2026 10:20:14 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: TLS_DENIED
+Dec 26, 2026 10:20:14 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: TLS_DENIED
+Dec 26, 2026 10:20:14 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: TLS_DENIED
+Dec 26, 2026 10:20:14 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:14 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:14 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:14 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+PASS conflicting ownership instrumented and excluded
+PASS withdrawal restores unique route
+Dec 26, 2026 10:20:15 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: WSS_DENIED
+Dec 26, 2026 10:20:15 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: WSS_DENIED
+Dec 26, 2026 10:20:15 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: WSS_DENIED
+PASS credential, role, entitlement, source and provenance rejection without dispatch
+Dec 26, 2026 10:20:15 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:20:16 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS isolated domain failover, five sockets unchanged
+EXIT b0 92744 -9
+Dec 26, 2026 10:20:17 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:17 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:17 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:17 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:17 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:17 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:17 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:17 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:17 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:17 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:17 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:19 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-34649 in cluster LOGGING not found
+Dec 26, 2026 10:20:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:21 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:21 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:21 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:21 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:21 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:21 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:21 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:21 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:21 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:21 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+Dec 26, 2026 10:20:21 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: CONFLICT
+PASS complete JVM loss and rediscovery
+START b0 94378
+Dec 26, 2026 10:20:23 PM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 26, 2026 10:20:23 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-23500 in cluster USER_SPACE_RMI not found
+Dec 26, 2026 10:20:24 PM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 26, 2026 10:20:24 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:25 PM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 813dc590-9a8a-441b-92b3-1545efe90e22 initialized
+Dec 26, 2026 10:20:26 PM org.jgroups.JChannel setAddress
+INFO: local_addr: b0c7cc8b-a7f9-4776-9bd1-2eb03022dad7, name: mhasus18-61822
+Dec 26, 2026 10:20:27 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-61822: dropped message from non-member mhasus18-5373 (view=[mhasus18-61822|0] (1) [mhasus18-61822])
+Dec 26, 2026 10:20:27 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-5373: dropped message from non-member mhasus18-61822 (view=[mhasus18-27448|2] (3) [mhasus18-27448, mhasus18-5373, mhasus18-33886])
+Dec 26, 2026 10:20:27 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-33886: dropped message from non-member mhasus18-61822 (view=[mhasus18-27448|2] (3) [mhasus18-27448, mhasus18-5373, mhasus18-33886])
+Dec 26, 2026 10:20:27 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 8eed6672-96de-4dde-a8a6-54f07023173c, name: mhasus18-43245
+Dec 26, 2026 10:20:29 PM org.jgroups.stack.GossipRouter route
+WARNING: dest a03776af-80a7-4f86-9bbc-bce50a7e483e in cluster AUDIT not found
+Dec 26, 2026 10:20:29 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-43245: dropped message from non-member mhasus18-38572 (view=[mhasus18-43245|0] (1) [mhasus18-43245])
+Dec 26, 2026 10:20:29 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-9726: dropped message from non-member mhasus18-43245 (view=[mhasus18-49422|2] (3) [mhasus18-49422, mhasus18-38572, mhasus18-9726])
+Dec 26, 2026 10:20:29 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-38572: dropped message from non-member mhasus18-43245 (view=[mhasus18-49422|2] (3) [mhasus18-49422, mhasus18-38572, mhasus18-9726])
+Dec 26, 2026 10:20:29 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 5a59cbb5-eb85-4930-8339-c8895a3069eb, name: mhasus18-16727
+Dec 26, 2026 10:20:30 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-51636 in cluster AUTHORISATION not found
+Dec 26, 2026 10:20:30 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:31 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:33 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-34649 in cluster LOGGING not found
+Dec 26, 2026 10:20:34 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-34649 in cluster LOGGING not found
+Dec 26, 2026 10:20:38 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:38 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-42419 in cluster AUDIT not found
+Dec 26, 2026 10:20:39 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 2fd7c1cd-0324-4f5f-94fe-4f071af019bf in cluster AUTHORISATION not found
+Dec 26, 2026 10:20:39 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:39 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:40 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:40 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:40 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 2fd7c1cd-0324-4f5f-94fe-4f071af019bf in cluster AUTHORISATION not found
+Dec 26, 2026 10:20:41 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-23500 in cluster USER_SPACE_RMI not found
+Dec 26, 2026 10:20:41 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:41 PM org.jgroups.stack.GossipRouter route
+WARNING: dest b10e8a62-055e-43a1-a0dd-9a5c2033500d in cluster USER_SPACE_RMI not found
+Dec 26, 2026 10:20:43 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:43 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:43 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 6e852345-882a-4957-b4b8-996792500a94 in cluster LOGGING not found
+Dec 26, 2026 10:20:43 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:45 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:45 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:45 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+WARNING: mhasus18-16727: too many JOIN attempts (10): becoming singleton
+Dec 26, 2026 10:20:45 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-16727: dropped message from non-member mhasus18-43977 (view=[mhasus18-16727|0] (1) [mhasus18-16727])
+Dec 26, 2026 10:20:45 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-43977: dropped message from non-member mhasus18-16727 (view=[mhasus18-34649|2] (3) [mhasus18-34649, mhasus18-43977, mhasus18-2401])
+Dec 26, 2026 10:20:45 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-2401: dropped message from non-member mhasus18-16727 (view=[mhasus18-34649|2] (3) [mhasus18-34649, mhasus18-43977, mhasus18-2401])
+Dec 26, 2026 10:20:45 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 8cebcb1a-afe1-46a6-b589-b0352dc0a3af, name: mhasus18-61541
+Dec 26, 2026 10:20:46 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:46 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:47 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:47 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:47 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-8628: dropped message from non-member mhasus18-61541 (view=[mhasus18-51636|2] (3) [mhasus18-51636, mhasus18-8628, mhasus18-48506])
+Dec 26, 2026 10:20:47 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-48506: dropped message from non-member mhasus18-61541 (view=[mhasus18-51636|2] (3) [mhasus18-51636, mhasus18-8628, mhasus18-48506])
+Dec 26, 2026 10:20:47 PM org.jgroups.JChannel setAddress
+INFO: local_addr: cd2e84d1-32e4-40ba-a8bb-52a7104d036d, name: mhasus18-28885
+Dec 26, 2026 10:20:47 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-61541: dropped message from non-member mhasus18-8628 (view=[mhasus18-61541|0] (1) [mhasus18-61541])
+Dec 26, 2026 10:20:47 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:47 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:48 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:48 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:48 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:48 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:49 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-28885: dropped message from non-member mhasus18-21193 (view=[mhasus18-28885|0] (1) [mhasus18-28885])
+Dec 26, 2026 10:20:49 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-59536: dropped message from non-member mhasus18-28885 (view=[mhasus18-42419|2] (3) [mhasus18-42419, mhasus18-21193, mhasus18-59536])
+Dec 26, 2026 10:20:49 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-21193: dropped message from non-member mhasus18-28885 (view=[mhasus18-42419|2] (3) [mhasus18-42419, mhasus18-21193, mhasus18-59536])
+Dec 26, 2026 10:20:49 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 1b38d73c-2bc1-4c15-9837-d2477be698a0, name: mhasus18-543
+Dec 26, 2026 10:20:49 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:49 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:49 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:49 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:50 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:50 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:50 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:50 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-23500 in cluster USER_SPACE_RMI not found
+Dec 26, 2026 10:20:50 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:51 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:51 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:51 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:51 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:52 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:52 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:52 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-23500 in cluster USER_SPACE_RMI not found
+Dec 26, 2026 10:20:52 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:52 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:53 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:53 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:53 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:53 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:54 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:54 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:54 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:54 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:55 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:55 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:55 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:55 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:56 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-23500 in cluster USER_SPACE_RMI not found
+Dec 26, 2026 10:20:56 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:56 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:56 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 2fd7c1cd-0324-4f5f-94fe-4f071af019bf in cluster AUTHORISATION not found
+Dec 26, 2026 10:20:56 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-51636 in cluster AUTHORISATION not found
+Dec 26, 2026 10:20:56 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:56 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:57 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:57 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:57 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:57 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:58 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:58 PM org.jgroups.stack.GossipRouter route
+WARNING: dest a03776af-80a7-4f86-9bbc-bce50a7e483e in cluster AUDIT not found
+Dec 26, 2026 10:20:58 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:58 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-51636 in cluster AUTHORISATION not found
+Dec 26, 2026 10:20:58 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:58 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:59 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:20:59 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:20:59 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:20:59 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:00 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:21:00 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 6e852345-882a-4957-b4b8-996792500a94 in cluster LOGGING not found
+Dec 26, 2026 10:21:00 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:00 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-23500 in cluster USER_SPACE_RMI not found
+Dec 26, 2026 10:21:00 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:21:00 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 6e852345-882a-4957-b4b8-996792500a94 in cluster LOGGING not found
+Dec 26, 2026 10:21:00 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:01 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:21:01 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:01 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:21:01 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-34649 in cluster LOGGING not found
+Dec 26, 2026 10:21:01 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:02 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:21:02 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-16727: dropped message from non-member mhasus18-2401 (view=[mhasus18-16727|0] (1) [mhasus18-16727])
+Dec 26, 2026 10:21:02 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-61541: dropped message from non-member mhasus18-48506 (view=[mhasus18-61541|0] (1) [mhasus18-61541])
+Dec 26, 2026 10:21:02 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:02 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-28885: dropped message from non-member mhasus18-59536 (view=[mhasus18-28885|0] (1) [mhasus18-28885])
+Dec 26, 2026 10:21:02 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:21:02 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:03 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:21:03 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-34649 in cluster LOGGING not found
+Dec 26, 2026 10:21:03 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-51636 in cluster AUTHORISATION not found
+Dec 26, 2026 10:21:03 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:03 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:21:03 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:03 PM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 26, 2026 10:21:03 PM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 26, 2026 10:21:03 PM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 26, 2026 10:21:03 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:03 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:03 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:03 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:03 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:03 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:04 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-34649 in cluster LOGGING not found
+Dec 26, 2026 10:21:04 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:21:04 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-49422 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:04 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 6e852345-882a-4957-b4b8-996792500a94 in cluster LOGGING not found
+Dec 26, 2026 10:21:04 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 4c66afd4-c2b9-4be2-a725-ecba8b4096e0 in cluster METRICS not found
+Dec 26, 2026 10:21:04 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:04 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: IDENTITY_DENIED
+Dec 26, 2026 10:21:05 PM org.jgroups.stack.GossipRouter route
+WARNING: dest a03776af-80a7-4f86-9bbc-bce50a7e483e in cluster AUDIT not found
+Dec 26, 2026 10:21:05 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-34649 in cluster LOGGING not found
+Dec 26, 2026 10:21:05 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+Dec 26, 2026 10:21:05 PM org.jgroups.stack.GossipRouter route
+WARNING: dest 02057986-92a7-4829-813f-2ace0d612392 in cluster CONFIGURATION not found
+Dec 26, 2026 10:21:05 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-34649 in cluster LOGGING not found
+Dec 26, 2026 10:21:05 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-27448 in cluster METRICS not found
+PASS startup without preferred and non-preemption on preferred return
+EXIT b0 94378 -9
+EXIT b2 93515 -9
+EXIT b1 93329 -9
+START b0 96698
+Dec 26, 2026 10:21:07 PM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 26, 2026 10:21:07 PM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 26, 2026 10:21:07 PM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 3b4e5c4e-9422-4f9a-8471-e1727caba1eb initialized
+Dec 26, 2026 10:21:07 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 67cc598c-5d62-4010-aac5-a133059e8f04, name: mhasus18-29189
+Dec 26, 2026 10:21:08 PM org.jgroups.stack.GossipRouter route
+WARNING: dest a060add1-8a97-4b00-be5f-196721b70f36 in cluster USER_SPACE_RMI not found
+Dec 26, 2026 10:21:09 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-29189: no members discovered after 1501 ms: creating cluster as coordinator
+Dec 26, 2026 10:21:09 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 966ab6a0-8c5e-402c-9f6a-a497f7d6d527, name: mhasus18-26614
+Dec 26, 2026 10:21:11 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-26614: no members discovered after 1501 ms: creating cluster as coordinator
+Dec 26, 2026 10:21:11 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 95958746-36ee-4b10-87d1-57854108e7ff, name: mhasus18-24163
+Dec 26, 2026 10:21:12 PM org.jgroups.stack.GossipRouter route
+WARNING: dest a060add1-8a97-4b00-be5f-196721b70f36 in cluster USER_SPACE_RMI not found
+Dec 26, 2026 10:21:12 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-24163: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 10:21:12 PM org.jgroups.JChannel setAddress
+INFO: local_addr: fa48e924-4688-4d19-acbd-6795ca91d14e, name: mhasus18-40521
+Dec 26, 2026 10:21:14 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-40521: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 10:21:14 PM org.jgroups.JChannel setAddress
+INFO: local_addr: b71fbfe3-59ac-4ca6-9d45-14d933097c62, name: mhasus18-18683
+Dec 26, 2026 10:21:15 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-18683: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 10:21:15 PM org.jgroups.JChannel setAddress
+INFO: local_addr: f080473e-c197-4408-9ea9-6937a30f1720, name: mhasus18-57799
+Dec 26, 2026 10:21:31 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+WARNING: mhasus18-57799: too many JOIN attempts (10): becoming singleton
+Dec 26, 2026 10:21:31 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-35549: dropped message from non-member mhasus18-57799 (view=[mhasus18-43767|5] (4) [mhasus18-43767, mhasus18-31880, mhasus18-35549, mhasus18-543])
+Dec 26, 2026 10:21:31 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:31 PM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 26, 2026 10:21:31 PM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 26, 2026 10:21:31 PM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 26, 2026 10:21:31 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:31 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:31 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:31 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:31 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:21:32 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000011: mhasus18-57799: dropped message from non-member mhasus18-35549 (view=[mhasus18-57799|0] (1) [mhasus18-57799])

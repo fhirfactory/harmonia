@@ -1,0 +1,171 @@
+START b0 100036
+Dec 26, 2026 10:22:13 PM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 26, 2026 10:22:13 PM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 26, 2026 10:22:13 PM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container a36d9c3c-54fe-441c-bf7c-97a9f34dde10 initialized
+Dec 26, 2026 10:22:14 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 088a5428-0fb1-46a2-a2cf-ed4149c9e43a, name: mhasus18-22929
+Dec 26, 2026 10:22:15 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-22929: no members discovered after 1502 ms: creating cluster as coordinator
+Dec 26, 2026 10:22:15 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 5d4c71d7-b330-4578-923d-4ec3d05109f0, name: mhasus18-27990
+Dec 26, 2026 10:22:17 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-27990: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 10:22:17 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 14ffc721-3a63-45da-a0ef-92ada50390b9, name: mhasus18-7758
+Dec 26, 2026 10:22:18 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-7758: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 10:22:18 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 8eee0e67-93ba-4478-87c0-0b6655982476, name: mhasus18-50118
+Dec 26, 2026 10:22:20 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-50118: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 10:22:20 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 0099b251-33fe-4916-9555-79345741cf8f, name: mhasus18-45503
+Dec 26, 2026 10:22:22 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-45503: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 10:22:22 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 95b0a22b-d072-43a6-8318-aa9015bfbf77, name: mhasus18-12261
+Dec 26, 2026 10:22:23 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-12261: no members discovered after 1501 ms: creating cluster as coordinator
+Dec 26, 2026 10:22:23 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:23 PM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 26, 2026 10:22:23 PM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 26, 2026 10:22:23 PM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 26, 2026 10:22:23 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:23 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:23 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:23 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:23 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS startup gate and preferred six-domain affinity
+START b1 100906
+Dec 26, 2026 10:22:23 PM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 26, 2026 10:22:24 PM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 26, 2026 10:22:24 PM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container ad543037-6609-48b7-850c-be699025e4f1 initialized
+Dec 26, 2026 10:22:24 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 9cd60ac9-741c-4ed9-a93b-da6070052dbb, name: mhasus18-30189
+Dec 26, 2026 10:22:25 PM org.jgroups.JChannel setAddress
+INFO: local_addr: e36e2cea-35c8-45e5-98f2-d2ec603a0c57, name: mhasus18-65280
+Dec 26, 2026 10:22:25 PM org.jgroups.JChannel setAddress
+INFO: local_addr: b22f9f1f-d2ce-4eb0-b85d-02bba2549def, name: mhasus18-902
+Dec 26, 2026 10:22:25 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 3d94ee7f-3619-4eb1-94f9-31c7bdbc8e68, name: mhasus18-3494
+Dec 26, 2026 10:22:25 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 9b9660b8-f321-466e-b092-3755a3394d5b, name: mhasus18-32173
+Dec 26, 2026 10:22:25 PM org.jgroups.JChannel setAddress
+INFO: local_addr: a4ccd15e-a5b1-466b-b0a5-a91cae7480b1, name: mhasus18-46261
+Dec 26, 2026 10:22:25 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:25 PM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 26, 2026 10:22:26 PM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 26, 2026 10:22:26 PM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 26, 2026 10:22:26 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:26 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:26 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:26 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:26 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+START b2 101256
+Dec 26, 2026 10:22:26 PM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 26, 2026 10:22:26 PM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 26, 2026 10:22:26 PM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 2c6fcadc-2581-454a-8a7a-ffccce08d779 initialized
+Dec 26, 2026 10:22:27 PM org.jgroups.JChannel setAddress
+INFO: local_addr: d49201ce-9304-4fcb-8ba9-b60246379fc7, name: mhasus18-45832
+Dec 26, 2026 10:22:27 PM org.jgroups.JChannel setAddress
+INFO: local_addr: aa59563e-8469-4cc1-9439-424deffc4f25, name: mhasus18-59596
+Dec 26, 2026 10:22:27 PM org.jgroups.JChannel setAddress
+INFO: local_addr: ce676701-a887-4912-9f4e-35091683d5f2, name: mhasus18-36671
+Dec 26, 2026 10:22:27 PM org.jgroups.JChannel setAddress
+INFO: local_addr: f7b1d123-c7cc-4d4e-b2d8-3d93bb16ad1f, name: mhasus18-42332
+Dec 26, 2026 10:22:27 PM org.jgroups.JChannel setAddress
+INFO: local_addr: ab455e6c-4200-49e7-a347-2ddab7b953a3, name: mhasus18-19364
+Dec 26, 2026 10:22:27 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 55e0970c-eb3e-413f-9db9-c8ad6e0eeaa0, name: mhasus18-39352
+Dec 26, 2026 10:22:28 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:28 PM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 26, 2026 10:22:28 PM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 26, 2026 10:22:28 PM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 26, 2026 10:22:28 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:28 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+GENERAL_PROCESSES
+Dec 26, 2026 10:22:28 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:28 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:28 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 10:22:28 PM org.jboss.weld.bean.ManagedBean destroy
+ERROR: WELD-000019: Error destroying an instance net.fhirfactory.harmonia.mechane.mesh.MeshBridge@6ef7623 of Managed Bean [class net.fhirfactory.harmonia.mechane.mesh.MeshBridge] with qualifiers [@Any @Default]
+Dec 26, 2026 10:22:28 PM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 2c6fcadc-2581-454a-8a7a-ffccce08d779 shut down
+Exception in thread "main" java.lang.RuntimeException: java.net.BindException: Address already in use
+	at io.undertow.Undertow.start(Undertow.java:254)
+	at net.fhirfactory.harmonia.mechane.mesh.WebSocketGateway.start(WebSocketGateway.java:88)
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75)
+	at net.fhirfactory.harmonia.mechane.mesh.BridgeResources.start(BridgeResources.java:96)
+	at net.fhirfactory.harmonia.mechane.foundation.components.ProcessingPlant.startComponent(ProcessingPlant.java:207)
+	at net.fhirfactory.harmonia.mechane.foundation.components.MechaneSoftwareComponent.transition(MechaneSoftwareComponent.java:424)
+	at net.fhirfactory.harmonia.mechane.foundation.components.MechaneSoftwareComponent.start(MechaneSoftwareComponent.java:335)
+	at net.fhirfactory.harmonia.mechane.mesh.BridgeFixture.main(BridgeFixture.java:195)
+Caused by: java.net.BindException: Address already in use
+	at java.base/sun.nio.ch.Net.bind0(Native Method)
+	at java.base/sun.nio.ch.Net.bind(Net.java:577)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.netBind(ServerSocketChannelImpl.java:344)
+	at java.base/sun.nio.ch.ServerSocketChannelImpl.bind(ServerSocketChannelImpl.java:301)
+	at java.base/sun.nio.ch.ServerSocketAdaptor.bind(ServerSocketAdaptor.java:89)
+	at org.xnio.nio.NioXnioWorker.createTcpConnectionServer(NioXnioWorker.java:178)
+	at org.xnio.XnioWorker.createStreamConnectionServer(XnioWorker.java:310)
+	at io.undertow.protocols.ssl.UndertowXnioSsl.createSslConnectionServer(UndertowXnioSsl.java:446)
+	at io.undertow.Undertow.start(Undertow.java:239)
+	... 7 more
+Traceback (most recent call last):
+  File "mechane/mechane-mesh/src/test/python/bridge_live.py", line 288, in <module>
+    run()
+  File "mechane/mechane-mesh/src/test/python/bridge_live.py", line 145, in run
+    asyncio.run(exercise(root))
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "mechane/mechane-mesh/src/test/python/bridge_live.py", line 115, in exercise
+    await launch("b2")
+  File "mechane/mechane-mesh/src/test/python/bridge_live.py", line 49, in launch
+    return await ask(name, expected=None if name == "a" else "ready")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "mechane/mechane-mesh/src/test/python/bridge_live.py", line 37, in ask
+    raise RuntimeError((name, cmd, proc.returncode))
+RuntimeError: ('b2', None, None)

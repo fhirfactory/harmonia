@@ -32,7 +32,7 @@ class ProcessingPlantTest {
     private static final Participation NONE = new Participation(false, false, false, false);
     private static final List<String> RELEASES = List.of("app.release", "petasos.release",
             "audit.release", "camel.release", "policy.release", "echo.release",
-            "metrics.release", "threads.release", "sub.release", "pub.release");
+            "metrics.release", "threads.release", "sub.release", "pub.release", "mesh.release");
 
     private void prepare(boolean optionalBindings) {
         var weld = new Weld().disableDiscovery().addBeanClasses(PlantFixture.class, TestPlant.class, Client.class);
@@ -84,7 +84,7 @@ class ProcessingPlantTest {
         assertEquals(OperationalStatusEnum.UNKNOWN, plant.getOperationalState().status());
         assertSame(fixture.registered, plant.getComponentInstance());
         assertEquals(List.of("local.ready", "load", "bootstrap", "resolve", "registry", "apply", "register",
-                "metrics.init", "threads.init", "echo.init", "policy.init", "audit.init", "bind.camel",
+                "mesh.init", "metrics.init", "threads.init", "echo.init", "policy.init", "audit.init", "bind.camel",
                 "camel.init", "app.init", "route"), fixture.events);
         assertTrue(plant.getParentInstance().isEmpty());
         assertTrue(fixture.events.contains("parent"));
@@ -104,14 +104,14 @@ class ProcessingPlantTest {
             plant.start();
             plant.start();
             assertSame(id, plant.getComponentInstance());
-            assertEquals(List.of("reconcile", "permit", "observe", "threads.start", "instrument", "pub.start", "app.start",
+            assertEquals(List.of("reconcile", "permit", "observe", "threads.start", "instrument", "mesh.start", "pub.start", "app.start",
                     "petasos.start", "sub.start", "camel.start", "metrics.start"), fixture.events);
             if (run == 0) {
                 fixture.events.clear();
                 plant.stop();
                 plant.stop();
                 assertEquals(List.of("camel.stop", "sub.stop", "petasos.stop", "app.stop", "pub.stop",
-                        "threads.stop", "metrics.stop"), fixture.events);
+                        "mesh.stop", "threads.stop", "metrics.stop"), fixture.events);
                 assertThrows(IllegalArgumentException.class, () -> plant.updateConfiguration(
                         new ProcessingPlantConfiguration(ROLE, List.of(REQUIRED), NONE)));
                 assertSame(fixture.input, plant.getConfiguration());
@@ -122,6 +122,7 @@ class ProcessingPlantTest {
         assertTrue(fixture.events.indexOf("threads.detach") >= 0);
         assertTrue(fixture.events.indexOf("threads.detach") < fixture.events.indexOf("metrics.release"));
         assertFalse(fixture.events.contains("threads.stop"));
+        assertFalse(fixture.events.contains("mesh.stop"));
         assertEquals("withdraw", fixture.events.getLast());
         assertNull(fixture.registered);
         assertEquals(LifecycleStateEnum.SHUTDOWN, plant.getLifecycleState());
@@ -135,7 +136,7 @@ class ProcessingPlantTest {
         plant.start();
         plant.shutdown();
         assertEquals(List.of("app.release", "audit.release", "policy.release", "echo.release",
-                "metrics.release", "threads.release"), releases());
+                "metrics.release", "threads.release", "mesh.release"), releases());
     }
 
     @Test
@@ -144,7 +145,7 @@ class ProcessingPlantTest {
         assertThrows(RuntimeException.class, this::bootstrap);
         assertFalse(fixture.events.contains("app.init"));
         assertEquals(List.of("audit.release", "policy.release", "echo.release", "metrics.release",
-                "threads.release"), releases());
+                "threads.release", "mesh.release"), releases());
         assertNull(fixture.registered);
     }
 
@@ -191,7 +192,7 @@ class ProcessingPlantTest {
         assertFalse(fixture.events.contains("bind.petasos"));
         assertFalse(fixture.events.contains("bind.camel"));
         assertEquals(List.of("audit.release", "policy.release", "echo.release", "metrics.release",
-                "threads.release", "sub.release", "pub.release"), releases());
+                "threads.release", "sub.release", "pub.release", "mesh.release"), releases());
     }
 
     @Test
@@ -207,7 +208,7 @@ class ProcessingPlantTest {
                 .stream().map(ShutdownStepEnum::stage).distinct().toList());
         assertEquals(List.of("echo.GENERAL_PROCESSES", "echo.PETASOS", "echo.KLEIO", "echo.CAMEL",
                 "echo.THEMIS", "local.ECHO", "local.METRICS", "local.MOIRAI", "local.SUBSCRIPTIONS",
-                "local.PUBLICATIONS"), fixture.events.stream().filter(e -> e.matches("(echo|local)\\.[A-Z_]+")).toList());
+                "local.PUBLICATIONS", "local.MESH"), fixture.events.stream().filter(e -> e.matches("(echo|local)\\.[A-Z_]+")).toList());
         assertEquals(LifecycleStateEnum.FAILED, plant.getLifecycleState());
         assertEquals(OperationalStatusEnum.FAILED, plant.getOperationalState().status());
         assertSame(failure, assertThrows(RuntimeException.class, plant::shutdown));
@@ -291,7 +292,7 @@ class ProcessingPlantTest {
         fixture.fail("echo.release");
         fixture.fail("threads.release");
         assertThrows(RuntimeException.class, this::bootstrap);
-        assertEquals(List.of("echo.release", "metrics.release", "threads.release"), releases());
+        assertEquals(List.of("echo.release", "metrics.release", "threads.release", "mesh.release"), releases());
         assertTrue(fixture.events.containsAll(List.of("local.ECHO", "local.MOIRAI")));
         assertFalse(fixture.events.contains("echo.ECHO"));
     }

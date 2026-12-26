@@ -1,0 +1,160 @@
+Dec 26, 2026 11:39:59 PM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 26, 2026 11:39:59 PM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 26, 2026 11:39:59 PM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 8c0ac74f-7ec7-447e-b9cd-c5e26b40c433 initialized
+Dec 26, 2026 11:40:00 PM org.jgroups.JChannel setAddress
+INFO: local_addr: cb768543-0b59-4b88-98f5-bd0ed4ee5372, name: mhasus18-39973
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-39973, cluster=Mesh=Communications.Domain=ControlPlaneMetrics, physical address=127.0.0.1:46789
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:02 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-39973: no members discovered after 1501 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:02 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 7573eeda-03b1-4f5b-9380-a59a835b6ec8, name: mhasus18-334
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-334, cluster=Mesh=Communications.Domain=ControlPlaneConfiguration, physical address=127.0.0.1:44892
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:03 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-334: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:03 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 60da76e4-4ac0-41c4-ab4e-94d2a9c508b8, name: mhasus18-49066
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-49066, cluster=Mesh=Communications.Domain=Logging, physical address=127.0.0.1:52207
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:05 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-49066: no members discovered after 1502 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:05 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 10dbe8cf-8558-45cc-bd7a-5b9fde89fb85, name: mhasus18-4475
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-4475, cluster=Mesh=Communications.Domain=Authorisation, physical address=127.0.0.1:37812
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:06 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-4475: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:06 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 07fafde1-6fe7-4ca3-add9-393f1924b53b, name: mhasus18-7995
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-7995, cluster=Mesh=Communications.Domain=Audit, physical address=127.0.0.1:45122
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:08 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-7995: no members discovered after 1501 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:08 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 90fd91fb-81c3-44d3-aa67-c464a516aa7b, name: mhasus18-205
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-205, cluster=Mesh=Communications.Domain=UserSpaceRMI, physical address=127.0.0.1:36645
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:09 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-205: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:09 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:09 PM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 26, 2026 11:40:09 PM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 26, 2026 11:40:10 PM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 26, 2026 11:40:10 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:10 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:10 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:10 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:10 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS six distinct native Instances, 18 qualified allocations and independent budgets
+Dec 26, 2026 11:40:10 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:10 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:10 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:10 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:10 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:10 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:10 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 0d009e08-53c1-4de1-8d4b-7a1c24a376e8, name: mhasus18-55469
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-55469, cluster=Mesh=Communications.Domain=ControlPlaneMetrics, physical address=127.0.0.1:41656
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:11 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-55469: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:11 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 014baf23-9d9d-4fec-bf01-01c26dd8501e, name: mhasus18-47649
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-47649, cluster=Mesh=Communications.Domain=ControlPlaneConfiguration, physical address=127.0.0.1:37553
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:13 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-47649: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:13 PM org.jgroups.JChannel setAddress
+INFO: local_addr: a8c56e5e-d688-4dbe-8f33-117999475501, name: mhasus18-65290
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-65290, cluster=Mesh=Communications.Domain=Logging, physical address=127.0.0.1:49922
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:14 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-65290: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:14 PM org.jgroups.JChannel setAddress
+INFO: local_addr: f892fce8-ec70-47d9-89fa-e8d12bc67eac, name: mhasus18-41912
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-41912, cluster=Mesh=Communications.Domain=Authorisation, physical address=127.0.0.1:40714
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:16 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-41912: no members discovered after 1501 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:16 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 11f6c4a5-1266-4679-ba39-7b2bdbe74d91, name: mhasus18-52336
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-52336, cluster=Mesh=Communications.Domain=Audit, physical address=127.0.0.1:60331
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:17 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-52336: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:17 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 31309750-5479-4742-9962-0f98384f7f89, name: mhasus18-33175
+
+-------------------------------------------------------------------
+GMS: address=mhasus18-33175, cluster=Mesh=Communications.Domain=UserSpaceRMI, physical address=127.0.0.1:35262
+-------------------------------------------------------------------
+Dec 26, 2026 11:40:19 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-33175: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+Dec 26, 2026 11:40:19 PM io.undertow.Undertow stop
+INFO: stopping server: Undertow - 2.3.18.Final
+PASS STOPPED plant, router and listener updates, changed bound port, stable identities, release
+Dec 26, 2026 11:40:19 PM org.jboss.weld.environment.se.WeldContainer shutdown
+INFO: WELD-ENV-002001: Weld SE container 8c0ac74f-7ec7-447e-b9cd-c5e26b40c433 shut down

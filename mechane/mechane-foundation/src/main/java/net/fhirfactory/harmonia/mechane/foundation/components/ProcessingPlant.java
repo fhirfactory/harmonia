@@ -1,8 +1,6 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.mechane.foundation.components;
 
-import static net.fhirfactory.harmonia.mechane.foundation.valuesets.ShutdownStepEnum.*;
-
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.util.EnumMap;
@@ -15,6 +13,7 @@ import net.fhirfactory.harmonia.mechane.foundation.services.ComponentRegistry;
 import net.fhirfactory.harmonia.mechane.foundation.services.ConfigurationServer;
 import net.fhirfactory.harmonia.mechane.foundation.services.LocalLogger;
 import net.fhirfactory.harmonia.mechane.foundation.services.LogForwarder;
+import net.fhirfactory.harmonia.mechane.foundation.services.MeshManagement;
 import net.fhirfactory.harmonia.mechane.foundation.services.MetricsBroker;
 import net.fhirfactory.harmonia.mechane.foundation.services.PetasosConnectivity;
 import net.fhirfactory.harmonia.mechane.foundation.services.PolicyDecisionPoint;
@@ -27,6 +26,8 @@ import net.fhirfactory.harmonia.mechane.foundation.valuesets.ShutdownStepEnum;
 import net.fhirfactory.harmonia.model.configuration.ProcessingPlantConfiguration;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.operations.OperationalStatusEnum;
+
+import static net.fhirfactory.harmonia.mechane.foundation.valuesets.ShutdownStepEnum.*;
 
 /**
  * Application root for Harmonia Java runtimes other than harmoniaCLI. The root
@@ -60,6 +61,7 @@ public abstract class ProcessingPlant<C extends ProcessingPlantConfiguration>
     @Inject private LogForwarder echo;
     @Inject private PolicyDecisionPoint themis;
     @Inject private AuditForwarder kleio;
+    @Inject private MeshManagement mesh;
 
     // Resolve each optional binding only when configured. Keep the selected contextual
     // reference for the entire lifetime, including repeated stop/start operations.
@@ -145,6 +147,9 @@ public abstract class ProcessingPlant<C extends ProcessingPlantConfiguration>
     @Override
     protected final void initialiseComponent() {
         C settings = getConfiguration();
+        // First invocation resolves the CDI proxy after local bootstrap and registration.
+        mesh.initialise();
+        releases.put(MESH, mesh::shutdown);
         releases.put(METRICS, this::releaseMetrics);
         metrics.initialise(settings);
         threads = threadManagement.bindPlant(componentCredential(), metrics, themis);
@@ -204,6 +209,7 @@ public abstract class ProcessingPlant<C extends ProcessingPlantConfiguration>
         requireStartupReadiness();
         threads.start();
         if (camel != null) camel.activateRouteInstrumentation();
+        mesh.start();
         if (publications != null) publications.start();
         startProcessingPlantInheritor();
         if (petasos != null) petasos.start();
@@ -250,7 +256,10 @@ public abstract class ProcessingPlant<C extends ProcessingPlantConfiguration>
         failure = attempt(failure, this::stopProcessingPlantInheritor);
         if (publications != null) failure = attempt(failure, publications::stop);
         // During final shutdown later stages still need execution resources.
-        if (!isFinalStop()) failure = attempt(failure, threads::stop);
+        if (!isFinalStop()) {
+            failure = attempt(failure, mesh::stop);
+            failure = attempt(failure, threads::stop);
+        }
         rethrow(attempt(failure, metrics::stop));
     }
 

@@ -1,9 +1,8 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.mechane.moirai;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Produces;
 import jakarta.enterprise.inject.Typed;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -23,6 +22,7 @@ import net.fhirfactory.harmonia.mechane.foundation.services.ComponentRegistry;
 import net.fhirfactory.harmonia.mechane.foundation.services.ConfigurationServer;
 import net.fhirfactory.harmonia.mechane.foundation.services.LocalLogger;
 import net.fhirfactory.harmonia.mechane.foundation.services.LogForwarder;
+import net.fhirfactory.harmonia.mechane.foundation.services.MeshManagement;
 import net.fhirfactory.harmonia.mechane.foundation.services.MetricsBroker;
 import net.fhirfactory.harmonia.mechane.foundation.services.PolicyDecisionPoint;
 import net.fhirfactory.harmonia.mechane.foundation.services.ProcessingPlantConfigurationLoader;
@@ -40,6 +40,8 @@ import net.fhirfactory.harmonia.model.operations.OperationalStatusEnum;
 import org.jboss.weld.environment.se.Weld;
 import org.jboss.weld.environment.se.WeldContainer;
 import org.junit.jupiter.api.AfterEach;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /** A real application-scoped plant and Moirai, with recording infrastructure at the CDI boundaries. */
 abstract class MoiraiFixture {
@@ -153,6 +155,15 @@ abstract class MoiraiFixture {
         public void requireAvailable() {}
         public void reportShutdownFailure(ShutdownStepEnum step) { events.add("local." + step); }
         public void initialise(ProcessingPlantConfiguration configuration) {}
+        @Produces MeshManagement mesh() {
+            return new MeshManagement() {
+                public void initialise() {}
+                public void start() {}
+                public void stop() {}
+                public void shutdown() { events.add("mesh.close"); }
+            };
+        }
+
         public void start() { events.add("metrics.start"); }
         public void stop() { events.add("metrics.stop"); }
         public void shutdown() { brokerClosed = true; events.add("metrics.close"); brokerRelease.countDown(); }

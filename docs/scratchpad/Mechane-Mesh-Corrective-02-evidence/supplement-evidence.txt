@@ -1,0 +1,29 @@
+Mechane-Mesh-Increment-02-evidence/bridged.txt 3682f94ad1c61ad018cdac38e831d5b34ec8865a63713a4e54a3154f73b53128
+312 Dec 26, 2026 10:23:49 PM org.jgroups.auth.X509Token authenticate
+313 SEVERE: javax.crypto.BadPaddingException: Padding error in decryption
+314 Dec 26, 2026 10:23:49 PM org.jgroups.auth.X509Token authenticate
+315 SEVERE: javax.crypto.BadPaddingException: Padding error in decryption
+316 Dec 26, 2026 10:23:49 PM org.jgroups.protocols.AUTH handleAuthHeader
+317 WARNING: mhasus18-695: failed to validate AuthHeader (token: X509Token) from mhasus18-48901; dropping message and sending rejection message
+318 Dec 26, 2026 10:23:49 PM org.jgroups.protocols.AUTH handleAuthHeader
+319 WARNING: mhasus18-695: failed to validate AuthHeader (token: X509Token) from mhasus18-23907; dropping message and sending rejection message
+
+Mechane-Mesh-Corrective-01-evidence/bridge-final.txt 6bd2759dae7de0e85272f1fcee3279b8800d7c706d16230496deddc7fe9884eb
+322 Dec 26, 2026 10:44:55 PM org.jgroups.auth.X509Token authenticate
+323 SEVERE: javax.crypto.BadPaddingException: Padding error in decryption
+324 Dec 26, 2026 10:44:55 PM org.jgroups.protocols.AUTH handleAuthHeader
+325 WARNING: mhasus18-21039: failed to validate AuthHeader (token: X509Token) from mhasus18-5169; dropping message and sending rejection message
+326 Dec 26, 2026 10:44:55 PM org.jgroups.auth.X509Token authenticate
+327 SEVERE: javax.crypto.BadPaddingException: Padding error in decryption
+328 Dec 26, 2026 10:44:55 PM org.jgroups.protocols.AUTH handleAuthHeader
+329 WARNING: mhasus18-21039: failed to validate AuthHeader (token: X509Token) from mhasus18-50419; dropping message and sending rejection message
+
+Mechane-Mesh-Corrective-02-evidence/run3.txt 5a354f1fe8063c0eead67af43b1c740c7bca85aefc1a12cd28b291a2a529b4a6
+252 1798286578.8880603 return2 probe 2 0 METRICS=mhasus18-2601;CONFIGURATION=mhasus18-53775;LOGGING=null;AUTHORISATION=mhasus18-46668;AUDIT=mhasus18-37368;USER_SPACE_RMI=mhasus18-48190 False
+267 1798286587.9043694 router-restored probe 2 0 METRICS=mhasus18-2601;CONFIGURATION=mhasus18-53775;LOGGING=mhasus18-56050;AUTHORISATION=mhasus18-46668;AUDIT=mhasus18-37368;USER_SPACE_RMI=mhasus18-48190 True
+
+Mechane-Mesh-Corrective-02-evidence/run3-views.txt 860ef2598353a2930a1da8d71457045709a44157018c72e5ba01bddec8d8b1f8
+298 1798286577.8817875 return2-announce LOGGING AGREE mhasus18-27094|6:mhasus18-27094,mhasus18-4808,mhasus18-56050 3,2,2 1,3,3
+304 1798286578.8901162 return2-after LOGGING AGREE mhasus18-27094|6:mhasus18-27094,mhasus18-4808,mhasus18-56050 3,2,2 1,3,3
+320 1798286587.9054794 router-restored-after METRICS AGREE mhasus18-12571|5:mhasus18-12571,mhasus18-42460,mhasus18-2601 3,2,2 1,3,3
+

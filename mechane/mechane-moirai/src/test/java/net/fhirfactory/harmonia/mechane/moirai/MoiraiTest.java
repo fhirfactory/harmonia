@@ -320,6 +320,8 @@ class MoiraiTest extends MoiraiFixture {
             assertTrue(primary.result().isCancelled());
             assertTrue(host.events.contains("activity.rejected"));
             assertTrue(host.events.contains("metrics.close"));
+            assertTrue(host.events.indexOf("primary.cancel") < host.events.indexOf("mesh.close"));
+            assertTrue(host.events.indexOf("mesh.close") < host.events.lastIndexOf("withdraw"));
             assertTrue(host.events.indexOf("metrics.close") < host.events.indexOf("activity.cancel"));
             assertTrue(host.events.indexOf("activity.cancel") < host.events.indexOf("primary.cancel"));
             assertEquals(0, host.late.get());

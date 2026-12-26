@@ -1,0 +1,13 @@
+test_context_construction_and_dispatch (test_foundation.FoundationTest.test_context_construction_and_dispatch) ... ok
+test_independent_windows_and_provenance_budget (test_foundation.FoundationTest.test_independent_windows_and_provenance_budget) ... ok
+test_shared_vectors (test_foundation.FoundationTest.test_shared_vectors) ... ok
+test_binary_and_correlation (test_participant.ParticipantContract.test_binary_and_correlation) ... ok
+test_expiry_and_registration_ownership (test_participant.ParticipantContract.test_expiry_and_registration_ownership) ... ok
+test_malformed_frames (test_participant.ParticipantContract.test_malformed_frames) ... ok
+test_notification_fanout_and_removal (test_participant.ParticipantContract.test_notification_fanout_and_removal) ... ok
+test_only_current_correlated_response_completes (test_participant.ParticipantContract.test_only_current_correlated_response_completes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.014s
+
+OK

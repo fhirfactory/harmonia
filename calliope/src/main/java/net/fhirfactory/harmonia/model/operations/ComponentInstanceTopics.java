@@ -52,4 +52,30 @@ public final class ComponentInstanceTopics {
                 .putLong(id.getMostSignificantBits()).putLong(id.getLeastSignificantBits()).array();
         return builder.addEntry("Instance", Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)).build();
     }
+
+    /**
+     * Check an Instance received from another participant. Compare Role identity
+     * with Topic semantics and admit each unversioned context at most once in
+     * construction order. Reject non-canonical padding bits in the UUID.
+     * @param role claimed owning Role
+     * @param instance received identity
+     * @return whether this is a supported instance of the supplied Role
+     */
+    public static boolean belongsTo(Topic role, Topic instance) {
+        if (role == null || instance == null) return false;
+        var path = instance.getEntries();
+        int depth = role.getEntries().size();
+        if (!role.isAncestorOf(instance)) return false;
+        var contexts = java.util.List.of("Site", "Node", "Platform", "Pod");
+        int previous = -1;
+        for (int index = depth; index < path.size() - 1; index++) {
+            var entry = path.get(index);
+            int position = contexts.indexOf(entry.getQualifier());
+            if (position <= previous || entry.getVersion().isPresent()) return false;
+            previous = position;
+        }
+        var last = path.getLast();
+        return last.getQualifier().equals("Instance") && last.getVersion().isEmpty()
+                && last.getValue().matches("[A-Za-z0-9_-]{21}[AQgw]");
+    }
 }

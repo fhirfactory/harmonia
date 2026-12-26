@@ -4,7 +4,8 @@ package net.fhirfactory.harmonia.mechane.foundation.services;
 import net.fhirfactory.harmonia.model.configuration.ProcessingPlantConfiguration;
 
 /**
- * Configured Mechane-Mesh subscription participation.
+ * Functional subscription participation.
+ * The Mesh controller owns all infrastructure.
  * Lifecycle calls must be bounded and throw on incomplete work. Shutdown must
  * accommodate partial initialisation. Providers must safeguard outstanding
  * obligations, including durable retention and recovery where required. Throw

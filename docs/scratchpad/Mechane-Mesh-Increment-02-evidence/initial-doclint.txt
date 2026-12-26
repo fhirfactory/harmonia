@@ -1,0 +1,6 @@
+mechane/mechane-mesh/src/main/java/net/fhirfactory/harmonia/mechane/mesh/BridgeResources.java:36: warning: no main description
+     * @param registry identical local binding for every component
+       ^
+error: warnings found and -Werror specified
+1 error
+1 warning

@@ -25,7 +25,9 @@ public enum ShutdownStepEnum {
     /** Mesh subscription release without managed executors. */
     SUBSCRIPTIONS(7),
     /** Mesh publication release without managed executors. */
-    PUBLICATIONS(7);
+    PUBLICATIONS(7),
+    /** Last local transport release after all communications obligations. */
+    MESH(7);
 
     private final int stage;
 

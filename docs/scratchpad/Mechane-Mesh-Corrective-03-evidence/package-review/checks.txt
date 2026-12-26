@@ -1,0 +1,86 @@
+Python 3.12.3 cbor2 5.6.5 websockets 10.4
+PASS acyclic including test edges ['mechane-mesh', 'calliope', 'mechane-foundation', 'mechane-moirai', 'mechane-mesh-node', 'mechane-mesh-bridge']
+PASS Node isolation
+PASS explicit production Mesh imports and no manual constituent construction
+calliope tests, errors, failures, skipped [619, 0, 0, 0]
+mechane-foundation tests, errors, failures, skipped [39, 0, 0, 0]
+mechane-moirai tests, errors, failures, skipped [19, 0, 0, 0]
+mechane-mesh-node tests, errors, failures, skipped [11, 0, 0, 0]
+PASS 688 tests
+PASS package declarations match production paths, no flat classes
+c0b83a8c993d9cc4871adade01adcf3f18c991d8b62d8000ffc991956a680d49 calliope/src/main/java/net/fhirfactory/harmonia/model/configuration/MeshBridgeConfiguration.java
+f4ef845b69386ae3c6bd4ffc08786c13f74efd88a241f04e509fc1e4e99bf27b calliope/src/main/java/net/fhirfactory/harmonia/model/configuration/MeshConfiguration.java
+1e7d37c90f1434a60e123219019ef133e46ab508d456754292ab3866ab209ed9 calliope/src/main/java/net/fhirfactory/harmonia/model/configuration/MeshControllerConfiguration.java
+c3a20a4698feff4c9d04b5f11a3b15e4144d554494a1712c2afdd32f993ebd80 calliope/src/main/java/net/fhirfactory/harmonia/model/configuration/MeshDiscoveryConfiguration.java
+086f89effca4591bcfc7bbfc14613ccfa715aca42300d564de93c8b2e8d2a7a7 calliope/src/main/java/net/fhirfactory/harmonia/model/configuration/MeshLimits.java
+36466eaece5d6b57a7d0eb4239adedb559ba9ef30f6c20d63411f5df2f91e026 calliope/src/main/java/net/fhirfactory/harmonia/model/configuration/MeshNames.java
+d2106f868051ffa842af953218cd579b6bf11d6c0aca923d20f68cb39845b718 calliope/src/main/java/net/fhirfactory/harmonia/model/core/messaging/mesh/valuesets/MeshDomainEnum.java
+3f984f32102fe8c888634a3d490cab73daad495c04080d297002c5edf8bccb3e calliope/src/main/java/net/fhirfactory/harmonia/model/operations/ComponentInstanceTopics.java
+61d86a9821477b0c7d4549e2119a746a9b497293a23b7141aabd5be764c86b74 mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/components/BridgePublicationBinding.java
+0e719302e1a8a8122ea45c67f84603aa083284f668e0d3146c85d849393bc86f mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/components/MeshBridge.java
+06fae1e13335c294ee3f86a780f03cd672d02c3ad1f7c6cbcf03d4f0518abe97 mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/components/MeshRepeater.java
+a0534a24fb9287ace96ca49ab1a14dbc684efd290b9e05d709808a6e26ca801a mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/components/RepeaterDomainBinding.java
+74ac929aa69dc69922889fe2ad112212acabb9b3ec5045d7394dfef87c8d5832 mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/components/package-info.java
+53ffff1622987dce50641114c6c5892dd0c1841e9803f244a78068e80eb2f858 mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/internal/websocket/GatewayDomainBinding.java
+ab52adac593a1ac426172331a6a0bfb7e63e4e1897b93c93c18e16903547ff00 mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/internal/websocket/WebSocketGateway.java
+e17a2ef7ead0d975d162b00a75aaaaa8b1edd527e372f65e5b83c487ec27fb42 mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/internal/websocket/package-info.java
+65070324b3ca12b0da8bd8558e522f2733eb35ce4a1014556d72cf7208d6b67f mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/services/BridgeBinding.java
+6e3da3c022854a28710cd4d0c7ec9eaa044a844eb7fc8cfbeceab1ed94df9989 mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/services/BridgePlant.java
+c28e7a17791dbd31bde925727ce07734d5e58a4e6994a71d6158841872c1ec97 mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/services/GatewayPort.java
+49a69ac57308d00ed5a1c509dfc21b0114b0a418a48be7a929ae5626d35c8465 mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/services/RouterPort.java
+4263a4dad2c51a8e1b06ea9950e1350dfdbfda1047f670f2c956fffd2b6ade3b mechane/mechane-mesh/mechane-mesh-bridge/src/main/java/net/fhirfactory/harmonia/mechane/mesh/bridge/services/package-info.java
+f3290ba40f4c598b00b5f05a6121e30fc95b9b9d819d0b80246c70a570d789a0 mechane/mechane-mesh/mechane-mesh-bridge/src/test/java/net/fhirfactory/harmonia/mechane/mesh/bridge/fixtures/BridgeFixture.java
+63c7f4b9ca0239545cee33d5cbd54f76bc5e65b71a3c3bfd51f99f48da721af5 mechane/mechane-mesh/mechane-mesh-bridge/src/test/java/net/fhirfactory/harmonia/mechane/mesh/bridge/fixtures/BridgePeer.java
+a12c534dce2239b917a449480ad46c1081fc5fa1627ee6d4a4a0fb05535705cd mechane/mechane-mesh/mechane-mesh-bridge/src/test/java/net/fhirfactory/harmonia/mechane/mesh/bridge/fixtures/RepeaterFixture.java
+219f9b42d1275e22faa0675b64379c59cb61cbc35960f75b11900a704eab808a mechane/mechane-mesh/mechane-mesh-node/pom.xml
+918e42bf08944c156c48d65dbfcb09bd9ff46efc0a9725d4fab5683251108d40 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/BridgeForwardingAdapter.java
+fc45779609ba2d847d31e46ec8843159fa9046256ef0833dce7bf3e812803bd4 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/DomainRoutingTable.java
+6d3c500f7c5581d1081f26654b88ad56acba8e3d21ea184197c89c8182fe4565 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/EndpointDomainBinding.java
+8806c450a204101d967dcb61f90fab30e1fb16bfdad770d5e9d5798be8c91906 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/EndpointRouting.java
+faa092cc44c5443e052106c8fdc70f65439b3d6449614abf3fbda83b6c10115e mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/JGroupsChannel.java
+d584a2f9097a8788bb21a0c0ffb77ac1f673143142563b645634701edb11d8e7 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/ListenerRegistry.java
+c6190edb9f1cfb81154bde7dce2ad21a20a6357d046e9b495140bec2fd189972 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/ListenerTransportTrust.java
+1042e2dce358225547a23ed7330ee4238f94d0de68b487c88c12175dc48b51df mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/MeshEventCounter.java
+65a17311a9f643f4e54f318a8af5f6d825122e6a2933d6953a86cd5b48cfbb79 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/MeshNodeController.java
+3ea3ecfc2945ce7574dfbb59824f0d864d809b972067c48054306d439bba2eea mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/MeshNodeEndpoint.java
+095b7d7d787a0534d900388229206fbb4ecd302377d06a04f85119b8a6369fee mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/NativeParcelBuilder.java
+843e952079be35e047fdc685d0d1f601f0b234c73e7ee952b3075419086dc1f1 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/PlantTrustManager.java
+99776da7ef6f4a2f9fb13202b23938c0c3d720b03d3d84a7bae18a66463cd71a mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/RequestExchangeTracker.java
+1d1124bc77a92406a0e26905d464fa324a13024ba7f9f346da5a74f7248c0bbe mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/components/package-info.java
+7b23daf6bb3910a35d456a9248c18abd6f03f422f100e33d1361b277652a5533 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/internal/wire/CborParcelCodec.java
+79349cd61e8545dd79cc8538288672e85d2864797288273be311b5631c16168e mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/internal/wire/package-info.java
+686fc060aef0f2d5edad7fb6a19892c124d115477864383c9b668d61af622c51 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/qualifiers/LocalController.java
+0fb9ac02a8eaf03101372b991590f14a7b6a1d32674c7e34b96b462ac96cbcd5 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/qualifiers/MeshDomain.java
+c462480c4f46b97f42643836c423b5e3d351ef6136d72b7a13bdcae4db2bbf31 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/qualifiers/package-info.java
+d9ed2e424be2b418eb2eb02212cded44ccfc3508f5ef4d139b290a48bae4ee10 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/services/MeshBootstrap.java
+08f42fa9433eb64de226c10cbae1921434e1a109a4cda4594a39a08a4f02e3d5 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/services/MeshDiscovery.java
+e1a9b0187df5b9b00bdceccd427aee98fbc85d444e5e7ea981429164dfa2a3c6 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/services/MeshLifecycle.java
+6ef52e3ee508dc923a9dafa7f803a5c850e2a414584aa7c0321495d4058da0fc mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/services/MeshListener.java
+70c015d488cff200c0709c89f18c2d96b2f36a1bdfccd14e0d0aebaae211d8b1 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/services/MeshPort.java
+dc25e94284cb7a91ff495ee3698d8eeba9da5a37bdabd39c3ae8a917344fbbd8 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/services/package-info.java
+611cd8e6164e8851c98368d8085b0df523fdf91cd5536743250266d08b4765e4 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/valuesets/TransportEventEnum.java
+72428e171628c89ce03f7a68ff9d2561238f51c70bec47fea4ddc9c8d28ccf91 mechane/mechane-mesh/mechane-mesh-node/src/main/java/net/fhirfactory/harmonia/mechane/mesh/node/valuesets/package-info.java
+cb6e8a7e56b0e52266fe6d0945e8e65a1ee2dac5cf16ad64e50084558eb90a6d mechane/mechane-mesh/mechane-mesh-node/src/test/java/net/fhirfactory/harmonia/mechane/mesh/node/components/MeshFixture.java
+915919df341ae78f8bc7363defc5b50cfd1c0ad3ca8c53b9dcfd340d436a467c mechane/mechane-mesh/mechane-mesh-node/src/test/java/net/fhirfactory/harmonia/mechane/mesh/node/components/MeshTest.java
+2f26b22d825097bd71b872fb8524e7e9e5b39a9a0b98fca8e466c5ff27d51298 mechane/mechane-mesh/mechane-mesh-node/src/test/java/net/fhirfactory/harmonia/mechane/mesh/node/components/ReceiveBarrier.java
+af74e2522fef65707850eff6769b36f0e865855eaec3aa0e0e621b80cceeaf29 mechane/mechane-mesh/mechane-mesh-node/src/test/java/net/fhirfactory/harmonia/mechane/mesh/node/components/TransportProbe.java
+0376478cd3e96239eb5765ccc5a6291c651bec8762d1ddec32df4738d7f19123 mechane/mechane-mesh/mechane-mesh-node/src/test/java/net/fhirfactory/harmonia/mechane/mesh/node/components/TransportRejectionTest.java
+beab2df9dd9987d5cfd3e107bb16d2860a6f24f278b5d19acb3a5bb44cafd919 mechane/mechane-mesh/mechane-mesh-node/src/test/resources/mesh-topics.tsv
+bf35f23603483f9a6b994522fedc426b791fcb1323a80032462a6ece90f18fc7 mechane/mechane-mesh/mechane-mesh-node-python/src/main/python/mechane_mesh/__init__.py
+b3e137cc0de9bea75d91114a699f48c4566b64177b606c22b6a6e1711a9f2acc mechane/mechane-mesh/mechane-mesh-node-python/src/main/python/mechane_mesh/topics.py
+00653521582cbb18f24bf9d79d8869acd6e67b7544db259bdfe97799303df47a mechane/mechane-mesh/mechane-mesh-node-python/src/main/python/mechane_mesh/wire.py
+61e53db90fb9d75690b170915821809421f76a317b844067dd3659730ef1e18e mechane/mechane-mesh/mechane-mesh-node-python/src/test/python/bridge_live.py
+a7c2d36d189bc36dcd0610af46d37f57f493fb24d1c9cb5328c76b3caa6a9928 mechane/mechane-mesh/mechane-mesh-node-python/src/test/python/live.py
+5b137c74816a9821ed3d6899f929a88479a64967d858de78cc48d44e30820a3c mechane/mechane-mesh/mechane-mesh-node-python/src/test/python/test_foundation.py
+bbdd3db1ad8b8312ce49d2d4c6e9ca16bc0c56e147e9dd460df07165dc4a3f9f mechane/mechane-mesh/mechane-mesh-node-python/src/test/python/test_participant.py
+PASS no flat production or test binaries node
+PASS no flat production or test binaries bridge
+PASS Node fixture jar
+PASS package-private node.components.EndpointRouting
+PASS package-private node.components.DomainRoutingTable
+PASS package-private node.components.ListenerRegistry
+PASS package-private node.components.RequestExchangeTracker
+PASS package-private node.components.JGroupsChannel
+PASS package-private node.components.PlantTrustManager
+PASS package-private node.components.NativeParcelBuilder
+PASS package-private bridge.internal.websocket.WebSocketGateway

@@ -1,0 +1,235 @@
+PASS cbor2 -> Java -> cbor2, eight types, null and present correlation and 256 octets
+start b0 100431
+start b1 100432
+start b2 100433
+Dec 26, 2026 10:22:19 PM org.jgroups.blocks.cs.TcpConnection$Receiver run
+WARNING: failed handling message
+javax.net.ssl.SSLHandshakeException: (handshake_failure) Empty client certificate chain
+	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:130)
+	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:117)
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:370)
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:326)
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:317)
+	at java.base/sun.security.ssl.CertificateMessage$T12CertificateConsumer.onCertificate(CertificateMessage.java:384)
+	at java.base/sun.security.ssl.CertificateMessage$T12CertificateConsumer.consume(CertificateMessage.java:369)
+	at java.base/sun.security.ssl.SSLHandshake.consume(SSLHandshake.java:393)
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:477)
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:448)
+	at java.base/sun.security.ssl.TransportContext.dispatch(TransportContext.java:206)
+	at java.base/sun.security.ssl.SSLTransport.decode(SSLTransport.java:172)
+	at java.base/sun.security.ssl.SSLSocketImpl.decode(SSLSocketImpl.java:1505)
+	at java.base/sun.security.ssl.SSLSocketImpl.readHandshakeRecord(SSLSocketImpl.java:1420)
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:455)
+	at java.base/sun.security.ssl.SSLSocketImpl.ensureNegotiated(SSLSocketImpl.java:922)
+	at java.base/sun.security.ssl.SSLSocketImpl$AppInputStream.read(SSLSocketImpl.java:1013)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:291)
+	at java.base/java.io.BufferedInputStream.read1(BufferedInputStream.java:347)
+	at java.base/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:208)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.jgroups.blocks.cs.TcpConnection$Receiver.run(TcpConnection.java:292)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+Dec 26, 2026 10:22:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: TLS_DENIED
+Dec 26, 2026 10:22:19 PM org.jgroups.blocks.cs.TcpConnection$Receiver run
+WARNING: failed handling message
+javax.net.ssl.SSLHandshakeException: (certificate_unknown) Peer role denied
+	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:130)
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:383)
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:326)
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:321)
+	at java.base/sun.security.ssl.CertificateMessage$T12CertificateConsumer.checkClientCerts(CertificateMessage.java:692)
+	at java.base/sun.security.ssl.CertificateMessage$T12CertificateConsumer.onCertificate(CertificateMessage.java:405)
+	at java.base/sun.security.ssl.CertificateMessage$T12CertificateConsumer.consume(CertificateMessage.java:369)
+	at java.base/sun.security.ssl.SSLHandshake.consume(SSLHandshake.java:393)
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:477)
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:448)
+	at java.base/sun.security.ssl.TransportContext.dispatch(TransportContext.java:206)
+	at java.base/sun.security.ssl.SSLTransport.decode(SSLTransport.java:172)
+	at java.base/sun.security.ssl.SSLSocketImpl.decode(SSLSocketImpl.java:1505)
+	at java.base/sun.security.ssl.SSLSocketImpl.readHandshakeRecord(SSLSocketImpl.java:1420)
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:455)
+	at java.base/sun.security.ssl.SSLSocketImpl.ensureNegotiated(SSLSocketImpl.java:922)
+	at java.base/sun.security.ssl.SSLSocketImpl$AppInputStream.read(SSLSocketImpl.java:1013)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:291)
+	at java.base/java.io.BufferedInputStream.read1(BufferedInputStream.java:347)
+	at java.base/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:208)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.jgroups.blocks.cs.TcpConnection$Receiver.run(TcpConnection.java:292)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.security.cert.CertificateException: Peer role denied
+	at net.fhirfactory.harmonia.mechane.mesh.MeshTrust.verify(MeshTrust.java:122)
+	at net.fhirfactory.harmonia.mechane.mesh.MeshTrust.checkClientTrusted(MeshTrust.java:133)
+	at java.base/sun.security.ssl.AbstractTrustManagerWrapper.checkClientTrusted(SSLContextImpl.java:1423)
+	at java.base/sun.security.ssl.CertificateMessage$T12CertificateConsumer.checkClientCerts(CertificateMessage.java:680)
+	... 20 more
+
+Dec 26, 2026 10:22:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: TLS_DENIED
+Dec 26, 2026 10:22:19 PM org.jgroups.blocks.cs.TcpConnection$Receiver run
+WARNING: failed handling message
+javax.net.ssl.SSLHandshakeException: (certificate_unknown) PKIX path validation failed: java.security.cert.CertPathValidatorException: validity check failed
+	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:130)
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:383)
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:326)
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:321)
+	at java.base/sun.security.ssl.CertificateMessage$T12CertificateConsumer.checkClientCerts(CertificateMessage.java:692)
+	at java.base/sun.security.ssl.CertificateMessage$T12CertificateConsumer.onCertificate(CertificateMessage.java:405)
+	at java.base/sun.security.ssl.CertificateMessage$T12CertificateConsumer.consume(CertificateMessage.java:369)
+	at java.base/sun.security.ssl.SSLHandshake.consume(SSLHandshake.java:393)
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:477)
+	at java.base/sun.security.ssl.HandshakeContext.dispatch(HandshakeContext.java:448)
+	at java.base/sun.security.ssl.TransportContext.dispatch(TransportContext.java:206)
+	at java.base/sun.security.ssl.SSLTransport.decode(SSLTransport.java:172)
+	at java.base/sun.security.ssl.SSLSocketImpl.decode(SSLSocketImpl.java:1505)
+	at java.base/sun.security.ssl.SSLSocketImpl.readHandshakeRecord(SSLSocketImpl.java:1420)
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:455)
+	at java.base/sun.security.ssl.SSLSocketImpl.ensureNegotiated(SSLSocketImpl.java:922)
+	at java.base/sun.security.ssl.SSLSocketImpl$AppInputStream.read(SSLSocketImpl.java:1013)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:291)
+	at java.base/java.io.BufferedInputStream.read1(BufferedInputStream.java:347)
+	at java.base/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:208)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.jgroups.blocks.cs.TcpConnection$Receiver.run(TcpConnection.java:292)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: sun.security.validator.ValidatorException: PKIX path validation failed: java.security.cert.CertPathValidatorException: validity check failed
+	at java.base/sun.security.validator.PKIXValidator.doValidate(PKIXValidator.java:318)
+	at java.base/sun.security.validator.PKIXValidator.engineValidate(PKIXValidator.java:256)
+	at java.base/sun.security.validator.Validator.validate(Validator.java:256)
+	at java.base/sun.security.ssl.X509TrustManagerImpl.checkTrusted(X509TrustManagerImpl.java:241)
+	at java.base/sun.security.ssl.X509TrustManagerImpl.checkClientTrusted(X509TrustManagerImpl.java:107)
+	at net.fhirfactory.harmonia.mechane.mesh.MeshTrust.verify(MeshTrust.java:121)
+	at net.fhirfactory.harmonia.mechane.mesh.MeshTrust.checkClientTrusted(MeshTrust.java:133)
+	at java.base/sun.security.ssl.AbstractTrustManagerWrapper.checkClientTrusted(SSLContextImpl.java:1423)
+	at java.base/sun.security.ssl.CertificateMessage$T12CertificateConsumer.checkClientCerts(CertificateMessage.java:680)
+	... 20 more
+Caused by: java.security.cert.CertPathValidatorException: validity check failed
+	at java.base/sun.security.provider.certpath.PKIXMasterCertPathValidator.validate(PKIXMasterCertPathValidator.java:135)
+	at java.base/sun.security.provider.certpath.PKIXCertPathValidator.validate(PKIXCertPathValidator.java:224)
+	at java.base/sun.security.provider.certpath.PKIXCertPathValidator.validate(PKIXCertPathValidator.java:144)
+	at java.base/sun.security.provider.certpath.PKIXCertPathValidator.engineValidate(PKIXCertPathValidator.java:83)
+	at java.base/java.security.cert.CertPathValidator.validate(CertPathValidator.java:309)
+	at java.base/sun.security.validator.PKIXValidator.doValidate(PKIXValidator.java:313)
+	... 28 more
+Caused by: java.security.cert.CertificateExpiredException: NotAfter: Fri Dec 25 22:22:18 AEDT 2026
+	at java.base/sun.security.x509.CertificateValidity.valid(CertificateValidity.java:182)
+	at java.base/sun.security.x509.X509CertImpl.checkValidity(X509CertImpl.java:534)
+	at java.base/sun.security.provider.certpath.BasicChecker.verifyValidity(BasicChecker.java:190)
+	at java.base/sun.security.provider.certpath.BasicChecker.check(BasicChecker.java:144)
+	at java.base/sun.security.provider.certpath.PKIXMasterCertPathValidator.validate(PKIXMasterCertPathValidator.java:125)
+	... 33 more
+
+PASS inbound mTLS valid, missing, expired, wrong URI role and reverse trust rejection
+Dec 26, 2026 10:22:19 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: TLS_DENIED
+Dec 26, 2026 10:22:19 PM org.jgroups.blocks.cs.TcpConnection$Receiver run
+WARNING: failed handling message
+javax.net.ssl.SSLHandshakeException: (certificate_unknown) Received fatal alert: certificate_unknown
+	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:130)
+	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:117)
+	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:370)
+	at java.base/sun.security.ssl.Alert$AlertConsumer.consume(Alert.java:299)
+	at java.base/sun.security.ssl.TransportContext.dispatch(TransportContext.java:209)
+	at java.base/sun.security.ssl.SSLTransport.decode(SSLTransport.java:172)
+	at java.base/sun.security.ssl.SSLSocketImpl.decode(SSLSocketImpl.java:1505)
+	at java.base/sun.security.ssl.SSLSocketImpl.readHandshakeRecord(SSLSocketImpl.java:1420)
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:455)
+	at java.base/sun.security.ssl.SSLSocketImpl.ensureNegotiated(SSLSocketImpl.java:922)
+	at java.base/sun.security.ssl.SSLSocketImpl$AppInputStream.read(SSLSocketImpl.java:1013)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:291)
+	at java.base/java.io.BufferedInputStream.read1(BufferedInputStream.java:347)
+	at java.base/java.io.BufferedInputStream.implRead(BufferedInputStream.java:420)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:399)
+	at java.base/java.io.DataInputStream.readFully(DataInputStream.java:208)
+	at java.base/java.io.DataInputStream.readInt(DataInputStream.java:385)
+	at org.jgroups.blocks.cs.TcpConnection$Receiver.run(TcpConnection.java:292)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+PASS outbound role checks, missing, wrong and expired plant credential
+start a 100576
+Dec 26, 2026 10:22:20 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 6f0faba8-e46f-4698-9e67-71f788650cba, name: mhasus18-45338
+Dec 26, 2026 10:22:21 PM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-45338: no members discovered after 1506 ms: creating cluster as coordinator
+start z 100730
+Dec 26, 2026 10:22:22 PM org.jgroups.protocols.AUTH handleAuthHeader
+WARNING: mhasus18-45338: failed to validate AuthHeader (token: X509Token) from mhasus18-61181; dropping message and sending rejection message
+PASS mismatched AUTH refused
+start z 100787
+Dec 26, 2026 10:22:22 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-61181 in cluster native not found
+Dec 26, 2026 10:22:22 PM org.jgroups.JChannel setAddress
+INFO: local_addr: c863db0f-6fb9-49f7-b57a-77b156a1c51f, name: mhasus18-23659
+PASS discovery, RMI, rejection, message, notification, heartbeat, slow completion
+start b2 100928
+PASS 3 -> 2 -> 3 links with RMI
+PASS stalled routers, late reply, expired request, live notification
+start b0 101246
+start b1 101247
+start b2 101248
+PASS 0 -> 3, recovered RMI, counts 5/2/1 with no duplicates
+Dec 26, 2026 10:22:27 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 974349dc-4322-493a-bb4c-f4052d684ef4, name: mhasus18-34379
+POOL 0 true 3 200 0 0 0 0
+Dec 26, 2026 10:22:27 PM org.jgroups.JChannel setAddress
+INFO: local_addr: f770d7e6-c9ef-4fb4-a41a-447c829f72de, name: mhasus18-19867
+Dec 26, 2026 10:22:28 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-34379 in cluster native not found
+Dec 26, 2026 10:22:28 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-23659 in cluster native not found
+POOL 1 true 2 200 0 0 0 0
+Dec 26, 2026 10:22:28 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 170a3c78-9689-42c7-9024-c9440e153307, name: mhasus18-16997
+POOL 2 true 2 200 0 0 0 0
+PASS same endpoint stop/start and live identity correlation
+REJECT shutdown=true terminated=true size=0 active=0 peak=2 max=200 task=org.jgroups.util.MaxOneThreadPerSender$BatchHandlerLoop
+FRAME net.fhirfactory.harmonia.mechane.mesh.TransportProbe.lambda$new$1
+FRAME java.util.concurrent.ThreadPoolExecutor.reject
+FRAME java.util.concurrent.ThreadPoolExecutor.execute
+FRAME org.jgroups.util.ThreadPool.execute
+FRAME org.jgroups.util.MaxOneThreadPerSender$Entry.submit
+FRAME org.jgroups.util.MaxOneThreadPerSender$Entry.process
+FRAME org.jgroups.util.MaxOneThreadPerSender$MessageTable.process
+FRAME org.jgroups.util.MaxOneThreadPerSender.process
+FRAME net.fhirfactory.harmonia.mechane.mesh.ReceiveBarrier.process
+FRAME org.jgroups.protocols.TP.handleSingleMessage
+FRAME org.jgroups.protocols.TP.receive
+FRAME org.jgroups.protocols.TUNNEL.receive
+FRAME org.jgroups.stack.RouterStub.receive
+FRAME org.jgroups.blocks.cs.BaseServer.receive
+FRAME org.jgroups.blocks.cs.TcpConnection$Receiver.run
+FRAME java.lang.Thread.run
+Dec 26, 2026 10:22:28 PM org.jgroups.util.SuppressLog log
+WARNING: JGRP000053: mhasus18-16997: thread pool is full (max=200, active=0)
+Dec 26, 2026 10:22:28 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 2fe3a591-4fb5-48a4-a11e-e4a7732c3bc9, name: mhasus18-29409
+Dec 26, 2026 10:22:28 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-19867 in cluster native not found
+Dec 26, 2026 10:22:28 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-16997 in cluster native not found
+BARRIER true 2 200 0 1 1 0
+start z 101565
+Dec 26, 2026 10:22:29 PM org.jgroups.JChannel setAddress
+INFO: local_addr: b3aed363-5ee5-41f6-860c-0d0d2a230695, name: mhasus18-1528
+Dec 26, 2026 10:22:29 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-29409 in cluster native not found
+PASS departure, fresh process and rediscovery
+start restricted 101670
+Dec 26, 2026 10:22:29 PM org.jgroups.stack.GossipRouter route
+WARNING: dest mhasus18-45338 in cluster native not found
+Dec 26, 2026 10:22:29 PM org.jgroups.JChannel setAddress
+INFO: local_addr: 525169d1-282e-489b-9fff-18a5dc5f7969, name: mhasus18-51645
+Dec 26, 2026 10:22:30 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: IDENTITY_DENIED
+Dec 26, 2026 10:22:30 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: IDENTITY_DENIED
+Dec 26, 2026 10:22:30 PM net.fhirfactory.harmonia.mechane.mesh.MeshEvents anomaly
+WARNING: IDENTITY_DENIED
+PASS denied announcement and unassociated notification, no invocation
+PASS shutdown and port reuse 0.142

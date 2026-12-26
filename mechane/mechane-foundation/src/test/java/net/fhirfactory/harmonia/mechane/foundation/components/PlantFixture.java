@@ -1,8 +1,6 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
 package net.fhirfactory.harmonia.mechane.foundation.components;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.Dependent;
 import jakarta.enterprise.inject.Produces;
@@ -23,6 +21,7 @@ import net.fhirfactory.harmonia.mechane.foundation.services.ComponentRegistry;
 import net.fhirfactory.harmonia.mechane.foundation.services.ConfigurationServer;
 import net.fhirfactory.harmonia.mechane.foundation.services.LocalLogger;
 import net.fhirfactory.harmonia.mechane.foundation.services.LogForwarder;
+import net.fhirfactory.harmonia.mechane.foundation.services.MeshManagement;
 import net.fhirfactory.harmonia.mechane.foundation.services.MetricsBroker;
 import net.fhirfactory.harmonia.mechane.foundation.services.PetasosConnectivity;
 import net.fhirfactory.harmonia.mechane.foundation.services.PolicyDecisionPoint;
@@ -37,6 +36,8 @@ import net.fhirfactory.harmonia.model.configuration.SoftwareComponentConfigurati
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.operations.OperationalState;
 import net.fhirfactory.harmonia.model.operations.OperationalStatusEnum;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /** Local CDI bindings with no Central, Satellite, executor, broker or network dependencies. */
 @Singleton
@@ -241,6 +242,15 @@ class PlantFixture implements ProcessingPlantConfigurationLoader<ProcessingPlant
             instrumented = false;
             super.stop();
         }
+    }
+
+    @Produces MeshManagement mesh() {
+        return new MeshManagement() {
+            public void initialise() { event("mesh.init"); }
+            public void start() { event("mesh.start"); }
+            public void stop() { event("mesh.stop"); }
+            public void shutdown() { event("mesh.release"); }
+        };
     }
 
     @Produces ThreadManagement threads() { return new Threads(); }

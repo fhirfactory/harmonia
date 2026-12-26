@@ -1,0 +1,182 @@
+START b0 472550
+Dec 27, 2026 12:02:09 AM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 27, 2026 12:02:09 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:02:09 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 9cf48af6-db93-4f80-892e-6c182caa9cd1 initialized
+Dec 27, 2026 12:02:10 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 29c87a8b-fcd9-441d-b8e6-f8ae80e82029, name: mhasus18-9502
+Dec 27, 2026 12:02:12 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-9502: no members discovered after 1502 ms: creating cluster as coordinator
+Dec 27, 2026 12:02:12 AM org.jgroups.JChannel setAddress
+INFO: local_addr: ac2dfb59-4119-4760-9ec0-81862b005ee5, name: mhasus18-39970
+Dec 27, 2026 12:02:13 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-39970: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 12:02:13 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 0d8d43ee-d9d1-428b-b903-9b51bdbebcb7, name: mhasus18-10823
+Dec 27, 2026 12:02:15 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-10823: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 12:02:15 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 68afbed4-2431-47e6-a7d7-87b8f10b3b9c, name: mhasus18-23572
+Dec 27, 2026 12:02:16 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-23572: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 12:02:16 AM org.jgroups.JChannel setAddress
+INFO: local_addr: d8db18e9-07f1-42c7-82b2-96ff388fbf35, name: mhasus18-13911
+Dec 27, 2026 12:02:18 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-13911: no members discovered after 1500 ms: creating cluster as coordinator
+Dec 27, 2026 12:02:18 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 97e7d046-3bf0-4b0b-9b1c-4c4fc1d5bb4c, name: mhasus18-44005
+Dec 27, 2026 12:02:19 AM org.jgroups.protocols.pbcast.ClientGmsImpl joinInternal
+INFO: mhasus18-44005: no members discovered after 1501 ms: creating cluster as coordinator
+Dec 27, 2026 12:02:19 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:19 AM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 27, 2026 12:02:19 AM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 27, 2026 12:02:20 AM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 27, 2026 12:02:20 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:20 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:20 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:20 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:20 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS 21 registrations, 18 unique CDI selections, restricted types, live update rejected
+Mesh assessment DEGRADED
+SAMPLE pid=472550 domain=Mesh=Communications.Domain=ControlPlaneMetrics links=1 view=1 status=DEGRADED
+SAMPLE pid=472550 domain=Mesh=Communications.Domain=ControlPlaneConfiguration links=1 view=1 status=DEGRADED
+SAMPLE pid=472550 domain=Mesh=Communications.Domain=Logging links=1 view=1 status=DEGRADED
+SAMPLE pid=472550 domain=Mesh=Communications.Domain=Authorisation links=1 view=1 status=DEGRADED
+SAMPLE pid=472550 domain=Mesh=Communications.Domain=Audit links=1 view=1 status=DEGRADED
+SAMPLE pid=472550 domain=Mesh=Communications.Domain=UserSpaceRMI links=1 view=1 status=DEGRADED
+PASS startup gate and preferred six-domain affinity
+START b1 473602
+Dec 27, 2026 12:02:20 AM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 27, 2026 12:02:20 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:02:20 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 8351febc-7d79-4813-b60a-e8041dcd979d initialized
+Dec 27, 2026 12:02:21 AM org.jgroups.JChannel setAddress
+INFO: local_addr: a0fd956a-68e5-47d7-b283-f85e4c596a19, name: mhasus18-52163
+Dec 27, 2026 12:02:21 AM org.jgroups.JChannel setAddress
+INFO: local_addr: afc5efa9-1a8d-440a-92ca-1e0c784db219, name: mhasus18-45984
+Dec 27, 2026 12:02:21 AM org.jgroups.JChannel setAddress
+INFO: local_addr: a38e173e-eb07-41a9-bbc0-de7205ea01f4, name: mhasus18-57945
+Dec 27, 2026 12:02:21 AM org.jgroups.JChannel setAddress
+INFO: local_addr: d50d2e32-1ea8-440c-bf0d-590b43b3a0d2, name: mhasus18-4504
+Dec 27, 2026 12:02:22 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 346a08a0-ec30-453c-b15f-92a5c15189a0, name: mhasus18-56086
+Dec 27, 2026 12:02:22 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 25a2529a-ae0f-4315-b5fc-91d1538f7fb4, name: mhasus18-30561
+Dec 27, 2026 12:02:22 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:22 AM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 27, 2026 12:02:22 AM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 27, 2026 12:02:22 AM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 27, 2026 12:02:22 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:22 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:22 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:22 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:22 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS 21 registrations, 18 unique CDI selections, restricted types, live update rejected
+Mesh assessment DEGRADED
+SAMPLE pid=473602 domain=Mesh=Communications.Domain=ControlPlaneMetrics links=2 view=2 status=DEGRADED
+SAMPLE pid=473602 domain=Mesh=Communications.Domain=ControlPlaneConfiguration links=2 view=2 status=DEGRADED
+SAMPLE pid=473602 domain=Mesh=Communications.Domain=Logging links=2 view=2 status=DEGRADED
+SAMPLE pid=473602 domain=Mesh=Communications.Domain=Authorisation links=2 view=2 status=DEGRADED
+SAMPLE pid=473602 domain=Mesh=Communications.Domain=Audit links=2 view=2 status=DEGRADED
+SAMPLE pid=473602 domain=Mesh=Communications.Domain=UserSpaceRMI links=2 view=2 status=DEGRADED
+START b2 474186
+Dec 27, 2026 12:02:22 AM org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 5.1.2 (Final)
+Dec 27, 2026 12:02:22 AM org.jboss.weld.bootstrap.WeldStartup startContainer
+INFO: WELD-000101: Transactional services not available. Injection of @Inject UserTransaction not available. Transactional observers will be invoked synchronously.
+Dec 27, 2026 12:02:22 AM org.jboss.weld.environment.se.WeldContainer fireContainerInitializedEvent
+INFO: WELD-ENV-002003: Weld SE container 7a71adc8-50a8-4d82-b09e-f8fb297853e5 initialized
+Dec 27, 2026 12:02:23 AM org.jgroups.JChannel setAddress
+INFO: local_addr: d1a888b1-a926-46a9-b9f2-2fefd5c2f696, name: mhasus18-25324
+Dec 27, 2026 12:02:23 AM org.jgroups.JChannel setAddress
+INFO: local_addr: bcb35459-964d-40be-b557-fb68a2eedc84, name: mhasus18-4965
+Dec 27, 2026 12:02:23 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 29dcc309-b8e0-4925-ba28-1fc7342c36c5, name: mhasus18-10973
+Dec 27, 2026 12:02:24 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 87a23834-a10b-4fa9-b68a-f3fc0a52341c, name: mhasus18-59413
+Dec 27, 2026 12:02:24 AM org.jgroups.JChannel setAddress
+INFO: local_addr: c6519ceb-a3bd-4204-9858-3b9b1fe94120, name: mhasus18-31338
+Dec 27, 2026 12:02:24 AM org.jgroups.JChannel setAddress
+INFO: local_addr: b3252d7c-bf83-4fda-b834-7c19655ece3e, name: mhasus18-35410
+Dec 27, 2026 12:02:24 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:24 AM org.xnio.Xnio <clinit>
+INFO: XNIO version 3.8.16.Final
+Dec 27, 2026 12:02:24 AM org.xnio.nio.NioXnio <clinit>
+INFO: XNIO NIO Implementation Version 3.8.16.Final
+Dec 27, 2026 12:02:24 AM org.jboss.threads.Version <clinit>
+INFO: JBoss Threads version 3.5.0.Final
+Dec 27, 2026 12:02:24 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:24 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:24 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:24 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+Dec 27, 2026 12:02:24 AM io.undertow.Undertow start
+INFO: starting server: Undertow - 2.3.18.Final
+PASS 21 registrations, 18 unique CDI selections, restricted types, live update rejected
+Mesh assessment OPERATIONAL
+SAMPLE pid=474186 domain=Mesh=Communications.Domain=ControlPlaneMetrics links=3 view=3 status=OPERATIONAL
+SAMPLE pid=474186 domain=Mesh=Communications.Domain=ControlPlaneConfiguration links=3 view=3 status=OPERATIONAL
+SAMPLE pid=474186 domain=Mesh=Communications.Domain=Logging links=3 view=3 status=OPERATIONAL
+SAMPLE pid=474186 domain=Mesh=Communications.Domain=Authorisation links=3 view=3 status=OPERATIONAL
+SAMPLE pid=474186 domain=Mesh=Communications.Domain=Audit links=3 view=3 status=OPERATIONAL
+SAMPLE pid=474186 domain=Mesh=Communications.Domain=UserSpaceRMI links=3 view=3 status=OPERATIONAL
+START a 474809
+Dec 27, 2026 12:02:25 AM org.jgroups.JChannel setAddress
+INFO: local_addr: 66be5907-c549-4fc4-bf0a-906b02a7a6f2, name: mhasus18-3657
+PASS discovered Concept=MeshNodeEndpoint.Role=Java5.Instance=LKMb69cWRAS2L13XFEMRKg Concept=MeshNodeEndpoint.Role=Python5.Instance=tTMFbaeVR0246lWYM2z77w
+PASS bidirectional RMI
+PASS exact envelopes except for both validated crossing attributes
+PASS Message Notification aggregation rejection correlation provenance heartbeat timeouts
+PASS delayed expiry without listener dispatch
+Dec 27, 2026 12:02:30 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: WSS_DENIED
+Dec 27, 2026 12:02:30 AM net.fhirfactory.harmonia.mechane.mesh.node.internal.instrumentation.MeshEventCounter anomaly
+WARNING: WSS_DENIED
+Traceback (most recent call last):
+  File "/home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node-python/src/test/python/bridge_live.py", line 335, in <module>
+    run()
+  File "/home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node-python/src/test/python/bridge_live.py", line 151, in run
+    asyncio.run(exercise(root))
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node-python/src/test/python/bridge_live.py", line 120, in exercise
+    await more(root, plant, endpoints, ids, seen, target)
+  File "/home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node-python/src/test/python/bridge_live.py", line 206, in more
+    await claims(plant, e)
+  File "/home/hunterm/Development/Code/harmonia/mechane/mechane-mesh/mechane-mesh-node-python/src/test/python/bridge_live.py", line 272, in claims
+    assert sum(winners) == 1
+           ^^^^^^^^^^^^^^^^^
+AssertionError
