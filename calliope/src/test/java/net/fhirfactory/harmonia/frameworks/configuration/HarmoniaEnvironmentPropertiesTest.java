@@ -42,6 +42,7 @@ class HarmoniaEnvironmentPropertiesTest {
         ProbeResult result = runProbe("turkish", Map.of("I_SITE_ID", "site-probe"));
         assertEquals(0, result.exitCode());
         assertTrue(result.stdout().contains(HarmoniaEnvironmentProbe.CONTROL));
+        assertTrue(result.stderr().contains(HarmoniaEnvironmentProbe.CONTROL));
     }
 
     @Test
@@ -120,6 +121,8 @@ class HarmoniaEnvironmentPropertiesTest {
     void env0003_01_booleanParserAcceptsMixedAsciiCaseTokens() {
         Map<String, String> values = Map.of("FIRST", "TrUe", "SECOND", "FALSE");
         HarmoniaEnvironmentProperties properties = properties(values);
+        assertEquals(Boolean.TRUE, properties.getOptionalBoolean("first", false));
+        assertEquals(Boolean.FALSE, properties.getMandatoryBoolean("second"));
         assertEquals(Boolean.TRUE, properties.getMandatoryBoolean("first"));
         assertEquals(Boolean.FALSE, properties.getOptionalBoolean("second", Boolean.TRUE));
     }
@@ -127,50 +130,51 @@ class HarmoniaEnvironmentPropertiesTest {
     @Test
     @DisplayName("CALLIOPE-ENV-0003.02")
     void env0003_02_booleanParserRejectsAliasesAndPaddingWithoutFallback() {
-        HarmoniaEnvironmentProperties properties = properties(Map.of(
-                "YES_VALUE", "yes", "ONE_VALUE", "1", "PADDED_VALUE", " false "));
-        assertInvalid(() -> properties.getMandatoryBoolean("yes-value"));
-        assertInvalid(() -> properties.getOptionalBoolean("one-value", Boolean.FALSE));
-        assertInvalid(() -> properties.getOptionalBoolean("padded-value", Boolean.TRUE));
-        assertThrows(HarmoniaEnvironmentProperties.MissingEnvironmentPropertyException.class,
-                () -> properties.getMandatoryBoolean("missing-value"));
+        for (String token : List.of("yes", "1", " false ", " true", "true ", "FALSE\t", "0", "no")) {
+            var properties = properties(Map.of("VALUE", token));
+            assertInvalid(() -> properties.getMandatoryBoolean("value"));
+            assertInvalid(() -> properties.getOptionalBoolean("value", false));
+        }
     }
 
     @Test
     @DisplayName("CALLIOPE-ENV-0004.01")
-    void env0004_01_integerParserAcceptsAsciiSignedDecimalBoundaries() {
-        HarmoniaEnvironmentProperties properties = properties(Map.of(
-                "POSITIVE", "+17", "ZERO", "0", "MINIMUM", "-2147483648", "MAXIMUM", "2147483647"));
-        assertEquals(17, properties.getMandatoryInteger("positive"));
-        assertEquals(0, properties.getMandatoryInteger("zero"));
-        assertEquals(Integer.MIN_VALUE, properties.getOptionalInteger("minimum", 1));
-        assertEquals(Integer.MAX_VALUE, properties.getOptionalInteger("maximum", 1));
+    void integerBoundaries() {
+        for (String token : List.of("+17", "0", "-2147483648", "2147483647")) {
+            var properties = properties(Map.of("VALUE", token));
+            assertEquals(Integer.valueOf(token), properties.getMandatoryInteger("value"));
+            assertEquals(Integer.valueOf(token), properties.getOptionalInteger("value", 42));
+        }
     }
 
     @Test
     @DisplayName("CALLIOPE-ENV-0004.02")
-    void env0004_02_integerParserRejectsOverflowRatherThanWrapping() {
-        HarmoniaEnvironmentProperties properties = properties(Map.of(
-                "BELOW_MINIMUM", "-2147483649", "ABOVE_MAXIMUM", "2147483648"));
-        assertInvalid(() -> properties.getMandatoryInteger("below-minimum"));
-        assertInvalid(() -> properties.getOptionalInteger("above-maximum", 0));
+    void overflowFailsBothWays() {
+        for (String token : List.of("-2147483649", "2147483648")) {
+            assertInvalidInteger(token);
+        }
     }
 
     @Test
     @DisplayName("CALLIOPE-ENV-0004.03")
-    void env0004_03_integerParserRejectsFractionsHexSignsAndPadding() {
-        HarmoniaEnvironmentProperties properties = properties(Map.of(
-                "FRACTION", "1.5", "HEX", "0x10", "SIGN", "+", "PADDED", " 17"));
-        assertInvalid(() -> properties.getMandatoryInteger("fraction"));
-        assertInvalid(() -> properties.getMandatoryInteger("hex"));
-        assertInvalid(() -> properties.getMandatoryInteger("sign"));
-        assertInvalid(() -> properties.getMandatoryInteger("padded"));
+    void malformedIntegersFailBothWays() {
+        for (String token : List.of("1.5", "0x10", "+", "-", " 17", "17 ", "１２")) {
+            assertInvalidInteger(token);
+        }
+    }
+
+    private static void assertInvalidInteger(String token) {
+        var properties = properties(Map.of("VALUE", token));
+        assertInvalid(() -> properties.getMandatoryInteger("value"));
+        assertInvalid(() -> properties.getOptionalInteger("value", 42));
     }
 
     @Test
     @DisplayName("CALLIOPE-ENV-0005.01")
     void env0005_01_enumNamesUseTheRequestedClassNotConstantRendering() {
         HarmoniaEnvironmentProperties properties = properties(Map.of("READINESS", "READY"));
+        assertSame(OtherReadiness.READY, properties.getMandatoryEnum("readiness", OtherReadiness.class));
+        assertSame(Readiness.READY, properties.getOptionalEnum("readiness", Readiness.class, Readiness.BUSY));
         assertSame(Readiness.READY, properties.getMandatoryEnum("readiness", Readiness.class));
         assertSame(OtherReadiness.READY,
                 properties.getOptionalEnum("readiness", OtherReadiness.class, OtherReadiness.BUSY));
@@ -180,8 +184,11 @@ class HarmoniaEnvironmentPropertiesTest {
     @Test
     @DisplayName("CALLIOPE-ENV-0005.02")
     void env0005_02_enumParserRejectsUnknownCasePaddingAndOrdinalTokens() {
-        for (String token : List.of("UNKNOWN", "ready", " READY ", "0")) {
+        for (String token : List.of("UNKNOWN", "ready", " READY ", "0", "safe-rendering", "other-rendering")) {
             HarmoniaEnvironmentProperties properties = properties(Map.of("STATE", token));
+            assertInvalid(() -> properties.getMandatoryEnum("state", Readiness.class));
+            assertInvalid(() -> properties.getMandatoryEnum("state", OtherReadiness.class));
+            assertInvalid(() -> properties.getOptionalEnum("state", OtherReadiness.class, OtherReadiness.READY));
             assertInvalid(() -> properties.getOptionalEnum("state", Readiness.class, Readiness.BUSY));
         }
     }
@@ -209,6 +216,7 @@ class HarmoniaEnvironmentPropertiesTest {
                 "SAFE_SUCCESS", suppliedMarker, "SAFE_DEFAULT", defaultMarker));
         assertEquals(0, result.exitCode());
         assertTrue(result.stdout().contains(HarmoniaEnvironmentProbe.CONTROL));
+        assertTrue(result.stderr().contains(HarmoniaEnvironmentProbe.CONTROL));
         assertFalse(result.stdout().contains(suppliedMarker));
         assertFalse(result.stdout().contains(defaultMarker));
         assertFalse(result.stderr().contains(suppliedMarker));
@@ -225,6 +233,7 @@ class HarmoniaEnvironmentPropertiesTest {
         ProbeResult result = runProbe("privacy-invalid", markers);
         assertEquals(0, result.exitCode());
         assertTrue(result.stdout().contains(HarmoniaEnvironmentProbe.CONTROL));
+        assertTrue(result.stderr().contains(HarmoniaEnvironmentProbe.CONTROL));
         for (String marker : markers.values()) {
             assertFalse(result.stdout().contains(marker));
             assertFalse(result.stderr().contains(marker));
@@ -239,8 +248,16 @@ class HarmoniaEnvironmentPropertiesTest {
             accessed.set(true);
             return null;
         });
-        assertThrows(IllegalArgumentException.class, () -> properties.getMandatoryString(null));
-        assertThrows(IllegalArgumentException.class, () -> properties.getOptionalString(" \t", "default"));
+        for (String key : new String[] {null, "", "  ", "\t"}) {
+            assertThrows(IllegalArgumentException.class, () -> properties.getMandatoryString(key));
+            assertThrows(IllegalArgumentException.class, () -> properties.getOptionalString(key, "default"));
+            assertThrows(IllegalArgumentException.class, () -> properties.getMandatoryBoolean(key));
+            assertThrows(IllegalArgumentException.class, () -> properties.getOptionalBoolean(key, true));
+            assertThrows(IllegalArgumentException.class, () -> properties.getMandatoryInteger(key));
+            assertThrows(IllegalArgumentException.class, () -> properties.getOptionalInteger(key, 42));
+            assertThrows(IllegalArgumentException.class, () -> properties.getMandatoryEnum(key, Readiness.class));
+            assertThrows(IllegalArgumentException.class, () -> properties.getOptionalEnum(key, Readiness.class, Readiness.READY));
+        }
         assertFalse(accessed.get());
     }
 
@@ -248,6 +265,7 @@ class HarmoniaEnvironmentPropertiesTest {
     @DisplayName("CALLIOPE-ENV-0007.02")
     void env0007_02_missingEnumTypeFailsEvenWhenAnOptionalDefaultExists() {
         HarmoniaEnvironmentProperties properties = properties(Map.of());
+        assertThrows(IllegalArgumentException.class, () -> properties.getMandatoryEnum("state", null));
         assertThrows(IllegalArgumentException.class,
                 () -> properties.getOptionalEnum("state", null, Readiness.READY));
     }
@@ -257,16 +275,22 @@ class HarmoniaEnvironmentPropertiesTest {
     void env0007_03_accessFailureRemainsDistinctSafeAndCannotUseAnOptionalDefault() {
         String marker = "ACCESS_SECRET_MARKER_7C1";
         HarmoniaEnvironmentProperties properties = new HarmoniaEnvironmentProperties(key -> {
-            throw new SecurityException(marker);
+            var unsafe = new SecurityException(marker, new RuntimeException(marker));
+            unsafe.addSuppressed(new IllegalStateException(marker));
+            throw unsafe;
         });
-        HarmoniaEnvironmentProperties.EnvironmentAccessException failure = assertThrows(
-                HarmoniaEnvironmentProperties.EnvironmentAccessException.class,
-                () -> properties.getOptionalString("optional", "fallback"));
-
-        assertNotNull(failure.getMessage());
-        assertFalse(failure.toString().contains(marker));
-        assertNull(failure.getCause());
-        assertEquals(0, failure.getSuppressed().length);
+        for (Runnable operation : List.<Runnable>of(
+                () -> properties.getMandatoryString("key"), () -> properties.getOptionalString("key", "fallback"),
+                () -> properties.getMandatoryBoolean("key"), () -> properties.getOptionalBoolean("key", true),
+                () -> properties.getMandatoryInteger("key"), () -> properties.getOptionalInteger("key", 13),
+                () -> properties.getMandatoryEnum("key", Readiness.class),
+                () -> properties.getOptionalEnum("key", Readiness.class, Readiness.READY))) {
+            var failure = assertThrows(HarmoniaEnvironmentProperties.EnvironmentAccessException.class, operation::run);
+            assertNotNull(failure.getMessage());
+            assertFalse(failure.toString().contains(marker));
+            assertNull(failure.getCause());
+            assertEquals(0, failure.getSuppressed().length);
+        }
     }
 
     private static HarmoniaEnvironmentProperties properties(Map<String, String> normalizedValues) {
@@ -325,7 +349,12 @@ class HarmoniaEnvironmentPropertiesTest {
 
     private enum OtherReadiness {
         READY,
-        BUSY
+        BUSY;
+
+        @Override
+        public String toString() {
+            return "other-rendering";
+        }
     }
 
     private record ProbeResult(int exitCode, String stdout, String stderr) {

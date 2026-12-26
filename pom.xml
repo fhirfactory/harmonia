@@ -44,6 +44,7 @@
 
     <modules>
         <module>calliope</module>
+        <module>mechane/mechane-foundation</module>
         <module>themis</module>
         <module>echo</module>
         <module>kybernetes</module>

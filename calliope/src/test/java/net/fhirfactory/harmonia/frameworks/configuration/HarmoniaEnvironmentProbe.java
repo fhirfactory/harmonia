@@ -33,6 +33,7 @@ public final class HarmoniaEnvironmentProbe {
             default -> throw new AssertionError("unknown environment probe scenario");
         }
         System.out.println(CONTROL);
+        System.err.println(CONTROL);
     }
 
     private static void turkishLocale(HarmoniaEnvironmentProperties properties) {
@@ -74,10 +75,14 @@ public final class HarmoniaEnvironmentProbe {
         String supplied = System.getenv("SAFE_SUCCESS");
         String defaultValue = System.getenv("SAFE_DEFAULT");
         require(supplied, properties.getMandatoryString("safe-success"));
+        require(supplied, properties.getOptionalString("safe-success", defaultValue));
         require(defaultValue, properties.getOptionalString("absent-default", defaultValue));
     }
 
     private static void privacyInvalid(HarmoniaEnvironmentProperties properties) {
+        expectSafeInvalid(() -> properties.getOptionalBoolean("malformed-boolean", true));
+        expectSafeInvalid(() -> properties.getOptionalInteger("malformed-integer", 42));
+        expectSafeInvalid(() -> properties.getOptionalEnum("malformed-enum", ProbeState.class, ProbeState.READY));
         expectSafeInvalid(() -> properties.getMandatoryBoolean("malformed-boolean"));
         expectSafeInvalid(() -> properties.getMandatoryInteger("malformed-integer"));
         expectSafeInvalid(() -> properties.getMandatoryEnum("malformed-enum", ProbeState.class));

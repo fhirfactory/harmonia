@@ -8,7 +8,6 @@ import static net.fhirfactory.harmonia.frameworks.concurrent.ProtectedResourceTe
 import static net.fhirfactory.harmonia.frameworks.concurrent.ProtectedResourceTestSupport.startWorker;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -71,113 +70,53 @@ class ProtectedResourceContractTest {
     @Test
     @DisplayName("CALLIOPE-PR-0005.01")
     void calliopePR0005_01_defaultAcquisitionBudgetIsOneSecond() throws Exception {
-        ProtectedResource<List<String>> resource = new ProtectedResource<>(new ArrayList<>());
-        CountDownLatch entered = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        AtomicReference<Throwable> holderFailure = new AtomicReference<>();
-        Thread holder = startHolder(resource, entered, release, holderFailure);
-        try {
-            long started = System.nanoTime();
-            assertThrows(ProtectedResourceTimeoutException.class, () -> resource.read(List::size));
-            long elapsed = System.nanoTime() - started;
-            assertTrue(elapsed >= Duration.ofMillis(950).toNanos(), "default timeout returned too early");
-            assertTrue(elapsed <= Duration.ofMillis(1_500).toNanos(), "default timeout exceeded its bound");
-        } finally {
-            release.countDown();
-            join(holder);
-        }
-        assertNoFailure(holderFailure);
+        verifyAcquisition(new ProtectedResource<>(new Object()), null, 1000);
     }
 
     @Test
     @DisplayName("CALLIOPE-PR-0005.02")
-    void calliopePR0005_02_constructorCanSetItsDefaultBudget() throws Exception {
-        ProtectedResource<List<String>> resource = new ProtectedResource<>(new ArrayList<>(), Duration.ofMillis(120));
-        CountDownLatch entered = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        AtomicReference<Throwable> holderFailure = new AtomicReference<>();
-        Thread holder = startHolder(resource, entered, release, holderFailure);
-        try {
-            long started = System.nanoTime();
-            assertThrows(ProtectedResourceTimeoutException.class, () -> resource.update(values -> values.add("x")));
-            long elapsed = System.nanoTime() - started;
-            assertTrue(elapsed >= Duration.ofMillis(100).toNanos(), "custom timeout returned too early");
-            assertTrue(elapsed <= Duration.ofMillis(620).toNanos(), "custom timeout exceeded its bound");
-        } finally {
-            release.countDown();
-            join(holder);
-        }
-        assertNoFailure(holderFailure);
+    void customDefault() throws Exception {
+        verifyAcquisition(new ProtectedResource<>(new Object(), Duration.ofMillis(500)), null, 500);
     }
 
     @Test
     @DisplayName("CALLIOPE-PR-0006.01")
-    void calliopePR0006_01_explicitBudgetDoesNotReplaceTheDefault() throws Exception {
-        ProtectedResource<List<String>> resource = new ProtectedResource<>(
-                new ArrayList<>(List.of("ready")), Duration.ofSeconds(2));
-        CountDownLatch entered = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        AtomicReference<Throwable> holderFailure = new AtomicReference<>();
-        AtomicReference<Throwable> readerFailure = new AtomicReference<>();
-        AtomicReference<String> result = new AtomicReference<>();
-        CountDownLatch readerDone = new CountDownLatch(1);
-        Thread holder = startHolder(resource, entered, release, holderFailure);
-        Thread reader = null;
-        try {
-            long started = System.nanoTime();
-            assertThrows(ProtectedResourceTimeoutException.class,
-                    () -> resource.read(List::size, Duration.ofMillis(80)));
-            long elapsed = System.nanoTime() - started;
-            assertTrue(elapsed >= Duration.ofMillis(60).toNanos());
-            assertTrue(elapsed <= Duration.ofMillis(580).toNanos());
-
-            reader = startWorker(() -> {
-                result.set(resource.read(values -> values.get(0)));
-                readerDone.countDown();
-            }, readerFailure);
-            awaitLockWait(reader);
-            assertFalse(readerDone.await(250, TimeUnit.MILLISECONDS), "default budget was shortened by override");
-        } finally {
-            release.countDown();
-            join(holder);
-            if (reader != null) {
-                join(reader);
-            }
-        }
-        assertNoFailure(holderFailure);
-        assertNoFailure(readerFailure);
-        assertEquals("ready", result.get());
+    void shorterOverridePreservesFullDefault() throws Exception {
+        verifyAcquisition(new ProtectedResource<>(new Object()), Duration.ofMillis(500), 1000);
     }
 
     @Test
     @DisplayName("CALLIOPE-PR-0006.02")
-    void calliopePR0006_02_explicitBudgetCanWaitWithAZeroDefault() throws Exception {
-        ProtectedResource<List<String>> resource = new ProtectedResource<>(new ArrayList<>(List.of("ready")), Duration.ZERO);
-        CountDownLatch entered = new CountDownLatch(1);
+    void longerOverridePreservesFullDefault() throws Exception {
+        verifyAcquisition(new ProtectedResource<>(new Object()), Duration.ofMillis(2000), 1000);
+    }
+
+    /** Keep the same holder through both attempts so neither can succeed by chance. */
+    private static void verifyAcquisition(ProtectedResource<Object> resource, Duration override,
+            long defaultMillis) throws Exception {
         CountDownLatch release = new CountDownLatch(1);
-        CountDownLatch readDone = new CountDownLatch(1);
-        AtomicReference<String> result = new AtomicReference<>();
-        AtomicReference<Throwable> holderFailure = new AtomicReference<>();
-        AtomicReference<Throwable> readerFailure = new AtomicReference<>();
-        Thread holder = startHolder(resource, entered, release, holderFailure);
-        Thread reader = null;
+        AtomicReference<Throwable> failure = new AtomicReference<>();
+        Thread holder = startHolder(resource, new CountDownLatch(1), release, failure);
         try {
-            reader = startWorker(() -> {
-                result.set(resource.read(values -> values.get(0), Duration.ofSeconds(2)));
-                readDone.countDown();
-            }, readerFailure);
-            awaitLockWait(reader);
+            if (override != null) {
+                long start = System.nanoTime();
+                assertThrows(ProtectedResourceTimeoutException.class,
+                        () -> resource.read(Object::hashCode, override));
+                assertElapsed(start, override.toMillis());
+            }
+            long start = System.nanoTime();
+            assertThrows(ProtectedResourceTimeoutException.class, () -> resource.read(Object::hashCode));
+            assertElapsed(start, defaultMillis);
         } finally {
             release.countDown();
             join(holder);
-            if (reader != null) {
-                join(reader);
-            }
         }
-        assertNoFailure(holderFailure);
-        assertNoFailure(readerFailure);
-        assertEquals("ready", result.get());
-        assertEquals(0, readDone.getCount());
+        assertNoFailure(failure);
+    }
+
+    private static void assertElapsed(long start, long expected) {
+        long millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) / 100 * 100;
+        assertTrue(millis >= expected && millis <= expected + 500, "elapsed ms " + millis);
     }
 
     @Test
@@ -239,7 +178,7 @@ class ProtectedResourceContractTest {
         AtomicReference<List<String>> exchanged = new AtomicReference<>();
         Thread holder = startHolder(resource, entered, release, holderFailure);
         try {
-            Duration timeout = Duration.ofMillis(20);
+            Duration timeout = ProtectedResource.MINIMUM_DURATION;
             assertThrows(ProtectedResourceTimeoutException.class,
                     () -> resource.read(values -> {
                         callbackCalls.incrementAndGet();
@@ -354,58 +293,37 @@ class ProtectedResourceContractTest {
 
     @Test
     @DisplayName("CALLIOPE-PR-0015.01")
-    void calliopePR0015_01_zeroDefaultSucceedsWhenLockIsFree() throws Exception {
-        ProtectedResource<AtomicInteger> resource = new ProtectedResource<>(new AtomicInteger(), Duration.ZERO);
-        resource.update(AtomicInteger::incrementAndGet);
-        assertEquals(1, resource.read(AtomicInteger::get));
+    void minimumIsInclusive() throws Exception {
+        assertEquals(Duration.ofMillis(100), ProtectedResource.MINIMUM_DURATION);
+        assertEquals(Duration.ofSeconds(1), ProtectedResource.DEFAULT_DURATION);
+        ProtectedResource<Object> resource = new ProtectedResource<>(new Object(), ProtectedResource.MINIMUM_DURATION);
+        resource.read(Object::hashCode, ProtectedResource.MINIMUM_DURATION);
+        resource.replace(new Object());
     }
 
     @Test
     @DisplayName("CALLIOPE-PR-0015.02")
-    void calliopePR0015_02_zeroOverrideIsImmediateWhenLockIsHeld() throws Exception {
-        ProtectedResource<AtomicInteger> resource = new ProtectedResource<>(new AtomicInteger());
-        CountDownLatch entered = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        AtomicReference<Throwable> holderFailure = new AtomicReference<>();
-        Thread holder = startHolder(resource, entered, release, holderFailure);
-        try {
-            long started = System.nanoTime();
-            assertThrows(ProtectedResourceTimeoutException.class,
-                    () -> resource.update(AtomicInteger::incrementAndGet, Duration.ZERO));
-            assertTrue(System.nanoTime() - started < Duration.ofMillis(250).toNanos());
-        } finally {
-            release.countDown();
-            join(holder);
+    void rejectUndersizedBudgetsBeforeAcquisition() {
+        var resource = new ProtectedResource<>(new Object());
+        for (Duration wait : List.of(Duration.ZERO, Duration.ofNanos(-1), Duration.ofNanos(99_999_999))) {
+            assertThrows(IllegalArgumentException.class, () -> new ProtectedResource<>(new Object(), wait));
+            assertThrows(IllegalArgumentException.class, () -> resource.read(Object::hashCode, wait));
+            assertThrows(IllegalArgumentException.class, () -> resource.update(value -> {}, wait));
+            assertThrows(IllegalArgumentException.class, () -> resource.replace(new Object(), wait));
+            assertThrows(IllegalArgumentException.class, () -> resource.getAndReplace(new Object(), wait));
         }
-        assertNoFailure(holderFailure);
-        assertEquals(0, resource.read(AtomicInteger::get));
     }
 
     @Test
     @DisplayName("CALLIOPE-PR-0015.03")
-    void calliopePR0015_03_positiveSubMillisecondBudgetRetainsNanoseconds() throws Exception {
-        ProtectedResource<List<String>> resource = new ProtectedResource<>(new ArrayList<>());
-        CountDownLatch entered = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        AtomicReference<Throwable> holderFailure = new AtomicReference<>();
-        Thread holder = startHolder(resource, entered, release, holderFailure);
-        try {
-            long started = System.nanoTime();
-            assertThrows(ProtectedResourceTimeoutException.class,
-                    () -> resource.read(List::size, Duration.ofNanos(750_001)));
-            long elapsed = System.nanoTime() - started;
-            assertTrue(elapsed >= Duration.ofNanos(500_000).toNanos(), "positive sub-millisecond wait was truncated");
-            assertTrue(elapsed <= Duration.ofMillis(501).toNanos(), "sub-millisecond acquisition exceeded bound");
-        } finally {
-            release.countDown();
-            join(holder);
-        }
-        assertNoFailure(holderFailure);
+    void conversionPreservesNanosecondsAndSaturatesOnOverflow() {
+        assertEquals(100_750_001L, ProtectedResource.toNanosSaturated(Duration.ofNanos(100_750_001)));
+        assertEquals(Long.MAX_VALUE, ProtectedResource.toNanosSaturated(Duration.ofSeconds(Long.MAX_VALUE)));
     }
 
     @Test
     @DisplayName("CALLIOPE-PR-0015.04")
-    void calliopePR0015_04_zeroAttemptHonorsAnExistingInterrupt() throws Exception {
+    void calliopePR0015_04_minimumAttemptHonorsAnExistingInterrupt() throws Exception {
         ProtectedResource<AtomicInteger> resource = new ProtectedResource<>(new AtomicInteger());
         AtomicReference<Throwable> outcome = new AtomicReference<>();
         AtomicReference<Throwable> workerFailure = new AtomicReference<>();
@@ -413,7 +331,7 @@ class ProtectedResourceContractTest {
         Thread worker = startWorker(() -> {
             Thread.currentThread().interrupt();
             try {
-                resource.update(value -> callbackCalls.incrementAndGet(), Duration.ZERO);
+                resource.update(value -> callbackCalls.incrementAndGet(), ProtectedResource.MINIMUM_DURATION);
             } catch (InterruptedException interrupted) {
                 outcome.set(interrupted);
             } catch (ProtectedResourceTimeoutException otherFailure) {
