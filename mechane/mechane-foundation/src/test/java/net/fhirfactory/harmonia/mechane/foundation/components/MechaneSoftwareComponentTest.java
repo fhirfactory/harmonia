@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
-package net.fhirfactory.harmonia.mechane.foundation;
+package net.fhirfactory.harmonia.mechane.foundation.components;
 
-import static net.fhirfactory.harmonia.mechane.foundation.LifecycleStateEnum.*;
+import static net.fhirfactory.harmonia.mechane.foundation.valuesets.LifecycleStateEnum.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
@@ -11,6 +11,9 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import net.fhirfactory.harmonia.mechane.foundation.services.ComponentRegistry;
+import net.fhirfactory.harmonia.mechane.foundation.services.ConfigurationServer;
+import net.fhirfactory.harmonia.mechane.foundation.valuesets.LifecycleStateEnum;
 import net.fhirfactory.harmonia.model.configuration.SoftwareComponentConfiguration;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.operations.OperationalState;

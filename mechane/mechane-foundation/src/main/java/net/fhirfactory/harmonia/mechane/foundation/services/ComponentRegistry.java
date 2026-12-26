@@ -1,7 +1,10 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
-package net.fhirfactory.harmonia.mechane.foundation;
+package net.fhirfactory.harmonia.mechane.foundation.services;
 
+import java.util.List;
 import java.util.Optional;
+import net.fhirfactory.harmonia.mechane.foundation.datatypes.ComponentObservation;
+import net.fhirfactory.harmonia.model.configuration.ProcessingPlantConfiguration;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.operations.OperationalState;
 
@@ -44,4 +47,25 @@ public interface ComponentRegistry {
      * @throws IllegalStateException if withdrawal cannot be confirmed
      */
     void withdraw(Topic instance);
+
+    /** Plant-only operations on the same Kybernetes registry used for registration. */
+    interface Plant extends ComponentRegistry {
+        /**
+         * Establishes local membership services before root registration, without remote
+         * dependencies. Kybernetes retains ownership through final withdrawal.
+         * @param configuration resolved local tree
+         * @throws IllegalStateException if local registry access cannot be established
+         */
+        void establishLocalRegistry(ProcessingPlantConfiguration configuration);
+
+        /**
+         * Observes all configured occurrences of a required Concept in the plant.
+         * A partial, ambiguous or stale view must never be returned as a complete set.
+         * @param plant registered root Instance
+         * @param concept required versioned Concept
+         * @return immutable observations, empty if no matching component exists
+         * @throws IllegalStateException when completeness or freshness cannot be established
+         */
+        List<ComponentObservation> observe(Topic plant, Topic concept);
+    }
 }

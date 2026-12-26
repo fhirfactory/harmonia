@@ -1,0 +1,120 @@
+openjdk version "21.0.13.1" 2026-11-17
+javac 21.0.13.1
+PASS independent keys and shared roles
+INSTANCE urn:python:lpT1atpsj6mIbdtS6VO9kQ urn:python:lpT1atpsj6mIbdtS6VO9kQ:endpoint:nHdS3GU9wB7P0n8PcREniw
+3.12.3 OpenSSL 3.0.13 30 Jan 2024 websockets 10.4 cryptography 41.0.7
+TLS z verified server urn:plant:worker
+TLS a verified client urn:plant:worker
+OBSERVE direct member=org.jgroups.util.UUID headers=[org.jgroups.protocols.TpHeader, org.jgroups.protocols.UnicastHeader3]
+PASS direct TCP
+TLS DENY 3 None ca SSLV3_ALERT_HANDSHAKE_FAILURE
+TLS DENY 3 outside ca SSLV3_ALERT_CERTIFICATE_UNKNOWN
+TLS DENY 3 expired ca SSLV3_ALERT_CERTIFICATE_UNKNOWN
+TLS DENY 3 wrong ca SSLV3_ALERT_CERTIFICATE_UNKNOWN
+TLS DENY 3 a other CERTIFICATE_VERIFY_FAILED
+PASS handshake controls 3
+TLS DENY 0 None ca SSLV3_ALERT_HANDSHAKE_FAILURE
+TLS DENY 0 outside ca SSLV3_ALERT_CERTIFICATE_UNKNOWN
+TLS DENY 0 expired ca SSLV3_ALERT_CERTIFICATE_UNKNOWN
+TLS DENY 0 wrong ca SSLV3_ALERT_CERTIFICATE_UNKNOWN
+TLS DENY 0 a other CERTIFICATE_VERIFY_FAILED
+TLS b0 verified client urn:plant:worker
+PASS handshake controls 0
+TLS a verified server urn:plant:bridge
+TLS b1 verified client urn:plant:worker
+TLS b2 verified client urn:plant:worker
+VIEW [a|0] (1) [a]
+TLS z verified server urn:plant:bridge
+VIEW [a|1] (2) [a, z]
+MEMBER org.jgroups.util.UUID certificate=false
+links=3 view=2
+OBSERVE native-announcement member=org.jgroups.util.UUID headers=[org.jgroups.protocols.TpHeader, org.jgroups.protocols.UnicastHeader3]
+ORIGIN expected=z observedTLS=[CN=b0/urn:plant:bridge, CN=b1/urn:plant:bridge, CN=b2/urn:plant:bridge]
+FAIL AD-06 native positive binding unavailable
+OBSERVE tunnel member=org.jgroups.util.UUID headers=[org.jgroups.protocols.TpHeader, org.jgroups.protocols.UnicastHeader3]
+0 send_us=219 #0
+1 send_us=43 #1
+2 send_us=23 #2
+3 send_us=31 #3
+4 send_us=26 #4
+5 send_us=24 #5
+6 send_us=30 #6
+7 send_us=29 #7
+8 send_us=32 #8
+9 send_us=28 #9
+10 send_us=26 #10
+11 send_us=21 #11
+registrations frames ['2 11', '2 10', '2 3']
+links=2 view=2
+12 send_us=81 #12
+links=3 view=2
+13 send_us=90 #13
+links=0 view=2
+outage send_us=76
+links=3 view=2
+late after recovery #14
+15 send_us=72 #15
+VIEW [a|2] (1) [a]
+VIEW [a|3] (2) [a, z]
+links=3 view=2
+16 send_us=36 #16
+OBSERVE native-announcement member=org.jgroups.util.UUID headers=[org.jgroups.protocols.TpHeader, org.jgroups.protocols.UnicastHeader3]
+ORIGIN expected=z observedTLS=[CN=b0/urn:plant:bridge, CN=b1/urn:plant:bridge, CN=b2/urn:plant:bridge]
+FAIL AD-06 native rejoin binding unavailable
+PASS redundancy, rejoin and local policy
+PASS local constraints: role, endpoint, exclusive association, source and connection
+TLS b0 verified server urn:plant:bridge
+TLS b0 verified client urn:plant:bridge
+TLS b1 verified client urn:plant:bridge
+TLS b2 verified client urn:plant:bridge
+VIEW [a|4] (3) [a, z, b0]
+TLS b1 verified server urn:plant:bridge
+VIEW [a|5] (4) [a, z, b0, b1]
+TLS b2 verified server urn:plant:bridge
+VIEW [a|6] (5) [a, z, b0, b1, b2]
+WSS DENY None ca InvalidMessage
+WSS DENY outside ca InvalidMessage
+WSS DENY wrong ca InvalidMessage
+WSS DENY expired ca InvalidMessage
+WSS DENY py other SSLCertVerificationError
+TLS b0 verified client urn:plant:python
+REJECT invalid envelope or association
+PASS WSS controls, unsupported version rejected
+OBSERVE bridge-advertisement member=org.jgroups.util.UUID headers=[org.jgroups.protocols.TpHeader, org.jgroups.protocols.UnicastHeader3]
+ORIGIN expected=b0 observedTLS=[CN=b0/urn:plant:bridge, CN=b1/urn:plant:bridge, CN=b2/urn:plant:bridge]
+ADVERT b0 urn:python:lpT1atpsj6mIbdtS6VO9kQ:endpoint:nHdS3GU9wB7P0n8PcREniw
+PASS bytes and fields 0
+PASS bytes and fields 1
+WITHDRAW b0
+PASS withdrawal 0
+TLS b1 verified client urn:plant:python
+OBSERVE bridge-advertisement member=org.jgroups.util.UUID headers=[org.jgroups.protocols.TpHeader, org.jgroups.protocols.UnicastHeader3]
+ORIGIN expected=b1 observedTLS=[CN=b0/urn:plant:bridge, CN=b1/urn:plant:bridge, CN=b2/urn:plant:bridge]
+ADVERT b1 urn:python:lpT1atpsj6mIbdtS6VO9kQ:endpoint:nHdS3GU9wB7P0n8PcREniw
+PASS bytes and fields 2
+PASS non-preemption
+PASS bytes and fields 3
+WITHDRAW b1
+PASS withdrawal 1
+TLS b2 verified client urn:plant:python
+OBSERVE bridge-advertisement member=org.jgroups.util.UUID headers=[org.jgroups.protocols.TpHeader, org.jgroups.protocols.UnicastHeader3]
+ORIGIN expected=b2 observedTLS=[CN=b0/urn:plant:bridge, CN=b1/urn:plant:bridge, CN=b2/urn:plant:bridge]
+ADVERT b2 urn:python:lpT1atpsj6mIbdtS6VO9kQ:endpoint:nHdS3GU9wB7P0n8PcREniw
+PASS bytes and fields 4
+PASS bytes and fields 5
+WITHDRAW b2
+PASS withdrawal 2
+PASS all listeners unavailable
+OBSERVE bridge-advertisement member=org.jgroups.util.UUID headers=[org.jgroups.protocols.TpHeader, org.jgroups.protocols.UnicastHeader3]
+ORIGIN expected=b0 observedTLS=[CN=b0/urn:plant:bridge, CN=b1/urn:plant:bridge, CN=b2/urn:plant:bridge]
+ADVERT b0 urn:python:lpT1atpsj6mIbdtS6VO9kQ:endpoint:nHdS3GU9wB7P0n8PcREniw
+PASS bytes and fields 6
+PASS bytes and fields 7
+WITHDRAW b0
+PASS affinity recovery
+FAIL AD-06 authenticated advertiser evidence absent at destination
+VIEW [a|7] (4) [a, z, b0, b1]
+VIEW [a|8] (3) [a, z, b0]
+VIEW [a|9] (2) [a, z]
+VIEW [a|10] (1) [a]
+PASS shutdown and port release 0.16

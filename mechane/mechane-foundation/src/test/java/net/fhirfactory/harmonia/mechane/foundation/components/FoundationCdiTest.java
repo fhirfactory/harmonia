@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
-package net.fhirfactory.harmonia.mechane.foundation;
+package net.fhirfactory.harmonia.mechane.foundation.components;
 
-import static net.fhirfactory.harmonia.mechane.foundation.MechaneSoftwareComponentTest.*;
+import static net.fhirfactory.harmonia.mechane.foundation.components.MechaneSoftwareComponentTest.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -9,6 +9,8 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.enterprise.inject.Typed;
 import jakarta.inject.Inject;
 import java.util.Optional;
+import net.fhirfactory.harmonia.mechane.foundation.services.ConfigurationServer;
+import net.fhirfactory.harmonia.mechane.foundation.valuesets.LifecycleStateEnum;
 import net.fhirfactory.harmonia.model.configuration.SoftwareComponentConfiguration;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import org.jboss.weld.environment.se.Weld;

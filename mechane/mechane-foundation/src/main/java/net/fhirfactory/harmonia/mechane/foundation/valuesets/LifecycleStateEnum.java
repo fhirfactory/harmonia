@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
-package net.fhirfactory.harmonia.mechane.foundation;
+package net.fhirfactory.harmonia.mechane.foundation.valuesets;
 
 /** Common execution phases, independent of the component's assessed operational health. */
 public enum LifecycleStateEnum {

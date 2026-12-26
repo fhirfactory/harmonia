@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later */
-package net.fhirfactory.harmonia.mechane.foundation;
+package net.fhirfactory.harmonia.mechane.foundation.components;
 
-import static net.fhirfactory.harmonia.mechane.foundation.LifecycleStateEnum.*;
+import static net.fhirfactory.harmonia.mechane.foundation.valuesets.LifecycleStateEnum.*;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -9,6 +9,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantLock;
+import net.fhirfactory.harmonia.mechane.foundation.services.ComponentRegistry;
+import net.fhirfactory.harmonia.mechane.foundation.services.ConfigurationServer;
+import net.fhirfactory.harmonia.mechane.foundation.valuesets.LifecycleStateEnum;
 import net.fhirfactory.harmonia.model.configuration.SoftwareComponentConfiguration;
 import net.fhirfactory.harmonia.model.core.naming.Topic;
 import net.fhirfactory.harmonia.model.operations.ComponentInstanceTopics;
@@ -45,6 +48,79 @@ public abstract class MechaneSoftwareComponent<C extends SoftwareComponentConfig
     private final AtomicReference<LifecycleStateEnum> lifecycle = new AtomicReference<>(UNINITIALISED);
     /** Serialises writers, including registration and reporting, without a resource timeout. */
     private final ReentrantLock lock = new ReentrantLock();
+    /** Published only after registration and revoked before attempting withdrawal. */
+    private volatile ComponentCredential credential;
+    /** True only during the automatic stop performed by final shutdown. */
+    private boolean finalStop;
+
+    /**
+     * Opaque, non-serializable local proof of a specific component registration.
+     * Treat this reference as private authority. Never export, log or persist it.
+     * It grants no cross-component permission and provides no JVM isolation.
+     */
+    public static final class ComponentCredential {
+        private final MechaneSoftwareComponent<?> component;
+
+        private ComponentCredential(MechaneSoftwareComponent<?> component) {
+            this.component = component;
+        }
+
+        /**
+         * Verify continued membership before use.
+         * @return exact registered Instance
+         * @throws SecurityException once revoked
+         */
+        public Topic instance() {
+            if (component.credential != this) throw new SecurityException("Inactive registration");
+            return component.getComponentInstance();
+        }
+
+        /** {@return whether the issuing component still holds this exact registration} */
+        public boolean isLive() {
+            return component.credential == this;
+        }
+
+        /**
+         * Verify that both registrations belong to the same local registry binding.
+         * Equality of caller-controlled component names cannot establish membership.
+         * @param other trusted registration in the target plant
+         * @return true only for live registrations using the identical registry reference
+         */
+        public boolean sharesRegistry(ComponentCredential other) {
+            return isLive() && other != null && other.isLive()
+                    && component.registry == other.component.registry;
+        }
+
+        /** {@return whether this registration is the plant root} */
+        public boolean isPlant() {
+            return component instanceof ProcessingPlant<?>;
+        }
+
+        /** {@return whether an active owner has positively assessed itself operational} */
+        public boolean permitsRestart() {
+            instance();
+            var phase = component.getLifecycleState();
+            return (phase == INITIALISED || phase == STARTING || phase == STARTED)
+                    && component.getOperationalState().status() == OperationalStatusEnum.OPERATIONAL;
+        }
+    }
+
+    /**
+     * Obtain the local capability for direct use with trusted Foundation services.
+     * @return private proof of this exact registration
+     * @throws IllegalStateException outside registered membership
+     */
+    protected final ComponentCredential componentCredential() {
+        var current = credential;
+        if (current == null) throw new IllegalStateException("Component is not registered");
+        return current;
+    }
+
+    /** Preserve shared execution resources for the ordered shutdown stages. */
+    final boolean isFinalStop() {
+        return finalStop;
+    }
+
     /** Membership is independent of both successful initialisation and readiness. */
     private boolean registered;
     /** A later withdrawal attempt must not release the same resources twice. */
@@ -159,7 +235,7 @@ public abstract class MechaneSoftwareComponent<C extends SoftwareComponentConfig
      * Application exceptions propagate with the previous snapshot still published.
      * @param proposedConfiguration deeply immutable proposed settings
      * @throws NullPointerException for a null proposal
-     * @throws IllegalArgumentException if the configured Role would change
+     * @throws IllegalArgumentException if the configured Role or fixed plant participation would change
      * @throws IllegalStateException on recursion or when the phase disallows replacement
      */
     public final void updateConfiguration(C proposedConfiguration) {
@@ -170,13 +246,18 @@ public abstract class MechaneSoftwareComponent<C extends SoftwareComponentConfig
             if (phase != STOPPED && !((phase == INITIALISED || phase == STARTED) && supportsDynamicConfiguration())) {
                 throw new IllegalStateException("Configuration change unavailable in " + phase);
             }
-            if (!getComponentRole().getCanonicalNameWithVersion()
-                    .equals(proposedConfiguration.getComponentRole().getCanonicalNameWithVersion())) {
-                throw new IllegalArgumentException("Configuration would change component Role");
-            }
+            validateReplacement(proposedConfiguration);
             install(proposedConfiguration);
         } finally {
             lock.unlock();
+        }
+    }
+
+    /** Check lifetime invariants before any proposed settings can take effect. */
+    void validateReplacement(C proposed) {
+        if (!getComponentRole().getCanonicalNameWithVersion()
+                .equals(proposed.getComponentRole().getCanonicalNameWithVersion())) {
+            throw new IllegalArgumentException("Configuration would change component Role");
         }
     }
 
@@ -203,6 +284,11 @@ public abstract class MechaneSoftwareComponent<C extends SoftwareComponentConfig
         shutdown();
     }
 
+    /** Foundation-only extension point for local root bootstrap before normal selection. */
+    C resolveInitialConfiguration(Topic concept, Optional<Topic> name) {
+        return server.resolve(concept, name);
+    }
+
     /**
      * Resolves the initial snapshot and establishes identity before INITIALISING.
      * Applies settings and registers before specialised setup. Already INITIALISED is a no-op.
@@ -217,13 +303,14 @@ public abstract class MechaneSoftwareComponent<C extends SoftwareComponentConfig
             try {
                 Topic concept = Objects.requireNonNull(specifyComponentConcept(), "concept");
                 Optional<Topic> name = Objects.requireNonNull(specifyComponentName(), "name");
-                C initial = Objects.requireNonNull(server.resolve(concept, name), "configuration");
+                C initial = Objects.requireNonNull(resolveInitialConfiguration(concept, name), "configuration");
                 Topic role = initial.getComponentRole();
                 establishIdentity(concept, role, ComponentInstanceTopics.create(role));
                 lifecycle.set(INITIALISING);
                 install(initial);
                 registry.register(concept, role, getComponentInstance(), operationalState.get());
                 registered = true;
+                credential = new ComponentCredential(this);
                 initialiseComponent();
                 lifecycle.set(INITIALISED);
             } catch (RuntimeException | Error failure) {
@@ -279,10 +366,13 @@ public abstract class MechaneSoftwareComponent<C extends SoftwareComponentConfig
             if (lifecycle.get() == UNINITIALISED) throw new IllegalStateException("Component never initialised");
             if (lifecycle.get() == STARTED) {
                 try {
+                    finalStop = true;
                     transition(STOPPING, STOPPED, this::stopComponent);
                 } catch (RuntimeException | Error failure) {
                     preserveFailure(failure, () -> finishShutdown(FAILED));
                     throw failure;
+                } finally {
+                    finalStop = false;
                 }
             }
             finishShutdown(SHUTDOWN);
@@ -310,6 +400,7 @@ public abstract class MechaneSoftwareComponent<C extends SoftwareComponentConfig
     /** Withdraw only a successfully registered occurrence. */
     private void withdraw() {
         if (registered) {
+            credential = null;
             registry.withdraw(getComponentInstance());
             registered = false;
         }
