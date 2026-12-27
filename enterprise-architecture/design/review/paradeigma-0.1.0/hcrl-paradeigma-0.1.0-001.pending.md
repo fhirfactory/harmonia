@@ -34,8 +34,15 @@ The [Solution Architect decision](../../evidence/paradeigma-0.1.0/001/before/ai-
 
 Retain the verification limitations below, including disabled Maven test execution,
 outstanding solution-wide and live System proof, independent review and dependency
-correspondence. This adjudication Task has no attributable issuance time or prefix.
-Preserve that uncertainty for explicit treatment. No temporal exception is inferred.
+correspondence. The Solution Architect subsequently directed “Accept the bounded
+temporal provenance exception for the current adjudication Task.” This applies only
+to the linked Increment 001 disposition Task. Its original issuance time and filename
+prefix remain unresolved pending attributable evidence. The Report timestamp stands.
+
+The Solution Architect reports having committed and pushed the current state as
+Snapshot 1. This records the supplied attribution only. No commit identifier or
+independent Git confirmation is asserted. Junie owns all implementation and
+corrective engineering. Codex retains design, governance and independent review.
 
 Suspend BL-0017 before Increment 002 pending the [required BL-0016 capabilities](../../../implementation/bl-0016-progress.md#resumption).
 Keep DR-5 replacement authority, impact assessment, reverification and separate

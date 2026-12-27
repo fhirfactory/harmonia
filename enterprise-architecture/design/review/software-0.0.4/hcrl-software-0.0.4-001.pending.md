@@ -8,7 +8,7 @@
 | [DR-4](#dr-4) | Bounded Minutiae and provenance | Bounded exception granted | Five Increment 1 records only. Four format deficiencies remain open. |
 | [DR-5](#dr-5) | Increment 2 design and architectural dependencies | 2A engineering decisions resolved | Later scope unchanged |
 | [DR-6](#dr-6) | Increment 2 verification specification | 2A conditions reconciled | 45 active 2A vectors pass focused Calliope tests; full DR-8 gates remain open. |
-| [DR-7](#dr-7) | Junie 2A assignment | Issued | Revision 000.002 candidate returned; independent verification and acceptance pending. |
+| [DR-7](#dr-7) | Junie 2A assignment | Issued | Combined 2A accepted with qualifications. See DR-9. |
 | [DR-8](#dr-8) | Verification for subsequent increments | Endorsed | Existing submission and System gates remain binding. |
 | [DR-9](#dr-9) | 2A configuration supplement | DR-9.01–03 dispositioned | Supplementary 2A only. |
 | [DR-10](#dr-10) | BL-0018 governed evidence targets | ACCEPT WITH QUALIFICATIONS · complete | Separate tooling candidate. BL-0016 unchanged. |
@@ -19,9 +19,7 @@
 
 Mark Hunter, Solution Architect, [accepted Increment 1 with qualifications](../../evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-increment-1-acceptance.md).
 See the [registration Report](../../evidence/software-0.0.4/001/after/ai-agent-reports/20261226T001714Z-bl-0016-increment-1-acceptance.md) and [implementation progress](../../../implementation/bl-0016-progress.md).
-DR-1, DR-2 and DR-4 record the limited Increment 1 disposition. The 2A Task is now issued and its
-candidate is submitted under DR-7; independent verification, Increment 2A acceptance and DR-3 release
-conditions remain open.
+DR-1, DR-2 and DR-4 record the limited Increment 1 disposition. The [combined 2A disposition](#increment-2a-acceptance) accepts engineering only. DR-3 release conditions remain open.
 No acceptance or allocation of software-0.0.4, subsequent increment or release closure follows.
 
 ## Increment 1 submission as recorded
@@ -332,7 +330,7 @@ The [final verification addendum](../../evidence/software-0.0.4/001/after/ai-age
 records the post-Report same-source 615-test Calliope rebuild and regenerated JAR identity. It changes no source bytes and does not resolve or retry the full-reactor `TIMEOUT` or any outstanding System gate.
 
 
-#### Independent review of the combined 2A candidate · pending Solution Architect disposition
+#### Independent review of the combined 2A candidate · original recommendation
 
 [Independent Report](../../evidence/software-0.0.4/001/after/ai-agent-reports/20261226T033329Z-bl-0016-increment-2a-independent-review.md) ·
 [Verification evidence](../../evidence/software-0.0.4/001/after/calliope-increment-2a-independent-verification.md)
@@ -352,6 +350,17 @@ unresolved Task events and all System 000.006 and applicable Kleio obligations.
 
 The reviewer considers 2B technically ready subject to disposition and separate
 authority. No acceptance, advancement or release decision is recorded.
+
+<a id="increment-2a-acceptance"></a>
+#### Combined Increment 2A · ACCEPT WITH QUALIFICATIONS
+
+The [Solution Architect decision](../../evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-2a-acceptance-2b-preparation.md) accepts the combined 2A engineering
+candidate reviewed above. Carry all four retained timing, environment, heartbeat
+and JavaDoc corrections to Junie in the [2B assignment](../../evidence/software-0.0.4/001/after/junie-bl-0016-2b.v000.001.md).
+[Preparation Report](../../evidence/software-0.0.4/001/after/ai-agent-reports/20261227T070713Z-bl-0016-2a-acceptance-2b-preparation.md). The assignment awaits issue. Codex retains
+design, governance and independent verification. Preserve existing qualifications,
+DR-3, DR-4, DR-8 and all System and release gates. The preparation Task timestamp
+and prefix remain unresolved. No release or progression authority follows.
 
 <a id="dr-10"></a>
 ## DR-10 — BL-0018 governed evidence targets · complete with qualifications
