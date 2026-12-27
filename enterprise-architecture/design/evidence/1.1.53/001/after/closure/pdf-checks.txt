@@ -1,0 +1,4 @@
+PASS · Narrative PDF a3ad9cb913acd5a6b6bc9736acaeac5fccd98506a3294caf801199ad2f96c4fe · 2135 physical pages
+Physical pages by extracted text: {'Emergency Security Containment': [1661], 'Emergency containment authority': [1715], 'Containment evidence': [1678], 'Security containment and operational control': [1354], 'Containment diagnostics': [1337], 'Only Themis': [1715], 'HALT_FAILED': [1661, 1715], 'Audit is not Logging': [1678], 'Logging is not Audit': [1337]}
+Final LaTeX diagnostic counts (identical to 1.1.51): {'Overfull \\hbox': 32, 'Underfull \\hbox': 4463, 'Missing character:': 0, 'undefined references': 0, 'undefined on input line': 0, 'multiply defined': 0, 'Overfull \\vbox': 0}
+Rendered samples 1337, 1354, 1661, 1662, 1678 and 1715 show the five additions without visible clipping. Sampled layout inspection only.

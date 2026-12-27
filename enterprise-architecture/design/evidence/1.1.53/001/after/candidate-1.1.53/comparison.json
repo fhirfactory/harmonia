@@ -1,0 +1,46 @@
+{
+  "predecessor": "56c3da1548b3257e0c352d9a6d31478ec2d2bfc4b95c9b9eafedb70d3a32dd65",
+  "candidate": "dc4d005ae33156b8040f667f2bffbb9632fffa871af40fb98f40fbb0213f69c4",
+  "changedCanonicalToExchange": {
+    "466ad8f75a954c0581b5bba090443849": "id-c870b3bd8d3c5a1686648ec78539bd50",
+    "899d34ec491948b68aad09e507dea6d1": "id-3e045743cb6f5764a05a74a9870c8425",
+    "fefda110e2274884ad58906733606efd": "id-d6e1b1c535985930a5d9805d0f3f0c53",
+    "ab05af1086b44ee3a866ff1beff76a5a": "id-35b5e4c8377a5a628f55d519212a5124",
+    "ef724d5bd6514f2694c8303370f108cb": "id-15fea896b0875dac896412e99ba6a558"
+  },
+  "unchangedRelationships": 9427,
+  "unchangedViews": 1304,
+  "otherXML": "Byte-identical outside the five identified elements and root release value.",
+  "comparisons": [
+    {
+      "file": "enterprise-architecture/continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md",
+      "source": "0b5d05d1be9ae3474de5575e0f79e0a66f23e1abc032fd9950e53c756a2d2f1f",
+      "acceptedInsertionResultBeforeProvenance": "d1b7d369f38ef95834152d5d237db81f80f511699044b765d284ca234a08d114",
+      "incorporated": "db5709f309d52066819b5c496be44c09db3c72478253b21e631b8cdc2f205d40"
+    },
+    {
+      "file": "enterprise-architecture/continuum/application/application-component/899d34ec491948b68aad09e507dea6d1.md",
+      "source": "f666384d872152516c9f921afbb5d551e193a67db80102fa2deb00ec58504868",
+      "acceptedInsertionResultBeforeProvenance": "98629e6a7c40e97be7e7f224780b605bc9207c20a62be4d8d297f26c7cc8c21f",
+      "incorporated": "ef5fa174aa4639b2ae6a2607de53feb2fcfdac4a04353ba64668a206b5f72213"
+    },
+    {
+      "file": "enterprise-architecture/continuum/application/application-component/fefda110e2274884ad58906733606efd.md",
+      "source": "1cc6a6d9e83d9af5fb3f11fadf7ef32c0649f4251b4c81a70ed8b61fa6cc81aa",
+      "acceptedInsertionResultBeforeProvenance": "e48842aa5e0c429bfd3f0bfe345341656636f9292c46668020685989593fc660",
+      "incorporated": "63e8c734322beb341762996432afb17a7d53aaff4526557684e901eb90f14ef6"
+    },
+    {
+      "file": "enterprise-architecture/continuum/strategy/capability/ab05af1086b44ee3a866ff1beff76a5a.md",
+      "source": "be54668a4055ecd5fdbc26aa26af9be1ea7ea0976a4aa64afcf707f52898ac2d",
+      "acceptedInsertionResultBeforeProvenance": "1787acbf61bccdd6ef084e3a6e15cb19d0e64527c8d2d1b3447f0a85ac85ae35",
+      "incorporated": "361f6723c2148cd1eba262ec2ac7433b17e4a496b830f9f9bcac880852fde1a0"
+    },
+    {
+      "file": "enterprise-architecture/continuum/strategy/capability/ef724d5bd6514f2694c8303370f108cb.md",
+      "source": "88e338f118998fd921940320368da5295f599c69eb16b908a2cf019e1ab6b85a",
+      "acceptedInsertionResultBeforeProvenance": "3279c26ccf4407ce1f834f350df33b202a9550f47e177073751210a7db758c8d",
+      "incorporated": "bf7e33ecbff7d0114763acb8651e851be5a978f618afeefd6a76f5d82901a410"
+    }
+  ]
+}

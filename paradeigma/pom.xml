@@ -42,5 +42,6 @@
         <module>paradeigma-rispac</module>
         <module>paradeigma-scenarios</module>
         <module>paradeigma-test</module>
+        <module>paradeigma-mesh-network-test-bed</module>
     </modules>
 </project>

@@ -1,0 +1,15 @@
+PDF SHA-256 232392835cb4ee8747b31c8c8af76712a3b543966876515fb6285396c8625821
+Pages 2133
+The persistent Id Topic identifies one IU | PDF physical pages [1428] | HTML True
+an opaque entry value | PDF physical pages [1647] | HTML True
+The IU has one Id Topic | PDF physical pages [1652] | HTML True
+Calliope-Models supplies one deterministic Java utility | PDF physical pages [] | HTML True
+outermost first | PDF physical pages [] | HTML True
+the IU Id Topic including its Instance value | PDF physical pages [1696] | HTML True
+complete Id Topic and ordered alternate names | PDF physical pages [1697] | HTML True
+Governed IU Id Topic | PDF physical pages [1699] | HTML True
+The complete IU Id Topic | PDF physical pages [1693] | HTML True
+IU Id Topic including its UUID | PDF physical pages [1681] | HTML True
+enterprise-architecture/documentation/continuum-rad/published/1.1.50/build/continuum-rad.log {'Overfull \\hbox': 32, 'Underfull \\hbox': 4463, 'Missing character:': 0, 'undefined references': 0, 'undefined on input line': 0, 'multiply defined': 0, 'Overfull \\vbox': 0}
+enterprise-architecture/documentation/continuum-rad/published/1.1.51/build/continuum-rad.log {'Overfull \\hbox': 32, 'Underfull \\hbox': 4463, 'Missing character:': 0, 'undefined references': 0, 'undefined on input line': 0, 'multiply defined': 0, 'Overfull \\vbox': 0}
+PASS with scope limitation. Narrative rendering includes the first Architectural content section. Calliope object identification is in a later source-qualified section. The PDF links to the canonical contract. Verified the full text in the HTML and both identical XML copies. Rendered and visually checked PDF physical pages 1647 and 1652. No clipping observed in these samples. No exhaustive visual inspection.

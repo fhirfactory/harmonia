@@ -68,15 +68,38 @@ The [Software Development Praxis](software-development-praxis.md) specialises th
 common lifecycle for bounded implementation assignments, delegated engineering,
 software acceptance and release. It establishes no competing review authority or
 semantic decision log. Solution Architect confirmation remains mandatory.
-Architecture targets use numeric release keys; software targets use
-`software-X.Y.Z`. In current operational path conventions below, `<target-key>`
-means that explicitly identified target. Historical adoption accounts retain their
-original Architecture-only scope. HCRL lifecycle commands dispatch by target kind;
-software-only closure does not allocate or publish an Architecture release.
-`enterprise-architecture/backlog/` holds the single human/agent Backlog specification source under that
-Praxis. Items are work-management artefacts, not Continuum/Motivation elements or
-implementation authority. Every software PR/HCRL candidate and accepted software
-baseline represents the integrated Harmonia solution, regardless of changed modules.
+Each transition SHALL identify one target key. Architecture uses numeric
+`X.Y.Z`. Implementation releases use the following independently governed streams.
+
+| Target key | Scope of the acceptance decision |
+| --- | --- |
+| `software-X.Y.Z` | Harmonia Software, the integrated Harmonia solution regardless of which modules changed |
+| `paradeigma-X.Y.Z` | Paradeigma, the independently governed simulation and verification release with its declared scope and packaging |
+
+Architecture, Harmonia Software and Paradeigma are the closed set of
+recognised governance target kinds. Any additional release stream SHALL
+require explicit architectural adjudication and an authorised normative
+amendment. Arbitrary release prefixes, dynamically registered target kinds
+and independently governed component releases SHALL NOT be permitted.
+
+Use the existing strict numeric version grammar and exact lowercase prefixes.
+The full key determines the review, register and evidence paths. Equal numeric
+versions in different streams identify distinct transitions. Component build
+identifiers confer no release standing. The same HCRL lifecycle, review authority
+and provenance rules apply to all targets. Historical adoption accounts retain
+their original scope. Implementation closure alone neither increments nor
+publishes Architecture. An accepted change to normative governance still
+requires its own Architecture transition.
+
+The Software Development Praxis governs both implementation streams. Retain one
+Backlog source at `enterprise-architecture/backlog/`. Items specify work and
+confer neither Continuum standing nor implementation authority. Each HCRL
+decides only its named target. Preserving or exercising a dependency leaves
+its acceptance standing unchanged.
+
+**Pre-0.1.0 engineering evolution.** Before Harmonia Software 0.1.0, Harmonia has no legacy operational population. Within authorised work, an accepted strategy may replace superseded architectural descriptions, implementations, test specifications and other engineering artefacts in full. They may be removed or regenerated. Their prior existence alone creates no continuing requirement. Do not investigate historical compatibility, design legacy support, plan migration or coexistence, or incrementally reconcile obsolete constructs solely on that basis.
+
+Preserve attributable decisions, formal provenance, applicable acceptance and verification evidence, historical releases and all material required to substantiate them. Preserve current security requirements, applicable external standards and explicitly retained obligations. Establish a coherent current architecture, implement it and verify the integrated solution against current requirements.
 
 ## Architectural decision authority
 
@@ -212,7 +235,7 @@ pattern, constraint or design.
 ## HCRL as the common Decision Review Log
 
 HCRL SHALL be the single authoritative semantic change/review record for each
-governed Architecture or software release transition. A completed HCRL records
+governed Architecture or implementation release transition. A completed HCRL records
 the authorised semantic transition from its identified predecessor to its resulting
 release, with software conformance tied to explicit accepted architectural authority.
 It governs that transition, not every intermediate edit or processing event.
@@ -302,7 +325,7 @@ enterprise-architecture/
 └── tooling/
 ```
 
-The target key identifies the resulting Architecture or software release. `continuum/` contains the
+The target key identifies the resulting Architecture or implementation release. `continuum/` contains the
 governed Enterprise/Solution Architecture; Markdown is its representation format,
 not its architectural taxonomy. The two publication locations hold derived
 documentation outside canonical Continuum state. RAD-1.1.8's

@@ -1,0 +1,4 @@
+PASS 81 discovery checks
+PASS report-first round trips, isolation, links, attribution and exclusive writes
+PASS 17 invalid boundaries and both preparation guards
+PASS sibling paths rejected, Architecture preparation and overwrite refusal

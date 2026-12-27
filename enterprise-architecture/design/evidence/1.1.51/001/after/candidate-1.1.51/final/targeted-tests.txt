@@ -1,0 +1,12 @@
+test_explicit_increment_changes_only_patch_and_records_previous (test_architecture_release.ArchitectureReleaseTests.test_explicit_increment_changes_only_patch_and_records_previous) ... ok
+test_read_is_non_mutating (test_architecture_release.ArchitectureReleaseTests.test_read_is_non_mutating) ... ok
+test_rejects_malformed_ambiguous_or_non_increasing_authority (test_architecture_release.ArchitectureReleaseTests.test_rejects_malformed_ambiguous_or_non_increasing_authority) ... ok
+test_population_and_provenance (test_continuum.ContinuumTests.test_population_and_provenance) ... ok
+test_identity_type_location_and_standing_fail_closed (test_continuum.ContinuumTests.test_identity_type_location_and_standing_fail_closed) ... ok
+test_native_information_naming_is_checked_independently (test_continuum.ContinuumTests.test_native_information_naming_is_checked_independently) ... ok
+test_duplicate_binding_and_withdrawn_id (test_continuum.ContinuumTests.test_duplicate_binding_and_withdrawn_id) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 47.914s
+
+OK

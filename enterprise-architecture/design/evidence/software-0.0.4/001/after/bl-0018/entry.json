@@ -1,0 +1,48 @@
+{
+  "outcome": "FAIL",
+  "version": "software-0.0.4",
+  "iteration": "001",
+  "records": [
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261223T093723Z-bl-0016-increment-2-design.md",
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261226T001442Z-bl-0016-increment-1-independent-review.md",
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261226T001714Z-bl-0016-increment-1-acceptance.md",
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261226T002151Z-bl-0016-2a-task-preparation.md",
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261226T004314Z-bl-0016-2a-reconciliation.md",
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261226T011856Z-bl-0016-increment-2a-implementation-report.md",
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261226T012139Z-bl-0016-increment-2a-verification-addendum.md",
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261226T025456Z-bl-0016-2a-supplement.md",
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261226T030003Z-bl-0016-2a-issue.md",
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261226T031733Z-bl-0016-increment-2a-supplement-implementation-report.md",
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261226T032005Z-bl-0016-increment-2a-supplement-final-verification.md",
+    "evidence/software-0.0.4/001/after/ai-agent-reports/20261226T033329Z-bl-0016-increment-2a-independent-review.md",
+    "evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-2a-authorisation.md",
+    "evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-2a-reconciliation.md",
+    "evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-2a-supplement.md",
+    "evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-2a-task-preparation.md",
+    "evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-increment-1-acceptance.md",
+    "evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-increment-1-independent-review.md",
+    "evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-increment-2-design.md",
+    "evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-increment-2a-independent-review.md",
+    "evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-junie-bl-0016-2a-issued.md",
+    "evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-junie-bl-0016-2a.md"
+  ],
+  "errors": [
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/after/ai-agent-reports/UNRESOLVED-bl-0016-increment-1-documentation-correction-report.md: missing conventional Markdown Report-Produced-At field",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/after/ai-agent-reports/UNRESOLVED-bl-0016-increment-1-implementation-report.md: missing conventional Markdown Report-Produced-At field",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/UNRESOLVED-bl-0016-increment-1-documentation-correction.md: missing conventional Markdown Task-Issued-At field",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/UNRESOLVED-bl-0016-increment-1.md: missing conventional Markdown Task-Issued-At field"
+  ],
+  "unresolved": [
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-2a-authorisation.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-2a-reconciliation.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-2a-supplement.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-2a-task-preparation.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-increment-1-acceptance.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-increment-1-independent-review.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-increment-2-design.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0016-increment-2a-independent-review.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-junie-bl-0016-2a-issued.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-junie-bl-0016-2a.md: original Task-Issued-At and filename prefix require Solution Architect treatment"
+  ],
+  "limits": "Layout and recorded event/prefix correspondence only; no semantic coverage, authenticity or acceptance claim"
+}

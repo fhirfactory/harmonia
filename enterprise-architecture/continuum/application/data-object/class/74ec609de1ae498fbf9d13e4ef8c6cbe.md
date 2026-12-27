@@ -10,7 +10,8 @@
   "standing": {
     "semantic": "Accepted bounded architecture — HCRL 1.1.15-001 DR-1",
     "currentness": "current",
-    "reconciliation": "Architecture 1.1.25/001 incorporated allocation confirmed; Final.003 Naming correspondence"
+    "reconciliation": "Architecture 1.1.25/001 incorporated allocation confirmed; Final.003 Naming correspondence",
+    "incorporation151": "1.1.51/001 accepted identification decisions applied within scope. Candidate pending confirmation. Prior qualifications outside this scope remain."
   },
   "identity": {
     "allocation": "UUIDv4 allocated once under explicit HCRL 1.1.15-001 application",
@@ -55,6 +56,13 @@
       "retainedAt": "enterprise-architecture/design/evidence/1.1.28/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.003.md",
       "sha256": "3902908dbffec9b35c15f3d31bf05b9b3a3e885dabecc71780c51fe4d9886043",
       "authority": "enterprise-architecture/design/evidence/1.1.28/001/before/ai-agent-tasks/20261124T222614Z-topic-drp-final-003-acceptance.md"
+    },
+    {
+      "source": "enterprise-architecture/design/evidence/1.1.51/001/before/ai-agent-tasks/unresolved-normative-application.md",
+      "selector": "1.1.51/001 DR-1 and DR-2 including DR-2.01, DR-2.02, DR-2.03 and DR-2.03.01 · [Class] InformationUnit",
+      "role": "Solution Architect authorisation of identification and naming decisions",
+      "retainedAt": "enterprise-architecture/design/evidence/1.1.51/001/before/ai-agent-tasks/unresolved-normative-application.md",
+      "sha256": "c93d6db85ffe7846cef65803eb7a2b97e4310e98bf207d952d6381a195b90457"
     }
   ],
   "sourceBindings": [
@@ -190,7 +198,7 @@
       "target": "id-7b1ba31cbae65d08ab37f788cbbd4812",
       "name": [
         {
-          "text": "Distinguishes the IU UUID from the Topic's unqualified IU designation",
+          "text": "Identifies the InformationUnit by its Id Topic",
           "attributes": {
             "{http://www.w3.org/XML/1998/namespace}lang": "en"
           }
@@ -198,14 +206,14 @@
       ],
       "documentation": [
         {
-          "text": "Accepted IU DRP IU-06; §§3–4; incorporation is authorised by enterprise-architecture/design/evidence/1.1.22/001/before/ai-agent-tasks/20261111T025829Z-information-unit-framework-incorporation.md. The IU UUID identifies the unit. Final.003 uses the unqualified name of its own Topic as the established IU designation. Qualified vocabulary and governed mappings remain open.",
+          "text": "Accepted IU DRP IU-06; §§3–4; incorporation is authorised by enterprise-architecture/design/evidence/1.1.22/001/before/ai-agent-tasks/20261111T025829Z-information-unit-framework-incorporation.md. Architecture 1.1.51/001 DR-2.03 establishes the Concept path followed by the Instance entry as the IU Id Topic. Names derive from that Topic.",
           "attributes": {
             "{http://www.w3.org/XML/1998/namespace}lang": "en"
           }
         }
       ],
       "standing": {
-        "semantic": "Accepted IU Framework association semantics with the Final.003 Naming correspondence",
+        "semantic": "Accepted IU Framework association with 1.1.51/001 Id Topic semantics",
         "currentness": "current"
       },
       "provenance": {
@@ -230,15 +238,17 @@
 
 ### Confirmed Information Unit allocation
 
-InformationUnit remains definitive. There is one governed IU UUID, the IU's own
-Topic, and one InformationRepresentation. The Topic supplies the established
-unqualified IU designation `harmonia.mneme.iu.<hex-string-of-compressed-uuid>`.
-Its fully qualified form and applicable reference mappings remain separately
-governed. Conceptual notation:
+The IU has one Id Topic comprising its informationConcept and terminal UUID
+entry. It carries zero or more alternate names. The Concept remains independently
+usable for classification. Apply the [common Calliope object contract](../../application-component/466ad8f75a954c0581b5bba090443849.md#object-identification).
+Preserve exactly one InformationRepresentation.
+
+Conceptual notation:
 
 ```text
 InformationUnit
-├── Identity: IU UUID and its own designation Topic
+├── Identity: id (Topic)
+├── alternateNames: List<String> (non-identifying)
 ├── authoritative persisted revision: Mnemosyne-established/returned
 ├── information-related Metadata
 │   ├── InformationCoordinates: PersistenceGateway; GatewayEndpoint;

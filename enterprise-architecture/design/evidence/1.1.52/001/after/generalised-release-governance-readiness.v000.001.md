@@ -1,0 +1,52 @@
+<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
+
+# Architecture 1.1.52/001 · Consolidated review readiness · 000.001
+
+**Submitted for Solution Architect review.** All five decisions are adjudicated. The proposed wording incorporates the accepted normative changes. **Application is gated by predecessor reconciliation and separate authority.** The [HCRL](../../../../review/1.1.52/hcrl-1.1.52-001.pending.md) remains pending. [Architecture 1.1.50](../../../../register/1.1.50/hcrl-1.1.50-001.complete.md) remains the published authority under the [root release record](../../../../../../architecture-release.json).
+
+## 1. Final dispositions and qualification coverage
+
+The linked entries retain each individual qualification and its attributable direction. All five decisions select Option A.
+
+| Decision | Standing | Consequence |
+| --- | --- | --- |
+| [DR-1](../../../../review/1.1.52/hcrl-1.1.52-001.pending.md#dr-1) | ACCEPT WITH QUALIFICATIONS · 1–15 | One lifecycle. Only numeric Architecture, software-X.Y.Z and paradeigma-X.Y.Z are recognised. Preserve separate acceptance scopes, histories, exact keys and predecessors, explicit first-release treatment, common verification and Architecture-only allocation and publication. Additional kinds require adjudication and normative amendment. Reconcile the predecessor before application. |
+| [DR-2](../../../../review/1.1.52/hcrl-1.1.52-001.pending.md#dr-2) | ACCEPT WITH QUALIFICATIONS · 1–15 | Preserve applicable direct and transitive dependencies while any obligation continues. Shared custody requires verified correspondence, integrity and retrieval. Preserve independent acceptance and suitability findings, original attribution and impact-based reverification. Keep existing limits where no obligations remain. |
+| [DR-3](../../../../review/1.1.52/hcrl-1.1.52-001.pending.md#dr-3) | ACCEPT WITH QUALIFICATIONS · 1–19 | Preserve solution-wide, System, isolation and conformance duties. Assess deficiency origin separately from blocking impact. Record observed behaviour, production conformance and apparatus correctness independently. Require explicit treatment of mandatory gaps, closed dispatch, exact-result confirmation and independent closure checks. Keep historical identities and immutable software/vX.Y.Z and paradeigma-X.Y.Z tags. Preserve pending closure until all required operations succeed. |
+| [DR-4](../../../../review/1.1.52/hcrl-1.1.52-001.pending.md#dr-4) | ACCEPT WITH QUALIFICATIONS · 1–11 | Six original Tasks plus the explicit DR-5 extension give seven Tasks and seven issuance events. Times and filename prefixes remain unresolved. Retain attributable instructions, independent Report timestamps, exact correspondence, separate Architecture and Paradeigma responsibilities, recovery and eventual closure disclosure. No prospective exemption. |
+| [DR-5](../../../../review/1.1.52/hcrl-1.1.52-001.pending.md#dr-5) | ACCEPT · 1–7 · Minutiae-Accepted: Yes | Limited to source correspondence, target availability checks, relative links and formal Task/Report handling. Preserve preceding decisions and gates. Escalate new material matters separately. No application or closure authority. |
+
+## 2. Final proposed wording and source correspondence
+
+[Amendments 000.004](generalised-release-governance-amendments.v000.004.md) is the consolidated review input. SHA-256 `2ab58b0cc5e13c4b7314838be3d523593560a7cd001f7be7806a21cd1b4aa61d`. It retains the original comparisons as revised for [DR-1](generalised-release-governance-amendments.v000.002.md), [DR-2](generalised-release-governance-amendments.v000.003.md) and DR-3. The introductory reference to DR-4 and DR-5 as open describes the proposal at emission. Both subsequent decisions affect the HCRL and provenance only. No normative amendment arises from either.
+
+All eight current source digests and 35 comparison blocks matched. In-memory reconstruction reproduced all eight complete proposed digests. The first twelve hexadecimal characters below are navigation aids. Full SHA-256 pairs and exact wording are in 000.004. Lines refer to that file.
+
+| Maintained source | Source → proposed | Lines | Principal correspondence |
+| --- | --- | --- | --- |
+| [Architecture Governance](../../../../../governance/architecture-governance.md) | `6a829a14a6ab` → `2c21ac1f0c6e` | 21–87 | Closed keys, common lifecycle, independent authority |
+| [Architecture Release Policy](../../../../../governance/architecture-release-policy.md) | `ec7809b450a5` → `79cac481f16a` | 88–118 | Independent predecessors and one allocation per transition |
+| [Architecture Review Praxis](../../../../../governance/architecture-review-praxis.md) | `1b100c585315` → `6abdee6b2fff` | 119–183 | Full-key review, acceptance and independently verified closure |
+| [Architecture Change Provenance](../../../../../governance/architecture-change-provenance.md) | `3f6700a858e1` → `c7d4c94bdaa4` | 184–251 | Continuing claims, custody, original evidence and suitability |
+| [Software Development Praxis](../../../../../governance/software-development-praxis.md) | `a0caebe20361` → `c473bcacdee4` | 252–480 | Scope, tags, §6 first-release alternative, retention, verification, attribution and closure |
+| [Pending HCRL template](../../../../../governance/templates/hcrl-template.pending.md) | `97bceb07222f` → `422dcb6ff0ac` | 481–520 | Submission evidence, dispositions and closure standing |
+| [Root AGENTS](../../../../../../AGENTS.md) | `25c78e2fab40` → `d0d0988bfcea` | 521–590 | Dispatch, preservation, candidate scope, authority and closure controls |
+| [Documentation AGENTS](../../../../../../docs/AGENTS.md) | `bab1b6e2c81e` → `07c61e212e84` | 591–end | Full target key and shared evidence duties |
+
+**Coverage conclusion.** All accepted consequential requirements are represented in the proposed text or their expressly bounded decision and provenance records. The proposal retains the DR-1 checklist alternative without dropping source proof, DR-2 shared preservation without automatic acceptance, and DR-3 attribution and closure distinctions. AX-08 requires evidence, AX-14 separates decisions from outcomes, AX-15 preserves unknowns, AX-17 reserves unresolved authority and AX-18 preserves ownership. These checks establish correspondence to the inspected files only. They supply no application, runtime tooling proof or future predecessor attestation.
+
+## 3. Predecessor and conflicts
+
+[Architecture 1.1.51/001](../../../../review/1.1.51/hcrl-1.1.51-001.pending.md) remains pending. No accepted 1.1.51 predecessor, registered completion or allocated 1.1.51 release was established. The inspected register and ArchiMate, manifest and RAD publication locations contain 1.1.50 and no 1.1.51 or 1.1.52 editions.
+
+* **Topic and UUID.** DR-1 has engineering direction pending canonical incorporation. DR-2 adopts unpadded Base64url prospectively while preserving issued identifiers. The [Topic](../../../../../continuum/application/data-object/9e2ffa9b4a1d4422a33c2a4bbcfc86ef.md), [logical InformationUnit](../../../../../continuum/application/data-object/class/74ec609de1ae498fbf9d13e4ef8c6cbe.md) and [business InformationUnit](../../../../../continuum/business/business-object/10284034c8534b639284386b064f2c54.md) still specify hexadecimal designations. Reconcile those descriptions together in the owning review.
+* **Open 1.1.51 decisions.** DR-2.01 compatibility and DR-2.02 transition require separate adjudication before implementation. Preserve exact Topic equality, mixed-version and rollback concerns. DR-3 Minutiae and its two unresolved issuance events require their own treatment. No 1.1.52 exception transfers.
+* **Cross-review effect.** No direct overlap between those proposed Continuum edits and the eight governance sources was identified. The known conflict is sequencing. Under the [single-patch rule](../../../../../governance/architecture-release-policy.md), the next patch from 1.1.50 is 1.1.51. A prospective review number cannot bypass it or establish its acceptance. Future source drift remains possible.
+
+## 4. Remaining gates and recommended next activity
+
+1. **Next activity — separately reconcile 1.1.51/001.** Begin with its compatibility decision, then transition and the outstanding incorporation and provenance matters. Establish the actual release path. If 1.1.51 is deferred, redirected or cannot become the accepted predecessor, obtain an explicit release-path disposition before proceeding. Preserve all historical identities and do not renumber automatically.
+2. **Revalidate and obtain application authority.** Establish the actual accepted immediate predecessor from root authority, completed HCRL, exact source and applicable publications. Recheck the eight full hashes, contexts, links and semantic consistency. Resolve drift and missing correspondence. Retain reviewed inputs and submit material changes for renewed adjudication. Require explicit authority for the exact application and applicable single expected-current patch allocation.
+3. **Verify the incorporated result.** Under future authority compare the actual files to the approved candidate, account for all differences, check governance references, lifecycle consistency, provenance, historical compatibility and applicable Architecture validation gates. Preserve before/after evidence and unresolved outcomes. Keep [BL-0018](../../../../../backlog/BacklogItem-0018-Governed-Evidence-Targets.v000.001.md) separate pending normative acceptance and engineering authority.
+4. **Establish publication scope.** A governance-only change need not regenerate frozen publications under release policy. Confirm applicable deliverables and authority before any publication. Preflight immutable destinations, compare generated outputs and verify release identity, references, schemas, deterministic correspondence and applicable human structural reviews where required. Do not overwrite differing immutable editions.
+5. **Confirm and close separately.** Present the authorised meaning and actual result for explicit Solution Architect confirmation. Preserve the seven-event disclosure and any recovery, outstanding obligations and independently verified correspondence. Register only after applicable gates and confirmation. Perform only separately authorised repository and publication operations. Record incomplete or uncertain operations as pending. No iteration advance, implementation, allocation, publication, Git transition or closure has occurred in this assessment.

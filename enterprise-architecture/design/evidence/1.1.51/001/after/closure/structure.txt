@@ -1,0 +1,14 @@
+PASS 17 manifest entries. Published XML copies 1e36c287f5a34a97f939f35ebe20315fc446406e248f878507948098edb87670
+PASS enterprise-architecture/documentation/continuum-manifest/published/1.1.51 4 hashes
+PASS enterprise-architecture/documentation/continuum-rad/published/1.1.51 11 hashes
+PASS structure navigation.json metadata changes Counter()
+PASS structure structure.json metadata changes Counter({'/elements/*/sourceSha256': 9, '/elements/*/standing/incorporation151': 9, '/modelSha256': 1, '/release/previous_version': 1, '/release/version': 1})
+PASS updated reader III.1.10 [BusinessObject] Information Unit
+PASS updated reader IV.3.12.2.1 Mneme Adapter / Façade
+PASS updated reader IV.3.2.1.1 Calliope
+PASS updated reader IV.1.3.1.1.1.1 [Class] InformationUnit
+PASS updated reader IV.3.12.2.3 InformationUnit Constructor / Disassembler
+PASS updated reader IV.3.12.1.1 Mnemosyne
+PASS updated reader IV.1.2.5 Topic
+PASS updated reader IV.3.12.3.1 PersistenceService
+PASS updated reader IV.3.10.1.1 Kleio

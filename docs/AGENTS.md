@@ -25,6 +25,7 @@ architectural guardrails, documentation governance and required verification.
 Read and apply it before work, including the standing
 [RADS and legacy-doco rules](../AGENTS.md#12-rads-and-legacy-documentation-governance)
 for reconciliation, original-content preservation and section supersession.
+Apply root §1.2 including its pre-0.1.0 replacement provision. Historical sources retain their recorded standing. Prior existence alone does not require reconciliation.
 
 For all architecture-related work, load and apply the same
 [Architecture Change Provenance contract](../enterprise-architecture/governance/architecture-change-provenance.md)
@@ -62,14 +63,14 @@ demonstrated/refactored the iteration structure, and 1.1.4-004 implements it
 prospectively, superseding the narrower rule. No retrospective compliance,
 historical rewrite, migration or unrelated disposal authority is supplied.
 
-For software transitions, `<target-key>` is `software-X.Y.Z` under the common
-[Software Development Praxis](../enterprise-architecture/governance/software-development-praxis.md);
-Architecture targets retain their numeric release key. Maintained engineering
+Use the [full target key](../enterprise-architecture/governance/architecture-governance.md#software-development-specialisation)
+for Architecture and both implementation streams. Preserve independent
+acceptance and the shared implementation evidence rules. Maintained engineering
 specifications are listed in the [Software Development Praxis](../enterprise-architecture/governance/software-development-praxis.md#engineering-artefact-locations).
 Follow the [Backlog preparation instructions](../enterprise-architecture/backlog/AGENTS.md)
 for work on Backlog Items. This directory is the intended publication destination.
-Existing historical and specifically governed source sections retain their recorded
-standing pending separately authorised reconciliation.
+Apply the pre-0.1.0 provision above to superseded descriptions. Preserve all
+governed sources and evidence required by their applicable contracts.
 
 Every change receives review; material implementation discoveries require
 adjudication. The accepted target structure does not authorise repository

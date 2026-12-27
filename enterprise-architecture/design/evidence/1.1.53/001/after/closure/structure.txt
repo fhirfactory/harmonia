@@ -1,0 +1,11 @@
+PASS both published XML copies dc4d005ae33156b8040f667f2bffbb9632fffa871af40fb98f40fbb0213f69c4
+PASS unchanged navigation structure. Two reference records include the accepted application-stage standing.
+PASS enterprise-architecture/documentation/continuum-manifest/published/1.1.53 4 hashes
+PASS enterprise-architecture/documentation/continuum-rad/published/1.1.53 11 hashes
+PASS unchanged navigation, heading structure, diagrams and placements. Five RAD elements changed source digest and standing metadata.
+PASS reader IV.3.2.1.1 Calliope
+PASS reader IV.3.15.1.1 Themis
+PASS reader IV.3.10.1.1 Kleio
+PASS reader II.1.2.8.6.1 [CT3] Controlled Service Recovery
+PASS reader II.1.2.8.2.5 [CT3] Log Server & Persistence Independence
+PASS 20 frozen 1.1.51 publication files unchanged. Current source MANIFEST.md matches confirmed candidate.

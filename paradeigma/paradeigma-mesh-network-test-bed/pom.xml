@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>net.fhirfactory.harmonia</groupId>
+        <artifactId>paradeigma</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>paradeigma-mesh-network-test-bed</artifactId>
+    <packaging>pom</packaging>
+    <modules>
+        <module>paradeigma-mesh-common</module>
+        <module>paradeigma-mesh-participant-java</module>
+        <module>paradeigma-mesh-bridge</module>
+        <module>paradeigma-mesh-conductor</module>
+    </modules>
+</project>

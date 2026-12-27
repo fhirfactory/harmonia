@@ -1,0 +1,18 @@
+CONFIG-0001.01 PASS
+CONFIG-0001.02 PASS Rejected: schemaVersion
+CONFIG-0001.03 PASS workload: invalid document, fields, encoding, size or duplicate key
+CONFIG-0001.04 PASS Rejected: missing domain
+CONFIG-0001.05 PASS Rejected: trust reference
+CONFIG-0001.06 PASS Rejected: listener port or collision
+CONFIG-0001.07 PASS Rejected: population
+CONFIG-0001.08 PASS Rejected: nonparticipant
+CONFIG-0001.09 PASS Rejected: byte range
+CONFIG-0001.10 PASS Rejected: outstanding capacity
+CONFIG-0001.11 PASS Rejected: interval
+CONFIG-0001.12 PASS Rejected: deadline
+CONFIG-0001.13 PASS Rejected: fault overlap
+DEPLOY-0001.01 PASS 13 78 18 18
+DEPLOY-0001.02 PASS 7 42 18 18
+DEPLOY-0001.03 PASS rejected port drift
+DEPLOY-0001.04 PASS no sentinel disclosure
+DEPLOY-0001.05 PASS static two-plane bindings

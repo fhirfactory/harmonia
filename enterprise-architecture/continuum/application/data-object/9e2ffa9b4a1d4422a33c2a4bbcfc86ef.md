@@ -10,7 +10,8 @@
   "standing": {
     "semantic": "Accepted Final.003 design semantics",
     "currentness": "current",
-    "reconciliation": "Predecessor Architecture 1.1.22 and 1.1.25 incorporated contracts and qualifications remain in history"
+    "reconciliation": "Predecessor Architecture 1.1.22 and 1.1.25 incorporated contracts and qualifications remain in history",
+    "incorporation151": "1.1.51/001 accepted identification decisions applied within scope. Candidate pending confirmation. Prior qualifications outside this scope remain."
   },
   "identity": {
     "authority": "enterprise-architecture/design/evidence/1.1.22/001/before/ai-agent-tasks/20261111T025829Z-information-unit-framework-incorporation.md",
@@ -48,6 +49,13 @@
       "retainedAt": "enterprise-architecture/design/evidence/1.1.28/001/before/accepted-input/DRP-Topic-and-TopicMask.Final.003.md",
       "sha256": "3902908dbffec9b35c15f3d31bf05b9b3a3e885dabecc71780c51fe4d9886043",
       "authority": "enterprise-architecture/design/evidence/1.1.28/001/before/ai-agent-tasks/20261124T222614Z-topic-drp-final-003-acceptance.md"
+    },
+    {
+      "source": "enterprise-architecture/design/evidence/1.1.51/001/before/ai-agent-tasks/unresolved-normative-application.md",
+      "selector": "1.1.51/001 DR-1 and DR-2 including DR-2.01, DR-2.02, DR-2.03 and DR-2.03.01 · Topic",
+      "role": "Solution Architect authorisation of identification and naming decisions",
+      "retainedAt": "enterprise-architecture/design/evidence/1.1.51/001/before/ai-agent-tasks/unresolved-normative-application.md",
+      "sha256": "c93d6db85ffe7846cef65803eb7a2b97e4310e98bf207d952d6381a195b90457"
     }
   ],
   "sourceBindings": [
@@ -87,13 +95,21 @@ and broker destination remain governed by their respective contracts.
 
 ### Runtime identity and entry structure
 
+Topic is the common identification type. The attribute name establishes its semantic role.
+RDN composition determines identifying context and granularity. An instance may reuse
+concept entries and add Site, Platform or instance UUID context. Each owning contract
+sets its path structure. No universal composition or ordering applies. Use TopicMask for
+matching. Do not add a subtype, compound key or supplementary attribute merely to express
+a role that Topic already represents.
+
 The complete ordered qualifier/value path supplies runtime identity, equality
 and hashing. Entry versions are independent of identity. Distinct qualified
 paths can share the same unqualified value path. Changing a qualifier, value
 or position so that the path differs establishes a different runtime identity
 and can affect matching. The applicable naming and consumer contracts govern
 the change. Versions can change between immutable snapshots of the same identity. Runtime
-Topics carry no UUID or architecture `canonicalId`. Existing specialised architectural
+Topics carry no UUID property or architecture `canonicalId`. A UUID encoded by an
+owner is an opaque entry value. Existing specialised architectural
 Topic elements retain their governed identifiers, names, classification and
 relationships. Correspondence between an architectural element and a runtime
 Topic requires an explicit mapping.
@@ -158,11 +174,12 @@ continues to prefer XML where practical for structured encapsulation.
 
 ### Governed references and registry scope
 
-Calliope-Models defines the shared model. Apply registry rules with current
-architectural authority at their governed boundaries. Refactor affected
-reference consumers and persisted representations to the accepted design
-under Final.003 §7. Registry service, new instance allocation and exact
-downstream IU mappings retain their separate authority.
+Calliope-Models defines the shared model. Apply current registry rules at
+their governed boundaries. Reference consumers and persisted representations
+must preserve the complete Id required by the owning contract. For InformationUnit
+and Element, the common object contract below supersedes the IU designation and
+identity wording of Final.003 §7. Registry services and downstream boundary
+mappings retain their own authority.
 
 The accepted [Naming API](../../../design/offline-design/DRP-Topic-and-TopicMask.Final.003.md#8-supported-java-api)
 provides strict completed-record reconstruction, Topic builder operations
@@ -170,10 +187,10 @@ and read-only entry access. The XML codec preserves ordered fields and
 opaque optional versions. Numeric version interpretation belongs to TopicMask
 evaluation.
 
-The IU UUID identifies the IU. Its own Topic's unqualified name is
-`harmonia.mneme.iu.<hex-string-of-compressed-uuid>`. Compression is deterministic
-and reversible. Qualified IU vocabulary, exact encoding and boundary
-mappings remain separate decisions. Coordinate, Content Structure and
+The Id Topic identifies the InformationUnit under the
+[common Calliope object contract](../application-component/466ad8f75a954c0581b5bba090443849.md#object-identification).
+Its unqualified name is the ordered raw value projection. Topic treats the
+terminal value as opaque. Coordinate, Content Structure and
 SecurityContext Topic references retain their own meanings. IU authoritative
 revision, Mneme operational revision and active generation, Content Structure
 Version and content-native versions remain independent of TopicEntry version.

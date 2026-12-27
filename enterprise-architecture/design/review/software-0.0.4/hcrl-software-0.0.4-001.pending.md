@@ -11,6 +11,7 @@
 | [DR-7](#dr-7) | Junie 2A assignment | Issued | Revision 000.002 candidate returned; independent verification and acceptance pending. |
 | [DR-8](#dr-8) | Verification for subsequent increments | Endorsed | Existing submission and System gates remain binding. |
 | [DR-9](#dr-9) | 2A configuration supplement | DR-9.01–03 dispositioned | Supplementary 2A only. |
+| [DR-10](#dr-10) | BL-0018 governed evidence targets | ACCEPT WITH QUALIFICATIONS · complete | Separate tooling candidate. BL-0016 unchanged. |
 
 # HCRL — BL-0016 Mechane Foundation, Increment 1 and Increment 2 design
 
@@ -351,3 +352,55 @@ unresolved Task events and all System 000.006 and applicable Kleio obligations.
 
 The reviewer considers 2B technically ready subject to disposition and separate
 authority. No acceptance, advancement or release decision is recorded.
+
+<a id="dr-10"></a>
+## DR-10 — BL-0018 governed evidence targets · complete with qualifications
+
+The Solution Architect [approved Codex execution](../../evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0018-engineering.md) of
+[assignment 000.001](../../../implementation/bl-0018-engineering-assignment.v000.001.md) in this development iteration.
+[BL-0018 000.001](../../../backlog/BacklogItem-0018-Governed-Evidence-Targets.v000.001.md) is separately attributable.
+DR-1 through DR-9 and all BL-0016 decisions, candidates and obligations stand.
+
+The [candidate](../../evidence/software-0.0.4/001/after/bl-0018/candidate.sha256) applies the closed three-stream
+boundary to evidence checks and emission. ArchiMate preparation remains exclusive
+to Architecture. [Implementation Report](../../evidence/software-0.0.4/001/after/ai-agent-reports/20261227T064347Z-bl-0018-engineering.md) records AC-1 through AC-6.
+AC-1–5 demonstrated. AC-6 evidence supplied for independent review. Focused tests
+30/30, grouped tooling 111/111, architecture and browser checks passed.
+Serial Makefile TIMEOUT at 420 s after 52 passes. Maven passed 66 projects
+and 1,274 tests. Retain the Kleio native-stream warning.
+
+**Disposition requested.** Review the tooling result and grouped coverage.
+The four existing BL-0016 field errors still produce FAIL for this iteration.
+BL-0018 adds one unresolved Task issuance event and filename prefix requiring
+separate treatment before closure. No exception assumed. Independent review,
+predecessor and deployed System Plan 000.006 gates remain open. Require explicit
+disposition for any missing mandatory verification before reliance. No release
+allocation, acceptance, closure or Git action.
+
+### BL-0018 verification · submission history
+
+The [Solution Architect direction](../../evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0018-verification.md)
+accepted the implementation Report for verification and granted the bounded
+temporal exception for the [original BL-0018 Task](../../evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0018-engineering.md) only.
+Its original issuance time and prefix remain unavailable. The separate verification
+Task also lacks an attributable event time and prefix. Explicit disposition is requested
+for that event. No extension inferred.
+
+[Verification Report](../../evidence/software-0.0.4/001/after/ai-agent-reports/20261227T065151Z-bl-0018-verification.md) recommends acceptance of BL-0018
+000.001 only, manifest SHA-256 `59f4c18e5d98cd7208ae6de425564765e1e32adc438cb7a779242f7632373e50`.
+AC-1 through AC-5 passed and AC-6 reviewability was established. Codex performed
+the implementation and this separate verification using fresh fixtures.
+No separate reviewer sign-off claimed. Retain the serial TIMEOUT, BL-0016 field
+errors and Kleio warning. All existing System, predecessor and closure gates remain.
+
+### BL-0018 · ACCEPT WITH QUALIFICATIONS · complete
+
+The [Solution Architect decision](../../evidence/software-0.0.4/001/before/ai-agent-tasks/unresolved-bl-0018-adjudication.md) accepts AC-1–6 for the exact manifest
+above and accepts Codex implementation and verification without a separate reviewer
+for this assignment. [Recording Report](../../evidence/software-0.0.4/001/after/ai-agent-reports/20261227T065337Z-bl-0018-adjudication.md).
+Retain the serial TIMEOUT, four BL-0016 field errors and Kleio warning. The bounded
+exception covers only the three BL-0018 Tasks and corresponding instruction events
+linked here under DR-10 (implementation, verification and adjudication). Each original
+issuance time and prefix remains unresolved pending attributable evidence. The shared
+adjudication instruction supplies no future exemption. BL-0016, System verification,
+predecessor and release obligations remain open under this pending HCRL.

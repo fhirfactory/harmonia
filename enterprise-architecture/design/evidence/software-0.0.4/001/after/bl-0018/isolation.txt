@@ -1,0 +1,13 @@
+SHA-256 of sorted path to SHA-256 inventories (null for directories)
+Before edits, including issued Task    24979d255ed1b19e83ee3483ee9b9227406300eacbd07d9dcff2369e3192661a
+After regression, before handback     89d0230899423cc1b602e7f72d50790927e6cc2d6f719d59f569f4d754731c68
+12949 entries, 11760 files. Zero additions and deletions. Only these content changes
+ef062f719615f3b9b4472e8f67ecbec441db032f66ebef00ad79f57c34d307eb -> f0584975a9459031b30fb13e8411df11f75658d0a9765c73da8be6eaa154a646  enterprise-architecture/tooling/architecture_review_evidence.py
+7d0a103787b8ca3e4733bf71c4b5debedc4af1d89f5a7c8328cbda692600c3e7 -> 5286abc74386661227e7a98bd640d24b97dc74de895a57f92090ec327d379818  enterprise-architecture/tooling/tests/test_architecture_review_evidence.py
+b8855fb9647a7b676ae7b875495c06d91ec30c0a91b2999a657e4fabdf3544ae -> c5a5d3f242a238eb7f2d62bcb8c10ce7f8d9063f8ffe3d99189de00c6b76e0ef  enterprise-architecture/tooling/README.md
+
+Boundaries under enterprise-architecture, excluding __pycache__
+design/evidence, design/register, design/review, design/archimate/published,
+documentation/continuum-manifest/published, documentation/continuum-rad/published,
+governance, continuum, tooling and the repository root architecture-release.json.
+The HCRL entry and this separately attributable handback follow that comparison.

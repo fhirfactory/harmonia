@@ -302,21 +302,25 @@ Versions alone cannot distinguish identities. Avoid specialised Topic subclasses
 compound identifiers and extra ID fields solely to convey a role the attribute
 already expresses. Preserve independently governed identity fields and references.
 
-**Prospective UUID text across Harmonia.** Use unpadded Base64url for UUID text,
-including InformationUnit Topic designations. Keep native Java UUIDs where appropriate.
-At the owning boundary, represent all 128 bits as 16 octets in standard UUID byte
-order, most significant first. Encode as exactly 22 case-sensitive Base64url
-characters without padding. Decode only that alphabet and length, require 16
-octets and compare the canonical re-encoding exactly with the input. This rejects
-nonzero unused bits and aliases. Never fold case, trim or accept padding.
-Topic treats the value as opaque text and performs no UUID conversion.
+**UUID text and object identity.** Use the
+[common Calliope contract](../continuum/application/application-component/466ad8f75a954c0581b5bba090443849.md#object-identification)
+and its shared UUID converter. Harmonia UUID text uses 22 case-sensitive
+unpadded Base64url characters for all 128 bits. Validate exact canonical
+re-encoding. Preserve native UUID semantics and prescribed external formats.
 
-Preserve existing identifiers unchanged. The prospective InformationUnit designation
-is `harmonia.mneme.iu.<base64url-uuid>`. The prior hexadecimal form creates no permanent
-IU exception. Before implementing the convention, obtain separate explicit decisions on
-[compatibility](../design/review/1.1.51/hcrl-1.1.51-001.pending.md#dr-2-01) and
-[transition](../design/review/1.1.51/hcrl-1.1.51-001.pending.md#dr-2-02).
-No codec, migration or change to current interfaces is authorised here.
+For a new InformationUnit or Element use the supplied Concept, otherwise derive it
+from the concrete model class under the common Calliope mapping. Append the
+unversioned Instance entry. Preserve established Id Topics intact on
+reconstruction and revision. Derive names through the Id and keep alternate
+names separate.
+
+Replace superseded identification constructs directly across affected consumers,
+persistence, interchange, tests and fixtures. Verify new construction, explicit
+precedence, ordinary and nested classes, proxy handling, required explicit input,
+capacity, exact restoration after relocation, reference resolution, lookup and
+index integrity, security, naming and matching in the integrated solution.
+Preserve required evidence. Prior engineering constructs alone do not require
+coexistence, compatibility readers or migration.
 
 ### 7.3 Separation of Information Models, Interfaces and Implementations
 

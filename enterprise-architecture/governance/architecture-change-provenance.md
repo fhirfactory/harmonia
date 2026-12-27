@@ -72,7 +72,7 @@ edits to governance artefacts is evidenced through Git history, execution sessio
 and tooling outputs, not through recursive provenance records.
 
 The completed HCRL is the single authoritative semantic change/review record for
-the identified governed predecessor → resulting Architecture or software release. It records
+the identified governed predecessor → resulting Architecture or implementation release. It records
 the authorised meaning, actual incorporated result, attributable decisions and
 material revisions, scope, conditions, dependencies, exclusions, deferrals,
 relevant correspondence and validation conclusions/limits within the applicable
@@ -122,7 +122,7 @@ SHALL NOT be resolved or dismissed as provenance maintenance; it SHALL be surfac
 through HCRL for Solution Architect adjudication under AX-17.
 
 **HCRL** is the authoritative semantic change/decision record for the governed
-Architecture or software transition. Pending iterations preserve its review/adjudication lifecycle;
+Architecture or implementation transition. Pending iterations preserve its review/adjudication lifecycle;
 the completed HCRL records the accepted transition. HCRL SHALL NOT serve as the
 Architecture Review working document, an inventory of every evidence file or a
 substitute for detailed supporting evidence. Include material meaning, decisions,
@@ -147,11 +147,10 @@ Task/Report records optional or require retention of every agent interaction.
 
 Required before/after evidence belongs at
 `enterprise-architecture/design/evidence/<target-key>/<HCRL-iteration>/before/`
-and `after/`. The HCRL iteration is the provenance boundary. The target key is
-the resulting Architecture version or `software-X.Y.Z` for a software transition
-under the [Software Development Praxis](software-development-praxis.md). Use its
+and `after/`. The HCRL iteration is the provenance boundary. Use the full resulting
+[target key](architecture-governance.md#software-development-specialisation). Use the
 corresponding HCRL iteration, independently of agent, session or processing-run
-identity. Software-target evidence does not assert an Architecture release change;
+identity. Implementation evidence alone does not assert an Architecture release change;
 historical numeric keys retain their original meaning and placement.
 Retain evidence with its originating activity; later iterations reference it
 without moving it or duplicating it merely to populate a new package. Preserve
@@ -291,8 +290,22 @@ reconstruction, repository migration or disposal authority.
 
 ## Software engineering material
 
-For software targets apply the [software preservation boundary](software-development-praxis.md#software-preservation-boundary).
-The HCRL iteration identifies where to record provenance. Formal software
+For both implementation streams apply the [software preservation boundary](software-development-praxis.md#software-preservation-boundary).
+For each applicable direct or transitive dependency, link each relying release
+or engineering activity to the exact material, originating evidence and
+verification that used it. Record the continuing preservation obligations,
+custody location and checks establishing correspondence, integrity and
+retrievability, including where several claims share one preserved copy.
+Ending one claim leaves all other obligations intact.
+
+Verification and acceptance evidence SHALL distinguish the dependency owner's
+acceptance decision, preservation standing and suitability for each intended
+use. Record known deficiencies, affected acceptance criteria, supporting
+observations, limitations and the relying release's assessment. Preserve the
+original attribution through replacement, reassessment and reverification.
+Neither preservation nor reliance confers acceptance on the dependency.
+
+The HCRL iteration identifies where to record provenance. Formal implementation
 release determines when historical preservation of the implementation and its
 supporting engineering evidence becomes mandatory. Before release, keep exact
 inputs and observations available while needed for active work, independent
@@ -303,7 +316,7 @@ Formal Tasks and Reports, attributable decisions and material findings remain
 governed throughout. Reconstructing the governed activity requires truthful
 correspondence and outcomes without requiring an archive of superseded software
 artefacts. Preserve the evidence supporting the released result against its
-software release, including any earlier evidence relied upon. Retain originating
+implementation release, including any earlier evidence relied upon. Retain originating
 iteration links. These provisions do not change architectural evidence duties.
 
 ## Representation and recovery

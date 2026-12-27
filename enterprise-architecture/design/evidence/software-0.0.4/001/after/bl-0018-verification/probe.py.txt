@@ -1,0 +1,123 @@
+# Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+"""BL-0018 verification fixture. Run with python3 -B from the repository root."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from itertools import product
+from unittest.mock import patch
+import sys, subprocess, json, hashlib
+
+tool = Path('enterprise-architecture/tooling/architecture_review_evidence.py').resolve()
+sys.path.insert(0, str(tool.parent))
+import architecture_review_evidence as ev
+
+keys = ['1.2.3', 'software-1.2.3', 'paradeigma-1.2.3']
+event = '2024-02-29T23:30:00.123456-04:30'
+prefix = '20240301T040000Z-'
+def snapshot():
+    return {p: p.read_bytes() if p.is_file() else None for p in root.rglob('*')}
+
+def cli(key, rc, *args, iteration='001'):
+    p = subprocess.run([sys.executable, '-B', tool, '--repository', root,
+        '--version', key, '--iteration', iteration, *args], timeout=8, capture_output=True)
+    assert p.returncode == rc, (p.stdout, p.stderr)
+    data = json.loads(p.stdout)
+    assert data['outcome'] == ['PASS','FAIL','UNRESOLVED'][rc]
+    return data
+
+def reject(fn, reason):
+    before = snapshot()
+    try:
+        fn()
+    except (ValueError, FileExistsError) as error:
+        assert reason in str(error), error
+    else:
+        raise AssertionError(reason)
+    assert before == snapshot()
+
+with TemporaryDirectory() as d:
+    root = Path(d)
+    design = root/'enterprise-architecture/design'
+    content = root/'body'
+    content.write_text('fixture text')
+    for key in keys:
+        for branch in ('review','register','evidence'):
+            (design/branch/key).mkdir(parents=True)
+        (design/'evidence'/key/'002').mkdir()
+        (design/'evidence'/key/'002/frozen').write_text(key)
+    for choices in product(['review','register',None],repeat=3):
+        paths = []
+        for key, branch in zip(keys,choices):
+            if branch:
+                state = 'pending' if branch=='review' else 'complete'
+                file = design/branch/key/f'hcrl-{key}-001.{state}.md'
+                file.write_text(key)
+                paths.append(file)
+        before = snapshot()
+        for key, branch in zip(keys,choices):
+            if branch:
+                assert cli(key,0)==ev.check_iteration(root,key,'001')
+            else:
+                assert 'No corresponding HCRL' in cli(key,1)['errors'][0]
+        assert before==snapshot()
+        for file in paths:
+            file.unlink()
+    print('PASS 81 discovery checks')
+    for key in keys:
+        (design/'review'/key/f'hcrl-{key}-001.pending.md').touch()
+        home = design/'evidence'/key/'001'
+        before = snapshot()
+        for role,side in [('ai-agent-reports','after'),('ai-agent-tasks','before')]:
+            folder = home/side/role
+            args = ['--record-role',role,'--content',content,'--name','test','--event',event,'--event-source','fixture']
+            path = folder/(prefix+'test.md')
+            assert Path(cli(key,0,*args)['record'])==path
+            assert event in path.read_text() and 'fixture text' in path.read_text()
+            stable = snapshot()
+            cli(key,1,*args)
+            assert stable==snapshot()
+            assert ev.emit_record(root,key,'001',role,'second','fixture',event=event,source='fixture')==folder/(prefix+'second.md')
+            assert ev.check_iteration(root,key,'001')==cli(key,2 if side=='after' else 0)
+        report = home/'after/ai-agent-reports'/(prefix+'test.md')
+        assert (report.parent/ev.relative_link(report,path)).resolve()==path
+        wrong = path.with_name('20240301T040001Z-test.md')
+        path.rename(wrong)
+        assert 'filename must begin' in cli(key,1)['errors'][0]
+        wrong.rename(path)
+        assert 'unresolved-' in cli(key,2,'--record-role',role,'--name','time','--content',content)['record']
+        assert len(cli(key,2)['unresolved'])==1
+        reject(lambda: ev.emit_record(root,key,'001','invalid','test','fixture'),'role')
+        assert before=={p:v for p,v in snapshot().items() if not p.is_relative_to(home)}
+    print('PASS report-first round trips, isolation, links, attribution and exclusive writes')
+    for key,iteration in [(s,'001') for s in ['other-1.2.3','SOFTWARE-1.2.3','paradeigma-software-1.2.3','software-1.02.3','1.2','paradeigma-1.2.3-rc.2','../1.2.3','1.2.3/../1.2.3']]+list(product(keys,['000','01','../001'])):
+        why = 'target' if iteration=='001' else 'iteration'
+        before = snapshot()
+        reject(lambda: ev.emit_record(root,key,iteration,role,'test','fixture'),why)
+        assert why in cli(key,1,'--record-role',role,'--content',root/'absent','--name','test',iteration=iteration)['errors'][0]
+        assert before==snapshot()
+    for key in keys[1:]:
+        before = snapshot()
+        with patch.object(Path,'read_text',side_effect=AssertionError), patch.object(Path,'read_bytes',side_effect=AssertionError):
+            try:
+                ev.prepare_review(root,key,'001',root/'missing',root/'absent')
+            except ValueError as err:
+                assert 'Architecture target' in str(err)
+            else:
+                raise AssertionError(key)
+        assert 'Architecture target' in cli(key,1,'--prepare','--delta',root/'missing','--task',root/'absent')['errors'][0]
+        assert before==snapshot()
+    print('PASS 17 invalid boundaries and both preparation guards')
+    arch = design/'evidence'/keys[0]/'001'
+    t = arch/'before/ai-agent-tasks'/(prefix+'test.md')
+    delta = arch/'after/delta.json'
+    reject(lambda:ev.prepare_review(root,keys[0],'001',delta,path),'selected iteration')
+    reject(lambda:ev.prepare_review(root,keys[0],'001',home/'after/delta.json',t),'selected iteration')
+    (design/'review/1.2.3/hcrl-1.2.3-001.pending.md').unlink()
+    (arch/'before/ai-agent-tasks/unresolved-time.md').unlink()
+    pin = dict(path='body',bytes=content.stat().st_size,sha256=hashlib.sha256(content.read_bytes()).hexdigest())
+    delta.write_text(json.dumps(dict(schemaVersion=2,exceptionalConditions=[],inputs=dict(baseline=pin,submitted=pin),
+        viewNavigation=dict(changedViews=[]),**{k:dict(added=[],removed=[],changed=[]) for k in ['elements','relationships','views']})))
+    result = cli(keys[0],0,'--prepare','--delta',delta,'--task',t)
+    assert Path(result['hcrl'])==design/'review/1.2.3/hcrl-1.2.3-001.pending.md'
+    reject(lambda:ev.prepare_review(root,keys[0],'001',delta,t),'no automatic overwrite')
+    print('PASS sibling paths rejected, Architecture preparation and overwrite refusal')
+

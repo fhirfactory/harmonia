@@ -138,6 +138,8 @@ assigned implementation-sequencing authority remain in force in their defined
 roles; they do not make legacy architectural descriptions authoritative over
 RADS.
 
+Apply Architecture Governance’s pre-0.1.0 engineering evolution rule. During that period, authorised replacement of superseded working descriptions requires neither historical reconciliation nor in-place supersession wrappers. Continue to review any legacy meaning proposed for incorporation. Preserve governed originals and evidence wherever retention is required.
+
 #### Reconciliation Before Incorporation
 
 Architectural information discovered in legacy-doco MUST NOT simply be copied
@@ -159,7 +161,7 @@ authorise migration beyond the explicitly authorised task scope.
 
 #### Preservation and Section Supersession
 
-When information from a specific legacy section has been incorporated,
+Subject to the pre-0.1.0 provision above, when information from a specific legacy section has been incorporated,
 reconciled, superseded or otherwise replaced by authoritative RADS content, the
 original legacy content MUST be preserved unchanged. It MUST NOT be rewritten
 merely to make it agree with RADS. Instead, the affected section MUST be
@@ -287,8 +289,9 @@ recovery, validation or unresolved dependencies.
 
 For software implementations and engineering evidence, follow the
 [software preservation boundary](enterprise-architecture/governance/software-development-praxis.md#software-preservation-boundary).
-Formal release as `software-X.Y.Z` requires historical preservation of the
-implementation and evidence substantiating that release. Keep exact materials
+Formal release in either implementation stream requires historical preservation
+of the implementation, supporting evidence and exact dependencies needed to
+substantiate the release. Preserve each dependency’s acceptance standing. Keep exact materials
 available while needed for verification, review, recovery and closure. No
 historical archive of superseded pre-release engineering artefacts is required.
 Keep formal Tasks and Reports, attributable decisions and unresolved matters.
@@ -415,19 +418,26 @@ do not repeat an iteration advance, release allocation or uncertain publication.
 
 ### Software-target HCRL dispatch
 
-Establish the exact target kind before either lifecycle operation. Software-target
-HCRLs use `software-X.Y.Z` for the target key in the same review/register/evidence
+Dispatch only within the closed target set and fail closed before mutation on
+unknown or unsupported target-operation combinations. Neither acceptance nor
+lifecycle instructions grant Git, publication or deployment authority. Preserve
+acceptance and qualifications separately from outstanding closure operations.
+Apply Review Praxis §6 before reporting release closure complete.
+
+Establish the exact target kind before either lifecycle operation. Both implementation streams use the
+[full target key](enterprise-architecture/governance/architecture-governance.md#software-development-specialisation)
+in the same review/register/evidence
 structure. Apply the common inputs, fail-closed controls, attributable dispositions,
 provenance and iteration-preservation requirements above, then the
 [Software Development Praxis](enterprise-architecture/governance/software-development-praxis.md)
 for target-specific candidate, release and closure actions. The Architecture
 projection/publication/allocation steps below apply only to Architecture targets.
-For software, **HCRL Updated** processes/advances exactly one reviewed iteration;
+For either implementation stream, **HCRL Updated** processes and advances exactly one reviewed iteration.
 **HCRL Finalised** processes exact accepted implementation closure without an
 Architecture bump or Continuum publication. Neither command supplies missing
 acceptance, exceptions or commit/merge/tag/push/deployment authority. Linked
-Architecture and software transitions retain separate identities and decisions.
-For software, preserve review decisions and formal provenance across iterations.
+Architecture and implementation transitions retain separate identities and decisions.
+For both implementation streams, preserve review decisions and formal provenance across iterations.
 Apply the software preservation boundary to candidate bytes and engineering
 evidence, including on correction, rejection and abandonment. Reassess changed
 inputs and repeat applicable verification before relying on a replacement.
@@ -1070,8 +1080,11 @@ Tasks reference their applicable items/revisions and add execution instructions,
 rather than duplicate complete specifications. Implementation Reports and HCRLs
 identify those items and acceptance-criteria/conformance evidence.
 
-Every software PR/HCRL acceptance candidate represents the integrated solution,
-even if only some modules changed. Before submission, perform applicable
+Use Software Development Praxis §2 to establish the full candidate scope.
+Harmonia Software remains solution-wide. Verify production isolation and
+dependency preservation for Paradeigma. Apply Software Development Praxis §6
+to deficiency attribution, acceptance impact and required dispositions.
+Before submission, perform applicable
 component/unit tests, solution-wide regression and integration tests, and relevant
 architectural/implementation-conformance checks. Record actual commands, scope,
 environment, outcomes and failures. Missing/failed/unexecuted verification requires
@@ -1084,7 +1097,7 @@ corrections and evidence production. Do not seek repeated approval for those
 choices. Escalate genuine architectural decisions, material scope changes and
 unresolved authority conflicts. Agents may submit exact candidates and HCRLs,
 but cannot accept their own implementation. Retain the common Task/Report model
-at the explicitly established Architecture or software target/iteration; no
+at the explicitly established Architecture or implementation target/iteration; no
 additional per-command, per-test or provenance-maintenance task loop is required.
 
 ## Maintained engineering specifications

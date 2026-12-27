@@ -1,0 +1,410 @@
+--- before/enterprise-architecture/tooling/architecture_review_evidence.py
++++ after/enterprise-architecture/tooling/architecture_review_evidence.py
+@@ -1,15 +1,16 @@
+ #!/usr/bin/env python3
+ # Copyright (c) 2026 Mark Hunter. SPDX-License-Identifier: GPL-3.0-or-later
+-"""Read-only layout/event-prefix check for one explicitly selected HCRL iteration.
++"""Emit or check evidence for one explicitly selected HCRL iteration.
+ 
+ Checks conventional Markdown Task/Report records, not evidence significance,
+ event authenticity, task/report semantic correspondence or acceptance. This is
+ not a retrospective audit or a requirement to create empty evidence packages.
+-Targets identify Architecture X.Y.Z or software-X.Y.Z HCRLs independently;
+-record emission and checking never allocate either release.
++Only Architecture permits ArchiMate review preparation. No operation here
++allocates, publishes or accepts a release.
+ """
+ import argparse
+ from datetime import datetime, timezone
++from enum import Enum
+ import json
+ from pathlib import Path
+ import os
+@@ -23,34 +24,70 @@
+          "ai-agent-reports": ("after", "Report-Produced-At")}
+ 
+ 
++TARGET_KEYS = 'X.Y.Z, software-X.Y.Z or paradeigma-X.Y.Z'
++
++
++class TargetKind(Enum):
++    """Closed release set from Architecture Governance, with permitted evidence operations."""
++
++    ARCHITECTURE = ('', frozenset({'check', 'emit', 'prepare'}))
++    SOFTWARE = ('software-', frozenset({'check', 'emit'}))
++    PARADEIGMA = ('paradeigma-', frozenset({'check', 'emit'}))
++
++    def __init__(self, prefix, operations):
++        self.prefix = prefix
++        self.operations = operations
++
++
++def _classify(target):
++    """Split at most one prefix. Validate the remaining number without normalising the key."""
++    if not isinstance(target, str):
++        raise ValueError(f'HCRL target requires {TARGET_KEYS}')
++    prefix, separator, number = target.partition('-')
++    if not separator:
++        prefix, number = '', target
++    try:
++        kind = next(k for k in TargetKind if k.prefix == prefix + separator)
++        version_parts(number)
++    except (StopIteration, ValueError) as exc:
++        raise ValueError(f'Invalid HCRL target {target!r}; use {TARGET_KEYS}') from exc
++    return kind
++
++
+ def review_target_kind(target):
+-    """Validate an HCRL target and return its Architecture/software distinction.
+-
+-    Both kinds reuse the strict numeric release grammar. Only software targets
+-    carry a prefix: no prerelease labels, arbitrary namespaces or path components
+-    may become evidence destinations. This validates a locator, not acceptance
+-    or release allocation; the Architecture release authority stays unchanged.
+-    """
+-    if not isinstance(target, str):
+-        raise ValueError('HCRL target requires X.Y.Z or software-X.Y.Z')
+-    software = target.startswith('software-')
+-    try:
+-        version_parts(target.removeprefix('software-') if software else target)
+-    except ValueError as exc:
+-        raise ValueError(f'Invalid HCRL target {target!r}; use X.Y.Z or software-X.Y.Z') from exc
+-    return 'software' if software else 'architecture'
+-
+-
+-def boundary_paths(root, version, iteration):
+-    review_target_kind(version)
+-    if not re.fullmatch(r'\d{3,}', iteration) or int(iteration) == 0:
++    """Keep the public string result for callers while dispatch uses the closed enum."""
++    return _classify(target).name.lower()
++
++
++def _paths_for(root, version, iteration, operation):
++    """Check the operation before returning paths, without accessing the filesystem."""
++    kind = _classify(version)
++    if not isinstance(iteration, str) or not re.fullmatch(r'\d{3,}', iteration) or int(iteration) == 0:
+         raise ValueError('Use a positive HCRL iteration, such as 004')
++    if operation not in kind.operations:
++        if operation == 'prepare':
++            raise ValueError('ArchiMate --prepare requires an Architecture target')
++        raise ValueError(f'Unsupported evidence operation {operation!r}')
+     design = Path(root) / 'enterprise-architecture/design'
+     return design / 'evidence' / version / iteration, design / 'review' / version
+ 
+ 
++def boundary_paths(root, version, iteration):
++    """Locate one iteration and its review directory using the complete governed key."""
++    return _paths_for(root, version, iteration, 'check')
++
++
+ def relative_link(source, target):
++    """Make a portable Markdown link relative to its containing document."""
+     return Path(os.path.relpath(target, source.parent)).as_posix()
++
++
++def _record_directory(root, version, iteration, role, name):
++    """Validate the destination before the CLI loads the record body."""
++    boundary, _ = _paths_for(root, version, iteration, 'emit')
++    if role not in ROLES or not isinstance(name, str) or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name):
++        raise ValueError('Use a known evidence role and a descriptive lowercase name')
++    return boundary / ROLES[role][0] / role
+ 
+ 
+ def emit_record(root, version, iteration, role, name, body, *, event=None, source=None):
+@@ -59,11 +96,8 @@
+     Without a supplied Report event, the system clock captures completion of the
+     first report write; subsequent field/prefix synchronization is maintenance.
+     """
+-    if role not in ROLES or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name):
+-        raise ValueError('Use a known evidence role and a descriptive lowercase name')
+-    boundary, _ = boundary_paths(root, version, iteration)
+-    side, label = ROLES[role]
+-    directory = boundary / side / role
++    directory = _record_directory(root, version, iteration, role, name)
++    label = ROLES[role][1]
+     if event is None and role == 'ai-agent-tasks':
+         event, source = 'UNRESOLVED', source or 'Instruction-entry timestamp unavailable; SA treatment required'
+     if event is not None:
+@@ -117,13 +151,11 @@
+     once. No AI, DRP traversal, disposition inference or recursive provenance.
+     Existing review/HCRL files are never overwritten.
+     """
+-    if review_target_kind(version) != 'architecture':
+-        raise ValueError('ArchiMate --prepare requires an Architecture target; software HCRLs use the Software Development Praxis')
++    boundary, review_dir = _paths_for(root, version, iteration, 'prepare')
+     import hashlib
+     from time import perf_counter
+     started = perf_counter()
+     root, delta_path, task_path = Path(root), Path(delta_path), Path(task_path)
+-    boundary, review_dir = boundary_paths(root, version, iteration)
+     if task_path.parent.resolve() != (boundary / 'before/ai-agent-tasks').resolve():
+         raise ValueError('Task must belong to the selected iteration')
+     if not delta_path.resolve().is_relative_to((boundary / 'after').resolve()):
+@@ -241,18 +273,16 @@
+ 
+ 
+ def check_iteration(root, version, iteration):
+-    review_target_kind(version)
+-    if not re.fullmatch(r"\d{3,}", iteration) or int(iteration) == 0:
+-        raise ValueError("Use the corresponding positive HCRL iteration, such as 004")
++    """Check the selected pending or registered iteration without searching sibling streams."""
++    boundary, _ = boundary_paths(root, version, iteration)
+     design = Path(root) / "enterprise-architecture/design"
+     hcrls = [design / kind / version / f"hcrl-{version}-{iteration}.{state}.md"
+              for kind, state in (("review", "pending"), ("register", "complete"))]
+     if not any(path.is_file() for path in hcrls):
+         raise ValueError(f"No corresponding HCRL for {version}-{iteration}")
+-    release = design / "evidence" / version
++    release = boundary.parent
+     if any((release / side).exists() for side in ("before", "after", *ROLES)):
+         raise ValueError(f"{release}: evidence requires an HCRL iteration before before/after")
+-    boundary = release / iteration
+     errors, unresolved, records = [], [], []
+     for child in sorted(boundary.iterdir()) if boundary.exists() else []:
+         if child.name not in ("before", "after") or not child.is_dir():
+@@ -286,13 +316,14 @@
+ 
+ 
+ def main():
++    """Dispatch one CLI request and preserve the shared JSON outcome and exit codes."""
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--repository", type=Path, default=ROOT)
+     parser.add_argument("--version", required=True,
+-                        help="HCRL target: Architecture X.Y.Z or software-X.Y.Z; never allocates a release")
+-    parser.add_argument("--iteration", required=True)
++                        help=f"Full HCRL target: {TARGET_KEYS}. Never allocates a release.")
++    parser.add_argument("--iteration", required=True, help="Positive iteration of at least three digits")
+     mode = parser.add_mutually_exclusive_group()
+-    mode.add_argument('--prepare', action='store_true', help='Checkpoint scaffolding; no architectural interpretation or acceptance')
++    mode.add_argument('--prepare', action='store_true', help='Architecture only. Prepare ArchiMate review scaffolding without acceptance.')
+     mode.add_argument('--record-role', choices=tuple(ROLES))
+     parser.add_argument('--delta', type=Path)
+     parser.add_argument('--task', type=Path)
+@@ -309,6 +340,7 @@
+         elif args.record_role:
+             if not args.content or not args.name:
+                 raise ValueError('--record-role requires --content and --name')
++            _record_directory(args.repository, args.version, args.iteration, args.record_role, args.name)
+             path = emit_record(args.repository, args.version, args.iteration, args.record_role,
+                                args.name, args.content.read_text(), event=args.event, source=args.event_source)
+             result = dict(outcome='UNRESOLVED' if check_event(path, ROLES[args.record_role][1]) else 'PASS', record=str(path))
+--- before/enterprise-architecture/tooling/tests/test_architecture_review_evidence.py
++++ after/enterprise-architecture/tooling/tests/test_architecture_review_evidence.py
+@@ -306,3 +306,159 @@
+         self.assertEqual(1, rejected.returncode, rejected.stdout + rejected.stderr)
+         self.assertIn('ArchiMate --prepare requires an Architecture target', rejected.stdout)
+         self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
++
++
++class GovernedTargetTests(unittest.TestCase):
++    """Use equal version numbers to expose any loss of the stream prefix."""
++
++    targets = ('1.2.3', 'software-1.2.3', 'paradeigma-1.2.3')
++    event = '2026-10-22T01:02:03.456+11:00'
++    task_role = 'ai-agent-tasks'
++    report_role = 'ai-agent-reports'
++
++    def setUp(self):
++        """Seed three independent reviews and unrelated material that must survive."""
++        temp = tempfile.TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        self.root = Path(temp.name)
++        self.design = self.root / 'enterprise-architecture/design'
++        self.content = self.root / 'body.md'
++        self.content.write_text('Synthetic instruction\n')
++        (self.root / 'architecture-release.json').write_text('{"version":"1.2.3","previous_version":"1.2.2"}')
++        for target in self.targets:
++            for path in (self.pending(target), self.design / 'evidence' / target / '002/after/result.md',
++                         self.design / 'register' / target / 'history.md'):
++                path.parent.mkdir(parents=True)
++                path.write_text(target)
++        publication = self.design / 'archimate/published/1.2.3/model.xml'
++        publication.parent.mkdir(parents=True)
++        publication.write_text('Frozen fixture')
++
++    def pending(self, target):
++        """Build the expected review path independently of the production helper."""
++        return self.design / 'review' / target / f'hcrl-{target}-001.pending.md'
++
++    def inventory(self):
++        """Include empty directories so even a rejected mkdir is observable."""
++        return {p: p.read_bytes() if p.is_file() else None for p in self.root.rglob('*')}
++
++    def cli(self, target, *args, iteration='001', status=0):
++        """Exercise the public command and require its exit code and JSON to agree."""
++        result = subprocess.run(
++            [sys.executable, '-B', str(SCRIPTS / 'architecture_review_evidence.py'),
++             '--repository', str(self.root), '--version', target, '--iteration', iteration, *args],
++            capture_output=True, text=True, timeout=10)
++        self.assertEqual(status, result.returncode, result.stdout + result.stderr)
++        data = json.loads(result.stdout)
++        self.assertEqual(('PASS', 'FAIL', 'UNRESOLVED')[status], data['outcome'])
++        return data
++
++    def test_pending_and_registered_discovery_never_borrows_another_stream(self):
++        """A missing record must fail even when both siblings have the same version."""
++        for key, kind in zip(self.targets, ('architecture', 'software', 'paradeigma')):
++            with self.subTest(key=key):
++                self.assertEqual(kind, evidence.review_target_kind(key))
++                self.assertEqual(key, self.cli(key)['version'])
++                pending = self.pending(key)
++                complete = self.design / 'register' / key / f'hcrl-{key}-001.complete.md'
++                pending.rename(complete)
++                self.assertEqual('PASS', evidence.check_iteration(self.root, key, '001')['outcome'])
++                self.assertEqual(key, self.cli(key)['version'])
++                complete.unlink()
++                before = self.inventory()
++                with self.assertRaisesRegex(ValueError, 'No corresponding HCRL'):
++                    evidence.check_iteration(self.root, key, '001')
++                self.assertIn('No corresponding HCRL', self.cli(key, status=1)['errors'][0])
++                self.assertEqual(before, self.inventory())
++                pending.write_text(key)
++
++    def test_api_and_cli_round_trips_are_local_and_exclusive(self):
++        """Identical event times and names are legal only in distinct namespaces."""
++        for key in self.targets:
++            with self.subTest(key=key):
++                before = self.inventory()
++                boundary = self.design / 'evidence' / key / '001'
++                task = evidence.emit_record(self.root, key, '001', self.task_role, 'issue',
++                                            'Task', event=self.event, source='Fixture')
++                self.assertEqual(boundary / 'before/ai-agent-tasks/20261021T140203Z-issue.md', task)
++                self.assertIn(self.event, task.read_text())
++                self.cli(key, status=2)  # Report side is still absent.
++                report = evidence.emit_record(self.root, key, '001', self.report_role, 'result',
++                                              f'[Task]({evidence.relative_link(boundary / "after/ai-agent-reports/r.md", task)})')
++                self.assertEqual([], evidence.check_links(report))
++                self.assertIsNone(evidence.check_event(report, 'Report-Produced-At'))
++                for role, side in ((self.task_role, 'before'), (self.report_role, 'after')):
++                    args = ('--record-role', role, '--name', 'cli', '--content', str(self.content),
++                            '--event', self.event, '--event-source', 'Fixture')
++                    emitted = Path(self.cli(key, *args)['record'])
++                    self.assertEqual(boundary / side / role / '20261021T140203Z-cli.md', emitted)
++                    unchanged = self.inventory()
++                    self.cli(key, *args, status=1)
++                    self.assertEqual(unchanged, self.inventory())
++                checked = self.cli(key)
++                self.assertEqual(checked, evidence.check_iteration(self.root, key, '001'))
++                self.assertEqual(4, len(checked['records']))
++                self.assertTrue(all(path.startswith(f'evidence/{key}/001/') for path in checked['records']))
++                self.assertEqual(before, {p: data for p, data in self.inventory().items()
++                                          if not p.is_relative_to(boundary)})
++                with self.assertRaises(FileExistsError):
++                    evidence.emit_record(self.root, key, '001', self.task_role, 'issue',
++                                         'Duplicate', event=self.event, source='Fixture')
++                task.rename(task.with_name('20261021T140204Z-issue.md'))
++                self.assertIn('filename must begin', self.cli(key, status=1)['errors'][0])
++
++    def test_unavailable_time_and_wrong_role_are_distinct(self):
++        """Uncertain timing stays visible while a misplaced record fails validation."""
++        for key in self.targets:
++            with self.subTest(key=key):
++                task = Path(self.cli(key, '--record-role', self.task_role, '--content', str(self.content),
++                                     '--name', 'unknown', status=2)['record'])
++                self.assertEqual('unresolved-unknown.md', task.name)
++                evidence.emit_record(self.root, key, '001', self.report_role, 'report', 'Result')
++                self.assertEqual(1, len(self.cli(key, status=2)['unresolved']))
++                with self.assertRaises(ValueError):
++                    evidence.emit_record(self.root, key, '001', 'other', 'bad', 'Invalid role')
++                task.parent.rename(task.parents[2] / 'after' / self.task_role)
++                self.assertIn('belongs directly under', self.cli(key, status=1)['errors'][0])
++
++    def test_reject_invalid_boundaries_before_loading_content(self):
++        """A missing file makes a premature CLI read distinguishable from target rejection."""
++        invalid = ('unknown-1.2.3', 'Paradeigma-1.2.3', 'software-paradeigma-1.2.3',
++                   'paradeigma-software-1.2.3', 'paradeigma-paradeigma-1.2.3', 'paradeigma-01.2.3',
++                   'paradeigma-1.2', 'paradeigma-1.2.3-rc.1', 'paradeigma-1.2.3+meta',
++                   'paradeigma-../1.2.3', '../1.2.3', 'paradeigma-1.2.3/other', '1.2.3-')
++        cases = [(key, '001', 'target') for key in invalid]
++        cases += [(key, it, 'iteration') for key in self.targets for it in ('000', '01', '../001')]
++        before = self.inventory()
++        for key, iteration, reason in cases:
++            with self.subTest(key=key, iteration=iteration):
++                with self.assertRaisesRegex(ValueError, reason):
++                    evidence.emit_record(self.root, key, iteration, self.task_role, 'bad', 'Invalid')
++                with self.assertRaisesRegex(ValueError, reason):
++                    evidence.check_iteration(self.root, key, iteration)
++                result = self.cli(key, '--record-role', self.task_role, '--name', 'bad',
++                                  '--content', 'missing.md', iteration=iteration, status=1)
++                self.assertIn(reason, result['errors'][0])
++                self.assertEqual(before, self.inventory())
++
++    def test_preparation_rejects_implementation_targets_before_access(self):
++        """Exercise both entry points with inputs that cannot be consumed."""
++        before = self.inventory()
++        for key in self.targets[1:]:
++            with self.subTest(key=key):
++                message = 'ArchiMate --prepare requires an Architecture target'
++                with self.assertRaisesRegex(ValueError, message):
++                    evidence.prepare_review(self.root, key, '001', None, None)
++                result = self.cli(key, '--prepare', '--delta', 'missing.json', '--task', 'missing.md', status=1)
++                self.assertIn(message, result['errors'][0])
++                self.assertEqual(before, self.inventory())
++
++    def test_architecture_preparation_refuses_sibling_inputs(self):
++        """Reject a Task or delta belonging to a different stream before writing a review."""
++        arch, software, paradeigma = [self.design / 'evidence' / k / '001' for k in self.targets]
++        before = self.inventory()
++        for task_root, delta_root in ((software, arch), (arch, paradeigma)):
++            with self.assertRaisesRegex(ValueError, 'selected iteration'):
++                evidence.prepare_review(self.root, '1.2.3', '001', delta_root / 'after/delta.json',
++                                        task_root / 'before/ai-agent-tasks/task.md')
++            self.assertEqual(before, self.inventory())
+--- before/enterprise-architecture/tooling/README.md
++++ after/enterprise-architecture/tooling/README.md
+@@ -87,19 +87,26 @@
+ The tools supply no Solution Architect decision or final acceptance.
+ Review and apply use explicit locators; there is no newest-export discovery rule.
+ 
+-## Software-target Task/Report evidence
++<a id="software-target-taskreport-evidence"></a>
++## Task and Report evidence for governed targets
+ 
+-The [Software Development Praxis](../governance/software-development-praxis.md)
+-uses the same HCRL review/register/evidence structure with `software-X.Y.Z` target
+-keys. Numeric `X.Y.Z` targets continue to identify Architecture transitions. Use
+-an explicitly authorised target and iteration; the following numeric placeholders
+-are replaced by that assignment's values and do not establish a first software
+-baseline or allocate a release.
++Use the full authorised key for Architecture (`X.Y.Z`), Harmonia Software
++(`software-X.Y.Z`) or Paradeigma (`paradeigma-X.Y.Z`). Replace X, Y and Z with
++decimal release numbers without leading zeros. The iteration is positive and
++at least three digits long. These examples allocate no release.
++
++All three streams use the same commands. With no operation flag the tool
++checks `design/evidence/<key>/<iteration>/` and looks for the matching HCRL
++under `design/review/<key>/` or `design/register/<key>/`. A sibling stream
++cannot supply a missing record. The tool validates the target, iteration and
++operation before reading inputs or writing files.
+ 
+ ```bash
+ python3 enterprise-architecture/tooling/architecture_review_evidence.py --version software-X.Y.Z --iteration 001 --record-role ai-agent-tasks --name software-assignment --content /path/to/issued-assignment.md --event ATTRIBUTABLE_INSTRUCTION_ENTRY_ISO8601 --event-source 'attributable system instruction-entry event'
+ python3 enterprise-architecture/tooling/architecture_review_evidence.py --version software-X.Y.Z --iteration 001 --record-role ai-agent-reports --name implementation-result --content /path/to/completed-report.md
+ python3 enterprise-architecture/tooling/architecture_review_evidence.py --version software-X.Y.Z --iteration 001
++python3 enterprise-architecture/tooling/architecture_review_evidence.py --version paradeigma-X.Y.Z --iteration 001
++python3 enterprise-architecture/tooling/architecture_review_evidence.py --version X.Y.Z --iteration 001
+ ```
+ 
+ The Task references Backlog Item ID, Backlog Item Revision and exact source with
+@@ -109,15 +116,16 @@
+ these supplied contents; checking does not adjudicate their semantic adequacy.
+ Omit a Task `--event` only when unavailable: it remains UNRESOLVED, never a clock
+ substitution. Report emission captures its actual production event. Existing
+-event-prefix, before/after, exclusive-write and exit-code semantics are preserved.
++files are never overwritten. Each filename uses the event's UTC prefix when
++known. JSON outcomes map to PASS (0), FAIL (1) and UNRESOLVED (2).
+ 
+-Software and Architecture targets sharing numeric version values remain separate.
+-Only strict release numbers are accepted: candidate `rc.N`/build labels are not
+-HCRL target keys. ArchiMate `--prepare` rejects software targets before reading
++The [Software Development Praxis](../governance/software-development-praxis.md)
++governs both implementation streams. Candidate labels and arbitrary prefixes
++are invalid. ArchiMate `--prepare` rejects both implementation streams before reading
+ inputs or producing scaffolding. `HCRL Updated` and `HCRL Finalised` remain governed
+ agent procedures dispatched by target kind, not shell commands or acceptance
+ decisions. Do not run `architecture_release.py bump`, `continuum`, `continuum-rad`
+-or other Architecture publication targets to close software-only work.
++or other Architecture publication targets to close either implementation stream.
+ 
+ For an optional catalogue PDF, compile the generated `continuum-catalogue.tex` twice with
+ XeLaTeX, a fixed `SOURCE_DATE_EPOCH` and temporary output directory. Inspect it

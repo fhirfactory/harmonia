@@ -47,16 +47,15 @@ implementation, bug, patch, backlog item or similar does not itself reduce or
 bypass the Praxis. Review may establish that a change has no material
 architectural effect; such a transition still receives appropriate HCRL review.
 
-For software-target transitions, the [Software Development Praxis](software-development-praxis.md)
-specialises assignment, autonomous engineering, candidate submission, acceptance
-and closure without reducing this review. A target key is the resulting numeric
-Architecture version or `software-X.Y.Z`; historical decisions retain their scope.
-Software assignments reference their Backlog Items; software PR/HCRL candidates
-are always solution-wide. Before submission, perform component/unit, solution-wide
-regression/integration and relevant conformance validation under the software
-Praxis; incomplete required verification needs explicit Solution Architect treatment.
-Reports and HCRLs identify originating items and reference acceptance-criteria
-results rather than copying the work specification.
+Use the full [target key](architecture-governance.md#software-development-specialisation)
+and establish the immediate predecessor in that stream. Apply the
+[Software Development Praxis](software-development-praxis.md) to every
+implementation transition. Identify the originating Backlog Items, exact
+candidate scope, Architecture authority, dependencies and their standing.
+Reports and HCRLs reference the criteria and results. Retain component,
+solution-wide regression and integration, and conformance obligations.
+Incomplete required verification needs explicit Solution Architect treatment.
+Historical decisions retain their original scope.
 
 ## Activity, evidence and semantic record
 
@@ -76,7 +75,7 @@ The Praxis SHALL distinguish the following, using the normative definitions in
   governance artefacts required to document an already-authorised substantive
   activity within an existing provenance boundary. Provenance maintenance SHALL NOT
   recursively instantiate a new Task, Report or HCRL iteration.
-- **HCRL:** the authoritative semantic change/decision record for the governed Architecture or software
+- **HCRL:** the authoritative semantic change/decision record for the governed Architecture or implementation
   transition. It is not the Architecture Review working document or a substitute
   for detailed supporting evidence.
 
@@ -270,8 +269,8 @@ follow-up instructions at the associated iteration's task location, preserving
 their correspondence, issuance event times and required timestamped filenames.
 
 For accepted architectural/governance changes, prepare the one Architecture patch
-increment under the release policy and expected-current check. For software-only
-changes, use the independent software identity and closure rules in the Software
+increment under the release policy and expected-current check. For implementation-only
+changes, use the applicable stream identity and closure rules in the Software
 Development Praxis; do not bump architectural authority. Identify the release and
 source used for verification. An increment alone establishes no acceptance or
 publication. Further iterations of the same change set consume no extra release.
@@ -363,6 +362,15 @@ Architect confirmation. Complete the HCRL at
 only after that confirmation. Agents report facts and cannot self-confirm
 architectural closure. Preserve explicit deferrals/exclusions, attributable
 decisions, required retrievable Task/Report evidence and relevant correspondence.
+
+Record Solution Architect acceptance, completion of HCRL adjudication and
+release closure separately. Only report release closure as complete after all
+applicable closure operations succeed and their correspondence to the accepted
+result is independently verified. Preserve the decision and its qualifications
+while closure is pending. Identify each outstanding, unsuccessful or unverified
+operation and its actual status, including any missing authority. Candidate
+acceptance and HCRL lifecycle instructions confer no authority for Git operations,
+publication or deployment.
 
 Mechanical completion, cross-referencing, and registration of the HCRL constitute
 provenance maintenance within the existing boundary; completion terminates cleanly

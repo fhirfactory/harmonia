@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "elements": 6565,
+  "relationships": 9427,
+  "qualifiedSourcePredicates": 462,
+  "canonicalIdentities": 6565,
+  "representationIdentities": 6565,
+  "provenanceCoverage": 6565,
+  "sourceBindings": 8468,
+  "supportedNativeTypes": 60,
+  "navigation": "PASS",
+  "architecturalAcceptance": "See governed HCRLs; validation supplies no acceptance",
+  "publication": "Continuum taxonomy browser and qualified catalogue",
+  "sha256": {
+    "continuum.html": "1fdd511e65c43ad63645c06c1b5aa2b45c69a8eff2f3db1478468e576ab31af0",
+    "README.md": "07d9deca04834809ad0a71d2efa8b2ba1cbd9a6e8667b969d9bcad3b561b20a3",
+    "continuum-catalogue.tex": "b36e1893d7730c7097307b764e9b4eeb568c61bd9845339893cb6cf6840fec8b",
+    "navigation.json": "cb8f7d00c6cb814acf987f0fcc0e50ee88e12b4e526934aaa1b4b0bdd6f3f2b1"
+  },
+  "sourceInputs": "Canonical Markdown, canonical navigation, maintained type/schema configuration and root release",
+  "latexIngested": false
+}

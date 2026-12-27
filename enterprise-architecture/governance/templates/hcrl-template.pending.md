@@ -21,14 +21,27 @@ deeper decomposition becomes another top-level DR. Keep table/section references
 and attributable dispositions/comments consistent. Do not create parallel
 knowledge, action, uncertainty or minutiae decision taxonomies.
 
-**Target.** `<Architecture: numeric resulting version | Software: software-X.Y.Z>`.
-For software identify the originating Backlog Item(s)/revision, accepted software
-predecessor/source, exact integrated solution candidate, accepted Architecture
+**Target.** Use the full [governed target key](../architecture-governance.md#software-development-specialisation).
+For either implementation stream identify candidate scope, applicable immutable
+tag, dependency baseline locators, retrievability and independent acceptance
+standing. Record the predecessor in that stream or the attributable first-release
+disposition. Identify production isolation evidence for Paradeigma.
+For both implementation streams identify the originating Backlog Item(s)/revision,
+exact candidate under Software Development Praxis §2, accepted Architecture
 baseline/source, acceptance-criteria and implementation-conformance evidence,
 component/unit and solution-wide regression/integration commands/scope/environment/
 results, verification exceptions and their actual dispositions, requested release
 scope and Git/release authority. Link the item specifications rather than copy them. Use the same DR table and bounded Minutiae;
 this template supplies no acceptance or software-release allocation.
+
+**Verification and closure.** For implementation candidates record attributable
+deficiency evidence, origin, dependency suitability, effects on mandatory checks
+and acceptance criteria, and explicit dispositions. For Paradeigma distinguish
+production observations, conformance and apparatus correctness. Record acceptance
+and qualifications, adjudication standing and release closure separately.
+Identify outstanding authority, failed or pending operations and independent
+correspondence checks. Keep closure pending until all applicable operations
+succeed and their correspondence is independently verified.
 
 **Review basis.** `<actor/date; target and iteration; originating immediate
 governed release/state and source locator; proposed/actual result distinguished;

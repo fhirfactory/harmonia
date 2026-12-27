@@ -1,0 +1,49 @@
+agora/agora-api/target/agora-api-0.1.0-SNAPSHOT.jar
+agora/agora-core/target/agora-core-0.1.0-SNAPSHOT.jar
+agora/agora-matrix/target/agora-matrix-0.1.0-SNAPSHOT.jar
+agora/agora-service/target/agora-service-0.1.0-SNAPSHOT.jar
+calliope/target/calliope-0.1.0-SNAPSHOT.jar
+echo/echo-api/target/echo-api-0.1.0-SNAPSHOT.jar
+echo/echo-central/target/echo-central-0.1.0-SNAPSHOT.jar
+echo/echo-satellite/target/echo-satellite-0.1.0-SNAPSHOT.jar
+energeia/erga/target/erga-0.1.0-SNAPSHOT.jar
+energeia/ponos/target/ponos-0.1.0-SNAPSHOT.war
+energeia/ponos-cli/target/ponos-cli-0.1.0-SNAPSHOT.jar
+energeia/praxis/target/praxis-0.1.0-SNAPSHOT.jar
+hestia/mneme-cluster/target/mneme-cluster-0.1.0-SNAPSHOT.jar
+hestia/mneme-persistence/target/mneme-persistence-0.1.0-SNAPSHOT.jar
+hestia/mnemosyne-api/target/mnemosyne-api-0.1.0-SNAPSHOT.jar
+hestia/mnemosyne-clinical/target/mnemosyne-clinical-0.1.0-SNAPSHOT.jar
+hestia/mnemosyne-operations/target/mnemosyne-operations-0.1.0-SNAPSHOT.jar
+hestia/mnemosyne-operations-cli/target/mnemosyne-operations-cli-0.1.0-SNAPSHOT.jar
+iris/iris-befe/target/iris-befe-0.1.0-SNAPSHOT.war
+kleio/kleio-core/target/kleio-core-0.1.0-SNAPSHOT.jar
+kleio/kleio-fhir/target/kleio-fhir-0.1.0-SNAPSHOT.jar
+kleio/kleio-persistence/target/kleio-persistence-0.1.0-SNAPSHOT.jar
+kybernetes/kybernetes-agent/target/kybernetes-agent-0.1.0-SNAPSHOT.jar
+kybernetes/kybernetes-api/target/kybernetes-api-0.1.0-SNAPSHOT.jar
+kybernetes/kybernetes-central/target/kybernetes-central-0.1.0-SNAPSHOT.jar
+kybernetes/kybernetes-host/target/kybernetes-host-0.1.0-SNAPSHOT.jar
+mechane/mechane-foundation/target/mechane-foundation-0.1.0-SNAPSHOT.jar
+mechane/mechane-mesh/mechane-mesh-bridge/target/mechane-mesh-bridge-0.1.0-SNAPSHOT.jar
+mechane/mechane-mesh/mechane-mesh-node/target/mechane-mesh-node-0.1.0-SNAPSHOT.jar
+mechane/mechane-moirai/target/mechane-moirai-0.1.0-SNAPSHOT.jar
+petasos/petasos-api/target/petasos-api-0.1.0-SNAPSHOT.jar
+petasos/petasos-artemis/target/petasos-artemis-0.1.0-SNAPSHOT.jar
+petasos/petasos-core/target/petasos-core-0.1.0-SNAPSHOT.jar
+petasos/petasos-test/target/petasos-test-0.1.0-SNAPSHOT.jar
+pylai/pylai-fhir-registry/target/pylai-fhir-registry-0.1.0-SNAPSHOT.jar
+pylai/pylai-mllp-base/target/pylai-mllp-base-0.1.0-SNAPSHOT.jar
+pylai/pylai-mllp-cli/target/pylai-mllp-cli-0.1.0-SNAPSHOT.jar
+pylai/pylai-mllp-in/target/pylai-mllp-in-0.1.0-SNAPSHOT.war
+pylai/pylai-mllp-out/target/pylai-mllp-out-0.1.0-SNAPSHOT.war
+themis/themis-api/target/themis-api-0.1.0-SNAPSHOT.jar
+themis/themis-central/target/themis-central-0.1.0-SNAPSHOT.jar
+themis/themis-core/target/themis-core-0.1.0-SNAPSHOT.jar
+themis/themis-satellite/target/themis-satellite-0.1.0-SNAPSHOT.jar
+ISOLATION-0001.01 PASS 58 projects 43 archives
+ISOLATION-0001.02 PASS 830 Java sources
+ISOLATION-0001.03 PASS ['paradeigma-mesh-common-0.1.0-SNAPSHOT.jar', 'jackson-databind-2.18.4.jar', 'jackson-annotations-2.18.4.jar', 'jackson-core-2.18.4.jar']
+ISOLATION-0001.04 PASS rejected paradeigma-common
+ISOLATION-0001.05 PASS rejected simulationMode
+ISOLATION-0001.06 PASS four Java modules, Python excluded

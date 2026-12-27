@@ -306,3 +306,159 @@ class SoftwareReviewEvidenceTests(unittest.TestCase):
         self.assertEqual(1, rejected.returncode, rejected.stdout + rejected.stderr)
         self.assertIn('ArchiMate --prepare requires an Architecture target', rejected.stdout)
         self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
+
+
+class GovernedTargetTests(unittest.TestCase):
+    """Use equal version numbers to expose any loss of the stream prefix."""
+
+    targets = ('1.2.3', 'software-1.2.3', 'paradeigma-1.2.3')
+    event = '2026-10-22T01:02:03.456+11:00'
+    task_role = 'ai-agent-tasks'
+    report_role = 'ai-agent-reports'
+
+    def setUp(self):
+        """Seed three independent reviews and unrelated material that must survive."""
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.design = self.root / 'enterprise-architecture/design'
+        self.content = self.root / 'body.md'
+        self.content.write_text('Synthetic instruction\n')
+        (self.root / 'architecture-release.json').write_text('{"version":"1.2.3","previous_version":"1.2.2"}')
+        for target in self.targets:
+            for path in (self.pending(target), self.design / 'evidence' / target / '002/after/result.md',
+                         self.design / 'register' / target / 'history.md'):
+                path.parent.mkdir(parents=True)
+                path.write_text(target)
+        publication = self.design / 'archimate/published/1.2.3/model.xml'
+        publication.parent.mkdir(parents=True)
+        publication.write_text('Frozen fixture')
+
+    def pending(self, target):
+        """Build the expected review path independently of the production helper."""
+        return self.design / 'review' / target / f'hcrl-{target}-001.pending.md'
+
+    def inventory(self):
+        """Include empty directories so even a rejected mkdir is observable."""
+        return {p: p.read_bytes() if p.is_file() else None for p in self.root.rglob('*')}
+
+    def cli(self, target, *args, iteration='001', status=0):
+        """Exercise the public command and require its exit code and JSON to agree."""
+        result = subprocess.run(
+            [sys.executable, '-B', str(SCRIPTS / 'architecture_review_evidence.py'),
+             '--repository', str(self.root), '--version', target, '--iteration', iteration, *args],
+            capture_output=True, text=True, timeout=10)
+        self.assertEqual(status, result.returncode, result.stdout + result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(('PASS', 'FAIL', 'UNRESOLVED')[status], data['outcome'])
+        return data
+
+    def test_pending_and_registered_discovery_never_borrows_another_stream(self):
+        """A missing record must fail even when both siblings have the same version."""
+        for key, kind in zip(self.targets, ('architecture', 'software', 'paradeigma')):
+            with self.subTest(key=key):
+                self.assertEqual(kind, evidence.review_target_kind(key))
+                self.assertEqual(key, self.cli(key)['version'])
+                pending = self.pending(key)
+                complete = self.design / 'register' / key / f'hcrl-{key}-001.complete.md'
+                pending.rename(complete)
+                self.assertEqual('PASS', evidence.check_iteration(self.root, key, '001')['outcome'])
+                self.assertEqual(key, self.cli(key)['version'])
+                complete.unlink()
+                before = self.inventory()
+                with self.assertRaisesRegex(ValueError, 'No corresponding HCRL'):
+                    evidence.check_iteration(self.root, key, '001')
+                self.assertIn('No corresponding HCRL', self.cli(key, status=1)['errors'][0])
+                self.assertEqual(before, self.inventory())
+                pending.write_text(key)
+
+    def test_api_and_cli_round_trips_are_local_and_exclusive(self):
+        """Identical event times and names are legal only in distinct namespaces."""
+        for key in self.targets:
+            with self.subTest(key=key):
+                before = self.inventory()
+                boundary = self.design / 'evidence' / key / '001'
+                task = evidence.emit_record(self.root, key, '001', self.task_role, 'issue',
+                                            'Task', event=self.event, source='Fixture')
+                self.assertEqual(boundary / 'before/ai-agent-tasks/20261021T140203Z-issue.md', task)
+                self.assertIn(self.event, task.read_text())
+                self.cli(key, status=2)  # Report side is still absent.
+                report = evidence.emit_record(self.root, key, '001', self.report_role, 'result',
+                                              f'[Task]({evidence.relative_link(boundary / "after/ai-agent-reports/r.md", task)})')
+                self.assertEqual([], evidence.check_links(report))
+                self.assertIsNone(evidence.check_event(report, 'Report-Produced-At'))
+                for role, side in ((self.task_role, 'before'), (self.report_role, 'after')):
+                    args = ('--record-role', role, '--name', 'cli', '--content', str(self.content),
+                            '--event', self.event, '--event-source', 'Fixture')
+                    emitted = Path(self.cli(key, *args)['record'])
+                    self.assertEqual(boundary / side / role / '20261021T140203Z-cli.md', emitted)
+                    unchanged = self.inventory()
+                    self.cli(key, *args, status=1)
+                    self.assertEqual(unchanged, self.inventory())
+                checked = self.cli(key)
+                self.assertEqual(checked, evidence.check_iteration(self.root, key, '001'))
+                self.assertEqual(4, len(checked['records']))
+                self.assertTrue(all(path.startswith(f'evidence/{key}/001/') for path in checked['records']))
+                self.assertEqual(before, {p: data for p, data in self.inventory().items()
+                                          if not p.is_relative_to(boundary)})
+                with self.assertRaises(FileExistsError):
+                    evidence.emit_record(self.root, key, '001', self.task_role, 'issue',
+                                         'Duplicate', event=self.event, source='Fixture')
+                task.rename(task.with_name('20261021T140204Z-issue.md'))
+                self.assertIn('filename must begin', self.cli(key, status=1)['errors'][0])
+
+    def test_unavailable_time_and_wrong_role_are_distinct(self):
+        """Uncertain timing stays visible while a misplaced record fails validation."""
+        for key in self.targets:
+            with self.subTest(key=key):
+                task = Path(self.cli(key, '--record-role', self.task_role, '--content', str(self.content),
+                                     '--name', 'unknown', status=2)['record'])
+                self.assertEqual('unresolved-unknown.md', task.name)
+                evidence.emit_record(self.root, key, '001', self.report_role, 'report', 'Result')
+                self.assertEqual(1, len(self.cli(key, status=2)['unresolved']))
+                with self.assertRaises(ValueError):
+                    evidence.emit_record(self.root, key, '001', 'other', 'bad', 'Invalid role')
+                task.parent.rename(task.parents[2] / 'after' / self.task_role)
+                self.assertIn('belongs directly under', self.cli(key, status=1)['errors'][0])
+
+    def test_reject_invalid_boundaries_before_loading_content(self):
+        """A missing file makes a premature CLI read distinguishable from target rejection."""
+        invalid = ('unknown-1.2.3', 'Paradeigma-1.2.3', 'software-paradeigma-1.2.3',
+                   'paradeigma-software-1.2.3', 'paradeigma-paradeigma-1.2.3', 'paradeigma-01.2.3',
+                   'paradeigma-1.2', 'paradeigma-1.2.3-rc.1', 'paradeigma-1.2.3+meta',
+                   'paradeigma-../1.2.3', '../1.2.3', 'paradeigma-1.2.3/other', '1.2.3-')
+        cases = [(key, '001', 'target') for key in invalid]
+        cases += [(key, it, 'iteration') for key in self.targets for it in ('000', '01', '../001')]
+        before = self.inventory()
+        for key, iteration, reason in cases:
+            with self.subTest(key=key, iteration=iteration):
+                with self.assertRaisesRegex(ValueError, reason):
+                    evidence.emit_record(self.root, key, iteration, self.task_role, 'bad', 'Invalid')
+                with self.assertRaisesRegex(ValueError, reason):
+                    evidence.check_iteration(self.root, key, iteration)
+                result = self.cli(key, '--record-role', self.task_role, '--name', 'bad',
+                                  '--content', 'missing.md', iteration=iteration, status=1)
+                self.assertIn(reason, result['errors'][0])
+                self.assertEqual(before, self.inventory())
+
+    def test_preparation_rejects_implementation_targets_before_access(self):
+        """Exercise both entry points with inputs that cannot be consumed."""
+        before = self.inventory()
+        for key in self.targets[1:]:
+            with self.subTest(key=key):
+                message = 'ArchiMate --prepare requires an Architecture target'
+                with self.assertRaisesRegex(ValueError, message):
+                    evidence.prepare_review(self.root, key, '001', None, None)
+                result = self.cli(key, '--prepare', '--delta', 'missing.json', '--task', 'missing.md', status=1)
+                self.assertIn(message, result['errors'][0])
+                self.assertEqual(before, self.inventory())
+
+    def test_architecture_preparation_refuses_sibling_inputs(self):
+        """Reject a Task or delta belonging to a different stream before writing a review."""
+        arch, software, paradeigma = [self.design / 'evidence' / k / '001' for k in self.targets]
+        before = self.inventory()
+        for task_root, delta_root in ((software, arch), (arch, paradeigma)):
+            with self.assertRaisesRegex(ValueError, 'selected iteration'):
+                evidence.prepare_review(self.root, '1.2.3', '001', delta_root / 'after/delta.json',
+                                        task_root / 'before/ai-agent-tasks/task.md')
+            self.assertEqual(before, self.inventory())

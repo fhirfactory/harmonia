@@ -32,15 +32,15 @@ Every accepted change to architectural authority or normative governance SHALL
 receive one RAD / Architecture patch increment, regardless of author or tool.
 Ordinary conforming software implementation, tests and documentation SHALL NOT
 increment the Architecture release merely because repository source changed.
-Software acceptance and its independent release identity follow the
-[Software Development Praxis](software-development-praxis.md). Architecture Review
-continues to apply to every change; review establishes architectural effect.
-Software releases identify the integrated Harmonia solution. Component Maven or
-build versions do not establish independently accepted software baselines.
+Implementation acceptance follows the [Software Development Praxis](software-development-praxis.md)
+for each [recognised stream](architecture-governance.md#software-development-specialisation).
+Each stream has its own release identity and predecessor. Repository sharing,
+component versions and dependency use confer no acceptance in another stream.
+Architecture Review continues to apply to every change.
 
 One accepted architecture/governance change set receives one Architecture increment,
 including its supporting tests and generated artefacts. A mixed change identifies
-both governed transitions and their dependency, allocating each identity once.
+each governed transition and its dependencies, allocating each identity once.
 Work-in-progress, corrective iterations and repeated generation allocate nothing.
 The Architecture increment and associated accepted changes SHALL be committed
 together under applicable Git authority. Recheck the accepted predecessor before

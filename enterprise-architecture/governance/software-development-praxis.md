@@ -21,14 +21,34 @@ This Praxis creates no runtime component, architectural element or parallel boar
 
 ## 2. Baselines and release identities
 
+The assignment, engineering, evidence, correction, acceptance and closure
+rules in this Praxis apply to both [implementation streams](architecture-governance.md#software-development-specialisation).
+Use the applicable stream throughout. Interpret general references to software
+development and software releases accordingly. Rules expressly scoped to
+Harmonia Software, including its pre-1.0.0 coherence policy, retain that scope.
+
+| Stream | Candidate and acceptance scope | Immutable release tag |
+| --- | --- | --- |
+| Harmonia Software | Entire integrated Harmonia solution | `software/vX.Y.Z` |
+| Paradeigma | Complete declared simulation and verification delivery with its packaging and identified dependencies | `paradeigma-X.Y.Z` |
+
+Preserve historical release identities and tags unchanged across both streams.
+Apply the same compatibility classifications independently within each stream.
+Establish each predecessor from that stream’s completed HCRL and source.
+A first release requires explicit treatment of the absence of a predecessor.
+The scope of acceptance does not narrow the required verification scope.
+Paradeigma remains a simulation leaf under Invariant 1. No production
+dependency on Paradeigma, simulation flag or test behaviour is permitted.
+Paradeigma may depend on an unaccepted Harmonia Software engineering
+candidate subject to the identification and preservation rules below.
+
 An **Architecture release** identifies accepted architectural/governance authority,
 under `architecture-release.json` and the amended common release policy. A
 **software release** identifies an accepted implementation baseline, its exact
 source state, tested scope and architectural conformance, including qualifications.
 Neither identity implies complete implementation of the other.
 
-Use a solution-wide, repository-wide software `X.Y.Z` identity, independent of
-Architecture versions. Components may retain their Maven artefact versions or
+Harmonia Software retains a solution-wide, repository-wide `X.Y.Z` identity. Components may retain their Maven artefact versions or
 build identities; these do not establish independently accepted Harmonia software
 baselines. Patch denotes compatible corrections; minor denotes compatible added
 functionality; major denotes incompatible supported contracts. The assignment
@@ -40,13 +60,13 @@ HCRL iteration numbers identify review iterations, not software versions or buil
 Ordinary implementation that conforms to unchanged architectural authority
 increments only the software release on acceptance. Accepted architectural or
 normative governance changes receive the existing Architecture patch allocation.
-A change set affecting both identifies both transitions and their dependency;
-each identity is allocated once, with no increment for corrective iterations,
+A change set affecting both identifies each applicable transition and its dependencies.
+Each identity is allocated once, with no increment for corrective iterations,
 rejected candidates, provenance maintenance or HCRL completion. Adoption of this
 governance proposal is an Architecture change, not a software release.
 
-The completed software HCRL is the semantic acceptance authority. An immutable
-`software/vX.Y.Z` Git tag locates the accepted implementation commit; the HCRL
+The completed HCRL for the stream is the semantic acceptance authority. Its
+immutable release tag locates the accepted implementation commit. The HCRL
 records that tag, commit, Architecture release/source locator, artefacts where
 applicable and qualifications. No second software JSON release register is needed.
 Record Maven/package versions explicitly. Publishable binaries require immutable,
@@ -61,13 +81,54 @@ There is no retrospective acceptance of current source through adoption of this 
 
 ### Software preservation boundary
 
-Formal release as `software-X.Y.Z` establishes mandatory historical preservation
+Formal release in either implementation stream establishes mandatory historical preservation
 of the software implementation and the engineering evidence needed to substantiate
 that release. Apply this rule at every software version. Establish formal release
 through the existing §8 closure checks, including the completed software HCRL,
 the accepted implementation commit and verified immutable release tag.
 A candidate submission, iteration advance, incremental acceptance or acceptance
 awaiting closure does not establish that boundary.
+
+**Dependencies of a release.** Each relying release SHALL preserve the exact
+direct and transitive dependency material needed to substantiate its claims.
+Identify the source revision and tree or exact base and retained changes,
+build inputs, artefacts, effective configuration and originating evidence
+linking the dependency to the candidate and verification actually performed.
+Verify preservation, integrity and retrievability before closure. A digest
+or mutable label alone cannot recover missing material. Missing required
+substantiation blocks closure.
+
+Preserve material for as long as any applicable verification, review, recovery,
+historical reproducibility or release-substantiation obligation continues.
+Retirement, replacement or supersession of one relying release or completion
+of one activity leaves every other release's or activity's obligations intact.
+This also applies when the dependency itself is superseded, rejected or
+abandoned. Shared material and stable references suffice where exact
+correspondence, integrity and continued retrievability are established.
+Multiple claims alone require no physical duplication.
+
+**Dependency assessment.** For each applicable dependency distinguish three
+findings in verification and acceptance evidence.
+
+* **Acceptance standing** records whether the dependency meets its own release
+  obligations, as determined by the responsible stream alone.
+* **Preservation standing** identifies which continuing claims or activities
+  require the material to remain retrievable.
+* **Suitability** records whether the dependency supports the intended use
+  under the relying release's own acceptance criteria.
+
+Before acceptance, assess known deficiencies against each affected criterion
+and record the impact, supporting evidence and limits. A Paradeigma release
+may rely on an unaccepted Harmonia Software candidate with demonstrated
+deficiencies only where it can still meet its own obligations. Independent
+acceptance cannot bypass security, architectural conformance, evidence
+integrity or verification requirements. A finding that the dependency is
+suitable leaves its own acceptance standing unchanged.
+
+Never substitute different material retrospectively, including after later
+acceptance of a dependency. For replacement during engineering, assess the
+impact, repeat applicable verification and preserve earlier results against
+their original inputs. Establish continuing applicability before reusing them.
 
 Before release, engineering artefacts may change within the authorised assignment.
 Make the exact current candidate and its evidence available for independent
@@ -116,6 +177,10 @@ regression and integration verification succeeds.
 Apply the existing release classification and acceptance rules. At and after
 Harmonia Software `1.0.0`, any compatibility requirements follow the applicable
 release and interface contracts.
+
+#### Pre-0.1.0 engineering evolution
+
+Before Harmonia Software 0.1.0, apply Architecture Governance’s pre-0.1.0 engineering evolution rule. Refactoring may include complete replacement. Dependency analysis and §6 reporting establish that affected current consumers conform to the accepted contract. Superseded tests and fixtures may be regenerated against current requirements while preserving required evidence and traceability.
 
 ## Engineering artefact locations
 
@@ -201,9 +266,9 @@ assignment or candidate; preserve the referenced revision and material changes.
 | Accepted baseline | Establish accepted software predecessor and relevant accepted Architecture release, exact sources, qualifications and existing work. |
 | Bounded assignment | Reference the originating Backlog Item(s) and their revision; retain issued execution authority, baseline, exclusions, additional verification and permitted repository/release actions. This authorises engineering work, not acceptance. An item's existence supplies no implementation authority. |
 | Implementation and testing | Agent performs ordinary design, code, tests, documentation and evidence work autonomously within the assignment. Internal failures/corrections are normal development. |
-| Candidate submitted | Make available for review an exact integrated Harmonia solution candidate, originating Backlog Item references, Report, required solution-wide verification/conformance evidence and pending HCRL requesting implementation acceptance. Any software PR/HCRL submission is always solution-wide. A PR is optional transport where repository interaction is authorised, not another acceptance gate. |
+| Candidate submitted | Make available for review the complete candidate for the target scope defined in §2, originating Backlog Item references, Report, required solution-wide verification/conformance evidence and pending HCRL requesting implementation acceptance. All submissions retain the solution-wide verification duties of §6. A PR is optional transport where repository interaction is authorised, not another acceptance gate. |
 | Review and correction | Solution Architect records acceptance, qualifications, changes requested or rejection against the exact candidate. Corrections within delegated scope proceed under the assignment and attributable review directions; resubmit changed candidate and affected verification. |
-| Accepted release closure | After exact-result confirmation, complete the software HCRL, perform authorised Git/release operations, verify correspondence and establish the next software baseline. Report partial closure if any mandatory step remains incomplete. |
+| Accepted release closure | After exact-result confirmation, complete the software HCRL, perform authorised Git/release operations, verify correspondence and establish the next software baseline. Keep release closure explicitly pending until §8 is satisfied. |
 
 An assignment should identify the software predecessor/target and Architecture
 baseline, reference its Backlog Item(s), and state execution-specific constraints,
@@ -243,9 +308,11 @@ an Architecture-release qualification is not automatically a software-test waive
 
 ## 6. Solution-wide candidate submission and evidence
 
-Every software PR/HCRL acceptance candidate SHALL represent the integrated Harmonia
-solution, even when its Backlog Items and assignment change only one or several
-modules. This requires solution-wide verification, not changes to every module.
+Every implementation PR/HCRL SHALL identify the full candidate under §2.
+For Paradeigma include the production dependency inventory and demonstrate
+production isolation. Preserve the existing System Test Plan gates, including
+the wider integrated Paradeigma gate. Independent harness verification supplies
+no production acceptance or substitute for required System evidence.
 Before submitting a candidate for acceptance review the implementation agent SHALL
 perform applicable component/unit testing, solution-wide regression testing,
 solution-wide integration testing, and relevant architectural and
@@ -261,19 +328,37 @@ Architect disposition in the candidate HCRL before treating the prerequisite as
 satisfied. Submission of an exception for adjudication is not a readiness claim;
 pending disposition and failed/unexecuted/uncertain results remain visible.
 
-For a pre-1.0.0 contract change, the candidate SHALL demonstrate conformance
+**Deficiency attribution and acceptance impact.** In solution-wide verification
+record separately what caused each deficiency and which acceptance obligations
+it affects. Identify the exact candidate and dependency baseline. Cite
+attributable observations and comparisons establishing whether the candidate
+introduced the deficiency or it already existed in that baseline. Preserve
+uncertain attribution where evidence is insufficient. For either origin,
+identify affected criteria and any obligation the deficiency prevents the
+candidate from satisfying. Apply the dependency suitability assessment in §2.
+
+For Paradeigma distinguish observed production behaviour, production
+conformance and apparatus correctness. A pre-existing production deficiency
+alone establishes no apparatus defect. Its origin waives no verification,
+security, architectural conformance, evidence integrity or acceptance duty.
+Require explicit Solution Architect disposition for any deficiency affecting
+mandatory verification or acceptance and for incomplete, failed or unresolved
+mandatory checks. Preserve the evidence, impact and decision in the submission
+and applicable HCRL.
+
+For a pre-1.0.0 Harmonia Software contract change, the candidate SHALL demonstrate conformance
 across the affected dependencies identified by the Backlog Item and assignment.
 Use the existing Implementation Report and HCRL to record reconciled consumers
 and the applicable regression and integration results for the exact candidate.
 Recompilation alone does not establish behavioural coherence.
 
-Use the common `design/` structure with a qualified software target key:
+Use the common `design/` structure with the full target key from Architecture Governance:
 
 ```text
 enterprise-architecture/design/
-  review/software-X.Y.Z/hcrl-software-X.Y.Z-001.pending.md
-  register/software-X.Y.Z/hcrl-software-X.Y.Z-NNN.complete.md
-  evidence/software-X.Y.Z/001/
+  review/<target-key>/hcrl-<target-key>-001.pending.md
+  register/<target-key>/hcrl-<target-key>-NNN.complete.md
+  evidence/<target-key>/001/
     before/ai-agent-tasks/<issued-UTC>-<assignment>.md
     after/ai-agent-reports/<produced-UTC>-<report>.md
 ```
@@ -292,7 +377,8 @@ cease to be needed. Apply §2 to the duration of software evidence custody.
 
 A submission SHALL establish, without copying the Backlog specifications:
 
-- Exact accepted predecessor and candidate source: commit/tree and bounded diff,
+- Exact accepted predecessor in the applicable stream, or the explicit Solution Architect first-release disposition where there is none, and exact candidate source.
+  Supply the commit/tree and bounded diff,
   or a patch plus exact base and necessary new files while uncommitted.
   Identify which candidate each review concerned and what a correction changed.
   Keep the exact inputs available for as long as the review or a continuing
@@ -341,7 +427,7 @@ operations require their actual authority; source acceptance alone supplies none
 
 Preserve attributable decisions and candidate changes in the same HCRL history.
 `HCRL Updated` processes and advances exactly one reviewed iteration under common
-controls, using software-qualified paths. It neither accepts nor allocates a release.
+controls, using paths qualified by the full target key. It neither accepts nor allocates a release.
 Ordinary development/test retries do not each create a review iteration. A
 successor carries forward decisions, unresolved matters, obligations and links.
 Identify and resubmit changes to inputs under active review. Preserve the
@@ -350,10 +436,21 @@ in a way that invalidates reviewed evidence or acceptance.
 
 ## 8. Closure, Git verification and next baseline
 
-`HCRL Finalised` dispatches by the explicitly established target kind. For software,
+`HCRL Finalised` dispatches by the explicitly established target kind. For either implementation stream,
 it initiates exact-result confirmation/closure under Review Praxis §6; it supplies
 no missing acceptance, test waiver, architecture adoption or Git/deployment authority.
-No Architecture bump or Continuum publication occurs for software-only closure.
+Implementation-only closure neither increments Architecture nor publishes the Continuum.
+Dispatch only for a recognised target kind and supported operation. Fail closed
+on unknown, ambiguous or unsupported combinations before mutation.
+
+Apply Review Praxis §6 to every release. Verify preservation and retrievability
+under §2 and independently verify correspondence among the accepted candidate,
+implementation commit, immutable tag, retained evidence and completed HCRL.
+Include applicable publication and other required operations. If authority,
+execution or independent verification remains outstanding or unsuccessful,
+retain the attributable acceptance and qualifications, record each outstanding
+operation and its outcome, and report release closure pending. Completion of
+adjudication alone cannot establish a completed release.
 
 Recheck predecessor, candidate and concurrent baseline drift. Verify mandatory
 checks have succeeded or received an applicable explicit disposition. Identify
@@ -365,7 +462,7 @@ completion/evidence updates remain provenance maintenance.
 
 Before closure, verify that the final implementation and every item needed to
 substantiate the release are retrievable. Preserve them against the resulting
-`software-X.Y.Z` through its completed HCRL and originating evidence links.
+implementation release through its completed HCRL and originating evidence links.
 Include the exact accepted source and build correspondence, applicable artefact
 identities, Architecture baseline, Backlog and Test Plan revisions, criteria and
 conformance mapping, complete source and effective configuration attribution,
@@ -376,7 +473,7 @@ final source. Otherwise reverify or obtain an explicit permitted disposition.
 Missing substantiation blocks closure. Retain required originals once and use
 stable references. No full development archive is required.
 
-Register only the confirmed accepted solution-wide result, preserving originating
+Register only the confirmed accepted result for the scope in §2, preserving originating
 Backlog Item links, conditions and original history. Perform only authorised
 commit/merge/tag/push/artefact publication actions.
 An existing identical tag/artefact can be verified; differing immutable content

@@ -1,0 +1,35 @@
+{
+  "outcome": "UNRESOLVED",
+  "version": "1.1.53",
+  "iteration": "001",
+  "records": [
+    "evidence/1.1.53/001/after/ai-agent-reports/20261227T060029Z-containment-proposal.md",
+    "evidence/1.1.53/001/after/ai-agent-reports/20261227T060715Z-dr-1-trusted-standing.md",
+    "evidence/1.1.53/001/after/ai-agent-reports/20261227T060830Z-dr-2-concurrent-release.md",
+    "evidence/1.1.53/001/after/ai-agent-reports/20261227T060944Z-dr-3-essential-operations.md",
+    "evidence/1.1.53/001/after/ai-agent-reports/20261227T061052Z-dr-4-temporal-provenance.md",
+    "evidence/1.1.53/001/after/ai-agent-reports/20261227T061146Z-dr-5-readiness.md",
+    "evidence/1.1.53/001/after/ai-agent-reports/20261227T061429Z-normative-application.md",
+    "evidence/1.1.53/001/after/ai-agent-reports/20261227T062407Z-confirmation-publication.md",
+    "evidence/1.1.53/001/before/ai-agent-tasks/unresolved-confirmation-publication.md",
+    "evidence/1.1.53/001/before/ai-agent-tasks/unresolved-containment-proposal.md",
+    "evidence/1.1.53/001/before/ai-agent-tasks/unresolved-dr-1-trusted-standing.md",
+    "evidence/1.1.53/001/before/ai-agent-tasks/unresolved-dr-2-concurrent-release.md",
+    "evidence/1.1.53/001/before/ai-agent-tasks/unresolved-dr-3-essential-operations.md",
+    "evidence/1.1.53/001/before/ai-agent-tasks/unresolved-dr-4-temporal-provenance.md",
+    "evidence/1.1.53/001/before/ai-agent-tasks/unresolved-dr-5-readiness.md",
+    "evidence/1.1.53/001/before/ai-agent-tasks/unresolved-normative-application.md"
+  ],
+  "errors": [],
+  "unresolved": [
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.53/001/before/ai-agent-tasks/unresolved-confirmation-publication.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.53/001/before/ai-agent-tasks/unresolved-containment-proposal.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.53/001/before/ai-agent-tasks/unresolved-dr-1-trusted-standing.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.53/001/before/ai-agent-tasks/unresolved-dr-2-concurrent-release.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.53/001/before/ai-agent-tasks/unresolved-dr-3-essential-operations.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.53/001/before/ai-agent-tasks/unresolved-dr-4-temporal-provenance.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.53/001/before/ai-agent-tasks/unresolved-dr-5-readiness.md: original Task-Issued-At and filename prefix require Solution Architect treatment",
+    "/home/hunterm/Development/Code/harmonia/enterprise-architecture/design/evidence/1.1.53/001/before/ai-agent-tasks/unresolved-normative-application.md: original Task-Issued-At and filename prefix require Solution Architect treatment"
+  ],
+  "limits": "Layout and recorded event/prefix correspondence only; no semantic coverage, authenticity or acceptance claim"
+}
